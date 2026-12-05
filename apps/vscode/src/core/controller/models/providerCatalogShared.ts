@@ -75,7 +75,9 @@ export function parseProviderIdRequest(rawProviderId: string | undefined, fieldN
 	if (!providerId) {
 		throw new Error(`${fieldName} is required`)
 	}
-	return parseProviderId(providerId)
+	const parsed = parseProviderId(providerId)
+	if (parsed !== "openai") throw new Error("YACF only supports OpenAI-compatible API endpoints.")
+	return parsed
 }
 
 export function parseModeRequest(rawMode: string | undefined): Mode {

@@ -1106,7 +1106,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		// (catalog/state base or user overrides). Pure fallback fabrications
 		// must not reach the runtime; the SDK's own resolution handles those.
 		const isPureFallbackModel = committedRuntimeModel?.modelInfoSource === "fallback" && !committedRuntimeModel.overrides
-		if (committedRuntimeModel && !isPureFallbackModel && !knownModels?.[modelId]) {
+		if (committedRuntimeModel && (!knownModels?.[modelId] || !isPureFallbackModel)) {
 			knownModels = {
 				...(knownModels ?? {}),
 				[modelId]: toSdkModelInfo(committedRuntimeModel),

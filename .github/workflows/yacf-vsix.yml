@@ -33,6 +33,9 @@ jobs:
           bun-version: '1.4.2'
       - run: bun install --frozen-lockfile
       - run: bun run build:sdk
+      - name: Verify compaction policy
+        working-directory: sdk/packages/core
+        run: bun run test:unit src/extensions/context/yacf-compaction-policy.test.ts
       - name: Typecheck extension and webview
         working-directory: apps/vscode
         run: bun run check-types
@@ -40,7 +43,6 @@ jobs:
         working-directory: apps/vscode
         shell: bash
         run: |
-          bun run build:production
           npx --no-install vsce package --no-dependencies --skip-license --no-yarn --allow-package-secrets sendgrid --out yacf.vsix
       - uses: actions/upload-artifact@v4
         with:

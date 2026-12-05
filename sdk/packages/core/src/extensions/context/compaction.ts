@@ -23,6 +23,7 @@ import type {
 import type { ProviderConfig } from "../../types/provider-settings";
 import { runAgenticCompaction } from "./agentic-compaction";
 import { runBasicCompaction } from "./basic-compaction";
+import { automaticTarget, shouldRetryAutomaticCompaction, usefulAutomaticCompaction } from "./yacf-compaction-policy";
 import {
 	COMPACTION_TRIGGER_RATIO,
 	createTokenEstimator,
@@ -97,7 +98,7 @@ export interface ContextCompactionPrepareTurnOptions {
 	compaction?: Partial<CoreCompactionConfig>;
 }
 
-const LONG_CONVERSATION_TARGET_RATIO = 0.5;
+// YACF uses an absolute target rather than a ratio of the trigger.
 
 function isCompactionCancellation(
 	error: unknown,
@@ -178,7 +179,7 @@ const BUILTIN_COMPACTION_STRATEGIES = {
 			summarizer: compaction?.summarizer,
 			preserveRecentTokens: Math.min(
 				compaction?.preserveRecentTokens ?? DEFAULT_PRESERVE_RECENT_TOKENS,
-				context.budget.messages.targetTokens,
+				Math.floor(context.budget.messages.targetTokens * 0.5),
 			),
 			estimateMessageTokens,
 			logger,
@@ -207,47 +208,11 @@ function resolveManualMessageTargetTokens(input: {
 	);
 }
 
-function resolveAutoRequestTargetTokens(input: {
-	maxInputTokens: number;
-	modelMaxTokens?: number;
-	triggerTokens: number;
-	messagePairCount: number;
-}): number {
-	const targetTokens =
-		input.messagePairCount >= 5 &&
-		typeof input.modelMaxTokens === "number" &&
-		Number.isFinite(input.modelMaxTokens) &&
-		input.modelMaxTokens < input.maxInputTokens
-			? Math.floor(input.maxInputTokens * LONG_CONVERSATION_TARGET_RATIO)
-			: Math.floor(input.maxInputTokens * LONG_CONVERSATION_TARGET_RATIO);
-	const triggerCeiling = Math.max(1, input.triggerTokens - 1);
-	return Math.max(
-		1,
-		Math.min(targetTokens, input.maxInputTokens, triggerCeiling),
-	);
-}
-
 function translateRequestBudgetToMessages(
 	requestTokens: number,
 	overheadTokens: number,
 ): number {
 	return Math.max(1, Math.floor(requestTokens - overheadTokens));
-}
-
-function countUserAssistantPairs(
-	messages: CoreCompactionContext["messages"],
-): number {
-	let pairs = 0;
-	let hasPendingUser = false;
-	for (const message of messages) {
-		if (message.role === "user") {
-			hasPendingUser = true;
-		} else if (message.role === "assistant" && hasPendingUser) {
-			pairs += 1;
-			hasPendingUser = false;
-		}
-	}
-	return pairs;
 }
 
 /**
@@ -297,7 +262,7 @@ export function createContextCompactionPrepareTurn(
 	const runBuiltinStrategy = BUILTIN_COMPACTION_STRATEGIES[strategy];
 	const mode = options.mode ?? "auto";
 	// Per prepareTurn pipeline: do not repeatedly pay to compact an unchanged transcript.
-	const lastAutomaticAttempt = new Map<string, { tokens: number; messageCount: number }>();
+	const lastAutomaticAttempt = new Map<string, number>();
 	const telemetryStrategy: TelemetryCompactionStrategy = userCompaction?.compact
 		? "custom"
 		: strategy;
@@ -399,24 +364,15 @@ export function createContextCompactionPrepareTurn(
 				return undefined;
 			}
 			const previous = lastAutomaticAttempt.get(context.conversationId);
-			if (previous && context.messages.length <= previous.messageCount + 2 &&
-				messageInputTokens < previous.tokens + Math.max(256, maxInputTokens * 0.05)) {
+			if (!shouldRetryAutomaticCompaction(previous, messageInputTokens, maxInputTokens)) {
 				return undefined;
 			}
-			lastAutomaticAttempt.set(context.conversationId, {
-				tokens: messageInputTokens,
-				messageCount: context.messages.length,
-			});
+			lastAutomaticAttempt.set(context.conversationId, messageInputTokens);
 		}
 		let requestTargetTokens: number;
 		let messageTargetTokens: number;
 		if (effectiveMode === "auto") {
-			requestTargetTokens = resolveAutoRequestTargetTokens({
-				maxInputTokens,
-				modelMaxTokens: context.model.info?.maxTokens,
-				triggerTokens: requestTriggerTokens,
-				messagePairCount: countUserAssistantPairs(context.messages),
-			});
+			requestTargetTokens = automaticTarget(maxInputTokens, requestTriggerTokens);
 			messageTargetTokens = translateRequestBudgetToMessages(
 				requestTargetTokens,
 				requestOverheadTokens,
@@ -609,7 +565,7 @@ export function createContextCompactionPrepareTurn(
 				const tokens = candidate.messages.reduce(
 					(total, message) => total + estimateMessageTokens(message), 0,
 				);
-				return tokens < messageInputTokens && tokens <= messageTargetTokens;
+				return usefulAutomaticCompaction(messageInputTokens, tokens, requestOverheadTokens, requestTargetTokens, candidate.messages.length);
 			};
 			if (!fitsTarget(result) && executedStrategy !== "basic" && !userCompaction.compact) {
 				executedStrategy = "basic";
@@ -637,10 +593,7 @@ export function createContextCompactionPrepareTurn(
 			);
 			const afterRequestTokens = requestOverheadTokens + afterMessageTokens;
 			if (effectiveMode === "auto") {
-				lastAutomaticAttempt.set(context.conversationId, {
-					tokens: afterMessageTokens,
-					messageCount: result.messages.length,
-				});
+				lastAutomaticAttempt.set(context.conversationId, afterMessageTokens);
 			}
 			config.logger?.log("Context compaction completed", {
 				severity: "info",

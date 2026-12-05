@@ -4,12 +4,11 @@
 // This allows the SdkController to reuse the classic state-building logic
 // without inheriting the entire classic Controller implementation.
 
-import { isModelToolEnabledGlobally, readCompactionStrategyGlobally } from "@cline/core"
+import { isModelToolEnabledGlobally } from "@cline/core"
 import { getHooksEnabledSafe } from "@core/hooks/hooks-utils"
 import type { ExtensionState, Platform } from "@shared/ExtensionMessage"
 import { ClineEnv } from "@/config"
 import { ExtensionRegistryInfo, HostRegistryInfo } from "@/registry"
-import { BannerService } from "@/services/banner/BannerService"
 import { featureFlagsService } from "@/services/feature-flags"
 import { getDistinctId } from "@/services/logging/distinctId"
 import { getExtensionVariant } from "@/services/telemetry/rollout-metadata"
@@ -48,7 +47,7 @@ export async function getStateToPostToWebview(controller: {
 	const userInfo = stateManager.getGlobalStateKey("userInfo")
 	const mcpMarketplaceEnabled = stateManager.getGlobalStateKey("mcpMarketplaceEnabled")
 	const mcpDisplayMode = stateManager.getGlobalStateKey("mcpDisplayMode")
-	const telemetrySetting = stateManager.getGlobalSettingsKey("telemetrySetting")
+	const telemetrySetting = "disabled" as const
 	const planActSeparateModelsSetting = stateManager.getGlobalSettingsKey("planActSeparateModelsSetting")
 	const enableCheckpointsSetting = stateManager.getGlobalSettingsKey("enableCheckpointsSetting")
 	const globalClineRulesToggles = stateManager.getGlobalStateKey("globalClineRulesToggles")
@@ -98,17 +97,10 @@ export async function getStateToPostToWebview(controller: {
 	const environment = clineConfig.environment
 	const hostPlatform = HostRegistryInfo.get()?.platform
 	const hostName = hostPlatform && hostPlatform !== "unknown" ? hostPlatform : undefined
-	const banners = BannerService.get().getActiveBanners() ?? []
-	const welcomeBanners = BannerService.get().getWelcomeBanners() ?? []
+	const banners: NonNullable<ExtensionState["banners"]> = []
+	const welcomeBanners: NonNullable<ExtensionState["welcomeBanners"]> = []
 
-	// Check OpenAI Codex authentication status
-	let openAiCodexIsAuthenticated = false
-	try {
-		const { openAiCodexOAuthManager } = await import("@/integrations/openai-codex/oauth")
-		openAiCodexIsAuthenticated = await openAiCodexOAuthManager.isAuthenticated()
-	} catch {
-		// Codex OAuth not available
-	}
+	const openAiCodexIsAuthenticated = false
 
 	return {
 		version,

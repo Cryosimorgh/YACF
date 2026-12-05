@@ -31,16 +31,6 @@ interface FeatureToggle {
 	stateKey: string
 }
 
-const agentFeatures: FeatureToggle[] = [
-	{
-		id: "auto-compact",
-		label: "Auto Compact",
-		description: "Automatically compress conversation history.",
-		stateKey: "useAutoCondense",
-		settingKey: "useAutoCondense",
-	},
-]
-
 const editorFeatures: FeatureToggle[] = [
 	{
 		id: "show-feature-tips",
@@ -147,15 +137,11 @@ const FeatureSettingsSection = ({ renderSectionHeader }: FeatureSettingsSectionP
 		enableCheckpointsSetting,
 		hooksEnabled,
 		mcpDisplayMode,
-		useAutoCondense,
-		compactionStrategy,
 		webSearchEnabled,
 		subagentsEnabled,
 		worktreesEnabled,
 		backgroundEditEnabled,
 		showFeatureTips,
-		cloudSessionsAvailable,
-		cloudSessionsEnabled,
 	} = useExtensionState()
 
 	// State lookup for mapped features
@@ -163,7 +149,6 @@ const FeatureSettingsSection = ({ renderSectionHeader }: FeatureSettingsSectionP
 		showFeatureTips,
 		enableCheckpointsSetting,
 		hooksEnabled,
-		useAutoCondense,
 		subagentsEnabled,
 		worktreesEnabled: worktreesEnabled?.user,
 		backgroundEditEnabled,
@@ -185,32 +170,9 @@ const FeatureSettingsSection = ({ renderSectionHeader }: FeatureSettingsSectionP
 						<div
 							className="relative p-3 pt-0 my-3 rounded-md border border-editor-widget-border/50"
 							id="agent-features">
-							{agentFeatures.map((feature) => (
-								<FeatureRow
-									checked={featureState[feature.stateKey]}
-									description={feature.description}
-									id={feature.id}
-									isVisible={featureVisibility[feature.stateKey] ?? true}
-									key={feature.id}
-									label={feature.label}
-									onChange={(checked) => updateSetting(feature.settingKey, checked)}
-								/>
-							))}
 							<div className="space-y-2 py-3">
-								<Label className="text-sm font-medium text-foreground">Auto Compact Strategy</Label>
-								<p className="text-xs text-muted-foreground">Controls how auto compaction rewrites context.</p>
-								<Select
-									disabled={!useAutoCondense}
-									onValueChange={(value) => updateSetting("compactionStrategy", value)}
-									value={compactionStrategy ?? "agentic"}>
-									<SelectTrigger className="w-full">
-										<SelectValue />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectItem value="basic">Basic</SelectItem>
-										<SelectItem value="agentic">Agentic</SelectItem>
-									</SelectContent>
-								</Select>
+								<Label className="text-sm font-medium text-foreground">Automatic context compression</Label>
+								<p className="text-xs text-muted-foreground">Always enabled. Compress at 90% of usable input budget to a 50% target. A failed attempt is not repeated until context grows materially.</p>
 							</div>
 							<FeatureRow
 								checked={webSearchEnabled}
@@ -218,14 +180,7 @@ const FeatureSettingsSection = ({ renderSectionHeader }: FeatureSettingsSectionP
 								label="Web Search"
 								onChange={(checked) => updateSetting("webSearchEnabled", checked)}
 							/>
-							<FeatureRow
-								checked={cloudSessionsEnabled}
-								description="Run Cline on your GitHub repositories in secure cloud sandboxes. Adds a Cloud option to the new task composer. Requires a Cline account with GitHub connected."
-								id="cloud-sessions"
-								isVisible={!!cloudSessionsAvailable}
-								label="Cloud"
-								onChange={(checked) => updateSetting("cloudSessionsEnabled", checked)}
-							/>
+
 						</div>
 					</div>
 

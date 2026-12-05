@@ -15,7 +15,9 @@ import { Controller } from ".."
  */
 export async function refreshOpenAiModels(controller: Controller, request: OpenAiModelsRequest): Promise<StringArray> {
 	try {
-		const providerConfig = controller.getProviderConfigStore().read(parseProviderId(request.providerId || "openai"))
+		const provider = parseProviderId(request.providerId || "openai")
+		if (provider !== "openai") return StringArray.create({ values: [] })
+		const providerConfig = controller.getProviderConfigStore().read(provider)
 		// Trailing slashes would produce "<baseUrl>//models", which many
 		// servers reject even though chat completions still work (the AI SDK
 		// normalizes the base URL for those).
@@ -26,7 +28,7 @@ export async function refreshOpenAiModels(controller: Controller, request: OpenA
 			return StringArray.create({ values: [] })
 		}
 
-		if (!URL.canParse(baseUrl)) {
+		if (!URL.canParse(baseUrl) || !["http:", "https:"].includes(new URL(baseUrl).protocol)) {
 			return StringArray.create({ values: [] })
 		}
 

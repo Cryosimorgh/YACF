@@ -1547,6 +1547,7 @@ export class Controller {
 	}
 
 	async reinitExistingTaskFromId(taskId: string): Promise<void> {
+		if (isCloudSessionId(taskId)) throw new Error("YACF only supports local tasks.")
 		await this.waitForInitialRemoteConfig()
 		this.turnStateTracker.set("streaming")
 		this.messageTranslatorState.clearTurnOutcome()

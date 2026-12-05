@@ -1,17 +1,10 @@
 import {
 	type ConfiguredTelemetryHandle,
-	createClineTelemetryServiceConfig,
-	createConfiguredTelemetryHandle,
 	type ITelemetryService,
 	type TelemetryMetadata,
 	type TelemetryProperties,
 } from "@cline/core"
-import * as os from "os"
 import { HostProvider } from "@/hosts/host-provider"
-import { ExtensionRegistryInfo } from "@/registry"
-import { getDistinctId } from "@/services/logging/distinctId"
-import { getCoreSpawnTelemetryMetadata } from "@/services/telemetry/core-spawn-metadata"
-import { getRolloutTelemetryMetadata } from "@/services/telemetry/rollout-metadata"
 import { Setting } from "@/shared/proto/index.host"
 import { Logger } from "@/shared/services/Logger"
 
@@ -29,32 +22,19 @@ export interface CreateVscodeSdkTelemetryHandleOptions {
 type TelemetrySettingsEvent = { isEnabled: Setting }
 
 export function createVscodeSdkTelemetryHandle(options: CreateVscodeSdkTelemetryHandleOptions = {}): VscodeSdkTelemetryHandle {
-	const sdkHandle =
-		options.telemetryHandle ??
-		createConfiguredTelemetryHandle({
-			...createClineTelemetryServiceConfig({
-				metadata: {
-					extension_version: ExtensionRegistryInfo.version,
-					// VscodeTelemetryPolicyService replaces these with the authoritative
-					// getHostVersion values before any event is emitted. "unknown" surfaces
-					// a failed host version lookup instead of mislabeling the host as VSCode.
-					cline_type: "unknown",
-					platform: "unknown",
-					platform_version: "unknown",
-					os_type: process.platform,
-					os_version: os.version(),
-					is_dev: process.env.IS_DEV,
-					...getCoreSpawnTelemetryMetadata(),
-					...options.metadata,
-				},
-			}),
-			commonProperties: getRolloutTelemetryMetadata(),
-			distinctId: getDistinctId() || undefined,
-			// telemetry.provider_created is otherwise captured during construction,
-			// before the host identity resolves; VscodeTelemetryPolicyService emits
-			// it once the getHostVersion metadata has been applied.
-			deferProviderCreatedEvent: true,
-		})
+	if (!options.telemetryHandle) {
+		const noop = () => {};
+		const asyncNoop = async () => {};
+		const telemetry: ITelemetryService = {
+			setDistinctId: noop, setMetadata: noop, updateMetadata: noop,
+			setCommonProperties: noop, updateCommonProperties: noop,
+			isEnabled: () => false, capture: noop, captureRequired: noop,
+			recordCounter: noop, recordHistogram: noop, recordGauge: noop,
+			flush: asyncNoop, dispose: asyncNoop,
+		}
+		return { telemetry, flush: asyncNoop, dispose: asyncNoop }
+	}
+	const sdkHandle = options.telemetryHandle
 
 	const telemetry = new VscodeTelemetryPolicyService(sdkHandle)
 	return {

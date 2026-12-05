@@ -197,9 +197,9 @@ function toProviderListing(provider: ProviderListItem): ProviderListing {
 async function listSdkProviderListings(): Promise<ReadonlyArray<ProviderListing>> {
 	const manager = getProviderSettingsManager()
 	const { providers } = await listLocalProviders(manager, {
-		isClinePassEnabled: true,
+		isClinePassEnabled: false,
 	})
-	return providers.map(toProviderListing)
+	return providers.filter((provider) => toSdkProviderId(provider.id) === "openai-compatible").map(toProviderListing)
 }
 
 async function resolveSdkModels(
@@ -210,13 +210,14 @@ async function resolveSdkModels(
 	now: () => number,
 ): Promise<ProviderModelsRecord> {
 	const sdkProviderId = toSdkProviderId(providerId)
+	if (sdkProviderId !== "openai-compatible") throw new Error("YACF only supports custom API providers.")
 	const isPrivateCatalog = isPrivateModelCatalogProvider(sdkProviderId)
 	const hasCredentials = Boolean(config.apiKey || config.auth?.accessToken)
 	const resolved = await resolveProviderConfig(
 		sdkProviderId,
 		{
 			...DEFAULT_MODEL_CATALOG_CONFIG,
-			loadLatestOnInit: !isPrivateCatalog,
+			loadLatestOnInit: false,
 			failOnError: isPrivateCatalog && hasCredentials,
 		},
 		toSdkProviderConfig(config, selection),
