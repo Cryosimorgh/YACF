@@ -790,22 +790,7 @@ export class Controller {
 		// config polling timer (enterprise policy enforcement). The timer must
 		// start after auth is restored so remote config can identify the user's
 		// organization and apply org-level policies.
-		this.authService
-			.restoreRefreshTokenAndRetrieveAuthInfo()
-			.then(async () => {
-				try {
-					await this.refreshRemoteConfig()
-				} catch (err) {
-					Logger.error("[SdkController] Initial remote config refresh failed:", err)
-				}
-				this.startRemoteConfigTimer()
-			})
-			.catch((err) => {
-				Logger.error("[SdkController] Failed to restore auth state:", err)
-			})
-			.finally(() => {
-				this.resolveInitialRemoteConfigReady()
-			})
+		this.resolveInitialRemoteConfigReady()
 
 		Logger.log("[SdkController] Initialized with SDK adapter layer + gRPC bridge + auth services")
 	}
@@ -890,17 +875,9 @@ export class Controller {
 	 * and then every hour, to enforce enterprise policy (provider lockdown,
 	 * MCP server management, OpenTelemetry, etc.).
 	 */
-	private startRemoteConfigTimer(): void {
-		// Set up 1-hour interval
-		this.remoteConfigTimer = setInterval(() => {
-			this.refreshRemoteConfig().catch((err) => Logger.error("[SdkController] Remote config timer failed:", err))
-		}, 3600000) // 1 hour
-	}
 
-	async refreshRemoteConfig(options: { force?: boolean } = {}): Promise<boolean> {
-		const userId = this.authService.getInfo().user?.uid ?? "signed-out"
-		const organizationId = this.authService.getActiveOrganizationId() ?? "no-org"
-		return this.remoteConfigRefreshCoordinator.refresh(`${userId}:${organizationId}`, options)
+	async refreshRemoteConfig(_options: { force?: boolean } = {}): Promise<boolean> {
+		return false
 	}
 
 	async waitForInitialRemoteConfig(): Promise<void> {
@@ -1548,21 +1525,7 @@ export class Controller {
 		taskSettings?: Partial<Settings>,
 		cloudTarget?: CloudTarget,
 	): Promise<string | undefined> {
-		if (cloudTarget) {
-			// Register the cloud start before the first await so a Cancel that
-			// arrives while remote config is still loading finds it and stops it.
-			// The coordinator moves the turn phase to streaming only once the
-			// start is still current and its task view is installed.
-			const startCloudTask = this.cloud.beginCloudTask({
-				prompt: prompt ?? "",
-				images,
-				repoUrl: cloudTarget.repoUrl,
-				branch: cloudTarget.branch,
-			})
-			await this.waitForInitialRemoteConfig()
-			this.pendingStartRetry = undefined
-			return startCloudTask()
-		}
+		if (cloudTarget) throw new Error("YACF only supports local tasks.")
 		await this.waitForInitialRemoteConfig()
 		// A new task is starting — the agent is about to stream.
 		this.turnStateTracker.set("streaming")

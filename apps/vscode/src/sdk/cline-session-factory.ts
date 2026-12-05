@@ -430,7 +430,7 @@ const PROVIDER_MODEL_ID_MAP: Record<string, { plan: keyof ApiConfiguration; act:
 // Provider/model defaults
 // ---------------------------------------------------------------------------
 
-const DEFAULT_PROVIDER_ID = "openai"
+const DEFAULT_PROVIDER_ID: string = "openai"
 
 /**
  * Providers whose model list comes from a live local endpoint (Ollama's

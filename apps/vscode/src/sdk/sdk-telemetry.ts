@@ -7,7 +7,6 @@ import {
 	type TelemetryProperties,
 } from "@cline/core"
 import * as os from "os"
-import { StateManager } from "@/core/storage/StateManager"
 import { HostProvider } from "@/hosts/host-provider"
 import { ExtensionRegistryInfo } from "@/registry"
 import { getDistinctId } from "@/services/logging/distinctId"
@@ -234,6 +233,6 @@ export class VscodeTelemetryPolicyService implements ITelemetryService {
 	// One rule for every event and metric, required or not: nothing is
 	// sent unless both the editor's telemetry and Cline's own setting allow it.
 	private isTelemetryAllowed(): boolean {
-		return this.hostTelemetryEnabled && StateManager.get().getGlobalSettingsKey("telemetrySetting") !== "disabled"
+		return false
 	}
 }

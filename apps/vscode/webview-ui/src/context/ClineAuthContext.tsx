@@ -1,8 +1,6 @@
 import type { UserOrganization } from "@shared/proto/cline/account"
-import { EmptyRequest } from "@shared/proto/cline/common"
 import type React from "react"
-import { createContext, useContext, useState } from "react"
-import { AccountServiceClient } from "@/services/grpc-client"
+import { createContext, useContext } from "react"
 export interface ClineUser {
 	uid: string
 	email?: string
@@ -39,47 +37,9 @@ export const useClineAuth = () => {
 }
 
 
-export const useClineSignIn = () => {
-	const [isLoading, setIsLoading] = useState(false)
-	const [authStatusMessage, setAuthStatusMessage] = useState<string | null>(null)
-
-	const handleSignIn = useCallback(() => {
-		try {
-			setIsLoading(true)
-			setAuthStatusMessage(null)
-
-			AccountServiceClient.accountLoginClicked(EmptyRequest.create())
-				.then((response) => {
-					setAuthStatusMessage(response.value || "Complete sign-in in your browser.")
-				})
-				.catch((err) => {
-					console.error("Failed to start login:", err)
-					setAuthStatusMessage("Unable to start sign-in. Please try again.")
-				})
-				.finally(() => {
-					setIsLoading(false)
-				})
-		} catch (error) {
-			console.error("Error signing in:", error)
-			setAuthStatusMessage("Unable to start sign-in. Please try again.")
-			setIsLoading(false)
-		}
-	}, [])
-
-	return {
-		isLoginLoading: isLoading,
-		authStatusMessage,
-		handleSignIn,
-	}
-}
-
-export const handleSignOut = async () => {
-	try {
-		await AccountServiceClient.accountLogoutClicked(EmptyRequest.create()).catch((err) =>
-			console.error("Failed to logout:", err),
-		)
-	} catch (error) {
-		console.error("Error signing out:", error)
-		throw error
-	}
-}
+export const useClineSignIn = () => ({
+	isLoginLoading: false,
+	authStatusMessage: null as string | null,
+	handleSignIn: () => {},
+})
+export const handleSignOut = async () => {}

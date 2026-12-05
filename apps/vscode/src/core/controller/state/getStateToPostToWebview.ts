@@ -41,8 +41,8 @@ export async function getStateToPostToWebview(controller: {
 	const browserSettings = stateManager.getGlobalSettingsKey("browserSettings")
 	const preferredLanguage = stateManager.getGlobalSettingsKey("preferredLanguage")
 	const mode = stateManager.getGlobalSettingsKey("mode")
-	const useAutoCondense = stateManager.getGlobalSettingsKey("useAutoCondense")
-	const compactionStrategy = readCompactionStrategyGlobally()
+	const useAutoCondense = true
+	const compactionStrategy = "agentic" as const
 	const webSearchEnabled = isModelToolEnabledGlobally("web_search")
 	const subagentsEnabled = stateManager.getGlobalSettingsKey("subagentsEnabled")
 	const userInfo = stateManager.getGlobalStateKey("userInfo")
