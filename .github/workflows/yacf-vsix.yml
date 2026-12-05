@@ -1,0 +1,57 @@
+name: YACF VSIX
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/vscode/**'
+      - 'sdk/**'
+      - 'package.json'
+      - 'bun.lock'
+      - '.github/workflows/yacf-vsix.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      CLINE_ENVIRONMENT: production
+      OTEL_TELEMETRY_ENABLED: 'false'
+      OTEL_LOGS_EXPORTER: none
+      OTEL_METRICS_EXPORTER: none
+      OTEL_TRACES_EXPORTER: none
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.2'
+      - run: bun install --frozen-lockfile
+      - run: bun run build:sdk
+      - name: Typecheck extension and webview
+        working-directory: apps/vscode
+        run: bun run check-types
+      - name: Package VSIX
+        working-directory: apps/vscode
+        shell: bash
+        run: |
+          bun run build:production
+          npx --no-install vsce package --no-dependencies --skip-license --no-yarn --allow-package-secrets sendgrid --out yacf.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yacf-vsix
+          path: apps/vscode/yacf.vsix
+          if-no-files-found: error
+      - name: Publish downloadable prerelease
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="yacf-${GITHUB_SHA:0:12}"
+          gh release create "$TAG" apps/vscode/yacf.vsix --target "$GITHUB_SHA" --title "YACF $TAG" --notes "Windows VS Code extension; custom API only. Automated build; runtime verification required." --prerelease
