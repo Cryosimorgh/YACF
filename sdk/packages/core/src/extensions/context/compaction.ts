@@ -28,7 +28,6 @@ import {
 	createTokenEstimator,
 	DEFAULT_MAX_INPUT_TOKENS,
 	DEFAULT_PRESERVE_RECENT_TOKENS,
-	DEFAULT_TARGET_RATIO,
 	findLatestSummaryIndex,
 	MAX_INPUT_UNDERESTIMATE_FACTOR,
 	resolveEffectiveMaxInputTokens,
@@ -220,7 +219,7 @@ function resolveAutoRequestTargetTokens(input: {
 		Number.isFinite(input.modelMaxTokens) &&
 		input.modelMaxTokens < input.maxInputTokens
 			? Math.floor(input.maxInputTokens * LONG_CONVERSATION_TARGET_RATIO)
-			: Math.floor(input.triggerTokens * DEFAULT_TARGET_RATIO);
+			: Math.floor(input.maxInputTokens * LONG_CONVERSATION_TARGET_RATIO);
 	const triggerCeiling = Math.max(1, input.triggerTokens - 1);
 	return Math.max(
 		1,
@@ -297,6 +296,8 @@ export function createContextCompactionPrepareTurn(
 	const strategy = userCompaction?.strategy ?? "agentic";
 	const runBuiltinStrategy = BUILTIN_COMPACTION_STRATEGIES[strategy];
 	const mode = options.mode ?? "auto";
+	// Per prepareTurn pipeline: do not repeatedly pay to compact an unchanged transcript.
+	const lastAutomaticAttempt = new Map<string, { tokens: number; messageCount: number }>();
 	const telemetryStrategy: TelemetryCompactionStrategy = userCompaction?.compact
 		? "custom"
 		: strategy;
@@ -392,8 +393,20 @@ export function createContextCompactionPrepareTurn(
 			apiMessagesJsonChars: safeJsonSize(context.apiMessages),
 			...summarizeToolResults(context.apiMessages),
 		});
-		if (effectiveMode === "auto" && !shouldCompact) {
-			return undefined;
+		if (effectiveMode === "auto") {
+			if (!shouldCompact) {
+				lastAutomaticAttempt.delete(context.conversationId);
+				return undefined;
+			}
+			const previous = lastAutomaticAttempt.get(context.conversationId);
+			if (previous && context.messages.length <= previous.messageCount + 2 &&
+				messageInputTokens < previous.tokens + Math.max(256, maxInputTokens * 0.05)) {
+				return undefined;
+			}
+			lastAutomaticAttempt.set(context.conversationId, {
+				tokens: messageInputTokens,
+				messageCount: context.messages.length,
+			});
 		}
 		let requestTargetTokens: number;
 		let messageTargetTokens: number;
@@ -588,6 +601,23 @@ export function createContextCompactionPrepareTurn(
 			context.abortSignal.removeEventListener("abort", recordCancellation);
 		}
 
+		// A marginal or oversized result must not be reported as a successful
+		// automatic compaction. Keep the original transcript on no progress.
+		if (effectiveMode === "auto") {
+			const fitsTarget = (candidate: CoreCompactionResult | undefined) => {
+				if (!candidate?.messages.length) return false;
+				const tokens = candidate.messages.reduce(
+					(total, message) => total + estimateMessageTokens(message), 0,
+				);
+				return tokens < messageInputTokens && tokens <= messageTargetTokens;
+			};
+			if (!fitsTarget(result) && executedStrategy !== "basic" && !userCompaction.compact) {
+				executedStrategy = "basic";
+				result = await BUILTIN_COMPACTION_STRATEGIES.basic(builtinOptions);
+			}
+			if (!fitsTarget(result)) result = undefined;
+		}
+
 		const durationMs = Date.now() - startedAt;
 		// Telemetry identity: surface the agent/conversation passed into the
 		// prepareTurn so multi-agent runs can attribute compactions correctly.
@@ -606,6 +636,12 @@ export function createContextCompactionPrepareTurn(
 				0,
 			);
 			const afterRequestTokens = requestOverheadTokens + afterMessageTokens;
+			if (effectiveMode === "auto") {
+				lastAutomaticAttempt.set(context.conversationId, {
+					tokens: afterMessageTokens,
+					messageCount: result.messages.length,
+				});
+			}
 			config.logger?.log("Context compaction completed", {
 				severity: "info",
 				strategy: executedStrategy,

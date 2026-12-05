@@ -3,11 +3,13 @@ import { Mode } from "@shared/storage/types"
 import { getModeSpecificFields } from "@/components/settings/utils/providerUtils"
 
 export function validateApiConfiguration(currentMode: Mode, apiConfiguration?: ApiConfiguration): string | undefined {
+	if (!apiConfiguration) return "Configure your API endpoint, key and model."
 	if (apiConfiguration) {
 		const { apiProvider, openAiModelId, togetherModelId, ollamaModelId, lmStudioModelId, vsCodeLmModelSelector } =
 			getModeSpecificFields(apiConfiguration, currentMode)
 
-		switch (apiProvider) {
+		if (apiProvider !== "openai") return "YACF only supports custom OpenAI-compatible API endpoints."
+		switch (apiProvider as string) {
 			case "anthropic":
 				if (!apiConfiguration.apiKey) {
 					return "You must provide a valid API key or choose a different provider."
@@ -72,7 +74,7 @@ export function validateApiConfiguration(currentMode: Mode, apiConfiguration?: A
 			case "openai":
 				if (
 					!apiConfiguration.openAiBaseUrl ||
-					(!apiConfiguration.openAiApiKey && !apiConfiguration.azureIdentity) ||
+					!apiConfiguration.openAiApiKey ||
 					!openAiModelId
 				) {
 					return "You must provide a valid base URL, API key, and model ID."

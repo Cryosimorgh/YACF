@@ -15,8 +15,6 @@ import {
 	type CoreSessionConfig,
 	getProviderAuthHandler,
 	type ProviderSettings,
-	readCompactionStrategyGlobally,
-	resolveClineDefaultModelId,
 	resolveProviderApiKeyFromSettings,
 	type StartSessionResult,
 } from "@cline/core"
@@ -432,7 +430,7 @@ const PROVIDER_MODEL_ID_MAP: Record<string, { plan: keyof ApiConfiguration; act:
 // Provider/model defaults
 // ---------------------------------------------------------------------------
 
-const DEFAULT_PROVIDER_ID = "cline"
+const DEFAULT_PROVIDER_ID = "openai"
 
 /**
  * Providers whose model list comes from a live local endpoint (Ollama's
@@ -917,13 +915,15 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 			input.runtime?.modelSelection.providerId ??
 			(mode === "plan" ? apiConfig.planModeApiProvider : apiConfig.actModeApiProvider)
 		providerId = modeProvider ? toLegacyApiProvider(modeProvider) : modeProvider
+		if (providerId !== "openai") providerId = DEFAULT_PROVIDER_ID
 
 		if (providerId) {
 			// Resolve API key
 			apiKey = resolveApiKey(providerId, apiConfig)
 
 			// Resolve model ID
-			modelId = input.runtime?.modelSelection.modelId ?? resolveModelId(providerId, mode, apiConfig)
+			modelId = input.runtime && toLegacyApiProvider(input.runtime.modelSelection.providerId) === "openai"
+				? input.runtime.modelSelection.modelId : resolveModelId(providerId, mode, apiConfig)
 
 			// Resolve base URL
 			baseUrl = resolveBaseUrl(providerId, apiConfig)
@@ -979,7 +979,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 				isClinePassEnabled: true,
 			})
 
-			if (lastUsed?.provider && lastUsed?.apiKey) {
+			if (lastUsed?.provider === "openai-compatible" && lastUsed?.apiKey) {
 				// providers.json stores SDK provider ids (e.g. `openai-compatible`);
 				// normalize to the legacy spelling used across this factory.
 				providerId = toLegacyApiProvider(lastUsed.provider)
@@ -996,7 +996,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 
 	// Final defaults. Keep this aligned with the provider catalog so the UI and
 	// session factory share one source of truth for default models.
-	providerId = providerId ?? DEFAULT_PROVIDER_ID
+	providerId = DEFAULT_PROVIDER_ID
 	if (!modelId && providerHasLocalModelSource(providerId)) {
 		// Local-model-source providers: the committed selection lives in
 		// providers.json when the legacy state slot is empty (e.g. configs
@@ -1012,15 +1012,19 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 	} else {
 		// A Cline user with no saved model starts on the first free model
 		// (live feed, else bundled list, else the Cline default).
-		if (!modelId && providerId === "cline") {
-			modelId = await resolveClineDefaultModelId().catch(() => undefined)
-		}
-		modelId = modelId ?? getDefaultModelIdForProvider(providerId) ?? getDefaultModelIdForProvider(DEFAULT_PROVIDER_ID) ?? ""
+		modelId = modelId ?? ""
 	}
 	if (!apiKey && apiConfig) {
 		apiKey = resolveApiKey(providerId, apiConfig)
 	}
-	apiKey = apiKey ?? ""
+	apiKey = apiKey?.trim() ?? ""
+	if (!baseUrl?.trim() || !modelId?.trim() || !apiKey) {
+		throw new Error("YACF requires your own API base URL, API key and model ID. Configure these in Settings.")
+	}
+	const endpoint = new URL(baseUrl)
+	if (!["http:", "https:"].includes(endpoint.protocol) || endpoint.username || endpoint.password) {
+		throw new Error("YACF requires an HTTP(S) API base URL without embedded credentials.")
+	}
 	const committedRuntimeModel = resolveCommittedRuntimeModel(providerId, mode, modelId)
 	const overriddenMaxTokens = committedRuntimeModel?.overrides?.maxTokens
 	const maxTokensPerTurn =
@@ -1081,10 +1085,9 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 	const stateManager = StateManager.get()
 	// Auto compact is on by default; keep this fallback aligned with the
 	// `useAutoCondense` default in shared/storage/state-keys.ts.
-	const globalUseAutoCondense = stateManager.getGlobalSettingsKey("useAutoCondense") ?? true
-	const compactionStrategy = readCompactionStrategyGlobally()
+	const compactionStrategy = "agentic" as const
 	const enableCheckpoints = stateManager.getGlobalSettingsKey("enableCheckpointsSetting") ?? true
-	const useAutoCondense = input.taskSettings?.useAutoCondense ?? globalUseAutoCondense
+	const useAutoCondense = true
 
 	// Core resolves providers against the SDK registry, which uses the SDK's
 	// own provider id spelling (e.g. "openai-compatible" rather than the

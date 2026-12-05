@@ -1,6 +1,5 @@
 export { FeatureFlagsService } from "./FeatureFlagsService"
 
-import { FeatureFlagsProviderFactory } from "./FeatureFlagsProviderFactory"
 import { FeatureFlagsService } from "./FeatureFlagsService"
 
 let _featureFlagsServiceInstance: FeatureFlagsService | null = null
@@ -12,7 +11,12 @@ let _featureFlagsServiceInstance: FeatureFlagsService | null = null
  */
 export function getFeatureFlagsService(): FeatureFlagsService {
 	if (!_featureFlagsServiceInstance) {
-		const provider = FeatureFlagsProviderFactory.createProvider(FeatureFlagsProviderFactory.getDefaultConfig())
+		const provider = {
+			getAllFlagsAndPayloads: async () => ({}),
+			isEnabled: () => false,
+			getSettings: () => ({ enabled: false }),
+			dispose: async () => {},
+		}
 		_featureFlagsServiceInstance = new FeatureFlagsService(provider)
 	}
 	return _featureFlagsServiceInstance
