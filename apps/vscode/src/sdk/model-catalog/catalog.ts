@@ -2,7 +2,7 @@ import {
 	isPrivateModelCatalogProvider,
 	listLocalProviders,
 	type ModelCatalogConfig,
-	resolveClineDefaultModelId,
+
 	resolveProviderConfig,
 } from "@cline/core"
 import { type ProviderConfig, resolveProviderUsageCostDisplay } from "@cline/llms"
@@ -234,15 +234,7 @@ async function resolveSdkModels(
 		providerId,
 		configFingerprint: fingerprint,
 		models,
-		// Match the session factory, which starts a Cline user with no saved
-		// model on the live feed's first free model. Users with a saved model
-		// never use the default, so they skip the feed wait.
-		defaultModelId: chooseDefaultModelId(
-			sdkProviderId === "cline" && !selection?.modelId
-				? await resolveClineDefaultModelId().catch(() => resolved?.modelId)
-				: resolved?.modelId,
-			models,
-		),
+		defaultModelId: chooseDefaultModelId(resolved?.modelId, models),
 		source: "sdk-dynamic",
 		fetchedAt: now(),
 	}
