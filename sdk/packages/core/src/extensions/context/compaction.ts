@@ -23,13 +23,20 @@ import type {
 import type { ProviderConfig } from "../../types/provider-settings";
 import { runAgenticCompaction } from "./agentic-compaction";
 import { runBasicCompaction } from "./basic-compaction";
-import { automaticTarget, shouldRetryAutomaticCompaction, usefulAutomaticCompaction } from "./yacf-compaction-policy";
+import {
+	estimatePreflightBudget,
+	reserveOutput,
+	shouldRetryAutomaticCompaction,
+	targetIncludingNewInput,
+	usefulAutomaticCompaction,
+} from "./yacf-compaction-policy";
 import {
 	COMPACTION_TRIGGER_RATIO,
 	createTokenEstimator,
 	DEFAULT_MAX_INPUT_TOKENS,
 	DEFAULT_PRESERVE_RECENT_TOKENS,
 	findLatestSummaryIndex,
+	findLastTurnStartIndex,
 	MAX_INPUT_UNDERESTIMATE_FACTOR,
 	resolveEffectiveMaxInputTokens,
 } from "./compaction-shared";
@@ -242,6 +249,7 @@ export function createContextCompactionPrepareTurn(
 		| "logger"
 		| "telemetry"
 		| "sessionId"
+		| "maxTokensPerTurn"
 	>,
 	options: ContextCompactionPrepareTurnOptions = {},
 ):
@@ -263,6 +271,7 @@ export function createContextCompactionPrepareTurn(
 	const mode = options.mode ?? "auto";
 	// Per prepareTurn pipeline: do not repeatedly pay to compact an unchanged transcript.
 	const lastAutomaticAttempt = new Map<string, number>();
+	const previousRequestEstimate = new Map<string, number>();
 	const telemetryStrategy: TelemetryCompactionStrategy = userCompaction?.compact
 		? "custom"
 		: strategy;
@@ -300,7 +309,14 @@ export function createContextCompactionPrepareTurn(
 		if (effectiveMode === "auto" && modelMaxInputTokens === undefined) {
 			return undefined;
 		}
-		const rawMaxInputTokens = modelMaxInputTokens ?? DEFAULT_MAX_INPUT_TOKENS;
+		const rawMaxInputTokens = reserveOutput(
+			modelMaxInputTokens ?? DEFAULT_MAX_INPUT_TOKENS,
+			context.model.info?.contextWindow,
+			config.maxTokensPerTurn ?? config.providerConfig?.maxOutputTokens,
+		);
+		if (rawMaxInputTokens <= 0) {
+			throw new Error("Configured output tokens leave no room for input. Reduce the maximum output tokens.");
+		}
 		// The char-based estimate under-counts dense content (disassembly, image
 		// dumps, minified sources). When the provider's actual count for the
 		// PREVIOUS request already exceeds our estimate for the (larger) current
@@ -319,14 +335,24 @@ export function createContextCompactionPrepareTurn(
 			context.previousRequestInputTokens > 0
 				? context.previousRequestInputTokens
 				: 0;
-		const underestimateFactor =
-			actualPreviousInputTokens > 0 && requestInputTokens > 0
-				? Math.min(
-						MAX_INPUT_UNDERESTIMATE_FACTOR,
-						Math.max(1, actualPreviousInputTokens / requestInputTokens),
-					)
-				: 1;
-		const maxInputTokens = rawMaxInputTokens / underestimateFactor;
+		const { budget: maxInputTokens, factor: underestimateFactor } = estimatePreflightBudget(
+			rawMaxInputTokens,
+			requestInputTokens,
+			previousRequestEstimate.get(context.conversationId),
+			actualPreviousInputTokens,
+			MAX_INPUT_UNDERESTIMATE_FACTOR,
+		);
+		const hardOverflow = requestInputTokens > maxInputTokens;
+		// The newest typed request must survive compaction. Include it in the
+		// target instead of treating 50% as an unconditional ceiling.
+		const latestTurnIndex = findLastTurnStartIndex(context.messages);
+		const latestPromptTokens = context.messages.length > 0
+			? estimateMessageTokens(context.messages[latestTurnIndex])
+			: 0;
+		const minimumRequestTokens = requestOverheadTokens + latestPromptTokens;
+		if (effectiveMode === "auto" && minimumRequestTokens > maxInputTokens) {
+			throw new Error("The latest prompt and fixed tool/system overhead exceed the available input budget. Shorten the prompt, reduce output allocation, or use a larger context window.");
+		}
 		const requestTriggerTokens = maxInputTokens * COMPACTION_TRIGGER_RATIO;
 		const messageTriggerTokens = translateRequestBudgetToMessages(
 			requestTriggerTokens,
@@ -361,10 +387,12 @@ export function createContextCompactionPrepareTurn(
 		if (effectiveMode === "auto") {
 			if (!shouldCompact) {
 				lastAutomaticAttempt.delete(context.conversationId);
+				previousRequestEstimate.set(context.conversationId, requestInputTokens);
 				return undefined;
 			}
 			const previous = lastAutomaticAttempt.get(context.conversationId);
-			if (!shouldRetryAutomaticCompaction(previous, messageInputTokens, maxInputTokens)) {
+			if (!shouldRetryAutomaticCompaction(previous, messageInputTokens, maxInputTokens, hardOverflow)) {
+				previousRequestEstimate.set(context.conversationId, requestInputTokens);
 				return undefined;
 			}
 			lastAutomaticAttempt.set(context.conversationId, messageInputTokens);
@@ -372,7 +400,7 @@ export function createContextCompactionPrepareTurn(
 		let requestTargetTokens: number;
 		let messageTargetTokens: number;
 		if (effectiveMode === "auto") {
-			requestTargetTokens = automaticTarget(maxInputTokens, requestTriggerTokens);
+			requestTargetTokens = targetIncludingNewInput(maxInputTokens, requestTriggerTokens, minimumRequestTokens);
 			messageTargetTokens = translateRequestBudgetToMessages(
 				requestTargetTokens,
 				requestOverheadTokens,
@@ -408,7 +436,7 @@ export function createContextCompactionPrepareTurn(
 				},
 				messages: {
 					inputTokens: messageInputTokens,
-					triggerTokens: messageTriggerTokens,
+					triggerTokens: Math.max(messageTriggerTokens, messageTargetTokens),
 					targetTokens: messageTargetTokens,
 				},
 			},
@@ -557,21 +585,55 @@ export function createContextCompactionPrepareTurn(
 			context.abortSignal.removeEventListener("abort", recordCancellation);
 		}
 
-		// A marginal or oversized result must not be reported as a successful
-		// automatic compaction. Keep the original transcript on no progress.
 		if (effectiveMode === "auto") {
-			const fitsTarget = (candidate: CoreCompactionResult | undefined) => {
+			const fits = (candidate: CoreCompactionResult | undefined, limit: number) => {
 				if (!candidate?.messages.length) return false;
 				const tokens = candidate.messages.reduce(
-					(total, message) => total + estimateMessageTokens(message), 0,
+					(total, message) => total + estimateMessageTokens(message),
+					0,
 				);
-				return usefulAutomaticCompaction(messageInputTokens, tokens, requestOverheadTokens, requestTargetTokens, candidate.messages.length);
+				return usefulAutomaticCompaction(
+					messageInputTokens, tokens, requestOverheadTokens, limit, candidate.messages.length,
+				);
 			};
-			if (!fitsTarget(result) && executedStrategy !== "basic" && !userCompaction.compact) {
+			// Retain a safe partial shrink if the desired 50% target is
+			// unattainable. Never reject it merely for missing that target.
+			const partial = fits(result, requestTriggerTokens) ? result : undefined;
+			const partialStrategy = executedStrategy;
+			if (!fits(result, requestTargetTokens) && executedStrategy !== "basic" && !userCompaction.compact) {
 				executedStrategy = "basic";
 				result = await BUILTIN_COMPACTION_STRATEGIES.basic(builtinOptions);
 			}
-			if (!fitsTarget(result)) result = undefined;
+			if (!fits(result, Math.max(requestTargetTokens, requestTriggerTokens))) {
+				result = partial;
+				executedStrategy = partialStrategy;
+			}
+			// A bounded emergency attempt uses the actual available space
+			// instead of the preferred target. It does not call a model.
+			if (!result && hardOverflow && !userCompaction.compact) {
+				executedStrategy = "basic";
+				const ceiling = Math.floor(maxInputTokens);
+				const emergencyTarget = translateRequestBudgetToMessages(ceiling, requestOverheadTokens);
+				result = await BUILTIN_COMPACTION_STRATEGIES.basic({
+					...builtinOptions,
+					context: {
+						...compactionContext,
+						budget: {
+							request: { ...compactionContext.budget.request, targetTokens: ceiling },
+							messages: {
+								...compactionContext.budget.messages,
+								targetTokens: emergencyTarget,
+								triggerTokens: emergencyTarget,
+							},
+						},
+					},
+				});
+				if (!fits(result, ceiling)) result = undefined;
+			}
+			if (hardOverflow && !result) {
+				throw new Error("Context preflight could not fit the request after compression. Reduce the latest input or configured output tokens, or increase the model context window.");
+			}
+			if (!result) previousRequestEstimate.set(context.conversationId, requestInputTokens);
 		}
 
 		const durationMs = Date.now() - startedAt;
@@ -594,6 +656,7 @@ export function createContextCompactionPrepareTurn(
 			const afterRequestTokens = requestOverheadTokens + afterMessageTokens;
 			if (effectiveMode === "auto") {
 				lastAutomaticAttempt.set(context.conversationId, afterMessageTokens);
+				previousRequestEstimate.set(context.conversationId, afterRequestTokens);
 			}
 			config.logger?.log("Context compaction completed", {
 				severity: "info",

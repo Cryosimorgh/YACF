@@ -25,6 +25,7 @@ import {
 	serializeConversation,
 } from "./compaction-shared";
 import { generateSummary } from "./summary-generation";
+import { reserveOutput } from "./yacf-compaction-policy";
 
 const MIN_AGENTIC_SUMMARY_INPUT_TOKENS = 1_024;
 
@@ -123,8 +124,14 @@ export async function runAgenticCompaction(options: {
 			fileOps: preProjectionFileOps,
 		}).length,
 	);
+	const effectiveSummaryInputLimit = reserveOutput(
+		summarizerInputLimit,
+		summarizerProviderConfig.modelInfo?.contextWindow ??
+			summarizerProviderConfig.knownModels?.[summarizerProviderConfig.modelId]?.contextWindow,
+		summarizerProviderConfig.maxOutputTokens,
+	);
 	const availableSummaryInputTokens =
-		summarizerInputLimit - summaryRequestOverheadTokens;
+		effectiveSummaryInputLimit - summaryRequestOverheadTokens - 256;
 	if (availableSummaryInputTokens <= 0) {
 		options.logger?.debug(
 			"Skipped agentic compaction: summarizer budget exhausted",
