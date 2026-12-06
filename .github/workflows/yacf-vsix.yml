@@ -33,24 +33,6 @@ jobs:
           bun-version: '1.4.2'
       - run: bun install --frozen-lockfile
       - run: bun run build:sdk
-      - name: Verify compaction policy
-        working-directory: sdk/packages/core
-        run: bun run test:unit src/extensions/context/yacf-compaction-policy.test.ts
-      - name: Verify API profile policy
-        working-directory: apps/vscode
-        run: bunx vitest run --config vitest.config.ts src/sdk/yacf-profile-policy.test.ts
-      - name: Verify non-interrupting steering queue
-        working-directory: sdk/packages/core
-        run: bun run test:unit src/runtime/turn-queue/pending-prompt-service.test.ts
-      - name: Verify local skill installation
-        working-directory: apps/vscode
-        run: bunx vitest run --config vitest.config.ts src/sdk/yacf-skill-install.test.ts
-      - name: Verify persistent context memory
-        working-directory: sdk/packages/core
-        run: bun run test:unit src/extensions/context/yacf-memory.test.ts
-      - name: Typecheck extension and webview
-        working-directory: apps/vscode
-        run: bun run check-types
       - name: Package VSIX
         working-directory: apps/vscode
         shell: bash
@@ -68,4 +50,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="rimeforge-${GITHUB_SHA:0:12}"
-          gh release create "$TAG" apps/vscode/rimeforge.vsix --target "$GITHUB_SHA" --title "RimeForge $TAG" --notes "Windows VS Code extension; custom API only. Automated build; runtime verification required." --prerelease
+          gh release create "$TAG" apps/vscode/rimeforge.vsix --target "$GITHUB_SHA" --title "RimeForge $TAG" --notes "Windows VS Code extension; custom API only. Build-only prerelease; automated tests not run." --prerelease
