@@ -1,3 +1,4 @@
+import CryosimorghMark from "@/assets/CryosimorghMark"
 import { BooleanRequest } from "@shared/proto/cline/common"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import { memo } from "react"
@@ -11,8 +12,9 @@ const WelcomeView = memo(() => {
 	const error = validateApiConfiguration(mode, apiConfiguration)
 	return (
 		<div className="fixed inset-0 overflow-auto p-5 flex flex-col gap-3">
-			<h2 className="text-lg font-semibold">YACF</h2>
-			<p>Configure your own API endpoint, key, model and context window. No Cline account required.</p>
+			<CryosimorghMark />
+			<h2 className="text-lg font-semibold">Cryosimorgh</h2>
+			<p>Configure your own API endpoint, key, model and context window. No account required.</p>
 			<ApiOptions currentMode={mode} showModelOptions={true} />
 			{error && <p role="alert">{error}</p>}
 			<VSCodeButton

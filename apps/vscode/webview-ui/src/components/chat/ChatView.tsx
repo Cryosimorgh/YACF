@@ -1,3 +1,4 @@
+import { groupActivity } from "./chat-view/utils/promptSections"
 import { combineApiRequests } from "@shared/combineApiRequests"
 import { combineCommandSequences } from "@shared/combineCommandSequences"
 import { combineHookSequences } from "@shared/combineHookSequences"
@@ -347,7 +348,7 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 	}, [modifiedMessages])
 
 	const groupedMessages = useMemo(() => {
-		return groupLowStakesTools(groupMessages(visibleMessages))
+		return groupActivity(groupLowStakesTools(groupMessages(visibleMessages)))
 	}, [visibleMessages])
 
 	// Use scroll behavior hook

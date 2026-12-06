@@ -1,6 +1,7 @@
+import { isActivityGroup } from "../../utils/promptSections"
 import type { ClineMessage } from "@shared/ExtensionMessage"
 import type React from "react"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import BrowserSessionRow from "@/components/chat/BrowserSessionRow"
 import ChatRow from "@/components/chat/ChatRow"
 import { useExtensionState } from "@/context/ExtensionStateContext"
@@ -43,6 +44,7 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({
 	footerActive,
 }) => {
 	const { mode } = useExtensionState()
+	const [activityOpen, setActivityOpen] = useState(false)
 
 	const isLastMessage = useMemo(() => index === groupedMessages?.length - 1, [groupedMessages, index])
 
@@ -69,6 +71,47 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({
 		}
 		return false
 	}, [messageOrGroup, groupedMessages, index])
+
+	if (isActivityGroup(messageOrGroup)) {
+		const rows = messageOrGroup.activityRows
+		const thinking = messageOrGroup.some((message) => message.say === "reasoning" && message.partial)
+		const active = isLastMessage && messageOrGroup.some((message) => message.partial)
+		return (
+			<div className="my-1 rounded-md border border-[var(--vscode-widget-border,#555)]">
+				<button
+					aria-expanded={activityOpen}
+					className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs hover:bg-[var(--vscode-list-hoverBackground)]"
+					onClick={() => setActivityOpen((open) => !open)}
+					type="button">
+					<span className={activityOpen ? "codicon codicon-chevron-down" : "codicon codicon-chevron-right"} />
+					<span className="codicon codicon-sparkle" />
+					<span className="flex-1">{thinking || active ? "Working…" : "Reasoning & activity"}</span>
+					<span className="text-description">{messageOrGroup.length} events</span>
+				</button>
+				{activityOpen && (
+					<div className="border-t border-[var(--vscode-widget-border,#555)] px-1">
+						{rows.map((row, childIndex) => (
+							<MessageRenderer
+								key={Array.isArray(row) ? row[0]?.ts : row.ts}
+								index={childIndex}
+								messageOrGroup={row}
+								groupedMessages={rows}
+								modifiedMessages={modifiedMessages}
+								expandedRows={expandedRows}
+								onToggleExpand={onToggleExpand}
+								onHeightChange={onHeightChange}
+								onLastRowContentChange={onLastRowContentChange}
+								onSetQuote={onSetQuote}
+								inputValue={inputValue}
+								messageHandlers={messageHandlers}
+								footerActive={true}
+							/>
+						))}
+					</div>
+				)}
+			</div>
+		)
+	}
 
 	if (isToolGroup(messageOrGroup)) {
 		return <ToolGroupRenderer allMessages={modifiedMessages} isLastGroup={isLastToolGroup} messages={messageOrGroup} />

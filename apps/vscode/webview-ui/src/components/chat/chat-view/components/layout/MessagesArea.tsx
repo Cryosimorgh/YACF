@@ -1,6 +1,7 @@
+import { promptStops } from "../../utils/promptSections"
 import type { ClineMessage } from "@shared/ExtensionMessage"
 import type React from "react"
-import { useCallback, useEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Virtuoso } from "react-virtuoso"
 import ChatRow from "@/components/chat/ChatRow"
 import { StickyUserMessage } from "@/components/chat/task-header/StickyUserMessage"
@@ -191,6 +192,14 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 		],
 	)
 
+	const stops = useMemo(() => promptStops(task, displayedGroupedMessages), [task, displayedGroupedMessages])
+	const [visibleStart, setVisibleStart] = useState(0)
+	const activeStop = stops.reduce((selected, stop, i) => stop.index <= visibleStart ? i : selected, 0)
+	const navigateToPrompt = (index: number) => {
+		disableAutoScrollRef.current = true
+		setVisibleStart(index)
+		virtuosoRef.current?.scrollToIndex({ index, align: "start", behavior: "auto", offset: -36 })
+	}
 	// Keep footer as a simple spacer. Thinking loading is rendered as an in-list row.
 	const virtuosoComponents = useMemo(
 		() => ({
@@ -214,7 +223,21 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 				/>
 			</div>
 
-			<div className="grow flex relative" ref={scrollContainerRef}>
+			<div className="grow flex relative min-h-0" ref={scrollContainerRef}>
+				<nav aria-label="Prompt history" className="absolute right-0 top-1/2 z-20 flex max-h-[70%] -translate-y-1/2 flex-col items-center gap-0.5 overflow-y-auto rounded-l-md bg-[var(--vscode-editor-background)] px-0.5 py-1">
+					{stops.map((stop, i) => (
+						<button
+							aria-current={i === activeStop ? "step" : undefined}
+							aria-label={`Prompt ${i + 1}: ${stop.text.slice(0, 100)}`}
+							className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm hover:bg-[var(--vscode-list-hoverBackground)] focus-visible:outline"
+							key={stop.ts}
+							onClick={() => navigateToPrompt(stop.index)}
+							title={`${i + 1}. ${stop.text.slice(0, 160)}`}
+							type="button">
+							<span className={cn("h-2 w-2 rounded-full border border-[var(--vscode-descriptionForeground)]", i === activeStop && "bg-[var(--vscode-focusBorder)] border-[var(--vscode-focusBorder)]")} />
+						</button>
+					))}
+				</nav>
 				{/* Empty-list fast path: paint the loader immediately without waiting for the
 				    virtualized list's initial measure/render cycle. Mirrors the in-list row's
 				    markup (MessageRenderer wrapper + ChatRow) so the swap to a real row later
@@ -245,18 +268,21 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 						}
 					}}
 					atBottomThreshold={10} // trick to make sure virtuoso re-renders when task changes, and we use initialTopMostItemIndex to start at the bottom
-					className="scrollable grow overflow-y-scroll"
+					className="scrollable grow overflow-y-scroll pr-5"
 					components={virtuosoComponents}
 					data={displayedGroupedMessages}
 					// increasing top by 3_000 to prevent jumping around when user collapses a row
 					increaseViewportBy={{
 						top: 3_000,
-						bottom: Number.MAX_SAFE_INTEGER,
+						bottom: 600,
 					}} // hack to make sure the last message is always rendered to get truly perfect scroll to bottom animation when new messages are added (Number.MAX_SAFE_INTEGER is safe for arithmetic operations, which is all virtuoso uses this value for in src/sizeRangeSystem.ts)
 					initialTopMostItemIndex={displayedGroupedMessages.length - 1} // messages is the raw format returned by extension, modifiedMessages is the manipulated structure that combines certain messages of related type, and visibleMessages is the filtered structure that removes messages that should not be rendered
 					itemContent={itemContent}
 					key={task.ts}
-					rangeChanged={handleRangeChanged}
+					rangeChanged={(range) => {
+						setVisibleStart(range.startIndex)
+						handleRangeChanged(range)
+					}}
 					ref={virtuosoRef} // anything lower causes issues with followOutput
 					style={{
 						scrollbarWidth: "none", // Firefox

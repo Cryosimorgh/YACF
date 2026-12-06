@@ -1,4 +1,4 @@
-name: YACF VSIX
+name: Cryosimorgh VSIX
 on:
   push:
     branches: [main]
@@ -55,11 +55,11 @@ jobs:
         working-directory: apps/vscode
         shell: bash
         run: |
-          npm exec --yes --package=@vscode/vsce@3.6.0 -- vsce package --no-dependencies --skip-license --no-yarn --allow-package-secrets sendgrid --out yacf.vsix
+          npm exec --yes --package=@vscode/vsce@3.6.0 -- vsce package --no-dependencies --skip-license --no-yarn --allow-package-secrets sendgrid --out cryosimorgh.vsix
       - uses: actions/upload-artifact@v4
         with:
-          name: yacf-vsix
-          path: apps/vscode/yacf.vsix
+          name: cryosimorgh-vsix
+          path: apps/vscode/cryosimorgh.vsix
           if-no-files-found: error
       - name: Publish downloadable prerelease
         if: github.ref == 'refs/heads/main'
@@ -67,5 +67,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="yacf-${GITHUB_SHA:0:12}"
-          gh release create "$TAG" apps/vscode/yacf.vsix --target "$GITHUB_SHA" --title "YACF $TAG" --notes "Windows VS Code extension; custom API only. Automated build; runtime verification required." --prerelease
+          TAG="cryosimorgh-${GITHUB_SHA:0:12}"
+          gh release create "$TAG" apps/vscode/cryosimorgh.vsix --target "$GITHUB_SHA" --title "Cryosimorgh $TAG" --notes "Windows VS Code extension; custom API only. Automated build; runtime verification required." --prerelease
