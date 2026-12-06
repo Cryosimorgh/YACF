@@ -1,11 +1,11 @@
-name: Rimeforge release retention
+name: RimeForge release retention
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/cryosimorgh-release-retention.yml'
   workflow_run:
-    workflows: ['Rimeforge VSIX', 'Cryosimorgh VSIX', 'YACF VSIX']
+    workflows: ['RimeForge VSIX', 'Rimeforge VSIX', 'Cryosimorgh VSIX', 'YACF VSIX']
     types: [completed]
     branches: [main]
   workflow_dispatch:

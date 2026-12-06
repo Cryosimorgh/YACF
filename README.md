@@ -1,14 +1,14 @@
-# Rimeforge
+# RimeForge
 
-<img src="apps/vscode/assets/icons/icon.png" alt="Rimeforge" width="160" />
+<img src="apps/vscode/assets/icons/icon.png" alt="RimeForge" width="160" />
 
 A local-first coding agent.
 
-Rimeforge is a fork of Cline focused on user-supplied OpenAI-compatible API endpoints, named local/server model profiles and automatic context compression.
+RimeForge is a fork of Cline focused on user-supplied OpenAI-compatible API endpoints, named local/server model profiles and automatic context compression.
 
 ## Install or update the VS Code extension (Windows)
 
-1. Download `rimeforge.vsix` from the [Rimeforge GitHub releases](https://github.com/Cryosimorgh/YACF/releases).
+1. Download `rimeforge.vsix` from the [RimeForge GitHub releases](https://github.com/Cryosimorgh/YACF/releases).
 2. Open PowerShell in the directory containing the downloaded file and run:
 
 ```powershell
@@ -16,13 +16,13 @@ code --install-extension .\rimeforge.vsix --force
 ```
 
 3. In VS Code, run **Developer: Reload Window** from the Command Palette.
-4. Open Rimeforge → Settings → API Configuration. Add a profile, enter the server base URL and API key, choose a discovered model (or enter its ID manually), set its context limits, and select **Save and use**.
+4. Open RimeForge → Settings → API Configuration. Add a profile, enter the server base URL and API key, choose a discovered model (or enter its ID manually), set its context limits, and select **Save and use**.
 
 The `--force` flag replaces the existing extension even when the package version matches.
 
 ## Persistent task memory (experimental)
 
-Rimeforge exposes an internal `context_memory` tool to the active model. Click **Graphize this project** below the prompt box or in Settings → General, or type `/ingest-project`, to build a Git-trackable `.yacf/graph.jsonl` repository map. The model can search prior notes, read evidence by record ID, log approaches and stage graph updates. Raw task evidence resides in `~/.yacf/tasks/`; verified completion reported by the model triggers consolidation of notes and graph updates and removal of temporary dumps. Existing Git history is not changed. Do not commit confidential memory files without reviewing them. Oversized textual user inputs are projected into retrievable journal references before inference without changing canonical history. Closely repeated model-based compactions use the existing deterministic fallback. Automatic request forking, objective verification, global promotion and autonomous skill evolution are not yet implemented.
+RimeForge exposes an internal `context_memory` tool to the active model. Click **Graphize this project** below the prompt box or in Settings → General, or type `/ingest-project`, to build a Git-trackable `.yacf/graph.jsonl` repository map. The model can search prior notes, read evidence by record ID, log approaches and stage graph updates. Raw task evidence resides in `~/.yacf/tasks/`; verified completion reported by the model triggers consolidation of notes and graph updates and removal of temporary dumps. Existing Git history is not changed. Do not commit confidential memory files without reviewing them. Oversized textual user inputs are projected into retrievable journal references before inference without changing canonical history. Closely repeated model-based compactions use the existing deterministic fallback. Automatic request forking, objective verification, global promotion and autonomous skill evolution are not yet implemented.
 
 ## Skills
 

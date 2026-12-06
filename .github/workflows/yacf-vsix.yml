@@ -1,4 +1,4 @@
-name: Rimeforge VSIX
+name: RimeForge VSIX
 on:
   push:
     branches: [main]
@@ -68,4 +68,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="rimeforge-${GITHUB_SHA:0:12}"
-          gh release create "$TAG" apps/vscode/rimeforge.vsix --target "$GITHUB_SHA" --title "Rimeforge $TAG" --notes "Windows VS Code extension; custom API only. Automated build; runtime verification required." --prerelease
+          gh release create "$TAG" apps/vscode/rimeforge.vsix --target "$GITHUB_SHA" --title "RimeForge $TAG" --notes "Windows VS Code extension; custom API only. Automated build; runtime verification required." --prerelease
