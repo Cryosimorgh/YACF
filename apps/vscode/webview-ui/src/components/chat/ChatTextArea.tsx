@@ -42,7 +42,7 @@ import {
 	slashCommandRegexGlobal,
 	validateSlashCommand,
 } from "@/utils/slash-commands"
-import ClineRulesToggleModal from "../cline-rules/ClineRulesToggleModal"
+import YacfComposerControls from "./YacfComposerControls"
 import { getModeToggleDraftAction } from "./chat-textarea-mode-toggle"
 import ServersToggleModal from "./ServersToggleModal"
 
@@ -1620,6 +1620,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						</div>
 					</div>
 				</div>
+				{!cloudActOnly && (
+					<YacfComposerControls onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)} />
+				)}
 				{unsupportedImagesAttached && (
 					<div
 						className="flex items-center gap-1.5 px-3.5 pb-1.5 text-xs"
@@ -1690,9 +1693,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							{!cloudActOnly && (
 								<>
 									<ServersToggleModal />
-									<ClineRulesToggleModal
-										onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)}
-									/>
+
 								</>
 							)}
 

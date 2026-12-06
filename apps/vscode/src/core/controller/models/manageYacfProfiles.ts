@@ -7,12 +7,14 @@ import { parseProviderId } from "@/sdk/model-catalog/provider-id"
 import { createProviderConfigStore } from "@/sdk/model-catalog/store"
 import {
 	discoveryCredentials,
+	normalizeYacfReasoningEffort,
 	parseDiscoveredModels,
 	redactYacfProfile,
 	validateYacfProfile,
 	yacfReasoningPatch,
 	type YacfStoredProfile,
 } from "@/sdk/yacf-profile-policy"
+import { normalizeYacfReasoningStyle } from "@/sdk/yacf-reasoning-style"
 import type { Controller } from ".."
 
 interface ProfileData {
@@ -140,6 +142,47 @@ async function manage(controller: Controller, request: YacfProfileRequest): Prom
 			profiles: data.profiles.map(redactYacfProfile),
 			discoveredModelIds: modelIds,
 		})
+	}
+	if (request.action === "setReasoningEffort" || request.action === "setReasoningStyle") {
+		const profile = data.profiles.find((p) => p.id === data.activeId && p.id === request.id)
+		if (!profile || !request.profile) throw new Error("The active API profile changed. Refresh and try again.")
+		const store = createProviderConfigStore()
+		const current = store.read(providerId)
+		if (current.baseUrl?.replace(/\\/+$/, "") !== profile.baseUrl || current.apiKey !== profile.apiKey ||
+			store.readSelection(providerId, "act")?.modelId !== profile.modelId ||
+			store.readSelection(providerId, "plan")?.modelId !== profile.modelId) {
+			throw new Error("Active model settings no longer match the profile. Re-select it in API Configuration.")
+		}
+		const updated = validateYacfProfile({
+			...profile,
+			reasoningEffort: request.action === "setReasoningEffort"
+				? normalizeYacfReasoningEffort(request.profile.reasoningEffort) : profile.reasoningEffort,
+			reasoningStyle: request.action === "setReasoningStyle"
+				? normalizeYacfReasoningStyle(request.profile.reasoningStyle) : profile.reasoningStyle,
+		}, profile.apiKey)
+		// Only change reasoning configuration. Never replace endpoint, key or model
+		// during a task. Rebuild at the existing safe idle boundary.
+		if (request.action === "setReasoningEffort") {
+			store.write(providerId, { reasoning: null })
+			store.write(providerId, { reasoning: yacfReasoningPatch(updated.reasoningEffort) })
+			if (updated.reasoningEffort !== "default") {
+				for (const mode of ["plan", "act"] as const) {
+					const selection = store.readSelection(providerId, mode)
+					if (selection) store.commitSelection(providerId, mode, {
+						providerId, modelId: selection.modelId,
+						overrides: { ...selection.overrides, supportsReasoning: true },
+					})
+				}
+			}
+		} else {
+			store.write(providerId, { extras: { ...current.extras, yacfReasoningStyle: updated.reasoningStyle } })
+		}
+		data.profiles = data.profiles.map((p) => p.id === profile.id ? updated : p)
+		await controller.stateManager.setYacfProfileData(JSON.stringify(data))
+		await controller.stateManager.flushPendingState()
+		controller.handleYacfReasoningChanged()
+		await controller.postStateToWebview()
+		return YacfProfileResponse.create({ activeId: data.activeId, profiles: data.profiles.map(redactYacfProfile) })
 	}
 	if (request.action === "save") {
 		if (!request.profile) throw new Error("Profile details required.")

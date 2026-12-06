@@ -825,6 +825,10 @@ export class Controller {
 		this.sessionConfigChanges.handleTerminalExecutionModeChanged(previous, next)
 	}
 
+	handleYacfReasoningChanged(): void {
+		this.sessionConfigChanges.handleYacfReasoningChanged()
+	}
+
 	handleCheckpointsSettingChanged(previous: boolean, next: boolean): void {
 		this.sessionConfigChanges.handleCheckpointsSettingChanged(previous, next)
 	}

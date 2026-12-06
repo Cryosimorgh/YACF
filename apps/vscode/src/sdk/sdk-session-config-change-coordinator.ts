@@ -60,6 +60,15 @@ export class SdkSessionConfigChangeCoordinator {
 		})
 	}
 
+	handleYacfReasoningChanged(): void {
+		this.requestRebuild({
+			reason: "yacfReasoning",
+			description: "YACF reasoning settings",
+			disposeReason: "yacfReasoningChange",
+			failureMessage: "Failed to reload reasoning settings. The change may not apply until the next task.",
+		})
+	}
+
 	private requestRebuild(details: RebuildDetails): void {
 		Logger.log(`[SdkController] Session configuration changed: ${details.description}`)
 

@@ -17,7 +17,6 @@ import React, { useEffect, useRef, useState } from "react"
 import { useClickAway, useWindowSize } from "react-use"
 import styled from "styled-components"
 import PopupModalContainer from "@/components/common/PopupModalContainer"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import useRemoteConfigSettings from "@/hooks/useRemoteConfigSettings"
 import { FileServiceClient } from "@/services/grpc-client"
@@ -430,21 +429,17 @@ const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void }> =
 	return (
 		<div className="inline-flex min-w-0 max-w-full items-center" ref={modalRef}>
 			<div className="inline-flex w-full items-center" ref={buttonRef}>
-				<Tooltip>
-					{!isVisible && <TooltipContent>Skills, rules and workflows</TooltipContent>}
-					<TooltipTrigger>
-						<VSCodeButton
-							appearance="secondary"
-							aria-label={isVisible ? "Hide Skills and Customize" : "Show Skills and Customize"}
-							className="p-0 m-0 flex items-center"
-							onClick={() => {
-								if (!isVisible) setCurrentView("skills")
-								setIsVisible(!isVisible)
-							}}>
-							Skills
-						</VSCodeButton>
-					</TooltipTrigger>
-				</Tooltip>
+				<VSCodeButton
+					appearance="secondary"
+					aria-label={isVisible ? "Hide Skills manager" : "Open Skills manager"}
+					title="Install, create and use skills"
+					onClick={() => {
+						if (!isVisible) setCurrentView("skills")
+						setIsVisible(!isVisible)
+					}}>
+					<span className="codicon codicon-library" slot="start" />
+					Skills
+				</VSCodeButton>
 			</div>
 
 			{isVisible && (

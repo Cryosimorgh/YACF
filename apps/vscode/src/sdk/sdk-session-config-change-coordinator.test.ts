@@ -116,6 +116,12 @@ describe("SdkSessionConfigChangeCoordinator", () => {
 			disposeReason: "terminalExecutionModeChange",
 		},
 		{
+			name: "YACF reasoning settings",
+			change: (coordinator: SdkSessionConfigChangeCoordinator) => coordinator.handleYacfReasoningChanged(),
+			reason: "yacfReasoning",
+			disposeReason: "yacfReasoningChange",
+		},
+		{
 			name: "checkpoint setting",
 			change: (coordinator: SdkSessionConfigChangeCoordinator) => coordinator.handleCheckpointsSettingChanged(true, false),
 			reason: "checkpoints",
