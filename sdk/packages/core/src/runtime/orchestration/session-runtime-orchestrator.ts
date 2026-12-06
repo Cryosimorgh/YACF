@@ -54,6 +54,7 @@ import {
 } from "@cline/shared";
 import { YacfMemory, YACF_MEMORY_MARKER } from "../../extensions/context/yacf-memory";
 import { createYacfMemoryTool } from "../../extensions/context/yacf-memory-tools";
+import { projectYacfLargeInputs } from "../../extensions/context/yacf-input-projection";
 import { filterDisabledTools } from "../../services/global-settings";
 import {
 	createAgentModelFromConfig,
@@ -940,7 +941,7 @@ export class SessionRuntime {
 				}
 			} catch (error) {
 				this.yacfMemory = undefined;
-				this.logger?.warn?.("YACF memory unavailable", { error: String(error) });
+				this.logger?.log("YACF memory unavailable", { severity: "warn", error: String(error) });
 			}
 		}
 
@@ -1139,7 +1140,7 @@ export class SessionRuntime {
 
 		if (this.yacfMemory && runResult?.status === "completed" && !thrownError) {
 			try { this.yacfMemory.consolidate(); } catch (error) {
-				this.logger?.warn?.("YACF memory consolidation failed; retaining task dump", { error: String(error) });
+				this.logger?.log("YACF memory consolidation failed; retaining task dump", { severity: "warn", error: String(error) });
 			}
 		} else if (this.yacfMemory && runResult?.status === "failed") {
 			try { this.yacfMemory.record("checkpoint", "runtime failure", runResult.error?.message ?? "Run failed"); } catch { /* Preserve primary failure. */ }
@@ -1240,7 +1241,7 @@ export class SessionRuntime {
 						const { text } = prepareToolResultRecovery(result.output);
 						if (text) this.yacfMemory.record("tool", ctx.toolCall.toolName, text);
 					} catch (error) {
-						this.logger?.warn?.("YACF evidence archival failed", { error: String(error) });
+						this.logger?.log("YACF evidence archival failed", { severity: "warn", error: String(error) });
 					}
 				}
 				if (ctx.tool.resultPolicy === "cache-oversized") {
@@ -1312,6 +1313,16 @@ export class SessionRuntime {
 					provider: this.config.providerId,
 					info: modelInfo,
 				},
+				...(this.yacfMemory && tools.some((tool) => tool.name === "context_memory") ? {
+					projectWorkingMessages: (source: MessageWithMetadata[]) => projectYacfLargeInputs({
+						messages: source,
+						systemPrompt: context.systemPrompt ?? "",
+						tools,
+						modelInfo,
+						outputTokens: this.config.maxTokensPerTurn,
+						memory: this.yacfMemory!,
+					}),
+				} : {}),
 				overflowRecovery: context.overflowRecovery,
 				previousRequestInputTokens: context.previousRequestInputTokens,
 				emitStatusNotice: context.emitStatusNotice,

@@ -1,4 +1,4 @@
-import { createTool, type AgentTool } from "@cline/shared";
+import { createTool, type AgentTool, zodToJsonSchema } from "@cline/shared";
 import { z } from "zod";
 import { YacfMemory } from "./yacf-memory";
 
@@ -16,10 +16,12 @@ const schema = z.object({
 });
 
 export function createYacfMemoryTool(memory: YacfMemory): AgentTool {
-	return createTool({
+	return createTool<unknown, unknown>({
 		name: "context_memory",
 		description: "Internal task memory. Search evidence, repo graph, notes and prior approaches; read a record by id/offset; record concise notes, outcomes and evidence; propose graph nodes/edges (applied after verified completion); checkpoint or finish with verification summary. Prefer small relevant excerpts over rereading entire files.",
-		inputSchema: schema,
+		inputSchema: zodToJsonSchema(schema),
+		executionMode: "sequential",
+		retryable: false,
 		execute: async (raw) => {
 			const input = schema.parse(raw);
 			switch (input.op) {

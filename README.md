@@ -18,7 +18,7 @@ The `--force` flag replaces the existing extension even when the package version
 
 ## Persistent task memory (experimental)
 
-YACF exposes an internal `context_memory` tool to the active model. Use `/ingest-project` to build a Git-trackable `.yacf/graph.jsonl` repository map. The model can search prior notes, read evidence by record ID, log approaches and stage graph updates. Raw task evidence resides in `~/.yacf/tasks/`; verified completion reported by the model triggers consolidation of notes and graph updates and removal of temporary dumps. Existing Git history is not changed. Do not commit confidential memory files without reviewing them. Automatic request forking, objective verification, global promotion and autonomous skill evolution are not yet implemented.
+YACF exposes an internal `context_memory` tool to the active model. Use `/ingest-project` to build a Git-trackable `.yacf/graph.jsonl` repository map. The model can search prior notes, read evidence by record ID, log approaches and stage graph updates. Raw task evidence resides in `~/.yacf/tasks/`; verified completion reported by the model triggers consolidation of notes and graph updates and removal of temporary dumps. Existing Git history is not changed. Do not commit confidential memory files without reviewing them. Oversized textual user inputs are projected into retrievable journal references before inference without changing canonical history. Closely repeated model-based compactions use the existing deterministic fallback. Automatic request forking, objective verification, global promotion and autonomous skill evolution are not yet implemented.
 
 ## Skills
 

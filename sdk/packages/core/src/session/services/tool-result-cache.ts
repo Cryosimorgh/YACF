@@ -54,7 +54,13 @@ export class ToolResultCache {
 			this.remove(oldest);
 		}
 		const id = this.diskDirectory ? this.diskId(toolCallId) : randomUUID();
-		if (this.diskDirectory) fs.writeFileSync(path.join(this.diskDirectory, id + ".jsonl"), JSON.stringify({ text }) + "\n", { mode: 0o600 });
+		if (this.diskDirectory) {
+			try {
+				const file = path.join(this.diskDirectory, id + ".jsonl");
+				if (fs.existsSync(file) && fs.lstatSync(file).isSymbolicLink()) throw new Error("Unsafe cache file.");
+				fs.writeFileSync(file, JSON.stringify({ text }) + "\n", { mode: 0o600 });
+			} catch { /* The volatile cache remains available even if disk archival fails. */ }
+		}
 		const uri = `cline://cache/${encodeURIComponent(this.sessionId)}/${id}.result.txt`;
 		this.entries.set(id, {
 			text,

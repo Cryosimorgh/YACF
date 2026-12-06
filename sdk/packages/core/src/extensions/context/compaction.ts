@@ -48,6 +48,8 @@ export interface ContextPipelinePrepareTurnInput {
 	iteration: number;
 	messages: CoreCompactionContext["messages"];
 	apiMessages: CoreCompactionContext["messages"];
+	/** Optional host-side projection. Canonical source messages remain untouched. */
+	projectWorkingMessages?: (messages: CoreCompactionContext["messages"]) => CoreCompactionContext["messages"];
 	abortSignal: AbortSignal;
 	systemPrompt: string;
 	tools: unknown[];
@@ -272,6 +274,7 @@ export function createContextCompactionPrepareTurn(
 	// Per prepareTurn pipeline: do not repeatedly pay to compact an unchanged transcript.
 	const lastAutomaticAttempt = new Map<string, number>();
 	const previousRequestEstimate = new Map<string, number>();
+	const lastAgenticIteration = new Map<string, number>();
 	const telemetryStrategy: TelemetryCompactionStrategy = userCompaction?.compact
 		? "custom"
 		: strategy;
@@ -482,6 +485,8 @@ export function createContextCompactionPrepareTurn(
 			logger: config.logger,
 		};
 		let executedStrategy = telemetryStrategy;
+		const priorAgentic = lastAgenticIteration.get(context.conversationId);
+		const repeatedAgentic = Boolean(context.projectWorkingMessages) && effectiveMode === "auto" && strategy === "agentic" && priorAgentic !== undefined && context.iteration >= priorAgentic && context.iteration - priorAgentic <= 3;
 		let result: CoreCompactionResult | undefined;
 		const recordCancellation = () => {
 			recordCompactionCancelled(config.telemetry, {
@@ -562,7 +567,13 @@ export function createContextCompactionPrepareTurn(
 				result = await userCompaction.compact(compactionContext);
 			} else {
 				try {
-					result = await runBuiltinStrategy(builtinOptions);
+					if (repeatedAgentic) {
+						executedStrategy = "basic";
+						result = await BUILTIN_COMPACTION_STRATEGIES.basic(builtinOptions);
+					} else {
+						if (effectiveMode === "auto" && strategy === "agentic") lastAgenticIteration.set(context.conversationId, context.iteration);
+						result = await runBuiltinStrategy(builtinOptions);
+					}
 				} catch (error) {
 					if (
 						strategy !== "agentic" ||
@@ -843,9 +854,12 @@ export function createCompactionStateAwarePrepareTurn(input: {
 }): ContextPipelinePrepareTurn {
 	return async (context) => {
 		const existingState = input.getState?.();
-		const projectedMessages = existingState
+		const previousProjection = existingState
 			? projectSessionCompactionState(existingState, context.messages)
 			: undefined;
+		const base = previousProjection ?? context.messages;
+		const working = context.projectWorkingMessages?.(base) ?? base;
+		const projectedMessages = previousProjection ? working : undefined;
 		if (existingState && projectedMessages) {
 			// Re-compaction intentionally starts from the compacted projection plus
 			// canonical tail. This keeps automatic turns bounded without rebuilding a
@@ -881,7 +895,11 @@ export function createCompactionStateAwarePrepareTurn(input: {
 						: {}),
 			};
 		}
-		const result = input.compact ? await input.compact(context) : undefined;
+		const result = input.compact ? await input.compact(working === context.messages ? context : {
+			...context,
+			messages: working,
+			apiMessages: await input.prepareApiMessages(working),
+		}) : undefined;
 		if (result?.messages) {
 			const nextState = createSessionCompactionState({
 				sourceMessages: context.messages,
@@ -891,6 +909,6 @@ export function createCompactionStateAwarePrepareTurn(input: {
 			});
 			await input.saveState?.(nextState, context.messages);
 		}
-		return result;
+		return result ?? (working !== context.messages ? { messages: working } : undefined);
 	};
 }

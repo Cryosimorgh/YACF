@@ -4,6 +4,8 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { YacfMemory } from "./yacf-memory";
+import { projectYacfLargeInputs } from "./yacf-input-projection";
+import type { MessageWithMetadata } from "@cline/shared";
 import { ToolResultCache } from "../../session/services/tool-result-cache";
 
 describe("YACF persistent memory", () => {
@@ -43,6 +45,21 @@ describe("YACF persistent memory", () => {
 		expect(b.uriFor("call")).toBe(uri);
 		expect(b.read(uri)).toBe("output");
 		expect(() => b.read(uri.replace("session", "other"))).toThrow();
+	});
+	it("offloads oversized text without mutating canonical messages or tool results", () => {
+		const memory = new YacfMemory(repo, "oversize", home);
+		const original = "important requirement\n".repeat(10000);
+		const messages: MessageWithMetadata[] = [
+			{ role: "user", content: original },
+			{ role: "assistant", content: "working" },
+		];
+		const result = projectYacfLargeInputs({ messages, systemPrompt: "system", tools: [], modelInfo: { contextWindow: 8192, maxInputTokens: 7000 }, memory });
+		expect(result[0].content).not.toBe(original);
+		expect(messages[0].content).toBe(original);
+		expect(result[1]).toBe(messages[1]);
+		const row = memory.search("oversized original", "task")[0];
+		expect(memory.read(row.id).text).toBe(original.slice(0, 3600));
+		expect(memory.read(row.id).next).toBe(3600);
 	});
 	it("bounds retrieval and never deletes an unfinished task", () => {
 		const a = new YacfMemory(repo, "test", home);

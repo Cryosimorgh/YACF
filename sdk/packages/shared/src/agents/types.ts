@@ -602,6 +602,8 @@ export interface AgentPrepareTurnContext {
 	iteration: number;
 	messages: MessageWithMetadata[];
 	apiMessages: MessageWithMetadata[];
+	/** Host-owned, request-only projection; must preserve canonical history. */
+	projectWorkingMessages?: (messages: MessageWithMetadata[]) => MessageWithMetadata[];
 	abortSignal: AbortSignal;
 	systemPrompt: string;
 	tools: AgentTool[];
