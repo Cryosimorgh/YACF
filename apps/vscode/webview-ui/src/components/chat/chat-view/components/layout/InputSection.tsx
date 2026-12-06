@@ -1,5 +1,6 @@
 import { isCloudTargetReady } from "@shared/cloud/cloud-sessions"
-import React from "react"
+import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
+import React, { useRef, useState } from "react"
 import ChatTextArea from "@/components/chat/ChatTextArea"
 import QuotedMessagePreview from "@/components/chat/QuotedMessagePreview"
 import { useExtensionState } from "@/context/ExtensionStateContext"
@@ -42,6 +43,9 @@ export const InputSection: React.FC<InputSectionProps> = ({
 		pendingResponse,
 	} = chatState
 
+	const [deliveryError, setDeliveryError] = useState("")
+	const [submittingDelivery, setSubmittingDelivery] = useState(false)
+	const deliveryInFlight = useRef(false)
 	const { isAtBottom, scrollToBottomAuto } = scrollBehavior
 	const { turnState, cloudSessionsEnabled, cloudTaskTarget, currentCloudTask, clineMessages = [] } = useExtensionState()
 	const legacyTaskRunning =
@@ -65,6 +69,24 @@ export const InputSection: React.FC<InputSectionProps> = ({
 		cloudFilesUnsupported ||
 		currentCloudTask?.status === "provisioning"
 
+	const streaming = turnState?.phase === "streaming"
+	const hasText = !!inputValue.trim() || !!activeQuote
+	const hasAttachments = selectedImages.length > 0 || selectedFiles.length > 0
+	const sendDelivery = async (delivery: "queue" | "steer" | "shove") => {
+		if (deliveryInFlight.current) return
+		deliveryInFlight.current = true
+		setSubmittingDelivery(true)
+		setDeliveryError("")
+		try {
+			await messageHandlers.handleSendMessage(inputValue, selectedImages, selectedFiles, delivery)
+		} catch (error) {
+			setDeliveryError(error instanceof Error ? error.message : "Follow-up could not be sent.")
+		} finally {
+			deliveryInFlight.current = false
+			setSubmittingDelivery(false)
+		}
+	}
+
 	return (
 		<>
 			{cloudFilesUnsupported && (
@@ -83,6 +105,37 @@ export const InputSection: React.FC<InputSectionProps> = ({
 				</div>
 			)}
 
+			{streaming && (
+				<div className="mx-3 mt-2 flex flex-col gap-2 rounded border border-editor-group-border p-2">
+					<div className="text-xs text-description">Follow-up delivery</div>
+					<div className="grid grid-cols-3 gap-2">
+						<VSCodeButton
+							appearance="secondary"
+							disabled={submittingDelivery || submitDisabled || (!hasText && !hasAttachments)}
+							onClick={() => void sendDelivery("queue")}
+							title="Run after the current task finishes">
+							Queue
+						</VSCodeButton>
+						<VSCodeButton
+							appearance="secondary"
+							disabled={submittingDelivery || submitDisabled || !hasText || hasAttachments}
+							onClick={() => void sendDelivery("steer")}
+							title="Add instructions at the next model request without interrupting">
+							Steer
+						</VSCodeButton>
+						<VSCodeButton
+							appearance="primary"
+							disabled={submittingDelivery || submitDisabled || !hasText || hasAttachments}
+							onClick={() => void sendDelivery("shove")}
+							title="Interrupt generation and resume from the partial answer with your new instructions">
+							Shove
+						</VSCodeButton>
+					</div>
+					<div className="text-xs text-description">Queue after task · Steer at next request · Shove interrupts generation</div>
+					{hasAttachments && <div className="text-xs text-description">Attachments require Queue.</div>}
+				</div>
+			)}
+			{deliveryError && <p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">{deliveryError}</p>}
 			<ChatTextArea
 				activeQuote={activeQuote}
 				inputValue={inputValue}

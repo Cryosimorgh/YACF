@@ -77,6 +77,7 @@ export type PendingPrompt = {
 	prompt: string;
 	mode?: CoreAgentMode;
 	delivery: "queue" | "steer";
+	interruptCurrentRequest?: boolean;
 	userImages?: string[];
 	userFiles?: string[];
 };

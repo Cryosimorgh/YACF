@@ -16,8 +16,12 @@ function attachmentLabel(count: number): string | undefined {
 }
 
 function queueSummary(items: QueuedPrompt[]): string {
-	const steerCount = items.filter((item) => item.delivery === "steer").length
-	const queueCount = items.length - steerCount
+	const shoveCount = items.filter((item) => item.interruptCurrentRequest).length
+	const steerCount = items.filter((item) => item.delivery === "steer" && !item.interruptCurrentRequest).length
+	const queueCount = items.length - steerCount - shoveCount
+	if (shoveCount > 0) {
+		return [`${shoveCount} shove`, ...(steerCount ? [`${steerCount} steering`] : []), ...(queueCount ? [`${queueCount} queued`] : [])].join(", ")
+	}
 	if (steerCount === 0) {
 		return items.length === 1 ? "Queued message" : `${items.length} queued messages`
 	}
@@ -78,8 +82,12 @@ export function QueuedPrompts({ items = [] }: QueuedPromptsProps) {
 							{isSteer && (
 								<span
 									className="flex h-5 shrink-0 items-center rounded-[3px] border border-editor-group-border px-1.5 text-[10px] leading-none text-description"
-									title="Delivered at the next model request without stopping current generation">
-									Steer
+									title={
+										item.interruptCurrentRequest
+											? "Shove: interrupt generation and resume with new instructions"
+											: "Delivered at the next model request without stopping current generation"
+									}>
+									{item.interruptCurrentRequest ? "Shove" : "Steer"}
 								</span>
 							)}
 							{attachments && (

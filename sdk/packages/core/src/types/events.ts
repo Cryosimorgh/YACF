@@ -42,6 +42,7 @@ export interface SessionPendingPrompt {
 	id: string;
 	prompt: string;
 	delivery: "queue" | "steer";
+	interruptCurrentRequest?: boolean;
 	attachmentCount: number;
 	userImages?: string[];
 	userFiles?: string[];
@@ -57,6 +58,7 @@ export interface SessionPendingPromptSubmittedEvent {
 	id: string;
 	prompt: string;
 	delivery: "queue" | "steer";
+	interruptCurrentRequest?: boolean;
 	attachmentCount: number;
 	userImages?: string[];
 	userFiles?: string[];

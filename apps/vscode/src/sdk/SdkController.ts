@@ -1584,6 +1584,18 @@ export class Controller {
 		}
 	}
 
+	async submitYacfFollowup(
+		delivery: "queue" | "steer" | "shove",
+		prompt: string,
+		images: string[],
+		files: string[],
+	): Promise<void> {
+		if (!this.task || this.turnStateTracker.currentPhase !== "streaming") {
+			throw new Error("The model is no longer running. Send the message normally.")
+		}
+		await this.followups.submitYacfFollowup(delivery, prompt, images, files)
+	}
+
 	async cancelQueuedPrompt(promptId: string): Promise<void> {
 		const trimmedPromptId = promptId.trim()
 		if (!trimmedPromptId) {

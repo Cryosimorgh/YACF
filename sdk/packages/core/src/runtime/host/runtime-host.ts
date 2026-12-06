@@ -272,6 +272,8 @@ export interface SendSessionInput {
 	userImages?: string[];
 	userFiles?: string[];
 	delivery?: "queue" | "steer";
+	/** Explicit Shove: interrupt only the active model stream. */
+	interruptCurrentRequest?: boolean;
 	timeoutMs?: number;
 }
 

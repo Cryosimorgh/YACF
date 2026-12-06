@@ -510,6 +510,7 @@ export class SdkSessionLifecycle {
 		images?: string[],
 		files?: string[],
 		delivery?: "queue" | "steer",
+		interruptCurrentRequest?: boolean,
 	): void {
 		// Captured by object identity, not sessionId: rebuilds (mode change) reuse
 		// the same sessionId for the replacement session, so only reference
@@ -544,6 +545,7 @@ export class SdkSessionLifecycle {
 			userImages: images,
 			userFiles: files,
 			delivery,
+			...(interruptCurrentRequest ? { interruptCurrentRequest: true } : {}),
 		})
 		if (sessionAtSend && delivery !== "queue" && delivery !== "steer") {
 			this.turnSends.set(

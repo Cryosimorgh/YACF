@@ -18,6 +18,7 @@ export interface PendingPromptEntry {
 	prompt: string;
 	mode?: AgentMode;
 	delivery: PendingPromptDelivery;
+	interruptCurrentRequest?: boolean;
 	userImages?: string[];
 	userFiles?: string[];
 }
@@ -42,6 +43,7 @@ export interface PendingPromptEnqueueInput {
 	prompt: string;
 	mode?: AgentMode;
 	delivery: PendingPromptDelivery;
+	interruptCurrentRequest?: boolean;
 	userImages?: string[];
 	userFiles?: string[];
 }
@@ -96,6 +98,7 @@ export class PendingPromptService {
 			prompt,
 			mode: input.mode ?? existing.mode,
 			delivery,
+			interruptCurrentRequest: delivery === "steer" && existing.interruptCurrentRequest,
 		};
 		state.pendingPrompts.splice(index, 1);
 		insertUpdatedPrompt(state, next, index, existing.delivery);
@@ -139,6 +142,7 @@ export class PendingPromptService {
 		input: PendingPromptEnqueueInput,
 	): SessionPendingPrompt[] {
 		const { prompt, mode, delivery, userImages, userFiles } = input;
+		const interruptCurrentRequest = delivery === "steer" && input.interruptCurrentRequest === true;
 		const existingIndex = state.pendingPrompts.findIndex(
 			(queued) => queued.prompt === prompt,
 		);
@@ -148,6 +152,7 @@ export class PendingPromptService {
 				...existing,
 				prompt,
 				mode: mode ?? existing.mode,
+				interruptCurrentRequest: interruptCurrentRequest || existing.interruptCurrentRequest,
 				userImages: userImages ?? existing.userImages,
 				userFiles: userFiles ?? existing.userFiles,
 			};
@@ -162,6 +167,7 @@ export class PendingPromptService {
 				prompt,
 				mode,
 				delivery,
+				interruptCurrentRequest,
 				userImages,
 				userFiles,
 			};
@@ -254,6 +260,7 @@ export class PendingPromptsController {
 			prompt: string;
 			mode?: AgentMode;
 			delivery: "queue" | "steer";
+			interruptCurrentRequest?: boolean;
 			userImages?: string[];
 			userFiles?: string[];
 		},
@@ -268,7 +275,10 @@ export class PendingPromptsController {
 		// abort is settling.
 		this.service.enqueue(session, entry);
 		this.emitPrompts(session);
-		// Leave the current provider stream and any running tools intact.
+		// Only Shove cancels the model stream; running tools retain their run signal.
+		if (entry.delivery === "steer" && entry.interruptCurrentRequest && !session.aborting) {
+			session.agent.notifyPendingUserMessage();
+		}
 		this.scheduleDrain(sessionId, session);
 	}
 
@@ -399,6 +409,7 @@ function snapshotPrompt(entry: PendingPromptEntry): SessionPendingPrompt {
 		id: entry.id,
 		prompt: entry.prompt,
 		delivery: entry.delivery,
+		...(entry.interruptCurrentRequest ? { interruptCurrentRequest: true } : {}),
 		attachmentCount:
 			(entry.userImages?.length ?? 0) + (entry.userFiles?.length ?? 0),
 		userImages: entry.userImages,
@@ -433,7 +444,7 @@ function insertSteerInOrder(
 	entry: PendingPromptEntry,
 ): void {
 	const firstQueued = state.pendingPrompts.findIndex(
-		(prompt) => prompt.delivery === "queue",
+		(prompt) => prompt.delivery === "queue" || (entry.interruptCurrentRequest && !prompt.interruptCurrentRequest),
 	);
 	if (firstQueued < 0) {
 		state.pendingPrompts.push(entry);

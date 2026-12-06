@@ -18,6 +18,17 @@ export async function askResponse(controller: Controller, request: AskResponseRe
 			return Empty.create()
 		}
 
+		if (request.delivery) {
+			if (request.responseType !== "messageResponse") {
+				throw new Error("Delivery modes are only available for follow-up messages.")
+			}
+			if (request.delivery !== "queue" && request.delivery !== "steer" && request.delivery !== "shove") {
+				throw new Error("Unknown follow-up delivery mode.")
+			}
+			await controller.submitYacfFollowup(request.delivery, request.text, request.images, request.files)
+			return Empty.create()
+		}
+
 		// Map the string responseType to the ClineAskResponse enum
 		let responseType: ClineAskResponse
 		switch (request.responseType) {

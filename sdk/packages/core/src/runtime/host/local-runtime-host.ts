@@ -989,7 +989,9 @@ export class LocalRuntimeHost implements RuntimeHost {
 				const entry = this.pendingPromptsController.consumeSteer(sessionId);
 				return entry
 					? formatModePrompt(
-							entry.prompt,
+							entry.interruptCurrentRequest
+								? `New user instructions (Shove):\n${entry.prompt}\nContinue from the preserved partial response and completed tool results. Do not repeat completed work. Follow the new instructions where they change the task.`
+								: entry.prompt,
 							entry.mode ?? configWithProvider.mode,
 						)
 					: undefined;
@@ -1305,6 +1307,7 @@ export class LocalRuntimeHost implements RuntimeHost {
 				prompt: input.prompt,
 				mode: input.mode,
 				delivery,
+				interruptCurrentRequest: input.interruptCurrentRequest,
 				userImages: input.userImages,
 				userFiles: input.userFiles,
 			});

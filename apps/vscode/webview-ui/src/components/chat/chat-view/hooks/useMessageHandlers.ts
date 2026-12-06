@@ -95,7 +95,7 @@ export function useMessageHandlers(messages: ClineMessage[], chatState: ChatStat
 
 	// Handle sending a message
 	const handleSendMessage = useCallback(
-		async (text: string, images: string[], files: string[]) => {
+		async (text: string, images: string[], files: string[], delivery?: "queue" | "steer" | "shove") => {
 			const recoveryDraft = recoverySeq === undefined ? undefined : chatState.getDraftSnapshot()
 			const submittedText = recoveryDraft?.text ?? text
 			const submittedImages = recoveryDraft?.images ?? images
@@ -261,7 +261,18 @@ export function useMessageHandlers(messages: ClineMessage[], chatState: ChatStat
 					return
 				}
 
-				if (messages.length === 0) {
+				if (delivery) {
+					await sendAskResponseWithPendingState(
+						AskResponseRequest.create({
+							responseType: "messageResponse",
+							text: messageToSend,
+							images: submittedImages,
+							files: submittedFiles,
+							delivery,
+						}),
+					)
+					messageSent = true
+				} else if (messages.length === 0) {
 					// Cloud selected means cloud requested, even without a repository: the
 					// extension refuses an incomplete cloud request rather than running the
 					// task locally behind a Cloud label.

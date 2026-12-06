@@ -102,6 +102,34 @@ describe("PendingPromptService", () => {
 		]);
 	});
 
+	it("Shove interrupts generation and takes priority without losing queued work", () => {
+		const notifyPendingUserMessage = vi.fn();
+		const session = {
+			sessionId: "session",
+			pendingPrompts: [],
+			aborting: false,
+			agent: { canStartRun: () => false, notifyPendingUserMessage },
+		} as unknown as ActiveSession;
+		const controller = new PendingPromptsController({
+			getSession: () => session,
+			emit: vi.fn(),
+			send: vi.fn(),
+		});
+		controller.enqueue("session", { prompt: "later", delivery: "queue" });
+		controller.enqueue("session", { prompt: "steer", delivery: "steer" });
+		controller.enqueue("session", {
+			prompt: "urgent",
+			delivery: "steer",
+			interruptCurrentRequest: true,
+		});
+		expect(notifyPendingUserMessage).toHaveBeenCalledOnce();
+		expect(controller.consumeSteer("session")?.prompt).toBe("urgent");
+		expect(controller.consumeSteer("session")?.prompt).toBe("steer");
+		expect(controller.list("session").map((prompt) => prompt.prompt)).toEqual([
+			"later",
+		]);
+	});
+
 	it("deletes prompts and reports missing prompts without mutation", () => {
 		const service = new PendingPromptService();
 		const state = createState();

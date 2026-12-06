@@ -125,6 +125,39 @@ export class SdkFollowupCoordinator {
 		})
 	}
 
+	/** Explicit delivery modes never answer an outstanding tool-approval question. */
+	async submitYacfFollowup(
+		delivery: "queue" | "steer" | "shove",
+		prompt: string,
+		images: string[],
+		files: string[],
+	): Promise<void> {
+		if (!prompt.trim() && !images.length && !files.length) {
+			throw new Error("Enter a follow-up message.")
+		}
+		if (delivery !== "queue" && (!prompt.trim() || images.length || files.length)) {
+			throw new Error("Steer and Shove require text only. Use Queue for attachments.")
+		}
+		const activeSession = this.options.sessions.getActiveSession()
+		const taskId = this.options.getTask()?.taskId
+		if (!activeSession || !taskId || activeSession.sessionId !== taskId) {
+			throw new Error("No matching active session.")
+		}
+		const resolvedPrompt = prompt ? await this.options.resolveContextMentions(prompt) : ""
+		const current = this.options.sessions.getActiveSession()
+		if (!current || current !== activeSession || this.options.getTask()?.taskId !== taskId) {
+			throw new Error("The active task changed. Send the follow-up again.")
+		}
+		await current.sdkHost.send({
+			sessionId: current.sessionId,
+			prompt: resolvedPrompt,
+			userImages: images,
+			userFiles: files,
+			delivery: delivery === "queue" ? "queue" : "steer",
+			...(delivery === "shove" ? { interruptCurrentRequest: true } : {}),
+		})
+	}
+
 	/** Queue a follow-up onto a session whose turn is still running. */
 	private async queueToActiveSession(
 		activeSession: NonNullable<ReturnType<SdkSessionLifecycle["getActiveSession"]>>,

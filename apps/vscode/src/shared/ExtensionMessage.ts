@@ -187,6 +187,7 @@ export interface QueuedPrompt {
 	id: string
 	prompt: string
 	delivery: "queue" | "steer"
+	interruptCurrentRequest?: boolean
 	attachmentCount: number
 }
 
