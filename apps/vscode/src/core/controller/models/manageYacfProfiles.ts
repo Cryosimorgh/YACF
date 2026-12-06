@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto"
+import axios from "axios"
+import { getAxiosSettings } from "@/shared/net"
 import type { YacfProfileRequest } from "@shared/proto/cline/models"
 import { YacfProfileResponse } from "@shared/proto/cline/models"
 import { parseProviderId } from "@/sdk/model-catalog/provider-id"
 import { createProviderConfigStore } from "@/sdk/model-catalog/store"
-import { redactYacfProfile, validateYacfProfile, type YacfStoredProfile } from "@/sdk/yacf-profile-policy"
+import { discoveryCredentials, parseDiscoveredModels, redactYacfProfile, validateYacfProfile, type YacfStoredProfile } from "@/sdk/yacf-profile-policy"
 import type { Controller } from ".."
 
 interface ProfileData { activeId: string; profiles: YacfStoredProfile[] }
@@ -66,6 +68,29 @@ async function activate(controller: Controller, profile: YacfStoredProfile): Pro
 
 async function manage(controller: Controller, request: YacfProfileRequest): Promise<YacfProfileResponse> {
 	const data = await readData(controller)
+	if (request.action === "discover") {
+		if (!request.profile) throw new Error("API endpoint required.")
+		const old = data.profiles.find(p => p.id === request.profile?.id)
+		const { baseUrl, apiKey } = discoveryCredentials(request.profile.baseUrl, request.apiKey, old)
+		let modelIds: string[]
+		try {
+			const response = await axios.get(`${baseUrl}/models`, {
+				...getAxiosSettings(),
+				headers: { Accept: "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
+				timeout: 10000,
+				maxRedirects: 0,
+				maxContentLength: 2 * 1024 * 1024,
+			})
+			modelIds = parseDiscoveredModels(response.data)
+		} catch (error) {
+			// Do not leak request headers or credentials in Axios error messages.
+			const status = axios.isAxiosError(error) ? error.response?.status : undefined
+			throw new Error(status === 401 || status === 403 ? "Model discovery authentication failed. Check your API key." :
+				status === 404 ? "Model list not found. Check the base URL, including /v1 if required." :
+				status ? `Model discovery failed (HTTP ${status}).` : "Could not read the server model list. Check its URL and connectivity.")
+		}
+		return YacfProfileResponse.create({ activeId: data.activeId, profiles: data.profiles.map(redactYacfProfile), discoveredModelIds: modelIds })
+	}
 	if (request.action === "save") {
 		if (!request.profile) throw new Error("Profile details required.")
 		if (controller.task) throw new Error("Close the current task before saving and selecting a profile.")

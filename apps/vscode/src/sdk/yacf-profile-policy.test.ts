@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { redactYacfProfile, validateYacfProfile } from "./yacf-profile-policy"
+import { discoveryCredentials, parseDiscoveredModels, redactYacfProfile, validateYacfProfile } from "./yacf-profile-policy"
 
 const fields = { id: "a", name: "Local A", baseUrl: "http://192.168.1.10:8000/v1", modelId: "qwen", contextWindow: 32768, maxTokens: 4096, supportsVision: false }
 describe("YACF API profiles", () => {
@@ -18,5 +18,19 @@ describe("YACF API profiles", () => {
 	it("rejects malformed URLs and conflicting token limits", () => {
 		expect(() => validateYacfProfile({ ...fields, baseUrl: "https://u:p@host/v1" }, "key")).toThrow()
 		expect(() => validateYacfProfile({ ...fields, maxTokens: 32768 }, "key")).toThrow()
+	})
+})
+
+describe("model discovery", () => {
+	it("accepts only unique valid model identifiers", () => {
+		expect(parseDiscoveredModels({ data: [{ id: "z" }, { id: "a" }, { id: "z" }, {}, { id: 123 }, null] })).toEqual(["a", "z"])
+		expect(() => parseDiscoveredModels({ models: [] })).toThrow()
+	})
+	it("only uses the saved key for the exact original endpoint", () => {
+		const saved = validateYacfProfile(fields, "secret")
+		expect(discoveryCredentials(fields.baseUrl + "/", undefined, saved).apiKey).toBe("secret")
+		expect(discoveryCredentials("http://another-server:8000/v1", undefined, saved).apiKey).toBe("")
+		expect(discoveryCredentials("http://another-server:8000/v1", "new-key", saved).apiKey).toBe("new-key")
+		expect(() => discoveryCredentials("file:///tmp/models", "secret", saved)).toThrow()
 	})
 })

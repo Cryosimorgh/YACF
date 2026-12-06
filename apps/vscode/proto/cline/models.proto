@@ -873,4 +873,5 @@ message YacfProfileRequest {
 message YacfProfileResponse {
   repeated YacfApiProfile profiles = 1;
   string active_id = 2;
+  repeated string discovered_model_ids = 3;
 }

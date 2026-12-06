@@ -1,3 +1,25 @@
+# YACF — custom API edition
+
+YACF is a fork of Cline focused on user-supplied OpenAI-compatible API endpoints, named local/server model profiles and automatic context compression.
+
+## Install or update the VS Code extension (Windows)
+
+1. Download `yacf.vsix` from the [YACF GitHub releases](https://github.com/Cryosimorgh/YACF/releases).
+2. Open PowerShell in the directory containing the downloaded file and run:
+
+```powershell
+code --install-extension .\yacf.vsix --force
+```
+
+3. In VS Code, run **Developer: Reload Window** from the Command Palette.
+4. Open YACF → Settings → API Configuration. Add a profile, enter the server base URL and API key, choose a discovered model (or enter its ID manually), set its context limits, and select **Save and use**.
+
+The `--force` flag replaces the existing extension even when the package version matches.
+
+---
+
+## Upstream Cline documentation
+
 <p align="center">
   <img src="assets/icons/icon.png" width="80" alt="Cline" />
 </p>
