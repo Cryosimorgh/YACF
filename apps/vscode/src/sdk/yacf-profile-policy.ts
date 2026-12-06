@@ -1,3 +1,5 @@
+import { normalizeYacfReasoningStyle, type YacfReasoningStyle } from "./yacf-reasoning-style"
+
 export const YACF_REASONING_EFFORTS = ["default", "none", "low", "medium", "high", "xhigh"] as const
 export type YacfReasoningEffort = (typeof YACF_REASONING_EFFORTS)[number]
 
@@ -25,10 +27,12 @@ export interface YacfProfileFields {
 	maxTokens: number
 	supportsVision: boolean
 	reasoningEffort?: string
+	reasoningStyle?: string
 }
 export interface YacfStoredProfile extends YacfProfileFields {
 	apiKey: string
 	reasoningEffort: YacfReasoningEffort
+	reasoningStyle: YacfReasoningStyle
 }
 export function validateYacfProfile(
 	fields: YacfProfileFields,
@@ -64,12 +68,18 @@ export function validateYacfProfile(
 		maxTokens,
 		supportsVision: fields.supportsVision,
 		reasoningEffort: normalizeYacfReasoningEffort(fields.reasoningEffort),
+		reasoningStyle: normalizeYacfReasoningStyle(fields.reasoningStyle),
 		apiKey: key,
 	}
 }
 export function redactYacfProfile(profile: YacfStoredProfile) {
 	const { apiKey, ...fields } = profile
-	return { ...fields, reasoningEffort: normalizeYacfReasoningEffort(fields.reasoningEffort), hasApiKey: !!apiKey }
+	return {
+		...fields,
+		reasoningEffort: normalizeYacfReasoningEffort(fields.reasoningEffort),
+		reasoningStyle: normalizeYacfReasoningStyle(fields.reasoningStyle),
+		hasApiKey: !!apiKey,
+	}
 }
 
 /** Discovery must not edit the live provider or reuse another server's key. */

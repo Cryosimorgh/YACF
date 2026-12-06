@@ -1,3 +1,4 @@
+import { applyYacfReasoningStyle, normalizeYacfReasoningStyle } from "./yacf-reasoning-style"
 // Replaces classic task creation from src/core/task/index.ts (see origin/main)
 //
 // Creates and manages SDK sessions using ClineCore. This factory handles:
@@ -1082,6 +1083,16 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		}
 	} catch (error) {
 		Logger.warn("[SessionFactory] Failed to inject preferredLanguage instructions:", error)
+	}
+
+	// This is a prompt preference, independent of server-side reasoning effort.
+	try {
+		const style = normalizeYacfReasoningStyle(
+			createProviderConfigStore().read(parseProviderId("openai")).extras?.yacfReasoningStyle,
+		)
+		systemPrompt = applyYacfReasoningStyle(systemPrompt, style)
+	} catch (error) {
+		Logger.warn("[SessionFactory] Invalid reasoning style; using Native:", error)
 	}
 
 	const stateManager = StateManager.get()

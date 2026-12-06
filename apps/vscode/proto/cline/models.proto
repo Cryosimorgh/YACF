@@ -864,6 +864,7 @@ message YacfApiProfile {
   bool has_api_key = 7;
   bool supports_vision = 8;
   string reasoning_effort = 9;
+  string reasoning_style = 10;
 }
 message YacfProfileRequest {
   string action = 1;

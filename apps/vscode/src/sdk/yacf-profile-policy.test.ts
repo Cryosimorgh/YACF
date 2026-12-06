@@ -69,3 +69,14 @@ describe("profile reasoning effort", () => {
 		expect(() => validateYacfProfile({ ...fields, reasoningEffort: "invalid" }, "key")).toThrow()
 	})
 })
+
+describe("profile reasoning style", () => {
+	it("keeps older profiles Native and styles independent of reasoning effort", () => {
+		expect(validateYacfProfile(fields, "key").reasoningStyle).toBe("native")
+		const a = validateYacfProfile({ ...fields, reasoningStyle: "adaptive", reasoningEffort: "high" }, "key")
+		const b = validateYacfProfile({ ...fields, reasoningStyle: "symbolic", reasoningEffort: "low" }, "key")
+		expect(redactYacfProfile(a)).toMatchObject({ reasoningStyle: "adaptive", reasoningEffort: "high" })
+		expect(redactYacfProfile(b)).toMatchObject({ reasoningStyle: "symbolic", reasoningEffort: "low" })
+		expect(() => validateYacfProfile({ ...fields, reasoningStyle: "raw-token-ids" }, "key")).toThrow()
+	})
+})

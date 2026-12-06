@@ -12,6 +12,12 @@ const reasoningOptions = [
 	{ value: "high", label: "High" },
 	{ value: "xhigh", label: "Extra high" },
 ]
+const reasoningStyles = [
+	{ value: "native", label: "Native (default)" },
+	{ value: "compact", label: "Compact" },
+	{ value: "symbolic", label: "Symbolic" },
+	{ value: "adaptive", label: "Adaptive (experimental)" },
+]
 const fieldClass = "block box-border w-full min-w-0 px-2 py-1.5 border rounded-sm border-[var(--vscode-input-border,var(--vscode-widget-border,#666))] bg-[var(--vscode-input-background)] text-[var(--vscode-input-foreground)] focus:outline focus:outline-1 focus:outline-[var(--vscode-focusBorder)]"
 const muted = "text-xs text-[var(--vscode-descriptionForeground)]"
 const panel = "flex flex-col gap-3 p-3 border rounded-md border-[var(--vscode-widget-border,#666)]"
@@ -97,6 +103,7 @@ export function YacfApiProfiles() {
 				<span className={muted + " break-all"}>{active.baseUrl}</span>
 				<span className={muted}>{active.contextWindow.toLocaleString()} context · {active.maxTokens.toLocaleString()} output</span>
 				<span className={muted}>Reasoning: {reasoningOptions.find(option => option.value === (active.reasoningEffort || "default"))?.label ?? "Server default"}</span>
+				<span className={muted}>Style: {reasoningStyles.find(option => option.value === (active.reasoningStyle || "native"))?.label ?? "Native"}</span>
 			</div>}
 			<div className="flex flex-wrap gap-2">
 				{active && <VSCodeButton appearance="secondary" style={buttonStyle} disabled={busy || !!draft} onClick={() => edit(active)}>Edit active</VSCodeButton>}
@@ -150,6 +157,22 @@ export function YacfApiProfiles() {
 					))}
 				</select>
 				<span className={muted}>Use server default if your model does not accept reasoning_effort. Available levels depend on the endpoint.</span>
+			</label>
+			<label className="flex flex-col gap-1">
+				Reasoning style
+				<select
+					className={fieldClass}
+					disabled={busy}
+					value={draft.reasoningStyle || "native"}
+					onChange={(e) => change("reasoningStyle", e.target.value)}>
+					{reasoningStyles.map((option) => (
+						<option key={option.value} value={option.value}>{option.label}</option>
+					))}
+				</select>
+				<span className={muted}>
+					Experimental prompt preference, not a tokenizer or model modification. Adaptive expands reasoning when needed.
+					Token savings and accuracy depend on the model.
+				</span>
 			</label>
 			<label className="flex items-center gap-2"><input type="checkbox" disabled={busy} checked={draft.supportsVision} onChange={e => change("supportsVision", e.target.checked)} /> Vision support</label>
 			<div className="flex gap-2 pt-2 border-t border-[var(--vscode-widget-border,#666)]">

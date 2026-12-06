@@ -16,6 +16,24 @@ code --install-extension .\yacf.vsix --force
 
 The `--force` flag replaces the existing extension even when the package version matches.
 
+## Experimental reasoning styles
+
+Edit an API profile to choose Native (unchanged), Compact (short draft notes), Symbolic (equations and invariants), or Adaptive (short routine reasoning, deeper verification for difficult work). This is a system-prompt preference, not latent reasoning or raw token compression. Native remains the default. Reasoning effort is independent.
+
+### Compare your local models
+
+With Node 22.16 or newer, from the repository root:
+
+```powershell
+$env:YACF_BASE_URL = "http://localhost:8000/v1"
+$env:YACF_MODEL = "your-model-id"
+$env:YACF_API_KEY = "your-key"
+$env:YACF_REPEATS = "3"
+node --experimental-strip-types scripts/yacf-reasoning-benchmark.mjs > reasoning-results.json
+```
+
+Optional: set `YACF_REASONING_EFFORT` and `YACF_MAX_TOKENS` to fix the effort and output limit across styles. The harness compares exact-answer correctness, errors, reported prompt/completion/reasoning tokens, latency, and output tokens on correct answers. Missing usage is reported as missing rather than estimated. The small programming/logic suite is a screening test, not proof of coding-agent accuracy. It does not execute generated code or establish that any style improves accuracy. Run representative repository tasks and their existing test suites before adopting a new default.
+
 ---
 
 ## Upstream Cline documentation

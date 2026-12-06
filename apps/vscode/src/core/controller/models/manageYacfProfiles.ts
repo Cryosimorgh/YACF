@@ -80,7 +80,7 @@ async function activate(controller: Controller, profile: YacfStoredProfile): Pro
 		auth: null,
 		reasoning: yacfReasoningPatch(profile.reasoningEffort),
 		apiLine: null,
-		extras: null,
+		extras: { yacfReasoningStyle: profile.reasoningStyle },
 	})
 	state.setGlobalStateBatch({
 		planModeApiProvider: "openai",
