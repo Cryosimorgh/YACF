@@ -1,4 +1,6 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import type { ImageContent } from "@cline/shared";
 import YAML from "yaml";
 
@@ -23,6 +25,17 @@ export class ToolResultCache {
 	>();
 	private iteration = 0;
 	private bytes = 0;
+	private diskDirectory?: string;
+
+	/** Retain recoverable results across iterations; task memory owns cleanup. */
+	setDiskDirectory(directory: string): void {
+		fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
+		this.diskDirectory = directory;
+	}
+
+	private diskId(toolCallId: string): string {
+		return createHash("sha256").update(toolCallId).digest("hex");
+	}
 
 	constructor(
 		private readonly sessionId: string,
@@ -40,7 +53,8 @@ export class ToolResultCache {
 			if (oldest === undefined) break;
 			this.remove(oldest);
 		}
-		const id = randomUUID();
+		const id = this.diskDirectory ? this.diskId(toolCallId) : randomUUID();
+		if (this.diskDirectory) fs.writeFileSync(path.join(this.diskDirectory, id + ".jsonl"), JSON.stringify({ text }) + "\n", { mode: 0o600 });
 		const uri = `cline://cache/${encodeURIComponent(this.sessionId)}/${id}.result.txt`;
 		this.entries.set(id, {
 			text,
@@ -53,7 +67,11 @@ export class ToolResultCache {
 	}
 
 	uriFor(toolCallId: string): string | undefined {
-		return this.referencesByToolCall.get(toolCallId)?.uri;
+		const known = this.referencesByToolCall.get(toolCallId)?.uri;
+		if (known) return known;
+		const id = this.diskId(toolCallId);
+		if (this.diskDirectory && fs.existsSync(path.join(this.diskDirectory, id + ".jsonl"))) return `cline://cache/${encodeURIComponent(this.sessionId)}/${id}.result.txt`;
+		return undefined;
 	}
 
 	read(uri: string): string {
@@ -64,7 +82,15 @@ export class ToolResultCache {
 			throw new Error("Invalid tool result cache URI for this session");
 		}
 		const entry = this.entries.get(match[2]);
-		if (!entry) throw new Error(TOOL_RESULT_CACHE_MISS);
+		if (!entry) {
+			if (this.diskDirectory) {
+				try {
+					const row = JSON.parse(fs.readFileSync(path.join(this.diskDirectory, match[2] + ".jsonl"), "utf8"));
+					if (typeof row.text === "string") return row.text;
+				} catch { /* Cache miss, not a reason to repeat a side effect. */ }
+			}
+			throw new Error(TOOL_RESULT_CACHE_MISS);
+		}
 		entry.lastReadIteration = this.iteration;
 		// Explicit reads refresh LRU order. Model projection calls only uriFor.
 		this.entries.delete(match[2]);

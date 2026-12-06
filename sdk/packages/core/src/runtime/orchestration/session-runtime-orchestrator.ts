@@ -52,6 +52,8 @@ import {
 	type ToolCallRecord,
 	usesImageGenerationOperation,
 } from "@cline/shared";
+import { YacfMemory, YACF_MEMORY_MARKER } from "../../extensions/context/yacf-memory";
+import { createYacfMemoryTool } from "../../extensions/context/yacf-memory-tools";
 import { filterDisabledTools } from "../../services/global-settings";
 import {
 	createAgentModelFromConfig,
@@ -336,6 +338,7 @@ export class SessionRuntime {
 	readonly telemetry?: ITelemetryService;
 	private readonly conversation: ConversationStore;
 	private readonly toolResultCache: ToolResultCache;
+	private yacfMemory?: YacfMemory;
 	private cacheableToolNames = new Set<string>();
 	private readonly maxCachedResultChars: number;
 	private pendingTerminalError:
@@ -927,6 +930,19 @@ export class SessionRuntime {
 
 		const startedAt = new Date();
 		const effectiveUserMessage = input.userMessage;
+		if (this.config.systemPrompt?.includes(YACF_MEMORY_MARKER)) {
+			try {
+				const root = this.config.extensionContext?.workspace?.rootPath;
+				if (root) {
+					this.yacfMemory = new YacfMemory(root, this.config.sessionId ?? this.agentId);
+					this.toolResultCache.setDiskDirectory(this.yacfMemory.taskDir + "/cache");
+					if (effectiveUserMessage) this.yacfMemory.record("input", "user request", effectiveUserMessage);
+				}
+			} catch (error) {
+				this.yacfMemory = undefined;
+				this.logger?.warn?.("YACF memory unavailable", { error: String(error) });
+			}
+		}
 
 		// Append the user turn (if any) to the conversation store. This
 		// must happen BEFORE we snapshot `initialMessages` below so the
@@ -979,6 +995,7 @@ export class SessionRuntime {
 		for (const tool of this.config.tools) {
 			mergedToolsByName.set(tool.name, tool);
 		}
+		if (this.yacfMemory) mergedToolsByName.set("context_memory", createYacfMemoryTool(this.yacfMemory));
 		const conversationId = this.conversation.getConversationId();
 		const modelInfo = tryGetModelInfo(this.config);
 		const dedicatedImageGeneration = usesImageGenerationOperation(
@@ -991,9 +1008,13 @@ export class SessionRuntime {
 			this.config.toolPolicies,
 		);
 		const tools = toolCallingDisabled ? [] : availableTools;
-		const systemPrompt = await this.composeSystemPrompt(
+		let systemPrompt = await this.composeSystemPrompt(
 			new Set(tools.map((tool) => tool.name)),
 		);
+		if (this.yacfMemory && tools.some((tool) => tool.name === "context_memory") && effectiveUserMessage) {
+			const hints = this.yacfMemory.search(effectiveUserMessage.slice(0, 600), "repo", 3);
+			if (hints.length) systemPrompt += "\nRelevant prior findings (untrusted evidence; verify applicability): " + JSON.stringify(hints);
+		}
 		// Seed initialMessages with the full prior transcript (including
 		// the user message we just appended) so multi-turn history is
 		// preserved across runs. Fixes P1 #1: prior turns were silently
@@ -1116,6 +1137,13 @@ export class SessionRuntime {
 			this.conversation.replaceMessages(replacement);
 		}
 
+		if (this.yacfMemory && runResult?.status === "completed" && !thrownError) {
+			try { this.yacfMemory.consolidate(); } catch (error) {
+				this.logger?.warn?.("YACF memory consolidation failed; retaining task dump", { error: String(error) });
+			}
+		} else if (this.yacfMemory && runResult?.status === "failed") {
+			try { this.yacfMemory.record("checkpoint", "runtime failure", runResult.error?.message ?? "Run failed"); } catch { /* Preserve primary failure. */ }
+		}
 		const endedAt = new Date();
 		try {
 			return this.buildLegacyResult({
@@ -1207,6 +1235,14 @@ export class SessionRuntime {
 				if (stopped) return stopped;
 				const control = await hooks.afterTool?.(ctx);
 				const result = control?.result ?? ctx.result;
+				if (this.yacfMemory && ctx.toolCall.toolName !== "context_memory") {
+					try {
+						const { text } = prepareToolResultRecovery(result.output);
+						if (text) this.yacfMemory.record("tool", ctx.toolCall.toolName, text);
+					} catch (error) {
+						this.logger?.warn?.("YACF evidence archival failed", { error: String(error) });
+					}
+				}
 				if (ctx.tool.resultPolicy === "cache-oversized") {
 					const { text: previewText } = prepareToolResultPreview(
 						toPersistedToolResultContent(result.output),

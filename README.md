@@ -16,6 +16,10 @@ code --install-extension .\yacf.vsix --force
 
 The `--force` flag replaces the existing extension even when the package version matches.
 
+## Persistent task memory (experimental)
+
+YACF exposes an internal `context_memory` tool to the active model. Use `/ingest-project` to build a Git-trackable `.yacf/graph.jsonl` repository map. The model can search prior notes, read evidence by record ID, log approaches and stage graph updates. Raw task evidence resides in `~/.yacf/tasks/`; verified completion reported by the model triggers consolidation of notes and graph updates and removal of temporary dumps. Existing Git history is not changed. Do not commit confidential memory files without reviewing them. Automatic request forking, objective verification, global promotion and autonomous skill evolution are not yet implemented.
+
 ## Skills
 
 Click **Skills** in the dedicated controls directly below the prompt box. Use Global or Workspace to create a new skill, edit its SKILL.md, enable/disable, or delete it. Import a downloaded or cloned skill by entering the absolute path to its folder or SKILL.md and choosing the installation scope. Bundled references and scripts are copied, not executed. Imported skills start disabled; review their instructions before enabling.

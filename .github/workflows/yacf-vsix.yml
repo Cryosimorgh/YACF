@@ -45,6 +45,9 @@ jobs:
       - name: Verify local skill installation
         working-directory: apps/vscode
         run: bunx vitest run --config vitest.config.ts src/sdk/yacf-skill-install.test.ts
+      - name: Verify persistent context memory
+        working-directory: sdk/packages/core
+        run: bun run test:unit src/extensions/context/yacf-memory.test.ts
       - name: Typecheck extension and webview
         working-directory: apps/vscode
         run: bun run check-types
