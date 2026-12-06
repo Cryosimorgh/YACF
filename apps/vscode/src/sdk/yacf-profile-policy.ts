@@ -1,3 +1,20 @@
+export const YACF_REASONING_EFFORTS = ["default", "none", "low", "medium", "high", "xhigh"] as const
+export type YacfReasoningEffort = (typeof YACF_REASONING_EFFORTS)[number]
+
+export function normalizeYacfReasoningEffort(value?: string): YacfReasoningEffort {
+	if (!value || value === "default") return "default"
+	if (value === "none" || value === "low" || value === "medium" || value === "high" || value === "xhigh") return value
+	throw new Error("Unsupported reasoning effort.")
+}
+
+/** Default deliberately omits reasoning parameters for incompatible servers. */
+export function yacfReasoningPatch(value?: string): { enabled: boolean; effort?: string } | null {
+	const effort = normalizeYacfReasoningEffort(value)
+	if (effort === "default") return null
+	if (effort === "none") return { enabled: false }
+	return { enabled: true, effort }
+}
+
 /** Validate a complete profile before touching the live provider. */
 export interface YacfProfileFields {
 	id: string
@@ -7,9 +24,11 @@ export interface YacfProfileFields {
 	contextWindow: number
 	maxTokens: number
 	supportsVision: boolean
+	reasoningEffort?: string
 }
 export interface YacfStoredProfile extends YacfProfileFields {
 	apiKey: string
+	reasoningEffort: YacfReasoningEffort
 }
 export function validateYacfProfile(
 	fields: YacfProfileFields,
@@ -36,11 +55,21 @@ export function validateYacfProfile(
 	// Never reuse a saved key when the user changes its destination.
 	const key = apiKey?.trim() || (old?.baseUrl === baseUrl ? old.apiKey : "")
 	if (!key) throw new Error("Enter this server's API key (or a dummy key for a server that accepts one).")
-	return { id: fields.id, name, baseUrl, modelId, contextWindow, maxTokens, supportsVision: fields.supportsVision, apiKey: key }
+	return {
+		id: fields.id,
+		name,
+		baseUrl,
+		modelId,
+		contextWindow,
+		maxTokens,
+		supportsVision: fields.supportsVision,
+		reasoningEffort: normalizeYacfReasoningEffort(fields.reasoningEffort),
+		apiKey: key,
+	}
 }
 export function redactYacfProfile(profile: YacfStoredProfile) {
 	const { apiKey, ...fields } = profile
-	return { ...fields, hasApiKey: !!apiKey }
+	return { ...fields, reasoningEffort: normalizeYacfReasoningEffort(fields.reasoningEffort), hasApiKey: !!apiKey }
 }
 
 /** Discovery must not edit the live provider or reuse another server's key. */

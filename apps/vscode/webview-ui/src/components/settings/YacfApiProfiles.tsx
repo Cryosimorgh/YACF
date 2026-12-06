@@ -4,6 +4,14 @@ import { useEffect, useRef, useState } from "react"
 import { ModelsServiceClient } from "@/services/grpc-client"
 
 const blank = (): YacfApiProfile => YacfApiProfile.create({ name: "", baseUrl: "", modelId: "", contextWindow: 32768, maxTokens: 4096 })
+const reasoningOptions = [
+	{ value: "default", label: "Server default (omit parameter)" },
+	{ value: "none", label: "Off" },
+	{ value: "low", label: "Low" },
+	{ value: "medium", label: "Medium" },
+	{ value: "high", label: "High" },
+	{ value: "xhigh", label: "Extra high" },
+]
 const fieldClass = "block box-border w-full min-w-0 px-2 py-1.5 border rounded-sm border-[var(--vscode-input-border,var(--vscode-widget-border,#666))] bg-[var(--vscode-input-background)] text-[var(--vscode-input-foreground)] focus:outline focus:outline-1 focus:outline-[var(--vscode-focusBorder)]"
 const muted = "text-xs text-[var(--vscode-descriptionForeground)]"
 const panel = "flex flex-col gap-3 p-3 border rounded-md border-[var(--vscode-widget-border,#666)]"
@@ -88,6 +96,7 @@ export function YacfApiProfiles() {
 				<span className="text-xs font-semibold break-all">{active.modelId}</span>
 				<span className={muted + " break-all"}>{active.baseUrl}</span>
 				<span className={muted}>{active.contextWindow.toLocaleString()} context · {active.maxTokens.toLocaleString()} output</span>
+				<span className={muted}>Reasoning: {reasoningOptions.find(option => option.value === (active.reasoningEffort || "default"))?.label ?? "Server default"}</span>
 			</div>}
 			<div className="flex flex-wrap gap-2">
 				{active && <VSCodeButton appearance="secondary" style={buttonStyle} disabled={busy || !!draft} onClick={() => edit(active)}>Edit active</VSCodeButton>}
@@ -129,6 +138,19 @@ export function YacfApiProfiles() {
 				<label className="flex flex-col gap-1">Context window<input className={fieldClass} disabled={busy} type="number" min={1024} value={draft.contextWindow} onChange={e => change("contextWindow", Number(e.target.value))} /></label>
 				<label className="flex flex-col gap-1">Max output tokens<input className={fieldClass} disabled={busy} type="number" min={1} value={draft.maxTokens} onChange={e => change("maxTokens", Number(e.target.value))} /></label>
 			</div>
+			<label className="flex flex-col gap-1">
+				Reasoning effort
+				<select
+					className={fieldClass}
+					disabled={busy}
+					value={draft.reasoningEffort || "default"}
+					onChange={(e) => change("reasoningEffort", e.target.value)}>
+					{reasoningOptions.map((option) => (
+						<option key={option.value} value={option.value}>{option.label}</option>
+					))}
+				</select>
+				<span className={muted}>Use server default if your model does not accept reasoning_effort. Available levels depend on the endpoint.</span>
+			</label>
 			<label className="flex items-center gap-2"><input type="checkbox" disabled={busy} checked={draft.supportsVision} onChange={e => change("supportsVision", e.target.checked)} /> Vision support</label>
 			<div className="flex gap-2 pt-2 border-t border-[var(--vscode-widget-border,#666)]">
 				<VSCodeButton appearance="primary" style={buttonStyle} disabled={busy || !draft.modelId.trim() || !draft.baseUrl.trim()} onClick={() => void request("save", draft.id, { ...draft, name: draft.name.trim() || draft.modelId.trim() }, key || undefined)}>Save and use</VSCodeButton>

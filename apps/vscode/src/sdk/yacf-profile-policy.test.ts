@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { discoveryCredentials, parseDiscoveredModels, redactYacfProfile, validateYacfProfile } from "./yacf-profile-policy"
+import {
+	discoveryCredentials,
+	normalizeYacfReasoningEffort,
+	parseDiscoveredModels,
+	redactYacfProfile,
+	validateYacfProfile,
+	yacfReasoningPatch,
+} from "./yacf-profile-policy"
 
 const fields = {
 	id: "a",
@@ -43,5 +50,22 @@ describe("model discovery", () => {
 		expect(discoveryCredentials("http://another-server:8000/v1", undefined, saved).apiKey).toBe("")
 		expect(discoveryCredentials("http://another-server:8000/v1", "new-key", saved).apiKey).toBe("new-key")
 		expect(() => discoveryCredentials("file:///tmp/models", "secret", saved)).toThrow()
+	})
+})
+
+describe("profile reasoning effort", () => {
+	it("migrates old profiles to server default and clears reasoning parameters", () => {
+		expect(validateYacfProfile(fields, "key").reasoningEffort).toBe("default")
+		expect(normalizeYacfReasoningEffort("")).toBe("default")
+		expect(yacfReasoningPatch("default")).toBeNull()
+	})
+	it.each(["low", "medium", "high", "xhigh"])("stores and forwards %s per profile", (effort) => {
+		const profile = validateYacfProfile({ ...fields, reasoningEffort: effort }, "key")
+		expect(redactYacfProfile(profile).reasoningEffort).toBe(effort)
+		expect(yacfReasoningPatch(profile.reasoningEffort)).toEqual({ enabled: true, effort })
+	})
+	it("disables reasoning explicitly and rejects invalid levels", () => {
+		expect(yacfReasoningPatch("none")).toEqual({ enabled: false })
+		expect(() => validateYacfProfile({ ...fields, reasoningEffort: "invalid" }, "key")).toThrow()
 	})
 })

@@ -10,6 +10,7 @@ import {
 	parseDiscoveredModels,
 	redactYacfProfile,
 	validateYacfProfile,
+	yacfReasoningPatch,
 	type YacfStoredProfile,
 } from "@/sdk/yacf-profile-policy"
 import type { Controller } from ".."
@@ -46,6 +47,7 @@ async function readData(controller: Controller): Promise<ProfileData> {
 					contextWindow,
 					maxTokens: maxTokens && maxTokens > 0 ? maxTokens : Math.min(8192, contextWindow - 513),
 					supportsVision: selection.modelInfo.supportsImages ?? false,
+					reasoningEffort: current.reasoningEffort,
 				},
 				current.apiKey,
 			)
@@ -69,12 +71,14 @@ async function activate(controller: Controller, profile: YacfStoredProfile): Pro
 	// Use an unsubscribed store to avoid model-only hot swapping in the middle
 	// of the endpoint/credential update. Explicitly replace old credentials
 	// and endpoint-specific headers instead of inheriting them.
+	// Reasoning patches merge fields. Clear the old profile's budget and effort first.
+	store.write(providerId, { reasoning: null })
 	store.write(providerId, {
 		baseUrl: profile.baseUrl,
 		apiKey: profile.apiKey,
 		headers: {},
 		auth: null,
-		reasoning: null,
+		reasoning: yacfReasoningPatch(profile.reasoningEffort),
 		apiLine: null,
 		extras: null,
 	})
@@ -92,6 +96,7 @@ async function activate(controller: Controller, profile: YacfStoredProfile): Pro
 			maxTokens: profile.maxTokens,
 			maxInputTokens: profile.contextWindow - profile.maxTokens,
 			supportsVision: profile.supportsVision,
+			...(profile.reasoningEffort !== "default" ? { supportsReasoning: true } : {}),
 		},
 	}
 	store.commitSelection(providerId, "plan", selection)

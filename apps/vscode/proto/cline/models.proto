@@ -863,6 +863,7 @@ message YacfApiProfile {
   int32 max_tokens = 6;
   bool has_api_key = 7;
   bool supports_vision = 8;
+  string reasoning_effort = 9;
 }
 message YacfProfileRequest {
   string action = 1;
