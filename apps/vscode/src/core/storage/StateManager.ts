@@ -497,6 +497,16 @@ export class StateManager {
 	/**
 	 * Get method for secret keys - reads from in-memory cache
 	 */
+	// Kept outside SecretKeys so inactive credentials never enter ApiConfiguration
+	// or its webview serialization.
+	getYacfProfileData(): string | undefined {
+		return this.storage.secrets.get("yacf.apiProfiles.v1")
+	}
+
+	async setYacfProfileData(value: string): Promise<void> {
+		await this.storage.secrets.setBatch({ "yacf.apiProfiles.v1": value })
+	}
+
 	getSecretKey<K extends keyof Secrets>(key: K): Secrets[K] {
 		if (!this.isInitialized) {
 			throw new Error(STATE_MANAGER_NOT_INITIALIZED)

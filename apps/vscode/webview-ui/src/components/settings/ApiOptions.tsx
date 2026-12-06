@@ -1,6 +1,6 @@
 import type { Mode } from "@shared/storage/types"
 import styled from "styled-components"
-import { OpenAICompatibleProvider } from "./providers/OpenAICompatible"
+import { YacfApiProfiles } from "./YacfApiProfiles"
 
 interface ApiOptionsProps {
 	showModelOptions: boolean
@@ -31,10 +31,10 @@ declare module "vscode" {
 	}
 }
 
-const ApiOptions = ({ currentMode, isPopup, showModelOptions, apiErrorMessage, modelIdErrorMessage }: ApiOptionsProps) => (
+const ApiOptions = ({ apiErrorMessage, modelIdErrorMessage }: ApiOptionsProps) => (
 	<div>
 		<p className="text-sm font-semibold">Custom OpenAI-compatible API</p>
-		<OpenAICompatibleProvider currentMode={currentMode} isPopup={isPopup} providerId="openai" showModelOptions={showModelOptions} />
+		<YacfApiProfiles />
 		{apiErrorMessage && <p role="alert">{apiErrorMessage}</p>}
 		{modelIdErrorMessage && <p role="alert">{modelIdErrorMessage}</p>}
 	</div>

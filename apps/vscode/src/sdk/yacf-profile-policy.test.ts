@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest"
+import { redactYacfProfile, validateYacfProfile } from "./yacf-profile-policy"
+
+const fields = { id: "a", name: "Local A", baseUrl: "http://192.168.1.10:8000/v1", modelId: "qwen", contextWindow: 32768, maxTokens: 4096, supportsVision: false }
+describe("YACF API profiles", () => {
+	it("keeps same-server keys on edit and redacts all secrets", () => {
+		const a = validateYacfProfile(fields, "secret-a")
+		expect(validateYacfProfile({ ...fields, name: "renamed" }, undefined, a).apiKey).toBe("secret-a")
+		expect(redactYacfProfile(a)).not.toHaveProperty("apiKey")
+	})
+	it("never carries a key to a different server, even for the same model", () => {
+		const a = validateYacfProfile(fields, "secret-a")
+		const b = { ...fields, id: "b", baseUrl: "http://192.168.1.11:8000/v1", contextWindow: 65536 }
+		expect(() => validateYacfProfile(b, undefined, a)).toThrow()
+		expect(validateYacfProfile(b, "secret-b").apiKey).toBe("secret-b")
+		expect(a.contextWindow).toBe(32768)
+	})
+	it("rejects malformed URLs and conflicting token limits", () => {
+		expect(() => validateYacfProfile({ ...fields, baseUrl: "https://u:p@host/v1" }, "key")).toThrow()
+		expect(() => validateYacfProfile({ ...fields, maxTokens: 32768 }, "key")).toThrow()
+	})
+})
