@@ -1,6 +1,7 @@
 import { EmptyRequest } from "@shared/proto/cline/common"
 import {
 	ClineRulesToggles,
+	InstallYacfSkillRequest,
 	RefreshedRules,
 	RuleScope,
 	SkillInfo,
@@ -26,7 +27,7 @@ import NewRuleRow from "./NewRuleRow"
 import RuleRow from "./RuleRow"
 import RulesToggleList from "./RulesToggleList"
 
-const ClineRulesToggleModal: React.FC = () => {
+const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void }> = ({ onUseSkill }) => {
 	const {
 		globalClineRulesToggles = {},
 		localClineRulesToggles = {},
@@ -53,6 +54,38 @@ const ClineRulesToggleModal: React.FC = () => {
 	>([])
 	const [globalSkills, setGlobalSkills] = useState<SkillInfo[]>([])
 	const [localSkills, setLocalSkills] = useState<SkillInfo[]>([])
+	const [skillSearch, setSkillSearch] = useState("")
+	const [importPath, setImportPath] = useState("")
+	const [importGlobal, setImportGlobal] = useState(false)
+	const [installing, setInstalling] = useState(false)
+	const [installMessage, setInstallMessage] = useState("")
+	const [installError, setInstallError] = useState("")
+	const installInFlight = useRef(false)
+	const matchesSkill = (skill: SkillInfo) =>
+		`${skill.name} ${skill.description}`.toLowerCase().includes(skillSearch.trim().toLowerCase())
+	const installSkill = async () => {
+		if (installInFlight.current || !importPath.trim()) return
+		installInFlight.current = true
+		setInstalling(true)
+		setInstallError("")
+		setInstallMessage("")
+		try {
+			const result = await FileServiceClient.installYacfSkill(
+				InstallYacfSkillRequest.create({ sourcePath: importPath.trim(), isGlobal: importGlobal }),
+			)
+			setGlobalSkills(result.globalSkills)
+			setLocalSkills(result.localSkills)
+			setImportPath("")
+			setSkillSearch("")
+			setInstallMessage("Installed disabled. Open SKILL.md, review it, then enable.")
+		} catch (error) {
+			setInstallError(error instanceof Error ? error.message : "Skill installation failed.")
+		} finally {
+			installInFlight.current = false
+			setInstalling(false)
+		}
+	}
+
 
 	const isWindows = !isMacOSOrLinux()
 	const [isVisible, setIsVisible] = useState(false)
@@ -398,14 +431,17 @@ const ClineRulesToggleModal: React.FC = () => {
 		<div className="inline-flex min-w-0 max-w-full items-center" ref={modalRef}>
 			<div className="inline-flex w-full items-center" ref={buttonRef}>
 				<Tooltip>
-					{!isVisible && <TooltipContent>Customize</TooltipContent>}
+					{!isVisible && <TooltipContent>Skills, rules and workflows</TooltipContent>}
 					<TooltipTrigger>
 						<VSCodeButton
-							appearance="icon"
-							aria-label={isVisible ? "Hide Customize" : "Show Customize"}
+							appearance="secondary"
+							aria-label={isVisible ? "Hide Skills and Customize" : "Show Skills and Customize"}
 							className="p-0 m-0 flex items-center"
-							onClick={() => setIsVisible(!isVisible)}>
-							<i className="codicon codicon-law" style={{ fontSize: "12.5px" }} />
+							onClick={() => {
+								if (!isVisible) setCurrentView("skills")
+								setIsVisible(!isVisible)
+							}}>
+							Skills
 						</VSCodeButton>
 					</TooltipTrigger>
 				</Tooltip>
@@ -770,6 +806,34 @@ const ClineRulesToggleModal: React.FC = () => {
 							</>
 						) : currentView === "skills" ? (
 							<>
+								<div className="mb-3 flex flex-col gap-2 rounded border border-editor-group-border p-2">
+									<label className="text-xs">Search installed skills</label>
+									<input
+										aria-label="Search installed skills"
+										className="w-full rounded border border-editor-group-border bg-[var(--vscode-input-background)] p-1"
+										value={skillSearch}
+										onChange={(e) => setSkillSearch(e.target.value)}
+										placeholder="Name or description"
+									/>
+									<div className="font-medium">Install skill</div>
+									<input
+										aria-label="Skill folder path"
+										className="w-full rounded border border-editor-group-border bg-[var(--vscode-input-background)] p-1"
+										value={importPath}
+										onChange={(e) => setImportPath(e.target.value)}
+										placeholder="Absolute folder or SKILL.md path"
+									/>
+									<label className="flex items-center gap-2">
+										<input type="checkbox" checked={importGlobal} onChange={(e) => setImportGlobal(e.target.checked)} />
+										Global (all projects)
+									</label>
+									<VSCodeButton appearance="primary" disabled={installing || !importPath.trim()} onClick={() => void installSkill()}>
+										{installing ? "Installing…" : "Install skill"}
+									</VSCodeButton>
+									<p className="m-0 text-xs text-description">Copies the skill and supporting files. Review imported instructions before enabling. No scripts run during installation.</p>
+									{installMessage && <p role="status" className="m-0 text-xs">{installMessage}</p>}
+									{installError && <p role="alert" className="m-0 text-xs text-[var(--vscode-errorForeground)]">{installError}</p>}
+								</div>
 								{/* Enterprise Skills Section (remote) */}
 								{hasRemoteSkills && (
 									<div className="mb-3">
@@ -801,9 +865,10 @@ const ClineRulesToggleModal: React.FC = () => {
 									<div className="text-sm font-normal mb-2">Global Skills</div>
 									<div className="flex flex-col gap-0">
 										{globalSkills
-											.filter((s) => !s.path.startsWith("remote:"))
+											.filter((s) => !s.path.startsWith("remote:") && matchesSkill(s))
 											.sort((a, b) => a.name.localeCompare(b.name))
 											.map((skill) => (
+												<div key={skill.path} className="mb-2 rounded border border-editor-group-border p-2">
 												<RuleRow
 													enabled={skill.enabled}
 													isGlobal={true}
@@ -812,6 +877,17 @@ const ClineRulesToggleModal: React.FC = () => {
 													ruleType="skill"
 													toggleRule={(_path, enabled) => toggleSkill(true, skill.path, enabled)}
 												/>
+												<p className="m-0 break-words text-xs text-description">{skill.description}</p>
+												<VSCodeButton
+													appearance="secondary"
+													disabled={!skill.enabled || !onUseSkill}
+													onClick={() => {
+														onUseSkill?.(skill.name)
+														setIsVisible(false)
+													}}>
+													Use /{skill.name}
+												</VSCodeButton>
+											</div>
 											))}
 										<NewRuleRow isGlobal={true} ruleType="skill" />
 									</div>
@@ -822,8 +898,10 @@ const ClineRulesToggleModal: React.FC = () => {
 									<div className="text-sm font-normal mb-2">Workspace Skills</div>
 									<div className="flex flex-col gap-0">
 										{localSkills
+											.filter(matchesSkill)
 											.sort((a, b) => a.name.localeCompare(b.name))
 											.map((skill) => (
+												<div key={skill.path} className="mb-2 rounded border border-editor-group-border p-2">
 												<RuleRow
 													enabled={skill.enabled}
 													isGlobal={false}
@@ -832,6 +910,17 @@ const ClineRulesToggleModal: React.FC = () => {
 													ruleType="skill"
 													toggleRule={(path, enabled) => toggleSkill(false, path, enabled)}
 												/>
+												<p className="m-0 break-words text-xs text-description">{skill.description}</p>
+												<VSCodeButton
+													appearance="secondary"
+													disabled={!skill.enabled || !onUseSkill}
+													onClick={() => {
+														onUseSkill?.(skill.name)
+														setIsVisible(false)
+													}}>
+													Use /{skill.name}
+												</VSCodeButton>
+											</div>
 											))}
 										<NewRuleRow isGlobal={false} ruleType="skill" />
 									</div>

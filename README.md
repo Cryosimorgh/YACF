@@ -16,6 +16,12 @@ code --install-extension .\yacf.vsix --force
 
 The `--force` flag replaces the existing extension even when the package version matches.
 
+## Skills
+
+Click **Skills** in the chat footer. Use Global or Workspace to create a new skill, edit its SKILL.md, enable/disable, or delete it. Import a downloaded or cloned skill by entering the absolute path to its folder or SKILL.md and choosing the installation scope. Bundled references and scripts are copied, not executed. Imported skills start disabled; review their instructions before enabling.
+
+Click **Use /name** to insert the skill command into your draft, or type /name yourself and add your request. The inherited SDK also discovers enabled skills and loads relevant instructions on demand. Existing shared .agents/skills and legacy skill locations remain supported. New skills are stored in .agents/skills in the workspace or home directory. No account or hosted marketplace is needed. Restart the task if the running agent has cached its skill list.
+
 ## Experimental reasoning styles
 
 Edit an API profile to choose Native (unchanged), Compact (short draft notes), Symbolic (equations and invariants), or Adaptive (short routine reasoning, deeper verification for difficult work). This is a system-prompt preference, not latent reasoning or raw token compression. Native remains the default. Reasoning effort is independent.

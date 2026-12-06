@@ -1690,7 +1690,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							{!cloudActOnly && (
 								<>
 									<ServersToggleModal />
-									<ClineRulesToggleModal />
+									<ClineRulesToggleModal
+										onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)}
+									/>
 								</>
 							)}
 

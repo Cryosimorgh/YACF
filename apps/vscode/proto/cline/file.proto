@@ -90,6 +90,7 @@ service FileService {
 
   // Creates a new skill from template
   rpc createSkillFile(CreateSkillRequest) returns (SkillsToggles);
+  rpc installYacfSkill(InstallYacfSkillRequest) returns (RefreshedSkills);
 
   // Deletes an existing skill directory
   rpc deleteSkillFile(DeleteSkillRequest) returns (SkillsToggles);
@@ -343,4 +344,9 @@ message DeleteSkillRequest {
   Metadata metadata = 1;
   string skill_path = 2; // Path to the skill directory
   bool is_global = 3; // Whether this is a global or workspace skill
+}
+
+message InstallYacfSkillRequest {
+  string source_path = 1;
+  bool is_global = 2;
 }
