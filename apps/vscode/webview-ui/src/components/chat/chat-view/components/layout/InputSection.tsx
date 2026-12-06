@@ -3,6 +3,7 @@ import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { GRAPHIZE_EVENT, GRAPHIZE_PROMPT } from "@shared/slashCommands"
 import ChatTextArea from "@/components/chat/ChatTextArea"
+import GitCompletionControls, { withGitCompletion } from "@/components/chat/GitCompletionControls"
 import QuotedMessagePreview from "@/components/chat/QuotedMessagePreview"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { ChatState, MessageHandlers, ScrollBehavior } from "../../types/chatTypes"
@@ -44,6 +45,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
 		pendingResponse,
 	} = chatState
 
+	const [gitBranch, setGitBranch] = useState("")
 	const [deliveryError, setDeliveryError] = useState("")
 	const [submittingDelivery, setSubmittingDelivery] = useState(false)
 	const deliveryInFlight = useRef(false)
@@ -105,7 +107,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
 		setSubmittingDelivery(true)
 		setDeliveryError("")
 		try {
-			await messageHandlers.handleSendMessage(inputValue, selectedImages, selectedFiles, delivery)
+			await messageHandlers.handleSendMessage(delivery === "queue" && !currentCloudTask && !cloudSelectedForNewTask ? withGitCompletion(inputValue, gitBranch) : inputValue, selectedImages, selectedFiles, delivery)
 		} catch (error) {
 			setDeliveryError(error instanceof Error ? error.message : "Follow-up could not be sent.")
 		} finally {
@@ -165,6 +167,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
 			{deliveryError && <p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">{deliveryError}</p>}
 			<ChatTextArea
 				activeQuote={activeQuote}
+				gitCompletionControls={!currentCloudTask && !cloudSelectedForNewTask ? <GitCompletionControls branch={gitBranch} onChange={setGitBranch} /> : undefined}
 				graphizeDisabled={graphizeDisabled}
 				inputValue={inputValue}
 				onGraphize={() => void graphize()}
@@ -175,7 +178,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
 					}
 				}}
 				onSelectFilesAndImages={selectFilesAndImages}
-				onSend={() => messageHandlers.handleSendMessage(inputValue, selectedImages, selectedFiles)}
+				onSend={() => messageHandlers.handleSendMessage(!currentCloudTask && !cloudSelectedForNewTask && (hasText || hasAttachments) ? withGitCompletion(inputValue, gitBranch) : inputValue, selectedImages, selectedFiles)}
 				placeholderText={placeholderText}
 				ref={textAreaRef}
 				selectedFiles={selectedFiles}

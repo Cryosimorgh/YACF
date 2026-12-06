@@ -1,6 +1,6 @@
 import { YacfProfileRequest, type YacfProfileResponse } from "@shared/proto/cline/models"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import ClineRulesToggleModal from "@/components/cline-rules/ClineRulesToggleModal"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { ModelsServiceClient } from "@/services/grpc-client"
@@ -22,10 +22,12 @@ const styleOptions = [
 const selectClass = "box-border w-full min-w-0 rounded-sm border border-[var(--vscode-input-border,var(--vscode-widget-border,#666))] bg-[var(--vscode-input-background)] text-[var(--vscode-input-foreground)] px-2 py-1.5 text-xs"
 
 export default function YacfComposerControls({
+	gitCompletionControls,
 	onUseSkill,
 	onGraphize,
 	graphizeDisabled,
 }: {
+	gitCompletionControls?: ReactNode
 	onUseSkill: (name: string) => void
 	onGraphize?: () => void
 	graphizeDisabled?: boolean
@@ -84,7 +86,7 @@ export default function YacfComposerControls({
 		}
 	}
 	return (
-		<div className="relative mx-3 mb-2 flex flex-col gap-1.5 rounded-md border border-[var(--vscode-widget-border,#666)] p-2">
+		<div className="relative flex flex-col gap-1.5 p-2">
 			<div className="flex flex-wrap items-end gap-2">
 				<div className="flex min-w-[88px] flex-col gap-1">
 					<span className="text-xs text-description">Skills</span>
@@ -115,6 +117,7 @@ export default function YacfComposerControls({
 					Graphize this project
 				</VSCodeButton>
 			)}
+			{gitCompletionControls}
 			{!active && !busy && <div className="flex items-center justify-between gap-2 text-xs text-description">
 				Select an API profile to enable reasoning controls.
 				<VSCodeButton appearance="secondary" onClick={() => void refresh()}>Refresh</VSCodeButton>

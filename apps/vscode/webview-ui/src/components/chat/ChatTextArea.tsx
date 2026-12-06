@@ -43,6 +43,7 @@ import {
 	validateSlashCommand,
 } from "@/utils/slash-commands"
 import YacfComposerControls from "./YacfComposerControls"
+import CompactAutoApprove from "./auto-approve-menu/CompactAutoApprove"
 import { getModeToggleDraftAction } from "./chat-textarea-mode-toggle"
 import ServersToggleModal from "./ServersToggleModal"
 
@@ -80,6 +81,7 @@ interface ChatTextAreaProps {
 	setSelectedImages: React.Dispatch<React.SetStateAction<string[]>>
 	setSelectedFiles: React.Dispatch<React.SetStateAction<string[]>>
 	onSend: () => void
+	gitCompletionControls?: React.ReactNode
 	onGraphize?: () => void
 	graphizeDisabled?: boolean
 	onSelectFilesAndImages: () => void
@@ -208,6 +210,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 			setSelectedImages,
 			setSelectedFiles,
 			onSend,
+			gitCompletionControls,
 			onGraphize,
 			graphizeDisabled,
 			onSelectFilesAndImages,
@@ -1624,8 +1627,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						</div>
 					</div>
 				</div>
+				<div className={cloudActOnly ? "" : "mx-3 mb-2 rounded-md border border-[var(--vscode-widget-border,#666)]"}>
 				{!cloudActOnly && (
-					<YacfComposerControls graphizeDisabled={graphizeDisabled} onGraphize={onGraphize} onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)} />
+					<YacfComposerControls gitCompletionControls={gitCompletionControls} graphizeDisabled={graphizeDisabled} onGraphize={onGraphize} onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)} />
 				)}
 				{unsupportedImagesAttached && (
 					<div
@@ -1713,6 +1717,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 									</ModelDisplayButton>
 								</ModelButtonWrapper>
 							</ModelContainer>
+							{!cloudActOnly && <CompactAutoApprove />}
 						</ButtonGroup>
 					</div>
 					{!cloudActOnly && (
@@ -1747,6 +1752,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							</TooltipTrigger>
 						</Tooltip>
 					)}
+				</div>
 				</div>
 			</div>
 		)
