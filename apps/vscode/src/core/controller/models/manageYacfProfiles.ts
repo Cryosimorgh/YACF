@@ -148,7 +148,7 @@ async function manage(controller: Controller, request: YacfProfileRequest): Prom
 		if (!profile || !request.profile) throw new Error("The active API profile changed. Refresh and try again.")
 		const store = createProviderConfigStore()
 		const current = store.read(providerId)
-		if (current.baseUrl?.replace(/\\/+$/, "") !== profile.baseUrl || current.apiKey !== profile.apiKey ||
+		if (current.baseUrl?.replace(/\/+$/, "") !== profile.baseUrl || current.apiKey !== profile.apiKey ||
 			store.readSelection(providerId, "act")?.modelId !== profile.modelId ||
 			store.readSelection(providerId, "plan")?.modelId !== profile.modelId) {
 			throw new Error("Active model settings no longer match the profile. Re-select it in API Configuration.")
