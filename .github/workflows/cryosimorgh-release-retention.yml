@@ -1,0 +1,63 @@
+name: Cryosimorgh release retention
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cryosimorgh-release-retention.yml'
+  workflow_run:
+    workflows: ['Cryosimorgh VSIX', 'YACF VSIX']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: cryosimorgh-release-retention
+  cancel-in-progress: false
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
+    steps:
+      - name: Keep current and previous downloadable prereleases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: python
+        run: |
+          import os, json, subprocess, re
+          repo = os.environ["GH_REPO"]
+          def api(endpoint, *args):
+              return subprocess.check_output(["gh", "api", endpoint, *args], text=True)
+          def pages(endpoint):
+              return json.loads(api(endpoint, "--paginate", "--slurp"))
+          def releases():
+              return sorted(
+                  (r for page in pages(f"repos/{repo}/releases?per_page=100") for r in page
+                   if r["prerelease"] and not r["draft"]
+                   and re.fullmatch(r"(yacf|cryosimorgh)-[0-9a-f]{12}", r["tag_name"])
+                   and any(a["name"] in ("yacf.vsix", "cryosimorgh.vsix") and a["size"] > 0 for a in r["assets"])),
+                  key=lambda r: (r["published_at"] or "", r["id"]), reverse=True)
+          def packaging_active():
+              for page in pages(f"repos/{repo}/actions/workflows/yacf-vsix.yml/runs?branch=main&per_page=100"):
+                  for run in page["workflow_runs"]:
+                      if run["status"] != "completed":
+                          return True
+              return False
+          # Preserve source tags and stable/draft/unrelated releases. Delete only
+          # obsolete downloadable builds. Re-evaluate before every deletion.
+          while True:
+              keep = 1 if packaging_active() else 2
+              candidates = releases()
+              if len(candidates) <= keep:
+                  print("Retained:", [r["tag_name"] for r in candidates])
+                  break
+              victim = candidates[-1]
+              # A build can finish between the two reads; prefer keeping two
+              # if the packaging state changes during this check.
+              if keep == 1 and not packaging_active() and len(candidates) <= 2:
+                  print("Packaging finished; keeping both builds.")
+                  break
+              print("Deleting obsolete prerelease:", victim["tag_name"])
+              subprocess.run(["gh", "api", "--method", "DELETE", f"repos/{repo}/releases/{victim['id']}"], check=True)
