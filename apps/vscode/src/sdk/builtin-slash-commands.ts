@@ -100,7 +100,7 @@ export const BUILTIN_SLASH_COMMANDS: AvailableRuntimeCommand[] = [
 		id: "builtin:ingest-project",
 		name: "ingest-project",
 		kind: "skill",
-		instructions: "Ingest the Git repository into YACF memory. Use git ls-files, rg and targeted reads; avoid generated files, secrets, vendor trees and large assets. Search context_memory scope graph first. Stage concise graph nodes using propose_graph: stable component ID in label, paths, responsibilities, dependencies and evidence in text. Do not write graph files directly. Record verified architecture notes and build/test commands. Check coverage of major components; call finish with verification summary. Do not modify source code or commit changes.",
+		instructions: "Ingest the Git repository into Rimeforge memory. Use git ls-files, rg and targeted reads; avoid generated files, secrets, vendor trees and large assets. Search context_memory scope graph first. Stage concise graph nodes using propose_graph: stable component ID in label, paths, responsibilities, dependencies and evidence in text. Do not write graph files directly. Record verified architecture notes and build/test commands. Check coverage of major components; call finish with verification summary. Do not modify source code or commit changes.",
 	},
 	{
 		id: "builtin:deep-planning",

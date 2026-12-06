@@ -1,6 +1,7 @@
 import { isCloudTargetReady } from "@shared/cloud/cloud-sessions"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
-import React, { useRef, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react"
+import { GRAPHIZE_EVENT, GRAPHIZE_PROMPT } from "@shared/slashCommands"
 import ChatTextArea from "@/components/chat/ChatTextArea"
 import QuotedMessagePreview from "@/components/chat/QuotedMessagePreview"
 import { useExtensionState } from "@/context/ExtensionStateContext"
@@ -72,6 +73,32 @@ export const InputSection: React.FC<InputSectionProps> = ({
 	const streaming = turnState?.phase === "streaming"
 	const hasText = !!inputValue.trim() || !!activeQuote
 	const hasAttachments = selectedImages.length > 0 || selectedFiles.length > 0
+	const graphizeDisabled = submittingDelivery || submitDisabled || !!pendingResponse || hasText || hasAttachments ||
+		!!currentCloudTask || cloudSelectedForNewTask || legacyTaskRunning ||
+		(clineMessages.length > 0 && turnState?.phase !== "completed")
+	const graphize = useCallback(async () => {
+		if (deliveryInFlight.current) return
+		if (graphizeDisabled) {
+			setDeliveryError("Graphize requires an idle local chat with no unsent draft, quote or attachments.")
+			return
+		}
+		deliveryInFlight.current = true
+		setSubmittingDelivery(true)
+		setDeliveryError("")
+		try {
+			await messageHandlers.handleSendMessage(GRAPHIZE_PROMPT, [], [])
+		} catch (error) {
+			setDeliveryError(error instanceof Error ? error.message : "Project graph ingestion could not start.")
+		} finally {
+			deliveryInFlight.current = false
+			setSubmittingDelivery(false)
+		}
+	}, [graphizeDisabled, messageHandlers])
+	useEffect(() => {
+		const handleGraphize = () => void graphize()
+		window.addEventListener(GRAPHIZE_EVENT, handleGraphize)
+		return () => window.removeEventListener(GRAPHIZE_EVENT, handleGraphize)
+	}, [graphize])
 	const sendDelivery = async (delivery: "queue" | "steer" | "shove") => {
 		if (deliveryInFlight.current) return
 		deliveryInFlight.current = true
@@ -138,7 +165,9 @@ export const InputSection: React.FC<InputSectionProps> = ({
 			{deliveryError && <p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">{deliveryError}</p>}
 			<ChatTextArea
 				activeQuote={activeQuote}
+				graphizeDisabled={graphizeDisabled}
 				inputValue={inputValue}
+				onGraphize={() => void graphize()}
 				onFocusChange={handleFocusChange}
 				onHeightChange={() => {
 					if (isAtBottom) {

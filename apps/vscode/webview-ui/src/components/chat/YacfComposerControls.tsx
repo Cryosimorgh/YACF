@@ -21,7 +21,15 @@ const styleOptions = [
 ]
 const selectClass = "box-border w-full min-w-0 rounded-sm border border-[var(--vscode-input-border,var(--vscode-widget-border,#666))] bg-[var(--vscode-input-background)] text-[var(--vscode-input-foreground)] px-2 py-1.5 text-xs"
 
-export default function YacfComposerControls({ onUseSkill }: { onUseSkill: (name: string) => void }) {
+export default function YacfComposerControls({
+	onUseSkill,
+	onGraphize,
+	graphizeDisabled,
+}: {
+	onUseSkill: (name: string) => void
+	onGraphize?: () => void
+	graphizeDisabled?: boolean
+}) {
 	const [data, setData] = useState<YacfProfileResponse>()
 	const [busy, setBusy] = useState(false)
 	const [error, setError] = useState("")
@@ -97,6 +105,16 @@ export default function YacfComposerControls({ onUseSkill }: { onUseSkill: (name
 					</select>
 				</label>
 			</div>
+			{onGraphize && (
+				<VSCodeButton
+					appearance="secondary"
+					disabled={graphizeDisabled}
+					onClick={onGraphize}
+					title="Build or refresh the repository graph. Finish the current turn and clear the draft first.">
+					<span slot="start" className="codicon codicon-type-hierarchy" />
+					Graphize this project
+				</VSCodeButton>
+			)}
 			{!active && !busy && <div className="flex items-center justify-between gap-2 text-xs text-description">
 				Select an API profile to enable reasoning controls.
 				<VSCodeButton appearance="secondary" onClick={() => void refresh()}>Refresh</VSCodeButton>

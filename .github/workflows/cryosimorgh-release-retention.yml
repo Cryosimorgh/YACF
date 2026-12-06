@@ -1,11 +1,11 @@
-name: Cryosimorgh release retention
+name: Rimeforge release retention
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/cryosimorgh-release-retention.yml'
   workflow_run:
-    workflows: ['Cryosimorgh VSIX', 'YACF VSIX']
+    workflows: ['Rimeforge VSIX', 'Cryosimorgh VSIX', 'YACF VSIX']
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -36,8 +36,8 @@ jobs:
               return sorted(
                   (r for page in pages(f"repos/{repo}/releases?per_page=100") for r in page
                    if r["prerelease"] and not r["draft"]
-                   and re.fullmatch(r"(yacf|cryosimorgh)-[0-9a-f]{12}", r["tag_name"])
-                   and any(a["name"] in ("yacf.vsix", "cryosimorgh.vsix") and a["size"] > 0 for a in r["assets"])),
+                   and re.fullmatch(r"(yacf|cryosimorgh|rimeforge)-[0-9a-f]{12}", r["tag_name"])
+                   and any(a["name"] in ("yacf.vsix", "cryosimorgh.vsix", "rimeforge.vsix") and a["size"] > 0 for a in r["assets"])),
                   key=lambda r: (r["published_at"] or "", r["id"]), reverse=True)
           def packaging_active():
               for page in pages(f"repos/{repo}/actions/workflows/yacf-vsix.yml/runs?branch=main&per_page=100"):

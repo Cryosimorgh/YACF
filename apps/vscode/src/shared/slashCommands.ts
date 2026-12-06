@@ -5,7 +5,16 @@ export interface SlashCommand {
 	cliCompatible?: boolean
 }
 
+export const GRAPHIZE_EVENT = "rimeforge:graphize-project"
+export const GRAPHIZE_PROMPT = "/ingest-project"
+
 export const BASE_SLASH_COMMANDS: SlashCommand[] = [
+	{
+		name: "ingest-project",
+		description: "Build or refresh the current repository graph and record architecture findings",
+		section: "default",
+		cliCompatible: false,
+	},
 	// `/newtask` is an alias of `/compact`: condensing achieves its goal
 	// (continue working with a fresh, summarized context window) without the
 	// legacy new_task tool. The webview intercepts all three spellings and

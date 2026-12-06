@@ -80,6 +80,8 @@ interface ChatTextAreaProps {
 	setSelectedImages: React.Dispatch<React.SetStateAction<string[]>>
 	setSelectedFiles: React.Dispatch<React.SetStateAction<string[]>>
 	onSend: () => void
+	onGraphize?: () => void
+	graphizeDisabled?: boolean
 	onSelectFilesAndImages: () => void
 	shouldDisableFilesAndImages: boolean
 	onHeightChange?: (height: number) => void
@@ -206,6 +208,8 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 			setSelectedImages,
 			setSelectedFiles,
 			onSend,
+			onGraphize,
+			graphizeDisabled,
 			onSelectFilesAndImages,
 			shouldDisableFilesAndImages,
 			onHeightChange,
@@ -1621,7 +1625,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 					</div>
 				</div>
 				{!cloudActOnly && (
-					<YacfComposerControls onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)} />
+					<YacfComposerControls graphizeDisabled={graphizeDisabled} onGraphize={onGraphize} onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)} />
 				)}
 				{unsupportedImagesAttached && (
 					<div

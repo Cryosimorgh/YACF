@@ -1022,11 +1022,11 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 	}
 	apiKey = apiKey?.trim() ?? ""
 	if (!baseUrl?.trim() || !modelId?.trim() || !apiKey) {
-		throw new Error("YACF requires your own API base URL, API key and model ID. Configure these in Settings.")
+		throw new Error("Rimeforge requires your own API base URL, API key and model ID. Configure these in Settings.")
 	}
 	const endpoint = new URL(baseUrl)
 	if (!["http:", "https:"].includes(endpoint.protocol) || endpoint.username || endpoint.password) {
-		throw new Error("YACF requires an HTTP(S) API base URL without embedded credentials.")
+		throw new Error("Rimeforge requires an HTTP(S) API base URL without embedded credentials.")
 	}
 	const committedRuntimeModel = resolveCommittedRuntimeModel(providerId, mode, modelId)
 	const overriddenMaxTokens = committedRuntimeModel?.overrides?.maxTokens

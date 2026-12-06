@@ -1,7 +1,7 @@
 {
 	"name": "claude-dev",
-	"displayName": "Cryosimorgh",
-	"description": "Local-first coding agent with custom API profiles, persistent memory and adaptive context.",
+	"displayName": "Rimeforge",
+	"description": "Local-first coding agent with custom API profiles, repository graphs and persistent context memory.",
 	"version": "4.1.28",
 	"icon": "assets/icons/icon.png",
 	"engines": {
@@ -45,7 +45,7 @@
 	"contributes": {
 		"icons": {
 			"cline-icon": {
-				"description": "Cryosimorgh",
+				"description": "Rimeforge",
 				"default": {
 					"fontPath": "assets/icons/cline-bot.woff",
 					"fontCharacter": "\\e900"
@@ -55,21 +55,21 @@
 		"walkthroughs": [
 			{
 				"id": "ClineWalkthrough",
-				"title": "Meet Cryosimorgh, your new coding partner",
-				"description": "Cryosimorgh codes like a developer because it thinks like one. Here are 5 ways to put it to work:",
+				"title": "Meet Rimeforge, your new coding partner",
+				"description": "Rimeforge codes like a developer because it thinks like one. Here are 5 ways to put it to work:",
 				"steps": [
 					{
 						"id": "welcome",
 						"title": "Start with a Goal, Not Just a Prompt",
-						"description": "Tell Cryosimorgh what you want to achieve. It plans, asks, and then codes, like a true partner.",
+						"description": "Tell Rimeforge what you want to achieve. It plans, asks, and then codes, like a true partner.",
 						"media": {
 							"markdown": "walkthrough/step1.md"
 						}
 					},
 					{
 						"id": "learn",
-						"title": "Let Cryosimorgh Learn Your Codebase",
-						"description": "Point Cryosimorgh to your project. It builds understanding to make smart, context-aware changes.",
+						"title": "Let Rimeforge Learn Your Codebase",
+						"description": "Point Rimeforge to your project. It builds understanding to make smart, context-aware changes.",
 						"media": {
 							"markdown": "walkthrough/step2.md"
 						}
@@ -77,7 +77,7 @@
 					{
 						"id": "advanced-features",
 						"title": "Always Use the Best AI Models",
-						"description": "Cryosimorgh empowers you with State-of-the-Art AI, connecting to top models (Anthropic, Gemini, OpenAI & more).",
+						"description": "Rimeforge empowers you with State-of-the-Art AI, connecting to top models (Anthropic, Gemini, OpenAI & more).",
 						"media": {
 							"markdown": "walkthrough/step3.md"
 						}
@@ -93,7 +93,7 @@
 					{
 						"id": "getting-started",
 						"title": "You're Always in Control",
-						"description": "Review Cryosimorgh's plans and diffs. Approve changes before they happen. No surprises.",
+						"description": "Review Rimeforge's plans and diffs. Approve changes before they happen. No surprises.",
 						"media": {
 							"markdown": "walkthrough/step5.md"
 						},
@@ -108,7 +108,7 @@
 			"activitybar": [
 				{
 					"id": "claude-dev-ActivityBar",
-					"title": "Cryosimorgh",
+					"title": "Rimeforge",
 					"icon": "assets/icons/icon.svg"
 				}
 			]
@@ -157,74 +157,74 @@
 			{
 				"command": "cline.dev.createTestTasks",
 				"title": "Create Test Tasks",
-				"category": "Cryosimorgh",
+				"category": "Rimeforge",
 				"when": "cline.isDevMode"
 			},
 			{
 				"command": "cline.dev.expireMcpOAuthTokens",
 				"title": "Expire MCP OAuth Tokens (for testing)",
-				"category": "Cryosimorgh",
+				"category": "Rimeforge",
 				"when": "cline.isDevMode"
 			},
 			{
 				"command": "cline.addToChat",
-				"title": "Add to Cryosimorgh",
-				"category": "Cryosimorgh"
+				"title": "Add to Rimeforge",
+				"category": "Rimeforge"
 			},
 			{
 				"command": "cline.addTerminalOutputToChat",
-				"title": "Add to Cryosimorgh",
-				"category": "Cryosimorgh"
+				"title": "Add to Rimeforge",
+				"category": "Rimeforge"
 			},
 			{
 				"command": "cline.focusChatInput",
 				"title": "Jump to Chat Input",
-				"category": "Cryosimorgh"
+				"category": "Rimeforge"
 			},
 			{
 				"command": "cline.generateGitCommitMessage",
-				"title": "Generate Commit Message with Cryosimorgh",
-				"category": "Cryosimorgh",
+				"title": "Generate Commit Message with Rimeforge",
+				"category": "Rimeforge",
 				"icon": "$(cline-icon)"
 			},
 			{
 				"command": "cline.abortGitCommitMessage",
-				"title": "Generate Commit Message with Cryosimorgh - Stop",
-				"category": "Cryosimorgh",
+				"title": "Generate Commit Message with Rimeforge - Stop",
+				"category": "Rimeforge",
 				"icon": "$(debug-stop)"
 			},
 			{
 				"command": "cline.explainCode",
-				"title": "Explain with Cryosimorgh",
-				"category": "Cryosimorgh"
+				"title": "Explain with Rimeforge",
+				"category": "Rimeforge"
 			},
 			{
 				"command": "cline.improveCode",
-				"title": "Improve with Cryosimorgh",
-				"category": "Cryosimorgh"
+				"title": "Improve with Rimeforge",
+				"category": "Rimeforge"
 			},
 			{
 				"command": "cline.jupyterGenerateCell",
-				"title": "Generate Jupyter Cell with Cryosimorgh",
-				"category": "Cryosimorgh",
+				"title": "Generate Jupyter Cell with Rimeforge",
+				"category": "Rimeforge",
 				"icon": "$(sparkle)"
 			},
 			{
 				"command": "cline.jupyterExplainCell",
-				"title": "Explain Jupyter Cell with Cryosimorgh",
-				"category": "Cryosimorgh",
+				"title": "Explain Jupyter Cell with Rimeforge",
+				"category": "Rimeforge",
 				"icon": "$(question)"
 			},
 			{
 				"command": "cline.jupyterImproveCell",
-				"title": "Improve Jupyter Cell with Cryosimorgh",
-				"category": "Cryosimorgh",
+				"title": "Improve Jupyter Cell with Rimeforge",
+				"category": "Rimeforge",
 				"icon": "$(lightbulb)"
 			},
 			{
 				"command": "cline.openWalkthrough",
 				"title": "Open Walkthrough",
-				"category": "Cryosimorgh"
+				"category": "Rimeforge"
 			}
 		],
 		"keybindings": [
@@ -323,7 +323,7 @@
 			]
 		},
 		"configuration": {
-			"title": "Cryosimorgh",
+			"title": "Rimeforge",
 			"properties": {}
 		}
 	},
