@@ -146,8 +146,8 @@ const ButtonContainer = styled.div`
 const ModelContainer = styled.div`
 	position: relative;
 	display: flex;
-	flex: 1;
-	min-width: 0;
+	flex: 1 1 72px;
+	min-width: 60px;
 `
 
 const ModelButtonWrapper = styled.div`
@@ -1627,10 +1627,6 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						</div>
 					</div>
 				</div>
-				<div className={cloudActOnly ? "" : "mx-3 mb-2 rounded-md border border-[var(--vscode-widget-border,#666)]"}>
-				{!cloudActOnly && (
-					<YacfComposerControls gitCompletionControls={gitCompletionControls} graphizeDisabled={graphizeDisabled} onGraphize={onGraphize} onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)} />
-				)}
 				{unsupportedImagesAttached && (
 					<div
 						className="flex items-center gap-1.5 px-3.5 pb-1.5 text-xs"
@@ -1653,11 +1649,11 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						</span>
 					</div>
 				)}
-				<div className="flex justify-between items-center -mt-[2px] px-3 pb-2">
+				<div className="flex flex-wrap justify-between items-center gap-x-1 gap-y-1 -mt-[2px] px-3 pb-2">
 					{/* Always render both components, but control visibility with CSS */}
-					<div className="relative flex-1 min-w-0 h-5">
+					<div className="relative flex-1 min-w-0">
 						{/* ButtonGroup - always in DOM but visibility controlled */}
-						<ButtonGroup className="absolute top-0 left-0 right-0 ease-in-out w-full h-5 z-10 flex items-center">
+						<ButtonGroup className="w-full flex flex-wrap items-center gap-y-1">
 							{!cloudActOnly && (
 								<Tooltip>
 									<TooltipContent>Add Context</TooltipContent>
@@ -1717,7 +1713,10 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 									</ModelDisplayButton>
 								</ModelButtonWrapper>
 							</ModelContainer>
-							{!cloudActOnly && <CompactAutoApprove />}
+							{!cloudActOnly && <>
+								<CompactAutoApprove />
+								<YacfComposerControls gitCompletionControls={gitCompletionControls} graphizeDisabled={graphizeDisabled} onGraphize={onGraphize} onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)} />
+							</>}
 						</ButtonGroup>
 					</div>
 					{!cloudActOnly && (
@@ -1752,7 +1751,6 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							</TooltipTrigger>
 						</Tooltip>
 					)}
-				</div>
 				</div>
 			</div>
 		)

@@ -19,6 +19,7 @@ vi.mock("@/context/ExtensionStateContext", () => ({
 		remoteConfigSettings: undefined,
 		navigateToSettingsModelPicker: mocks.navigateToSettingsModelPicker,
 		mcpServers: [],
+		autoApprovalSettings: { actions: { readFiles: true, editFiles: false, executeSafeCommands: false, useBrowser: true, useMcp: false } },
 		...mocks.cloudState,
 	}),
 }))
@@ -43,6 +44,7 @@ vi.mock("@/services/grpc-client", () => ({
 		openImage: vi.fn(async () => ({})),
 		openFile: vi.fn(async () => ({})),
 	},
+	ModelsServiceClient: { manageYacfProfiles: vi.fn(async () => ({ profiles: [], activeId: "" })) },
 	StateServiceClient: {
 		togglePlanActModeProto: vi.fn(async () => ({})),
 	},
@@ -95,6 +97,10 @@ describe("ChatTextArea model label", () => {
 		expect(screen.getByTestId("context-button")).toBeInTheDocument()
 		expect(screen.getByTestId("mcp-toggle")).toBeInTheDocument()
 		expect(screen.getByTestId("rules-toggle")).toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "Auto-approve Read files: on" })).toHaveAttribute("aria-pressed", "true")
+		expect(screen.queryByRole("combobox", { name: "Reasoning effort" })).not.toBeInTheDocument()
+		fireEvent.click(screen.getByRole("button", { name: /Reasoning effort:/ }))
+		expect(screen.getByRole("combobox", { name: "Reasoning effort" })).toBeInTheDocument()
 		expect(screen.getByText(/Type @ for context/)).toBeInTheDocument()
 		fireEvent.change(textarea, { target: { value: "@", selectionStart: 1 } })
 		expect(screen.getByText("Problems")).toBeInTheDocument()

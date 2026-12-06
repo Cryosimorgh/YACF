@@ -26,7 +26,7 @@ import NewRuleRow from "./NewRuleRow"
 import RuleRow from "./RuleRow"
 import RulesToggleList from "./RulesToggleList"
 
-const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void }> = ({ onUseSkill }) => {
+const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void; compact?: boolean }> = ({ onUseSkill, compact = false }) => {
 	const {
 		globalClineRulesToggles = {},
 		localClineRulesToggles = {},
@@ -430,15 +430,15 @@ const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void }> =
 		<div className="inline-flex min-w-0 max-w-full items-center" ref={modalRef}>
 			<div className="inline-flex w-full items-center" ref={buttonRef}>
 				<VSCodeButton
-					appearance="secondary"
+					appearance={compact ? "icon" : "secondary"}
 					aria-label={isVisible ? "Hide Skills manager" : "Open Skills manager"}
 					title="Install, create and use skills"
 					onClick={() => {
 						if (!isVisible) setCurrentView("skills")
 						setIsVisible(!isVisible)
 					}}>
-					<span className="codicon codicon-library" slot="start" />
-					Skills
+					<span className="codicon codicon-library" slot={compact ? undefined : "start"} />
+					{!compact && "Skills"}
 				</VSCodeButton>
 			</div>
 

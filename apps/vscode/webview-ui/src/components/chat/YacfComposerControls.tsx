@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import ClineRulesToggleModal from "@/components/cline-rules/ClineRulesToggleModal"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { ModelsServiceClient } from "@/services/grpc-client"
+import ComposerIconMenu, { toolbarIconClass } from "./ComposerIconMenu"
 
 const effortOptions = [
 	["default", "Default"],
@@ -85,48 +86,34 @@ export default function YacfComposerControls({
 			setBusy(false)
 		}
 	}
+	const profileNotice = error || notice || (!active && !busy ? "Select an API profile to enable reasoning controls." : "")
+	const profileStatus = profileNotice && <div role={error ? "alert" : "status"} className="flex flex-col gap-1 text-description">
+		<span>{profileNotice}</span>
+		{(!active || error) && <VSCodeButton appearance="secondary" disabled={busy} onClick={() => void refresh()}>Refresh</VSCodeButton>}
+	</div>
 	return (
-		<div className="relative flex flex-col gap-1.5 p-2">
-			<div className="flex flex-wrap items-end gap-2">
-				<div className="flex min-w-[88px] flex-col gap-1">
-					<span className="text-xs text-description">Skills</span>
-					<ClineRulesToggleModal onUseSkill={onUseSkill} />
-				</div>
-				<label className="flex min-w-[90px] flex-1 flex-col gap-1 text-xs text-description">
-					Reasoning effort
-					<select aria-label="Reasoning effort" className={selectClass} disabled={busy || !active}
-						value={active?.reasoningEffort || "default"} onChange={(event) => void change("reasoningEffort", event.target.value)}>
+		<div className="flex shrink-0 items-center gap-0.5">
+			<ClineRulesToggleModal compact onUseSkill={onUseSkill} />
+			<ComposerIconMenu icon="codicon-dashboard" label={`Reasoning effort: ${active?.reasoningEffort || "default"}`}>
+				<label className="flex flex-col gap-1">Reasoning effort
+					<select aria-label="Reasoning effort" className={selectClass} disabled={busy || !active} value={active?.reasoningEffort || "default"} onChange={(event) => void change("reasoningEffort", event.target.value)}>
 						{effortOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
 					</select>
 				</label>
-				<label className="flex min-w-[90px] flex-1 flex-col gap-1 text-xs text-description">
-					Reasoning style
-					<select aria-label="Reasoning style" className={selectClass} disabled={busy || !active}
-						value={active?.reasoningStyle || "native"} onChange={(event) => void change("reasoningStyle", event.target.value)}>
+				{profileStatus}
+			</ComposerIconMenu>
+			<ComposerIconMenu icon="codicon-symbol-method" label={`Reasoning style: ${active?.reasoningStyle || "native"}`}>
+				<label className="flex flex-col gap-1">Reasoning style
+					<select aria-label="Reasoning style" className={selectClass} disabled={busy || !active} value={active?.reasoningStyle || "native"} onChange={(event) => void change("reasoningStyle", event.target.value)}>
 						{styleOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
 					</select>
 				</label>
-			</div>
-			{onGraphize && (
-				<VSCodeButton
-					appearance="secondary"
-					disabled={graphizeDisabled}
-					onClick={onGraphize}
-					title="Build or refresh the repository graph. Finish the current turn and clear the draft first.">
-					<span slot="start" className="codicon codicon-type-hierarchy" />
-					Graphize this project
-				</VSCodeButton>
-			)}
+				{profileStatus}
+			</ComposerIconMenu>
+			{onGraphize && <button aria-label="Graphize this project" className={toolbarIconClass} disabled={graphizeDisabled} onClick={onGraphize} title="Graphize this project — build or refresh the repository graph" type="button">
+				<span className="codicon codicon-type-hierarchy" aria-hidden="true" />
+			</button>}
 			{gitCompletionControls}
-			{!active && !busy && <div className="flex items-center justify-between gap-2 text-xs text-description">
-				Select an API profile to enable reasoning controls.
-				<VSCodeButton appearance="secondary" onClick={() => void refresh()}>Refresh</VSCodeButton>
-			</div>}
-			{notice && <p className="m-0 text-xs text-description" role="status">{notice}</p>}
-			{error && <div className="flex items-center justify-between gap-2">
-				<p className="m-0 text-xs text-[var(--vscode-errorForeground)]" role="alert">{error}</p>
-				<VSCodeButton appearance="secondary" disabled={busy} onClick={() => void refresh()}>Refresh</VSCodeButton>
-			</div>}
 		</div>
 	)
 }

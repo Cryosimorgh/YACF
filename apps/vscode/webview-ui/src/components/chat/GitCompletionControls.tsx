@@ -1,6 +1,7 @@
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { useEffect, useState } from "react"
 import { WorktreeServiceClient } from "@/services/grpc-client"
+import ComposerIconMenu from "./ComposerIconMenu"
 
 export function withGitCompletion(text: string, branch: string): string {
 	if (!branch || /^\s*\/(?:compact|smol|newtask)(?:\s|$)/i.test(text)) return text
@@ -33,6 +34,7 @@ export default function GitCompletionControls({ branch, onChange }: { branch: st
 		return () => { cancelled = true }
 	}, [enabled, refresh, onChange])
 	return (
+		<ComposerIconMenu icon="codicon-cloud-upload" label={branch ? `Push to Git when done: origin/${branch}` : "Push to Git when done"} active={enabled && !!branch}>
 		<div className="flex flex-wrap items-center gap-2 text-xs">
 			<label className="flex cursor-pointer items-center gap-1.5" title="Ask the agent to commit and push task changes after successful verification. Existing command approvals still apply.">
 				<input checked={enabled} onChange={(event) => { onChange(""); setEnabled(event.target.checked) }} type="checkbox" />
@@ -47,5 +49,6 @@ export default function GitCompletionControls({ branch, onChange }: { branch: st
 			</>}
 			{error && enabled && <span className="text-[var(--vscode-errorForeground)]" role="alert">{error}</span>}
 		</div>
+		</ComposerIconMenu>
 	)
 }
