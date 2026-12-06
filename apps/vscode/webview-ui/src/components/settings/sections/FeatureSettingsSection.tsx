@@ -172,7 +172,10 @@ const FeatureSettingsSection = ({ renderSectionHeader }: FeatureSettingsSectionP
 							id="agent-features">
 							<div className="space-y-2 py-3">
 								<Label className="text-sm font-medium text-foreground">Automatic context compression</Label>
-								<p className="text-xs text-muted-foreground">Always enabled. Compress at 90% of usable input budget to a 50% target. A failed attempt is not repeated until context grows materially.</p>
+								<p className="text-xs text-muted-foreground">
+									Always enabled. Compress at 90% of usable input budget to a 50% target. A failed attempt is
+									not repeated until context grows materially.
+								</p>
 							</div>
 							<FeatureRow
 								checked={webSearchEnabled}
@@ -180,7 +183,6 @@ const FeatureSettingsSection = ({ renderSectionHeader }: FeatureSettingsSectionP
 								label="Web Search"
 								onChange={(checked) => updateSetting("webSearchEnabled", checked)}
 							/>
-
 						</div>
 					</div>
 

@@ -5,7 +5,9 @@ interface TelemetryStateManager {
 	getRemoteConfigSettings(): { telemetrySetting?: TelemetrySetting }
 	setGlobalState(key: "telemetrySetting", value: TelemetrySetting): void
 }
-export function telemetrySettingFromSharedGlobalSettings(): TelemetrySetting { return "disabled" }
+export function telemetrySettingFromSharedGlobalSettings(): TelemetrySetting {
+	return "disabled"
+}
 export function syncTelemetrySettingFromSharedGlobalSettings(stateManager: TelemetryStateManager): void {
 	setTelemetryOptOutGlobally(true)
 	if (stateManager.getGlobalSettingsKey("telemetrySetting") !== "disabled") {

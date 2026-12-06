@@ -922,8 +922,10 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 			apiKey = resolveApiKey(providerId, apiConfig)
 
 			// Resolve model ID
-			modelId = input.runtime && toLegacyApiProvider(input.runtime.modelSelection.providerId) === "openai"
-				? input.runtime.modelSelection.modelId : resolveModelId(providerId, mode, apiConfig)
+			modelId =
+				input.runtime && toLegacyApiProvider(input.runtime.modelSelection.providerId) === "openai"
+					? input.runtime.modelSelection.modelId
+					: resolveModelId(providerId, mode, apiConfig)
 
 			// Resolve base URL
 			baseUrl = resolveBaseUrl(providerId, apiConfig)

@@ -15,9 +15,13 @@ const WelcomeView = memo(() => {
 			<p>Configure your own API endpoint, key, model and context window. No Cline account required.</p>
 			<ApiOptions currentMode={mode} showModelOptions={true} />
 			{error && <p role="alert">{error}</p>}
-			<VSCodeButton disabled={!!error} onClick={() => {
-				void StateServiceClient.setWelcomeViewCompleted(BooleanRequest.create({ value: true }))
-			}}>Start coding</VSCodeButton>
+			<VSCodeButton
+				disabled={!!error}
+				onClick={() => {
+					void StateServiceClient.setWelcomeViewCompleted(BooleanRequest.create({ value: true }))
+				}}>
+				Start coding
+			</VSCodeButton>
 		</div>
 	)
 })

@@ -5,10 +5,19 @@ import type { YacfProfileRequest } from "@shared/proto/cline/models"
 import { YacfProfileResponse } from "@shared/proto/cline/models"
 import { parseProviderId } from "@/sdk/model-catalog/provider-id"
 import { createProviderConfigStore } from "@/sdk/model-catalog/store"
-import { discoveryCredentials, parseDiscoveredModels, redactYacfProfile, validateYacfProfile, type YacfStoredProfile } from "@/sdk/yacf-profile-policy"
+import {
+	discoveryCredentials,
+	parseDiscoveredModels,
+	redactYacfProfile,
+	validateYacfProfile,
+	type YacfStoredProfile,
+} from "@/sdk/yacf-profile-policy"
 import type { Controller } from ".."
 
-interface ProfileData { activeId: string; profiles: YacfStoredProfile[] }
+interface ProfileData {
+	activeId: string
+	profiles: YacfStoredProfile[]
+}
 // Serializes all profile RPCs within an extension host.
 let queue: Promise<unknown> = Promise.resolve()
 const providerId = parseProviderId("openai")
@@ -28,11 +37,18 @@ async function readData(controller: Controller): Promise<ProfileData> {
 		const contextWindow = selection.modelInfo.contextWindow || 128000
 		const maxTokens = selection.modelInfo.maxTokens
 		try {
-			const profile = validateYacfProfile({
-				id: randomUUID(), name: "Existing API", baseUrl: current.baseUrl, modelId: selection.modelId,
-				contextWindow, maxTokens: maxTokens && maxTokens > 0 ? maxTokens : Math.min(8192, contextWindow - 513),
-				supportsVision: selection.modelInfo.supportsImages ?? false,
-			}, current.apiKey)
+			const profile = validateYacfProfile(
+				{
+					id: randomUUID(),
+					name: "Existing API",
+					baseUrl: current.baseUrl,
+					modelId: selection.modelId,
+					contextWindow,
+					maxTokens: maxTokens && maxTokens > 0 ? maxTokens : Math.min(8192, contextWindow - 513),
+					supportsVision: selection.modelInfo.supportsImages ?? false,
+				},
+				current.apiKey,
+			)
 			const data = { activeId: profile.id, profiles: [profile] }
 			await controller.stateManager.setYacfProfileData(JSON.stringify(data))
 			return data
@@ -53,11 +69,30 @@ async function activate(controller: Controller, profile: YacfStoredProfile): Pro
 	// Use an unsubscribed store to avoid model-only hot swapping in the middle
 	// of the endpoint/credential update. Explicitly replace old credentials
 	// and endpoint-specific headers instead of inheriting them.
-	store.write(providerId, { baseUrl: profile.baseUrl, apiKey: profile.apiKey, headers: {}, auth: null, reasoning: null, apiLine: null, extras: null })
-	state.setGlobalStateBatch({ planModeApiProvider: "openai", actModeApiProvider: "openai", azureIdentity: false, azureApiVersion: undefined })
+	store.write(providerId, {
+		baseUrl: profile.baseUrl,
+		apiKey: profile.apiKey,
+		headers: {},
+		auth: null,
+		reasoning: null,
+		apiLine: null,
+		extras: null,
+	})
+	state.setGlobalStateBatch({
+		planModeApiProvider: "openai",
+		actModeApiProvider: "openai",
+		azureIdentity: false,
+		azureApiVersion: undefined,
+	})
 	const selection = {
-		providerId, modelId: profile.modelId,
-		overrides: { contextWindow: profile.contextWindow, maxTokens: profile.maxTokens, maxInputTokens: profile.contextWindow - profile.maxTokens, supportsVision: profile.supportsVision },
+		providerId,
+		modelId: profile.modelId,
+		overrides: {
+			contextWindow: profile.contextWindow,
+			maxTokens: profile.maxTokens,
+			maxInputTokens: profile.contextWindow - profile.maxTokens,
+			supportsVision: profile.supportsVision,
+		},
 	}
 	store.commitSelection(providerId, "plan", selection)
 	store.commitSelection(providerId, "act", selection)
@@ -70,7 +105,7 @@ async function manage(controller: Controller, request: YacfProfileRequest): Prom
 	const data = await readData(controller)
 	if (request.action === "discover") {
 		if (!request.profile) throw new Error("API endpoint required.")
-		const old = data.profiles.find(p => p.id === request.profile?.id)
+		const old = data.profiles.find((p) => p.id === request.profile?.id)
 		const { baseUrl, apiKey } = discoveryCredentials(request.profile.baseUrl, request.apiKey, old)
 		let modelIds: string[]
 		try {
@@ -85,30 +120,41 @@ async function manage(controller: Controller, request: YacfProfileRequest): Prom
 		} catch (error) {
 			// Do not leak request headers or credentials in Axios error messages.
 			const status = axios.isAxiosError(error) ? error.response?.status : undefined
-			throw new Error(status === 401 || status === 403 ? "Model discovery authentication failed. Check your API key." :
-				status === 404 ? "Model list not found. Check the base URL, including /v1 if required." :
-				status ? `Model discovery failed (HTTP ${status}).` : "Could not read the server model list. Check its URL and connectivity.")
+			throw new Error(
+				status === 401 || status === 403
+					? "Model discovery authentication failed. Check your API key."
+					: status === 404
+						? "Model list not found. Check the base URL, including /v1 if required."
+						: status
+							? `Model discovery failed (HTTP ${status}).`
+							: "Could not read the server model list. Check its URL and connectivity.",
+			)
 		}
-		return YacfProfileResponse.create({ activeId: data.activeId, profiles: data.profiles.map(redactYacfProfile), discoveredModelIds: modelIds })
+		return YacfProfileResponse.create({
+			activeId: data.activeId,
+			profiles: data.profiles.map(redactYacfProfile),
+			discoveredModelIds: modelIds,
+		})
 	}
 	if (request.action === "save") {
 		if (!request.profile) throw new Error("Profile details required.")
 		if (controller.task) throw new Error("Close the current task before saving and selecting a profile.")
-		const old = data.profiles.find(p => p.id === request.profile?.id)
+		const old = data.profiles.find((p) => p.id === request.profile?.id)
 		if (request.profile.id && !old) throw new Error("Profile not found.")
 		const profile = validateYacfProfile({ ...request.profile, id: old?.id ?? randomUUID() }, request.apiKey, old)
-		if (data.profiles.some(p => p.id !== profile.id && p.name.toLowerCase() === profile.name.toLowerCase())) throw new Error("Choose a unique profile name.")
+		if (data.profiles.some((p) => p.id !== profile.id && p.name.toLowerCase() === profile.name.toLowerCase()))
+			throw new Error("Choose a unique profile name.")
 		await activate(controller, profile)
-		data.profiles = [...data.profiles.filter(p => p.id !== profile.id), profile]
+		data.profiles = [...data.profiles.filter((p) => p.id !== profile.id), profile]
 		data.activeId = profile.id
 	} else if (request.action === "activate") {
-		const profile = data.profiles.find(p => p.id === request.id)
+		const profile = data.profiles.find((p) => p.id === request.id)
 		if (!profile) throw new Error("Profile not found.")
 		await activate(controller, validateYacfProfile(profile, profile.apiKey))
 		data.activeId = profile.id
 	} else if (request.action === "delete") {
 		if (data.activeId === request.id) throw new Error("Select another profile before deleting the active one.")
-		data.profiles = data.profiles.filter(p => p.id !== request.id)
+		data.profiles = data.profiles.filter((p) => p.id !== request.id)
 	} else if (request.action !== "list") {
 		throw new Error("Unknown profile operation.")
 	}

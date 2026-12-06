@@ -1,10 +1,4 @@
-import {
-	isPrivateModelCatalogProvider,
-	listLocalProviders,
-	type ModelCatalogConfig,
-
-	resolveProviderConfig,
-} from "@cline/core"
+import { isPrivateModelCatalogProvider, listLocalProviders, type ModelCatalogConfig, resolveProviderConfig } from "@cline/core"
 import { type ProviderConfig, resolveProviderUsageCostDisplay } from "@cline/llms"
 import { type ProviderListItem } from "@cline/shared"
 import { getProviderSettingsManager } from "../provider-migration"

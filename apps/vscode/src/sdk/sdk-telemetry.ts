@@ -23,14 +23,22 @@ type TelemetrySettingsEvent = { isEnabled: Setting }
 
 export function createVscodeSdkTelemetryHandle(options: CreateVscodeSdkTelemetryHandleOptions = {}): VscodeSdkTelemetryHandle {
 	if (!options.telemetryHandle) {
-		const noop = () => {};
-		const asyncNoop = async () => {};
+		const noop = () => {}
+		const asyncNoop = async () => {}
 		const telemetry: ITelemetryService = {
-			setDistinctId: noop, setMetadata: noop, updateMetadata: noop,
-			setCommonProperties: noop, updateCommonProperties: noop,
-			isEnabled: () => false, capture: noop, captureRequired: noop,
-			recordCounter: noop, recordHistogram: noop, recordGauge: noop,
-			flush: asyncNoop, dispose: asyncNoop,
+			setDistinctId: noop,
+			setMetadata: noop,
+			updateMetadata: noop,
+			setCommonProperties: noop,
+			updateCommonProperties: noop,
+			isEnabled: () => false,
+			capture: noop,
+			captureRequired: noop,
+			recordCounter: noop,
+			recordHistogram: noop,
+			recordGauge: noop,
+			flush: asyncNoop,
+			dispose: asyncNoop,
 		}
 		return { telemetry, flush: asyncNoop, dispose: asyncNoop }
 	}

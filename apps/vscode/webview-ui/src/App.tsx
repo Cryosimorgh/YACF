@@ -9,9 +9,20 @@ import { Providers } from "./Providers"
 
 const AppContent = () => {
 	const {
-		didHydrateState, showWelcome, showMcp, mcpTab, showSettings, settingsNavigationRequest,
-		showHistory, showWorktrees, closeMcpView, navigateToHistory, hideSettings,
-		hideHistory, hideWorktrees, hideAnnouncement,
+		didHydrateState,
+		showWelcome,
+		showMcp,
+		mcpTab,
+		showSettings,
+		settingsNavigationRequest,
+		showHistory,
+		showWorktrees,
+		closeMcpView,
+		navigateToHistory,
+		hideSettings,
+		hideHistory,
+		hideWorktrees,
+		hideAnnouncement,
 	} = useExtensionState()
 	if (!didHydrateState) return null
 	if (showWelcome) return <WelcomeView />
@@ -21,11 +32,18 @@ const AppContent = () => {
 			{showHistory && <HistoryView onDone={hideHistory} />}
 			{showMcp && <McpView initialTab={mcpTab} onDone={closeMcpView} />}
 			{showWorktrees && <WorktreesView onDone={hideWorktrees} />}
-			<ChatView hideAnnouncement={hideAnnouncement}
+			<ChatView
+				hideAnnouncement={hideAnnouncement}
 				isHidden={showSettings || showHistory || showMcp || showWorktrees}
-				showAnnouncement={false} showHistoryView={navigateToHistory} />
+				showAnnouncement={false}
+				showHistoryView={navigateToHistory}
+			/>
 		</div>
 	)
 }
-const App = () => <Providers><AppContent /></Providers>
+const App = () => (
+	<Providers>
+		<AppContent />
+	</Providers>
+)
 export default App

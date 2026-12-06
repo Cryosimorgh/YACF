@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest"
 import { discoveryCredentials, parseDiscoveredModels, redactYacfProfile, validateYacfProfile } from "./yacf-profile-policy"
 
-const fields = { id: "a", name: "Local A", baseUrl: "http://192.168.1.10:8000/v1", modelId: "qwen", contextWindow: 32768, maxTokens: 4096, supportsVision: false }
+const fields = {
+	id: "a",
+	name: "Local A",
+	baseUrl: "http://192.168.1.10:8000/v1",
+	modelId: "qwen",
+	contextWindow: 32768,
+	maxTokens: 4096,
+	supportsVision: false,
+}
 describe("YACF API profiles", () => {
 	it("keeps same-server keys on edit and redacts all secrets", () => {
 		const a = validateYacfProfile(fields, "secret-a")
@@ -23,7 +31,10 @@ describe("YACF API profiles", () => {
 
 describe("model discovery", () => {
 	it("accepts only unique valid model identifiers", () => {
-		expect(parseDiscoveredModels({ data: [{ id: "z" }, { id: "a" }, { id: "z" }, {}, { id: 123 }, null] })).toEqual(["a", "z"])
+		expect(parseDiscoveredModels({ data: [{ id: "z" }, { id: "a" }, { id: "z" }, {}, { id: 123 }, null] })).toEqual([
+			"a",
+			"z",
+		])
 		expect(() => parseDiscoveredModels({ models: [] })).toThrow()
 	})
 	it("only uses the saved key for the exact original endpoint", () => {

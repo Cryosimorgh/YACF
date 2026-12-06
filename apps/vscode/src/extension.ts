@@ -491,7 +491,6 @@ ${ctx.cellJson || "{}"}
 		}),
 	)
 
-
 	Logger.log(`[Cline] extension activated in ${performance.now() - activationStartTime} ms`)
 
 	return createClineAPI(webview.controller)

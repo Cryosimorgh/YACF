@@ -21,13 +21,17 @@ export interface ClineAuthContextType {
 
 export const ClineAuthContext = createContext<ClineAuthContextType | undefined>(undefined)
 
-
 const localAuthState: ClineAuthContextType = {
-	clineUser: null, organizations: null, activeOrganization: null, accountSwitch: null,
-	accountSwitchError: null, switchOrganization: async () => false,
+	clineUser: null,
+	organizations: null,
+	activeOrganization: null,
+	accountSwitch: null,
+	accountSwitchError: null,
+	switchOrganization: async () => false,
 }
-export const ClineAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) =>
+export const ClineAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 	<ClineAuthContext.Provider value={localAuthState}>{children}</ClineAuthContext.Provider>
+)
 export const useClineAuth = () => {
 	const context = useContext(ClineAuthContext)
 	if (context === undefined) {
@@ -35,7 +39,6 @@ export const useClineAuth = () => {
 	}
 	return context
 }
-
 
 export const useClineSignIn = () => ({
 	isLoginLoading: false,

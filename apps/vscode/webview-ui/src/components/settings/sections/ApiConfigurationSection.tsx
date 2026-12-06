@@ -17,9 +17,14 @@ interface ApiConfigurationSectionProps {
 const ApiConfigurationSection = ({ renderSectionHeader, initialModelTab }: ApiConfigurationSectionProps) => {
 	const { mode } = useExtensionState()
 	const [currentTab, setCurrentTab] = useState<Mode>(mode)
-	return <div>{renderSectionHeader?.("api-config")}<Section>
-		<LocalModelSettings currentTab={currentTab} initialModelTab={initialModelTab} setCurrentTab={setCurrentTab} />
-	</Section></div>
+	return (
+		<div>
+			{renderSectionHeader?.("api-config")}
+			<Section>
+				<LocalModelSettings currentTab={currentTab} initialModelTab={initialModelTab} setCurrentTab={setCurrentTab} />
+			</Section>
+		</div>
+	)
 }
 
 const LocalModelSettings = ({
@@ -96,6 +101,5 @@ const LocalModelSettings = ({
 		</>
 	)
 }
-
 
 export default ApiConfigurationSection
