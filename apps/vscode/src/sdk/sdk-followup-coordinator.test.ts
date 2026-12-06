@@ -92,6 +92,22 @@ describe("SdkFollowupCoordinator", () => {
 			"resolved: queued",
 			undefined,
 			undefined,
+			"steer",
+		)
+	})
+
+	it("queues an attachment-bearing follow-up as a full turn", async () => {
+		const activeSession = makeActiveSession({ isRunning: true })
+		const { coordinator, options } = makeCoordinator({ activeSession })
+
+		await coordinator.askResponse("look at this", ["image.png"], ["a.ts"])
+
+		expect(options.sessions.fireAndForgetSend).toHaveBeenCalledWith(
+			activeSession.sdkHost,
+			"session-123",
+			"resolved: look at this",
+			["image.png"],
+			["a.ts"],
 			"queue",
 		)
 	})
@@ -112,7 +128,7 @@ describe("SdkFollowupCoordinator", () => {
 			"resolved: queued while streaming",
 			undefined,
 			undefined,
-			"queue",
+			"steer",
 		)
 	})
 
@@ -144,7 +160,7 @@ describe("SdkFollowupCoordinator", () => {
 			"resolved: do the next thing after this",
 			undefined,
 			undefined,
-			"queue",
+			"steer",
 		)
 	})
 
@@ -200,7 +216,7 @@ describe("SdkFollowupCoordinator", () => {
 			"resolved: sent during rebuild",
 			undefined,
 			undefined,
-			"queue",
+			"steer",
 		)
 	})
 
@@ -265,7 +281,7 @@ describe("SdkFollowupCoordinator", () => {
 			"resolved: just give me an answer",
 			undefined,
 			undefined,
-			"queue",
+			"steer",
 		)
 	})
 

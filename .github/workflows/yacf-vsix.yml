@@ -39,6 +39,9 @@ jobs:
       - name: Verify API profile policy
         working-directory: apps/vscode
         run: bunx vitest run --config vitest.config.ts src/sdk/yacf-profile-policy.test.ts
+      - name: Verify non-interrupting steering queue
+        working-directory: sdk/packages/core
+        run: bun run test:unit src/runtime/turn-queue/pending-prompt-service.test.ts
       - name: Typecheck extension and webview
         working-directory: apps/vscode
         run: bun run check-types

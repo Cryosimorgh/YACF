@@ -152,7 +152,7 @@ export class PendingPromptService {
 				userFiles: userFiles ?? existing.userFiles,
 			};
 			if (delivery === "steer" || existing.delivery === "steer") {
-				state.pendingPrompts.unshift({ ...next, delivery: "steer" });
+				insertSteerInOrder(state, { ...next, delivery: "steer" });
 			} else {
 				state.pendingPrompts.push(next);
 			}
@@ -166,7 +166,7 @@ export class PendingPromptService {
 				userFiles,
 			};
 			if (delivery === "steer") {
-				state.pendingPrompts.unshift(newEntry);
+				insertSteerInOrder(state, newEntry);
 			} else {
 				state.pendingPrompts.push(newEntry);
 			}
@@ -231,13 +231,8 @@ export class PendingPromptsController {
 		}
 		const result = this.service.update(session, input);
 		this.emitPrompts(session);
-		if (
-			result.updated &&
-			result.prompt?.delivery === "steer" &&
-			!session.aborting
-		) {
-			session.agent.notifyPendingUserMessage();
-		}
+		// YACF steering is cooperative: the agent consumes steering input at
+		// the next request boundary. Do not abort an in-flight generation.
 		this.scheduleDrain(input.sessionId, session);
 		return result;
 	}
@@ -273,9 +268,7 @@ export class PendingPromptsController {
 		// abort is settling.
 		this.service.enqueue(session, entry);
 		this.emitPrompts(session);
-		if (entry.delivery === "steer" && !session.aborting) {
-			session.agent.notifyPendingUserMessage();
-		}
+		// Leave the current provider stream and any running tools intact.
 		this.scheduleDrain(sessionId, session);
 	}
 
@@ -426,10 +419,25 @@ function insertUpdatedPrompt(
 	previousDelivery: PendingPromptDelivery,
 ): void {
 	if (next.delivery === "steer") {
-		state.pendingPrompts.unshift(next);
+		insertSteerInOrder(state, next);
 	} else if (previousDelivery === "steer") {
 		state.pendingPrompts.push(next);
 	} else {
 		state.pendingPrompts.splice(previousIndex, 0, next);
+	}
+}
+
+/** Preserve submission order within the priority lane. */
+function insertSteerInOrder(
+	state: PendingPromptQueueState,
+	entry: PendingPromptEntry,
+): void {
+	const firstQueued = state.pendingPrompts.findIndex(
+		(prompt) => prompt.delivery === "queue",
+	);
+	if (firstQueued < 0) {
+		state.pendingPrompts.push(entry);
+	} else {
+		state.pendingPrompts.splice(firstQueued, 0, entry);
 	}
 }

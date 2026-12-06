@@ -158,7 +158,9 @@ export class SdkFollowupCoordinator {
 			resolvedPrompt,
 			images,
 			files,
-			"queue",
+			// Text can steer at the next model-request boundary. Attachments
+			// need the normal turn preparation path; queue those as full turns.
+			resolvedPrompt.trim() && !images?.length && !files?.length ? "steer" : "queue",
 		)
 	}
 

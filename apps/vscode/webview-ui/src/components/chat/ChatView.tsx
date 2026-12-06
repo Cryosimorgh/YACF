@@ -384,9 +384,11 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 	}, [queuedPromptCount, taskTs, scrollToBottomSmooth, scrollToBottomAuto, disableAutoScrollRef])
 
 	const placeholderText = useMemo(() => {
-		const text = task ? "Type a message..." : "Type your task here..."
-		return text
-	}, [task])
+		if (task && turnState?.phase === "streaming") {
+			return "Send follow-up (steer at next request)..."
+		}
+		return task ? "Type a message..." : "Type your task here..."
+	}, [task, turnState?.phase])
 
 	return (
 		<ChatLayout isHidden={isHidden}>

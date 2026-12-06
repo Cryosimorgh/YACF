@@ -76,7 +76,9 @@ export function QueuedPrompts({ items = [] }: QueuedPromptsProps) {
 							<span aria-hidden="true" className="mt-1.75 size-1.5 shrink-0 rounded-full bg-description/70" />
 							<span className="min-w-0 flex-1 break-words text-foreground">{truncatePrompt(item.prompt)}</span>
 							{isSteer && (
-								<span className="flex h-5 shrink-0 items-center rounded-[3px] border border-editor-group-border px-1.5 text-[10px] leading-none text-description">
+								<span
+									className="flex h-5 shrink-0 items-center rounded-[3px] border border-editor-group-border px-1.5 text-[10px] leading-none text-description"
+									title="Delivered at the next model request without stopping current generation">
 									Steer
 								</span>
 							)}

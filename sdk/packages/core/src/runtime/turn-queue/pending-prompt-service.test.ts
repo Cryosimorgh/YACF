@@ -77,6 +77,31 @@ describe("PendingPromptService", () => {
 		expect(queued.prompts).toEqual([]);
 	});
 
+	it("delivers multiple steering messages in submission order without aborting", () => {
+		const notifyPendingUserMessage = vi.fn();
+		const session = {
+			sessionId: "session",
+			pendingPrompts: [],
+			aborting: false,
+			agent: { canStartRun: () => false, notifyPendingUserMessage },
+		} as unknown as ActiveSession;
+		const controller = new PendingPromptsController({
+			getSession: () => session,
+			emit: vi.fn(),
+			send: vi.fn(),
+		});
+		controller.enqueue("session", { prompt: "later", delivery: "queue" });
+		controller.enqueue("session", { prompt: "first", delivery: "steer" });
+		controller.enqueue("session", { prompt: "second", delivery: "steer" });
+
+		expect(notifyPendingUserMessage).not.toHaveBeenCalled();
+		expect(controller.consumeSteer("session")?.prompt).toBe("first");
+		expect(controller.consumeSteer("session")?.prompt).toBe("second");
+		expect(controller.list("session").map((prompt) => prompt.prompt)).toEqual([
+			"later",
+		]);
+	});
+
 	it("deletes prompts and reports missing prompts without mutation", () => {
 		const service = new PendingPromptService();
 		const state = createState();
@@ -120,7 +145,7 @@ describe("PendingPromptService", () => {
 		).toThrow("prompt cannot be empty");
 	});
 
-	it("wakes the running model when a queued prompt is promoted and preserves the remaining queue", () => {
+	it("promotes a queued prompt without interrupting generation and preserves the remaining queue", () => {
 		const notifyPendingUserMessage = vi.fn();
 		const session = {
 			sessionId: "session",
@@ -142,7 +167,7 @@ describe("PendingPromptService", () => {
 			promptId: first.id,
 			delivery: "steer",
 		});
-		expect(notifyPendingUserMessage).toHaveBeenCalledOnce();
+		expect(notifyPendingUserMessage).not.toHaveBeenCalled();
 		expect(controller.consumeSteer("session")?.prompt).toBe("first");
 		expect(controller.list("session").map((prompt) => prompt.prompt)).toEqual([
 			"second",
@@ -185,9 +210,7 @@ describe("PendingPromptService", () => {
 		});
 		expect(result.prompts[0]?.id).not.toBe(staleHead.id);
 		expect(result.updated).toBe(mutation !== "insert");
-		expect(notifyPendingUserMessage).toHaveBeenCalledTimes(
-			mutation === "insert" ? 0 : 1,
-		);
+		expect(notifyPendingUserMessage).not.toHaveBeenCalled();
 	});
 
 	it("does nothing when steering an empty or missing session queue", () => {
