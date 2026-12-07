@@ -2,6 +2,8 @@ import type { ToolApprovalRequest, ToolApprovalResult } from "@cline/shared";
 import type { ToolExecutors } from "../../extensions/tools";
 
 export interface RuntimeCapabilities {
+	/** Local host document extraction for explicitly attached files. */
+	userFileContentLoader?: (path: string) => Promise<string>;
 	toolExecutors?: Partial<ToolExecutors>;
 	requestToolApproval?: (
 		request: ToolApprovalRequest,

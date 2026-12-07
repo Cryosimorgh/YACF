@@ -36,6 +36,9 @@ import {
 } from "@cline/core"
 import { RUNTIME_CONFIG_EXTENSION_KINDS, type ToolApprovalRequest, type ToolApprovalResult, type ToolPolicy } from "@cline/shared"
 import { StateManager } from "@/core/storage/StateManager"
+import { extractTextFromFile } from "@/integrations/misc/extract-text"
+import fs from "node:fs/promises"
+import { MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
 import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import { getDistinctId } from "@/services/logging/distinctId"
 import type { McpHub } from "@/services/mcp/McpHub"
@@ -176,6 +179,11 @@ export class VscodeSessionHost implements SdkSessionHost {
 		const inner = await ClineCore.create({
 			backendMode: "local",
 			capabilities: {
+				userFileContentLoader: async (filePath) => {
+					const stat = await fs.stat(filePath)
+					if (!stat.isFile() || stat.size > MAX_ATTACHMENT_BYTES) throw new Error("Attachment is not a readable file or exceeds 20 MB.")
+					return extractTextFromFile(filePath)
+				},
 				requestToolApproval: options.requestToolApproval as
 					| ((request: ToolApprovalRequest) => Promise<ToolApprovalResult>)
 					| undefined,

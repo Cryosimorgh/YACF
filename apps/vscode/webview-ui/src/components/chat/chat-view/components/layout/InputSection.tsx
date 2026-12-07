@@ -48,6 +48,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
 	const [gitBranch, setGitBranch] = useState("")
 	const [deliveryError, setDeliveryError] = useState("")
 	const [submittingDelivery, setSubmittingDelivery] = useState(false)
+	const [processingAttachments, setProcessingAttachments] = useState(false)
 	const deliveryInFlight = useRef(false)
 	const { isAtBottom, scrollToBottomAuto } = scrollBehavior
 	const { turnState, cloudSessionsEnabled, cloudTaskTarget, currentCloudTask, clineMessages = [] } = useExtensionState()
@@ -67,7 +68,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
 	const cloudFilesUnsupported = cloudSelectedForNewTask && selectedFiles.length > 0
 	// A provisioning sandbox has no session to queue a follow-up on yet; the draft stays in the composer.
 	const submitDisabled =
-		(sendingDisabled && !allowSubmitWhileDisabled) ||
+		processingAttachments || (sendingDisabled && !allowSubmitWhileDisabled) ||
 		cloudTargetIncomplete ||
 		cloudFilesUnsupported ||
 		currentCloudTask?.status === "provisioning"
@@ -177,6 +178,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
 						scrollToBottomAuto()
 					}
 				}}
+				onAttachmentProcessingChange={setProcessingAttachments}
 				onSelectFilesAndImages={selectFilesAndImages}
 				onSend={() => messageHandlers.handleSendMessage(!currentCloudTask && !cloudSelectedForNewTask && (hasText || hasAttachments) ? withGitCompletion(inputValue, gitBranch) : inputValue, selectedImages, selectedFiles)}
 				placeholderText={placeholderText}
