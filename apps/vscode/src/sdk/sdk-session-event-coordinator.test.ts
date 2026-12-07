@@ -398,7 +398,8 @@ describe("RimeForge task notifications", () => {
 			translation: { messages: [], sessionEnded: false, turnComplete: true },
 		})
 		await coordinator.handleSessionEvent(event)
-		expect(options.onSuccessfulTurnFinished).toHaveBeenCalledExactlyOnceWith(false)
+		expect(options.onSuccessfulTurnFinished).toHaveBeenCalledTimes(1)
+		expect(options.onSuccessfulTurnFinished).toHaveBeenCalledWith(false)
 	})
 	it("does not notify while queued work remains", async () => {
 		const { coordinator, options, event } = makeCoordinator({
