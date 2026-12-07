@@ -37,6 +37,14 @@ export async function buildPluginRuntime(): Promise<void> {
 		);
 		return { root, manifest, exports };
 	});
+	// The plugin runtime must follow the actual workspace package scope.
+	const scopes = new Set(packages.map(({ manifest }) => {
+		const match = /^(@[^/]+)\/[^/]+$/.exec(manifest.name);
+		if (!match) throw new Error("Invalid scoped workspace package: " + manifest.name);
+		return match[1];
+	}));
+	if (scopes.size !== 1) throw new Error("Plugin runtime packages must share one namespace");
+	const scope = [...scopes][0]!;
 	rmSync(outdir, { recursive: true, force: true });
 	const results = await Promise.all([
 		Bun.build({
@@ -44,7 +52,7 @@ export async function buildPluginRuntime(): Promise<void> {
 				Object.values(exports).map((file) => join(root, file as string)),
 			),
 			root: packagesRoot,
-			outdir: join(outdir, "node_modules/@cline"),
+			outdir: join(outdir, "node_modules", scope),
 			naming: { chunk: "core/dist/[name]-[hash].[ext]" },
 			target: "node",
 			format: "esm",
@@ -84,14 +92,21 @@ export async function buildPluginRuntime(): Promise<void> {
 	writeFileSync(
 		join(outdir, "package.json"),
 		JSON.stringify({
-			name: "@cline/plugin-runtime",
+			name: scope + "/plugin-runtime",
 			private: true,
 			type: "module",
 		}),
 	);
 	for (const { manifest, exports } of packages) {
+		const packageDir = join(outdir, "node_modules", manifest.name);
+		// A manifest cannot point to a missing emitted package.
+		for (const target of Object.values(exports)) {
+			if (!existsSync(join(packageDir, target))) {
+				throw new Error("Missing bundled runtime export: " + manifest.name + " " + target);
+			}
+		}
 		writeFileSync(
-			join(outdir, "node_modules", manifest.name, "package.json"),
+			join(packageDir, "package.json"),
 			JSON.stringify({
 				name: manifest.name,
 				version: manifest.version,

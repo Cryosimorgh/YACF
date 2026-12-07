@@ -4,6 +4,7 @@ on:
     branches: [rebrand/internal-names]
     paths:
       - 'scripts/migrate-rimeforge-internals.mjs'
+      - 'sdk/packages/core/build-plugin-runtime.mts'
       - '.github/workflows/rimeforge-internal-migration.yml'
   workflow_dispatch:
 permissions:
