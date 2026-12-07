@@ -32,13 +32,16 @@ jobs:
               return subprocess.check_output(["gh", "api", endpoint, *args], text=True)
           def pages(endpoint):
               return json.loads(api(endpoint, "--paginate", "--slurp"))
+          def release_order(r):
+              version = re.fullmatch(r"rimeforge-v(\d+)\.(\d+)\.(\d+)", r["tag_name"])
+              return (1, tuple(map(int, version.groups())), "", r["id"]) if version else (0, (0, 0, 0), r["published_at"] or "", r["id"])
           def releases():
               return sorted(
                   (r for page in pages(f"repos/{repo}/releases?per_page=100") for r in page
                    if r["prerelease"] and not r["draft"]
-                   and re.fullmatch(r"(yacf|cryosimorgh|rimeforge)-[0-9a-f]{12}", r["tag_name"])
-                   and any(a["name"] in ("yacf.vsix", "cryosimorgh.vsix", "rimeforge.vsix") and a["size"] > 0 for a in r["assets"])),
-                  key=lambda r: (r["published_at"] or "", r["id"]), reverse=True)
+                   and re.fullmatch(r"(?:(yacf|cryosimorgh|rimeforge)-[0-9a-f]{12}|rimeforge-v\d+\.\d+\.\d+)", r["tag_name"])
+                   and any((a["name"] in ("yacf.vsix", "cryosimorgh.vsix", "rimeforge.vsix") or re.fullmatch(r"rimeforge-\d+\.\d+\.\d+\.vsix", a["name"])) and a["size"] > 0 for a in r["assets"])),
+                  key=release_order, reverse=True)
           def packaging_active():
               for page in pages(f"repos/{repo}/actions/workflows/yacf-vsix.yml/runs?branch=main&per_page=100"):
                   for run in page["workflow_runs"]:

@@ -8,17 +8,23 @@ RimeForge is a fork of Cline focused on user-supplied OpenAI-compatible API endp
 
 ## Install or update the VS Code extension (Windows)
 
-1. Download `rimeforge.vsix` from the [RimeForge GitHub releases](https://github.com/Cryosimorgh/YACF/releases).
+1. Download the latest numbered `rimeforge-5.0.N.vsix` from the [RimeForge GitHub releases](https://github.com/Cryosimorgh/YACF/releases).
 2. Open PowerShell in the directory containing the downloaded file and run:
 
 ```powershell
-code --install-extension .\rimeforge.vsix --force
+code --install-extension .\rimeforge-5.0.N.vsix --force
 ```
 
 3. In VS Code, run **Developer: Reload Window** from the Command Palette.
 4. Open RimeForge → Settings → API Configuration. Add a profile, enter the server base URL and API key, choose a discovered model (or enter its ID manually), set its context limits, and select **Save and use**.
 
 RimeForge installs as `Cryosimorgh.rimeforge`, with separate VS Code commands and view IDs. The `--force` flag updates this package only, not the original Cline extension. If you installed an earlier RimeForge build under `Cryosimorgh.claude-dev`, uninstall that older fork manually after preserving any needed settings. Do not uninstall the original Cline (`saoudrizwan.claude-dev`). The default RimeForge data directory is `~/.rimeforge/data`; old shared Cline settings are not automatically copied. Re-enter your API profiles or migrate only data you own. Existing project `.yacf` graphs remain compatible.
+
+## Automatic updates
+
+Numbered builds use versions such as `5.0.123`, embedded in both the extension and GitHub release/VSIX filename. Install one numbered build manually to enable the updater.
+
+RimeForge checks GitHub at startup and every 30 minutes. Enable **RimeForge › Updates: Auto Download** in VS Code user settings (off by default), or choose **Enable automatic updates** in the update notification. The extension verifies the SHA-256 digest, size, publisher, extension ID and version before installing the newer VSIX over the existing installation. Installation and automatic VS Code reload wait until the local task, queued prompts and unsaved editors are idle. Disable automatic checks with `rimeforge.updates.checkAutomatically`. Run **RimeForge: Check for Updates** from the Command Palette at any time. Only the Windows desktop extension is supported by this updater.
 
 ## Composer and Git integration
 

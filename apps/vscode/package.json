@@ -225,6 +225,11 @@
 				"command": "rimeforge.openWalkthrough",
 				"title": "Open Walkthrough",
 				"category": "RimeForge"
+			},
+			{
+				"command": "rimeforge.checkForUpdates",
+				"title": "Check for Updates",
+				"category": "RimeForge"
 			}
 		],
 		"keybindings": [
@@ -324,7 +329,20 @@
 		},
 		"configuration": {
 			"title": "RimeForge",
-			"properties": {}
+			"properties": {
+				"rimeforge.updates.checkAutomatically": {
+					"type": "boolean",
+					"default": true,
+					"scope": "application",
+					"description": "Check GitHub for new numbered RimeForge releases at startup and every 30 minutes."
+				},
+				"rimeforge.updates.autoDownload": {
+					"type": "boolean",
+					"default": false,
+					"scope": "application",
+					"description": "Automatically download, verify, install and reload for newer RimeForge releases when the agent and editors are idle. Requires no confirmation after opt-in."
+				}
+			}
 		}
 	},
 	"scripts": {

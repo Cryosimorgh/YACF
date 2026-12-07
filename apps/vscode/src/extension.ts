@@ -51,6 +51,7 @@ import { EDIT_PREVIEW_URI_SCHEME, editPreviewContentProvider, VscodeEditPreview 
 import { VscodeWebviewProvider } from "./hosts/vscode/VscodeWebviewProvider"
 import { exportVSCodeStorageToSharedFiles } from "./hosts/vscode/vscode-to-file-migration"
 import { ExtensionRegistryInfo } from "./registry"
+import { registerRimeForgeUpdater } from "./hosts/vscode/rimeforge-updater"
 import { telemetryService } from "./services/telemetry"
 import type { RolloutBundleActivation } from "./services/telemetry/rollout-metadata"
 import { LG_TASK_URI_PATH, SharedUriHandler, TASK_URI_PATH } from "./services/uri/SharedUriHandler"
@@ -493,6 +494,7 @@ ${ctx.cellJson || "{}"}
 
 	Logger.log(`[Rimeforge] extension activated in ${performance.now() - activationStartTime} ms`)
 
+	registerRimeForgeUpdater(context, () => webview.controller.canApplyExtensionUpdate())
 	return createClineAPI(webview.controller)
 }
 

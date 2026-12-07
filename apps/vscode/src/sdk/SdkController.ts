@@ -825,6 +825,12 @@ export class Controller {
 		this.sessionConfigChanges.handleTerminalExecutionModeChanged(previous, next)
 	}
 
+	canApplyExtensionUpdate(): boolean {
+		const session = this.sessions.getActiveSession()
+		return !session?.isRunning && (session?.queuedPromptCount ?? 0) === 0 && !this.foregroundCommands.isRunning &&
+			["idle", "completed", "awaiting_followup", "error", "resumable"].includes(this.turnStateTracker.currentPhase)
+	}
+
 	handleYacfReasoningChanged(): void {
 		this.sessionConfigChanges.handleYacfReasoningChanged()
 	}
