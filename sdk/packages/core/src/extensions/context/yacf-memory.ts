@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { buildProjectIndex, INDEX_LABEL, isIndexedFile, locateInGraph, type IndexedFile } from "./project-graph-index";
+import { buildGraphTaskContext, buildProjectIndex, INDEX_LABEL, isIndexedFile, locateInGraph, readGraphSource, type IndexedFile } from "./project-graph-index";
 
 export const YACF_MEMORY_MARKER = "# YACF persistent task memory";
 const MAX_PREVIEW = 3600;
@@ -65,7 +65,7 @@ export function resolveYacfRepository(cwd: string): string | undefined {
 	}
 }
 
-export function memorySearch(rows: readonly MemoryRecord[], query: string, limit = 8): Array<Omit<MemoryRecord, "text"> & { preview: string }> {
+export function memorySearch(rows: readonly MemoryRecord[], query: string, limit = 8): Array<Omit<MemoryRecord, "text" | "source"> & { preview: string }> {
 	const terms = query.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 12);
 	return rows.map((row) => {
 		const searchable = (row.label + " " + row.text).toLowerCase();
@@ -74,7 +74,7 @@ export function memorySearch(rows: readonly MemoryRecord[], query: string, limit
 	}).filter(({ score }) => !terms.length || score > 0)
 		.sort((a, b) => b.score - a.score || b.row.at - a.row.at)
 		.slice(0, Math.min(12, Math.max(1, limit)))
-		.map(({ row: { text, ...row } }) => ({ ...row, preview: text.slice(0, 320) }));
+		.map(({ row }) => ({ id: row.id, kind: row.kind, label: row.label, at: row.at, outcome: row.outcome, evidence: row.evidence, preview: row.text.slice(0, 320) }));
 }
 
 /** Session-local raw evidence; frozen repository snapshot; staged graph writes. */
@@ -132,6 +132,15 @@ export class YacfMemory {
 
 	locate(query: string, limit = 6) {
 		return locateInGraph(this.repoDir ? path.dirname(this.repoDir) : undefined, [...this.graphSnapshot(), ...this.staged.values()], query, limit);
+	}
+
+	taskContext(query: string, maxChars = 4800) {
+		return buildGraphTaskContext(this.repoDir ? path.dirname(this.repoDir) : undefined, this.graphSnapshot(), query, maxChars);
+	}
+
+	readSource(filePath: string, startLine: number, maxLines = 80) {
+		if (!this.repoDir) throw new Error("Project graph requires a Git repository.");
+		return readGraphSource(path.dirname(this.repoDir), this.graphSnapshot(), filePath, startLine, maxLines);
 	}
 
 	search(query: string, scope = "all", limit = 8) {

@@ -160,29 +160,90 @@ export function buildProjectIndex(root: string, previous: readonly MemoryRecord[
 	rows[0]!.id = digest(rows[0]!.text);
 	return { rows, coverage };
 }
-function terms(query: string) {
-	return [...new Set(query.toLowerCase().split(/[^a-z0-9_$./-]+/).filter(t => t.length > 1 && !/^(the|and|for|with|how|what|where|from|this|that|does|file|code|function)$/.test(t)))].slice(0, 12);
+const QUERY_STOP = /^(the|and|for|with|how|what|where|from|this|that|does|file|files|code|function|please|need|want|make|implement|add|fix|change|update|project|repo|repository|should|would|could|there|into|have|using|use|not|but|can|then|you|our|are|new|all|only|also|must|test|tests)$/;
+export function graphQueryTerms(query: string): string[] {
+	const raw = query.slice(0, 8000);
+	const split = raw.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2");
+	const words = (raw + " " + split).toLowerCase().split(/[^a-z0-9_$./-]+/);
+	return [...new Set(words.filter(t => t.length > 1 && !QUERY_STOP.test(t)))].slice(0, 40);
 }
+function terms(query: string) { return graphQueryTerms(query); }
 export function locateInGraph(root: string | undefined, rows: readonly MemoryRecord[], query: string, limit = 6) {
 	const normalized = query.trim().replace(/<[^<>]*>/g, "").replace(/::/g, ".").toLowerCase();
-	const tokens = [...new Set([...terms(query), ...terms(normalized.replace(/\./g, " "))])].slice(0, 16);
+	const tokens = [...new Set([...terms(query), ...terms(normalized.replace(/\./g, " "))])].slice(0, 40);
 	if (!tokens.length) return { matches: [], note: "Provide a file path, symbol or feature keyword." };
 	const indexed = rows.flatMap(row => row.source ? [row.source] : []);
+	const summaries = new Map(rows.filter(row => !row.source && row.label.startsWith("summary:")).map(row => [row.label.slice("summary:".length), row.text]));
 	const ranked = indexed.map(file => {
 		const p = file.path.toLowerCase();
 		const names = file.symbols.map(s => s.name.toLowerCase());
 		const exactQualified = file.symbols.some(s => s.qualified?.toLowerCase() === normalized || s.id === normalized);
 		const hits = file.snippets.map(s => ({ s, score: tokens.reduce((n, t) => n + (s.symbol?.toLowerCase() === t ? 8 : 0) + (s.text.toLowerCase().includes(t) ? 2 : 0), 0) }));
-		const score = (exactQualified ? 200 : 0) + tokens.reduce((n, t) => n + (p === t || p === t.replace(/^file:/, "") ? 60 : p.includes(t) ? 12 : 0) + (names.includes(t) ? 30 : names.some(name => name.includes(t)) ? 6 : 0) + (file.imports.some(name => name.toLowerCase().includes(t)) ? 2 : 0), 0) + Math.max(0, ...hits.map(h => h.score));
+		const semantic = (summaries.get(file.path) ?? "").toLowerCase();
+		const score = (exactQualified ? 200 : 0) + tokens.reduce((n, t) => n + (p === t || p === t.replace(/^file:/, "") ? 60 : p.includes(t) ? 12 : 0) + (names.includes(t) ? 30 : names.some(name => name.includes(t)) ? 6 : 0) + (file.imports.some(name => name.toLowerCase().includes(t)) ? 2 : 0) + (semantic.includes(t) ? 8 : 0), 0) + Math.max(0, ...hits.map(h => h.score));
 		return { file, score, hits };
 	}).filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.file.path.localeCompare(b.file.path));
+	const semanticNote = (filePath: string) => {
+		const note = summaries.get(filePath);
+		return note ? [note.slice(0, 600)] : [];
+	};
 	const matches = ranked.slice(0, Math.min(8, Math.max(1, limit))).map(({ file, score, hits }) => {
 		const relevant = hits.sort((a, b) => b.score - a.score || a.s.start - b.s.start).slice(0, 2).map(({s}) => ({ ...s, text: s.text.slice(0, 900) }));
 		const live = root ? safeSource(root, file.path) : undefined;
 		const stale = !live || digest(live) !== file.hash;
-		return { path: file.path, score, stale, lines: file.lines, symbols: file.symbols.filter(s => s.id === normalized || s.qualified?.toLowerCase() === normalized || tokens.some(t => s.name.toLowerCase().includes(t))).sort((a,b) => Number(b.qualified?.toLowerCase() === normalized || b.id === normalized) - Number(a.qualified?.toLowerCase() === normalized || a.id === normalized)).slice(0, 12), dependencies: file.edges.slice(0, 10), usedBy: indexed.filter(x => x.edges.includes(file.path)).map(x => x.path).slice(0, 10), snippets: stale ? [] : relevant, notes: rows.filter(r => !r.source && (r.label === "summary:" + file.path || r.label === file.path)).slice(0, 1).map(r => r.text.slice(0, 600)) };
+		return { path: file.path, score, stale, lines: file.lines, symbols: file.symbols.filter(s => s.id === normalized || s.qualified?.toLowerCase() === normalized || tokens.some(t => s.name.toLowerCase().includes(t))).sort((a,b) => Number(b.qualified?.toLowerCase() === normalized || b.id === normalized) - Number(a.qualified?.toLowerCase() === normalized || a.id === normalized)).slice(0, 12), dependencies: file.edges.slice(0, 10), usedBy: indexed.filter(x => x.edges.includes(file.path)).map(x => x.path).slice(0, 10), snippets: stale ? [] : relevant, notes: semanticNote(file.path) };
 	});
 	const exact = indexed.flatMap(file => file.symbols.filter(s => s.name.toLowerCase() === normalized || s.qualified?.toLowerCase() === normalized || s.id === normalized).map(s => ({ path: file.path, ...s })));
 	const ambiguity = exact.length > 1 ? { count: exact.length, candidates: exact.slice(0, 12), note: "Ambiguous symbol. Supply qualified name, path or symbol ID; do not assume the first result." } : undefined;
 	return { matches, ambiguity, totalMatches: ranked.length, indexedFiles: indexed.length, note: indexed.length ? "Dependency edges represent static file imports, not verified function callers. Type-qualified declarations are heuristic; ambiguous or stale matches require a targeted source read. Verify live code before edits." : "No file index exists. Run index_project first." };
+}
+
+
+/** Live, bounded source retrieval: never forward an entire large file to the model.
+ * An indexed path is required; stale or changed code is read from disk and marked.
+ */
+export function readGraphSource(root: string, rows: readonly MemoryRecord[], filePath: string, startLine: number, maxLines = 80) {
+	const normalized = normalize(filePath);
+	const indexed = rows.find(row => row.source?.path === normalized)?.source;
+	if (!indexed) throw new Error("Path is not indexed. Locate the relevant file first or use a normal targeted read.");
+	const buffer = safeSource(root, indexed.path);
+	if (!buffer) throw new Error("Indexed source is unavailable or outside the supported file budget.");
+	const content = buffer.toString("utf8");
+	if (content.includes("\uFFFD") || SENSITIVE.test(content)) throw new Error("Source is not eligible for graph retrieval.");
+	const lines = content.split(/\r?\n/);
+	const start = Math.max(1, Math.floor(startLine));
+	const count = Math.min(120, Math.max(1, Math.floor(maxLines)));
+	if (start > lines.length) throw new Error("Requested line is outside the live source.");
+	const selected: string[] = [];
+	let chars = 0;
+	for (let i = start - 1; i < Math.min(lines.length, start - 1 + count); i++) {
+		const line = lines[i]!;
+		if (line.length > 12000 || chars + line.length + 1 > 12000) break;
+		selected.push(line);
+		chars += line.length + 1;
+	}
+	if (!selected.length) throw new Error("Requested line exceeds the bounded source budget. Use a targeted source tool.");
+	const end = start + selected.length - 1;
+	return { path: indexed.path, start, end, totalLines: lines.length, next: end < lines.length ? end + 1 : null,
+		stale: digest(buffer) !== indexed.hash, text: selected.join("\n") };
+}
+
+/** A small task-specific packet assembled locally before the first inference.
+ * Never inject the whole repository or unbounded index records.
+ */
+export function buildGraphTaskContext(root: string | undefined, rows: readonly MemoryRecord[], query: string, maxChars = 4800): string | undefined {
+	const result = locateInGraph(root, rows, query, 5);
+	if (!result.matches.length) return undefined;
+	const entries: unknown[] = [];
+	for (const hit of result.matches) {
+		const entry = { path: hit.path, stale: hit.stale, lines: hit.lines,
+			symbols: hit.symbols.slice(0, 6).map(s => ({ name: s.qualified ?? s.name, line: s.line, id: s.id })),
+			dependencies: hit.dependencies.slice(0, 4), usedBy: hit.usedBy.slice(0, 4),
+			notes: hit.stale ? [] : hit.notes,
+			snippets: hit.snippets.slice(0, 1).map(s => ({ start: s.start, end: s.end, text: s.text.slice(0, 700) })) };
+		if (JSON.stringify([...entries, entry]).length > maxChars) continue;
+		entries.push(entry);
+	}
+	if (!entries.length) return undefined;
+	return JSON.stringify(entries);
 }
