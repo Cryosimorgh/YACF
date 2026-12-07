@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { QueuedPrompt } from "@shared/ExtensionMessage"
 import { StringRequest } from "@shared/proto/cline/common"
 import { useState } from "react"

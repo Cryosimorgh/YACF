@@ -1,4 +1,5 @@
-import { zodToJsonSchema } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { zodToJsonSchema } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { normalizeRunCommandsInput } from "./helpers";
 import { RunCommandsInputSchema } from "./schemas";

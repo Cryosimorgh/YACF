@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { SUPPORTED_IMAGE_MEDIA_TYPES } from "@cline/shared/browser";
+import { SUPPORTED_IMAGE_MEDIA_TYPES } from "@rimeforge/shared/browser";
 import {
 	GeneratedMediaContent,
 	type GeneratedMediaContentProps,
-} from "@cline/ui";
+} from "@rimeforge/ui";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {

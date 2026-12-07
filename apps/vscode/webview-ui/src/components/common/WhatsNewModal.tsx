@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { BannerAction, BannerCardData } from "@shared/cline/banner"
 import React from "react"
 import { useMount } from "react-use"

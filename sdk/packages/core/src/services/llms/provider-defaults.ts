@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /** biome-ignore-all lint/style/noNonNullAssertion: static */
 
-import * as Llms from "@cline/llms";
+import * as Llms from "@rimeforge/llms";
 import {
 	fetchModelIdsFromSource,
 	resolveModelsSourceUrl,

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { window } from "vscode"
 import { SelectedResponse, ShowMessageRequest, ShowMessageType } from "@/shared/proto/index.host"
 

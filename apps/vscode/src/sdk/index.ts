@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // SDK Adapter Layer
 // Replaces classic src/core/controller/ (see origin/main)
 //
@@ -7,7 +8,7 @@
 
 export * from "./account-service"
 export * from "./auth-service"
-export * from "./cline-session-factory"
+export * from "./rimeforge-session-factory"
 export * from "./legacy-state-reader"
 export * from "./message-translator"
 export * from "./provider-migration"

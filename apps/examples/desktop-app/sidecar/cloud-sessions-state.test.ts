@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	HubCommandError,
 	HubTransportError,
 	type NodeHubClient,
-} from "@cline/core";
-import type { HubEventEnvelope } from "@cline/shared";
+} from "@rimeforge/core";
+import type { HubEventEnvelope } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
 	createCloudSessionTestRuntime,

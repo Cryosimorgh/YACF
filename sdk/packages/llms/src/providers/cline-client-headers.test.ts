@@ -1,4 +1,5 @@
-import { getClineClientIdentity, setClineClientIdentity } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { getClineClientIdentity, setClineClientIdentity } from "@rimeforge/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildClineClientHeaders } from "./cline-client-headers";
 

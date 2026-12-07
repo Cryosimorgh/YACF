@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Wire-contract tests for SAP AI Core, exercised through the real
 // `@jerome-benoit/sap-ai-provider` and SAP AI SDK clients against a local
 // HTTP server that serves both the OAuth token and the inference endpoints.
@@ -13,7 +14,7 @@
 //      reject the parameter; sending it needs its own change.
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { GatewayStreamRequest } from "@cline/shared";
+import type { GatewayStreamRequest } from "@rimeforge/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createGateway } from "../gateway";
 

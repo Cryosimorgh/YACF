@@ -1,11 +1,12 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentSideConnection,
 	SessionConfigOption,
 	SessionUpdate,
 } from "@agentclientprotocol/sdk";
-import type { AgentEvent } from "@cline/core";
-import type { GeneratedMedia } from "@cline/shared";
-import { getErrorMessage } from "@cline/shared";
+import type { AgentEvent } from "@rimeforge/core";
+import type { GeneratedMedia } from "@rimeforge/shared";
+import { getErrorMessage } from "@rimeforge/shared";
 import { buildToolTitle, mapToolKind } from "./tool-utils";
 
 /**

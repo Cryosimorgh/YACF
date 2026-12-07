@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	getProviderAuthStorageId,
 	type ProviderSettingsManager,
 	saveLocalProviderSettings,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	type DialogDismissKey,
 	isAnyKeyDismiss,

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	closeSync,
 	existsSync,
@@ -7,8 +8,8 @@ import {
 	statSync,
 } from "node:fs";
 import { basename, join } from "node:path";
-import { resolveClineDataDir } from "@cline/core";
-import { isSupervisedConnectorProcess } from "@cline/shared";
+import { resolveClineDataDir } from "@rimeforge/core";
+import { isSupervisedConnectorProcess } from "@rimeforge/shared";
 import { Command, CommanderError } from "commander";
 import {
 	CONNECT_ALREADY_RUNNING_EXIT_CODE,

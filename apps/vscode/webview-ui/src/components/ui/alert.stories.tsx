@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { Meta } from "@storybook/react-vite"
 import RimeForgeLogo from "@/assets/RimeForgeLogo"
 import { Alert, AlertDescription } from "./alert"

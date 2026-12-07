@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,7 +10,7 @@ import {
 	resolveProviderApiKeyFromSettings,
 	SessionSource,
 	toProviderConfig,
-} from "@cline/core";
+} from "@rimeforge/core";
 
 const required = (name: string): string => {
 	const value = process.env[name]?.trim();

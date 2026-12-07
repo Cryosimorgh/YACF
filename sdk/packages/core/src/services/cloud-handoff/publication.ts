@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	createMediaBudgetState,
 	validateAndReserveImageMedia,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { CloudSessionController } from "../../cloud/controller";
 import {
 	applyHandoffGit,

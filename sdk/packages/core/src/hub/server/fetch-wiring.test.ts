@@ -1,4 +1,5 @@
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { CLINE_DEFAULT_MODEL_ID } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import type { RuntimeCapabilities } from "../../runtime/capabilities/runtime-capabilities";
 

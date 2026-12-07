@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 export {
 	upsertWorkspaceInfo,
 	type WorkspaceInfo,
 	type WorkspaceManifest,
 	WorkspaceManifestSchema,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 export type {
 	WorkspaceManager,
 	WorkspaceManagerEvent,

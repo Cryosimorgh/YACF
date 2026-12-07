@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFileSync } from "node:child_process";
 import {
 	mkdirSync,
@@ -13,7 +14,7 @@ import type {
 	RemoteEnvironmentProfile,
 	RemoteEnvironmentService,
 	RemoteEnvironmentStatus,
-} from "@cline/core";
+} from "@rimeforge/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SessionRuntimeBinding, SidecarContext } from "./types";
 
@@ -26,9 +27,9 @@ const sessionStoreGetMock = vi.hoisted(() => vi.fn());
 const sessionStoreDeleteMock = vi.hoisted(() => vi.fn());
 const sessionStoreRunMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@cline/core", async () => {
+vi.mock("@rimeforge/core", async () => {
 	const actual =
-		await vi.importActual<typeof import("@cline/core")>("@cline/core");
+		await vi.importActual<typeof import("@rimeforge/core")>("@rimeforge/core");
 	return {
 		...actual,
 		ClineCore: {

@@ -1,4 +1,5 @@
-import type { SessionHistoryRecord } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { SessionHistoryRecord } from "@rimeforge/core"
 import type { HistoryItem } from "@shared/HistoryItem"
 import getFolderSize from "get-folder-size"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"

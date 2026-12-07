@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ApiHandler,
 	BuiltInProviderId,
@@ -10,7 +11,7 @@ import type {
 	ProviderConfig,
 	ProviderInfo,
 	ProviderProtocol,
-} from "@cline/llms";
+} from "@rimeforge/llms";
 import type { ProviderCapability } from "./provider-settings";
 
 export type ProviderConfigDefaults = Omit<

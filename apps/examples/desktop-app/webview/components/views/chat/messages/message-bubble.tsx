@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import {
@@ -6,7 +7,7 @@ import {
 	MessageAction,
 	MessageActions,
 	MessageContent,
-} from "@cline/ui/components/agent-chat";
+} from "@rimeforge/ui/components/agent-chat";
 import {
 	Check,
 	Copy,

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // SdkCloudSessionCoordinator — starts, reopens and monitors Cline Cloud sessions.
 //
 // Cloud sessions run in a hosted sandbox and keep going after the user moves on,
@@ -13,10 +14,10 @@
 //      shape) so History, the home screen and the running-now strip list cloud
 //      tasks next to local ones.
 
-import type { ITelemetryService, SessionAccumulatedUsage, SessionHistoryRecord, StartSessionInput } from "@cline/core"
-import { CloudCreationUnconfirmedError, type CloudModel } from "@cline/core/cloud"
-import type { MessageWithMetadata as SdkMessage } from "@cline/llms"
-import { CLINE_DEFAULT_MODEL_ID, type ToolApprovalRequest, type ToolApprovalResult } from "@cline/shared"
+import type { ITelemetryService, SessionAccumulatedUsage, SessionHistoryRecord, StartSessionInput } from "@rimeforge/core"
+import { CloudCreationUnconfirmedError, type CloudModel } from "@rimeforge/core/cloud"
+import type { MessageWithMetadata as SdkMessage } from "@rimeforge/llms"
+import { CLINE_DEFAULT_MODEL_ID, type ToolApprovalRequest, type ToolApprovalResult } from "@rimeforge/shared"
 import {
 	ACTIVE_CLOUD_STATUSES,
 	CLOUD_CREATION_UNCONFIRMED_ERROR_CODE,

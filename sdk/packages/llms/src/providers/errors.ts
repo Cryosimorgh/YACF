@@ -1,4 +1,5 @@
-import { getClineEnvironmentConfig } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { getClineEnvironmentConfig } from "@rimeforge/shared";
 
 export const CLINE_NOT_SUBSCRIBED_RESPONSE_MESSAGE =
 	"the user is not subscribed to required model plan";

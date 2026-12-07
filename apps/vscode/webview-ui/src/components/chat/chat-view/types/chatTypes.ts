@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Shared types and interfaces for the chat view components
  */

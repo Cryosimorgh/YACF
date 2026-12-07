@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	HubCommandError,
 	HubTransportError,
 	type NodeHubClient,
-} from "@cline/core";
-import type { HubEventEnvelope } from "@cline/shared";
+} from "@rimeforge/core";
+import type { HubEventEnvelope } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createCloudSessionTestRuntime } from "./cloud-session-test-runtime";
 import {
@@ -214,7 +215,7 @@ class FakeHubClient {
 async function createFixture({
 	hub = new FakeHubClient(),
 	...options
-}: Partial<import("@cline/core/cloud").CloudSessionControllerOptions> & {
+}: Partial<import("@rimeforge/core/cloud").CloudSessionControllerOptions> & {
 	hub?: FakeHubClient;
 } = {}) {
 	const { ctx, events } = createContext();

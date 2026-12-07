@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto";
 import { EventEmitter, once } from "node:events";
 import { type FileHandle, mkdir, open, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { TextDecoder } from "node:util";
-import type { HubCommandEnvelope, HubReplyEnvelope } from "@cline/shared";
-import { resolveClineDataDir } from "@cline/shared/storage";
+import type { HubCommandEnvelope, HubReplyEnvelope } from "@rimeforge/shared";
+import { resolveClineDataDir } from "@rimeforge/shared/storage";
 import { errorReply, extractSessionId, okReply } from "./handlers/context";
 import { logHubMessage } from "./hub-server-logging";
 

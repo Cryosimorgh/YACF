@@ -1,4 +1,5 @@
-import { SessionSource } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { SessionSource } from "@rimeforge/core"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { CloudSessionHost } from "@/sdk/cloud-session-host"
 import { MessageIdMinter } from "@/sdk/message-id-minter"

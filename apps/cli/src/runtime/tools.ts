@@ -1,12 +1,13 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type BuiltinToolAvailabilityContext,
 	getCoreBuiltinToolCatalog,
 	resolveDisabledToolNames,
 	resolveModelToolSettings,
 	type ToolCatalogEntry,
-} from "@cline/core";
+} from "@rimeforge/core";
 
-export type { ToolCatalogEntry } from "@cline/core";
+export type { ToolCatalogEntry } from "@rimeforge/core";
 
 export function getToolCatalog(
 	availabilityContext?: BuiltinToolAvailabilityContext,

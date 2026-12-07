@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -103,10 +104,10 @@ async function main(): Promise<void> {
 					private: true,
 					type: "module",
 					dependencies: {
-						"@cline/core": `file:${tarballs.core}`,
-						"@cline/agents": `file:${tarballs.agents}`,
-						"@cline/llms": `file:${tarballs.llms}`,
-						"@cline/shared": `file:${tarballs.shared}`,
+						"@rimeforge/core": `file:${tarballs.core}`,
+						"@rimeforge/agents": `file:${tarballs.agents}`,
+						"@rimeforge/llms": `file:${tarballs.llms}`,
+						"@rimeforge/shared": `file:${tarballs.shared}`,
 					},
 					...(rootPackageJson.overrides
 						? { overrides: rootPackageJson.overrides }
@@ -128,7 +129,7 @@ async function main(): Promise<void> {
 		const smokeSource =
 			nodeMajor >= 24
 				? `
-					const { SqliteSessionStore } = await import("@cline/core");
+					const { SqliteSessionStore } = await import("@rimeforge/core");
 					const store = new SqliteSessionStore({ sessionsDir: process.env.CLINE_DATA_DIR });
 					try {
 						store.init();
@@ -138,7 +139,7 @@ async function main(): Promise<void> {
 					}
 				`
 				: `
-					const { resolveSessionBackend } = await import("@cline/core");
+					const { resolveSessionBackend } = await import("@rimeforge/core");
 					await resolveSessionBackend({ backendMode: "local" });
 					console.log("Node compatibility smoke test passed");
 				`;

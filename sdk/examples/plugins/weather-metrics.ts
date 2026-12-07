@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Custom Plugin Example
  *
@@ -22,7 +23,7 @@ import {
 	type AgentPlugin,
 	createTool,
 	type ITelemetryService,
-} from "@cline/core";
+} from "@rimeforge/core";
 
 // ---------------------------------------------------------------------------
 // Plugin-level state — populated from setup context and available to all hook

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { useRef, useState } from "react"
 import { useAutoApproveActions } from "@/hooks/useAutoApproveActions"
 import { ACTION_METADATA } from "./constants"

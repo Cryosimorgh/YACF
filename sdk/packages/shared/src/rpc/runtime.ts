@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import z from "zod";
 import type {
 	HubToolExecutorName,
@@ -229,7 +230,7 @@ export interface ProviderListItem {
 	enabled: boolean;
 	/**
 	 * True when the persisted settings hold real credentials or a usable
-	 * keyless endpoint (see @cline/core's isProviderSettingsUsable), unlike
+	 * keyless endpoint (see @rimeforge/core's isProviderSettingsUsable), unlike
 	 * `enabled` which is set by any persisted entry.
 	 */
 	configured?: boolean;

@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { Stats } from "node:fs";
 import { stat } from "node:fs/promises";
 import { basename, isAbsolute } from "node:path";
-import { createTool } from "@cline/shared";
+import { createTool } from "@rimeforge/shared";
 
 export type ArtifactPublicationResult =
 	| { path: string; artifactId: string }

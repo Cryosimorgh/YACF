@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { SessionConfigOption } from "@agentclientprotocol/sdk";
 import {
 	type ClineAccountOrganization,
@@ -5,8 +6,8 @@ import {
 	getPersistedProviderApiKey,
 	type ProviderSettingsManager,
 	RuntimeOAuthTokenManager,
-} from "@cline/core";
-import { getClineEnvironmentConfig } from "@cline/shared";
+} from "@rimeforge/core";
+import { getClineEnvironmentConfig } from "@rimeforge/shared";
 
 export const PERSONAL_ACCOUNT_VALUE = "personal";
 

@@ -1,11 +1,12 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SidecarContext, SidecarWebSocketClient } from "./types";
 
 const upgradeManagedHubMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@cline/core", async () => {
+vi.mock("@rimeforge/core", async () => {
 	const actual =
-		await vi.importActual<typeof import("@cline/core")>("@cline/core");
+		await vi.importActual<typeof import("@rimeforge/core")>("@rimeforge/core");
 	return {
 		...actual,
 		upgradeManagedHub: upgradeManagedHubMock,

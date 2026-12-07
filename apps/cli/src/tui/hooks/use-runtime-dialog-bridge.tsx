@@ -1,9 +1,10 @@
-import type { AgentMode } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentMode } from "@rimeforge/core";
 import {
 	type ToolApprovalRequest,
 	type ToolApprovalResult,
 	USER_REJECTED_TOOL_REASON,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RuntimeToolInteraction, TuiProps } from "../types";
 

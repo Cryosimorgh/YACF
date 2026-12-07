@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { WorkspaceContext } from "../extensions/context";
 import { isClineProvider } from "../providers/utils";
 import type { WorkspaceInfo } from "../session/workspace";
-import { DEFAULT_CLINE_SYSTEM_PROMPTS } from "./system";
+import { DEFAULT_RIMEFORGE_SYSTEM_PROMPTS } from "./system";
 
 const WORKSPACE_CONFIGURATION_MARKER = "# Workspace Configuration";
 
@@ -126,7 +127,7 @@ function buildWorkspaceMetadata(
  * directly. `workspaceRoot` is accepted as an alias for `rootPath` to support
  * existing call sites that set it explicitly.
  */
-export interface ClineSystemPromptOptions
+export interface RimeForgeSystemPromptOptions
 	extends Omit<WorkspaceContext, "rootPath"> {
 	/**
 	 * Workspace root path. Accepts either `rootPath` (from WorkspaceContext/WorkspaceInfo)
@@ -149,8 +150,8 @@ export interface ClineSystemPromptOptions
 	planModeSwitchTool?: boolean;
 }
 
-export function buildClineSystemPrompt(
-	options: ClineSystemPromptOptions,
+export function buildRimeForgeSystemPrompt(
+	options: RimeForgeSystemPromptOptions,
 ): string {
 	const {
 		ide = "Terminal Shell",
@@ -180,8 +181,8 @@ export function buildClineSystemPrompt(
 
 	const basePrompt =
 		mode === "yolo"
-			? DEFAULT_CLINE_SYSTEM_PROMPTS.YOLO
-			: DEFAULT_CLINE_SYSTEM_PROMPTS.ACT;
+			? DEFAULT_RIMEFORGE_SYSTEM_PROMPTS.YOLO
+			: DEFAULT_RIMEFORGE_SYSTEM_PROMPTS.ACT;
 
 	// Keep mode semantics shared across hosts, but omit the plan/act workflow
 	// instructions in YOLO mode. Caller rules apply in every mode.

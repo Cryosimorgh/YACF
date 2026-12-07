@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { writeBundleInputs } from "../../../scripts/third-party-notices/bundle-inputs";
 
 const sourcemap = Bun.env.CLINE_SOURCEMAPS === "1" ? "linked" : "none";
@@ -12,7 +13,7 @@ const result = await Bun.build({
 	packages: "bundle",
 	minify,
 	sourcemap,
-	external: ["@cline/core"],
+	external: ["@rimeforge/core"],
 	metafile: true,
 });
 

@@ -1,11 +1,12 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import {
 	formatSessionSearchPreview,
 	formatSessionSearchTitle,
-} from "@cline/shared";
-import { loadSqliteDb, nowIso, type SqliteDb } from "@cline/shared/db";
-import { resolveDbDataDir } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import { loadSqliteDb, nowIso, type SqliteDb } from "@rimeforge/shared/db";
+import { resolveDbDataDir } from "@rimeforge/shared/storage";
 import type { RuntimeHost } from "../../runtime/host/runtime-host";
 import type { SessionRecord } from "../../types/sessions";
 

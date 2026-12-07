@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import {
 	formatSessionSearchPreview,
 	formatSessionSearchTitle,
-} from "@cline/shared/browser";
+} from "@rimeforge/shared/browser";
 import { Loader2 } from "lucide-react";
 import { type UIEvent, useEffect, useState } from "react";
 import {

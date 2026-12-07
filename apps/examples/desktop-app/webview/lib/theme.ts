@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 export const HUB_THEME_STORAGE_KEY = "cline-hub-theme";
 
 export type HubTheme = "light" | "dark";
@@ -91,7 +92,7 @@ export const HUB_ACCENT_STORAGE_KEY = "cline.code.accent.v1";
 
 /**
  * Accent palettes selectable in Settings. "violet" is the built-in brand
- * accent from @cline/ui tokens; the others override the interactive tokens
+ * accent from @rimeforge/ui tokens; the others override the interactive tokens
  * via `[data-cline-accent]` blocks in globals.css.
  */
 export const HUB_ACCENTS = [

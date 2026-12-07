@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * OpenAI Codex (ChatGPT OAuth) flow
  *
@@ -5,7 +6,7 @@
  * It is only intended for CLI use, not browser environments.
  */
 
-import { decodeJwtPayload, type ITelemetryService } from "@cline/shared";
+import { decodeJwtPayload, type ITelemetryService } from "@rimeforge/shared";
 import { nanoid } from "nanoid";
 import {
 	captureAuthFailed,

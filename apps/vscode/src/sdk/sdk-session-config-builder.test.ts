@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { describe, expect, it, vi } from "vitest"
 import { SdkSessionConfigBuilder } from "./sdk-session-config-builder"
 
@@ -6,7 +7,7 @@ const mocks = vi.hoisted(() => ({
 	buildAgentHooks: vi.fn(() => ({})),
 }))
 
-vi.mock("./cline-session-factory", () => ({
+vi.mock("./rimeforge-session-factory", () => ({
 	buildSessionConfig: mocks.buildSessionConfig,
 }))
 

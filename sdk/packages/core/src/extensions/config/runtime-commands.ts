@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createHash } from "node:crypto";
-import { truncateSplit } from "@cline/shared";
+import { truncateSplit } from "@rimeforge/shared";
 import type {
 	SkillConfig,
 	UserInstructionConfigWatcher,

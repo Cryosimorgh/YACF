@@ -1,4 +1,5 @@
-import type { AgentToolContext } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentToolContext } from "@rimeforge/core"
 import * as fs from "fs/promises"
 import * as os from "os"
 import * as path from "path"

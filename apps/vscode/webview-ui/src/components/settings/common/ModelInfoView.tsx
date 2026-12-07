@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { ModelInfo } from "@shared/api"
 import { VSCodeDropdown, VSCodeOption } from "@vscode/webview-ui-toolkit/react"
 import { useState } from "react"
@@ -180,7 +181,7 @@ interface ModelInfoViewProps {
 	 * pricing in Advanced, and tiered pricing). Set this for providers whose
 	 * billing is subscription-based or otherwise not per-token — any
 	 * `ProviderInfo.metadata.usageCostDisplay` other than `"show"` (see
-	 * `resolveProviderUsageCostDisplay` in `@cline/llms`).
+	 * `resolveProviderUsageCostDisplay` in `@rimeforge/llms`).
 	 */
 	hideUsageCost?: boolean
 }

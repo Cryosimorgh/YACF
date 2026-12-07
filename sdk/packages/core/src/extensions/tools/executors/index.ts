@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Built-in Executor Implementations
  *
@@ -81,7 +82,7 @@ export function createDefaultShellExecutor(options: ShellExecutorOptions = {}) {
  *
  * @example
  * ```typescript
- * import { createDefaultTools, createDefaultExecutors } from "@cline/core"
+ * import { createDefaultTools, createDefaultExecutors } from "@rimeforge/core"
  *
  * const executors = createDefaultExecutors({
  *   bash: { timeoutMs: 60000 },

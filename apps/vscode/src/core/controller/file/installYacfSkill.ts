@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { ensureAgentSkillsDirectoryExists } from "@core/storage/disk"
 import type { InstallYacfSkillRequest, RefreshedSkills } from "@shared/proto/cline/file"
 import { HostProvider } from "@/hosts/host-provider"

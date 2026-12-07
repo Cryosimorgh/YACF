@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import type { ClineAccountOrganization, ClineAccountUser } from "@cline/core";
+import type { ClineAccountOrganization, ClineAccountUser } from "@rimeforge/core";
 import {
 	createContext,
 	useCallback,

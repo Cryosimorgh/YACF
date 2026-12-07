@@ -1,14 +1,15 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	CloudBranchListOptions,
 	CloudBranchListResult,
-} from "@cline/core/cloud";
+} from "@rimeforge/core/cloud";
 
 export type {
 	CloudBranchListOptions,
 	CloudBranchListResult,
 	CloudRepositoryListResult,
 	CloudRepositoryOption,
-} from "@cline/core/cloud";
+} from "@rimeforge/core/cloud";
 
 type CloudRepositorySelection = { repoUrl: string; branch: string };
 const SELECTION_KEY = "cline.code.cloud-repository.v1:";

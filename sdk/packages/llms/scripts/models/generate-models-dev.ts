@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 
-import type { ModelInfo } from "@cline/shared";
+import type { ModelInfo } from "@rimeforge/shared";
 import {
 	fetchModelsDevCatalog,
 	fetchModelsDevProviderModels,

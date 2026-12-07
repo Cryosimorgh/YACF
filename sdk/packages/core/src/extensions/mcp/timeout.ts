@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	formatMcpTimeoutErrorMessage,
 	resolveMcpTimeoutSeconds,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 
 export function resolveMcpRequestTimeoutMs(timeoutSeconds: unknown): number {

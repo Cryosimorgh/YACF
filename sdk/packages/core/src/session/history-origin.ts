@@ -1,4 +1,5 @@
-import type { ClientContext } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ClientContext } from "@rimeforge/shared";
 import {
 	SessionSource,
 	type SessionSource as SessionSourceValue,

@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	CloudSessionController,
 	type CloudSessionControllerOptions,
-} from "@cline/core/cloud";
-import { HubCloudSessionService, HubCommandError } from "@cline/core/hub";
-import type { HubEventEnvelope } from "@cline/shared";
+} from "@rimeforge/core/cloud";
+import { HubCloudSessionService, HubCommandError } from "@rimeforge/core/hub";
+import type { HubEventEnvelope } from "@rimeforge/shared";
 import { afterEach } from "vitest";
 import { CloudSessionManager } from "./cloud-sessions";
 import type { SidecarContext } from "./types";

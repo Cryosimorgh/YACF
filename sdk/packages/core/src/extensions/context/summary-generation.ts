@@ -1,4 +1,5 @@
-import { createHandlerAsync } from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { createHandlerAsync } from "@rimeforge/llms";
 import type { ProviderConfig } from "../../types/provider-settings";
 
 export async function generateSummary(options: {

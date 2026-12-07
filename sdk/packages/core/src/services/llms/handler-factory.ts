@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	createGateway,
 	createHandlerAsync,
@@ -6,7 +7,7 @@ import {
 	normalizeProviderId,
 	resolveGatewayProviderRegistrationSync,
 	toGatewayModelCapabilities,
-} from "@cline/llms";
+} from "@rimeforge/llms";
 import type {
 	AgentConfig,
 	AgentModel,
@@ -14,7 +15,7 @@ import type {
 	GatewayModelDefinition,
 	ITelemetryService,
 	ModelInfo,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { createAgentModelFromApiHandler } from "./apihandler-agent-model-adapter";
 import type { ProviderConfig } from "./provider-settings";
 

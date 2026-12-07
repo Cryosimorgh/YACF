@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { SdkSessionHost } from "./session-host"
 
@@ -13,7 +14,7 @@ const runtime = vi.hoisted(() => ({
 	startSession: vi.fn(async (input: { config: { sessionId: string } }) => ({ sessionId: input.config.sessionId })),
 }))
 
-vi.mock("@cline/core", () => ({
+vi.mock("@rimeforge/core", () => ({
 	RemoteRuntimeHost: class {
 		pendingPrompts = { list: runtime.pendingList, update: runtime.pendingUpdate, delete: runtime.pendingDelete }
 		connect = vi.fn(async () => undefined)

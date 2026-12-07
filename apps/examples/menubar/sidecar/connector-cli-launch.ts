@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync } from "node:fs";
 import { basename, join, normalize } from "node:path";
 import process from "node:process";
 import {
 	type ConnectorCliLaunchSpec,
 	setConnectorCliLaunchSpec,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 const CLINE_CLI_PATH_ENV = "CLINE_CLI_PATH";
 

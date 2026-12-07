@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { Kbd, KbdGroup } from "@cline/ui";
+import { Kbd, KbdGroup } from "@rimeforge/ui";
 import { useEffect, useRef, useState } from "react";
 import { desktopClient, isTauriAvailable } from "@/lib/desktop-client";
 import {

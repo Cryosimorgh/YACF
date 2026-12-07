@@ -1,15 +1,16 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/postcss";
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 
-describe("@cline/ui theme integration", () => {
+describe("@rimeforge/ui theme integration", () => {
 	it("compiles the shared theme and standard Tailwind utilities", async () => {
 		const from = fileURLToPath(new URL("./theme-fixture.css", import.meta.url));
 		const result = await postcss([tailwindcss()]).process(
 			[
 				'@import "tailwindcss";',
-				'@import "@cline/ui/theme/index.css";',
+				'@import "@rimeforge/ui/theme/index.css";',
 				'@source inline("bg-background bg-primary-emphasis font-sans text-xs");',
 			].join("\n"),
 			{ from },

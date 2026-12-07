@@ -1,4 +1,5 @@
-import { readTuiThemeGlobally, setTuiThemeGlobally } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { readTuiThemeGlobally, setTuiThemeGlobally } from "@rimeforge/core";
 import { useRenderer } from "@opentui/react";
 import {
 	type ReactNode,

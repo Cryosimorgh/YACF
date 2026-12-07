@@ -1,4 +1,5 @@
-import { CommandExitError, CommandSpawnError, CommandTerminationError } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { CommandExitError, CommandSpawnError, CommandTerminationError } from "@rimeforge/core"
 import { describe, expect, it } from "vitest"
 import { describeBackgroundFailure } from "./background-failure"
 

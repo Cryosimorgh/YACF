@@ -1,5 +1,5 @@
-import type { AgentPlugin } from "@cline/sdk";
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared/browser";
+import type { AgentPlugin } from "@rimeforge/sdk";
+import { CLINE_DEFAULT_MODEL_ID } from "@rimeforge/shared/browser";
 
 export default {
 	name: "packaged-backend-smoke",

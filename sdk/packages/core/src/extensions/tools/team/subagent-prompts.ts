@@ -1,4 +1,5 @@
-import { buildClineSystemPrompt } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { buildRimeForgeSystemPrompt } from "@rimeforge/shared";
 import type { DelegatedAgentRuntimeConfig } from "./delegated-agent";
 
 export function buildTeammateSystemPrompt(
@@ -10,7 +11,7 @@ export function buildTeammateSystemPrompt(
 		return trimmedPrompt;
 	}
 
-	return buildClineSystemPrompt({
+	return buildRimeForgeSystemPrompt({
 		ide: config.clineIdeName?.trim() || "Terminal",
 		workspaceRoot: config.cwd?.trim() || "/",
 		providerId: config.providerId,
@@ -30,7 +31,7 @@ export function buildSubAgentSystemPrompt(
 		return trimmedPrompt;
 	}
 
-	return buildClineSystemPrompt({
+	return buildRimeForgeSystemPrompt({
 		ide: config.clineIdeName || "Terminal",
 		workspaceRoot: config.cwd?.trim() || "/",
 		providerId: config.providerId,

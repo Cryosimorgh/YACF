@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { describe, expect, it, vi } from "vitest";
 import type { CoreSessionEvent } from "../../types/events";
 import type { ActiveSession } from "../../types/session";

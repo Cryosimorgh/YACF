@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { join } from "node:path";
-import { resolveClineDataDir } from "@cline/core";
+import { resolveClineDataDir } from "@rimeforge/core";
 import { getCliBuildInfo } from "../utils/common";
 
 /**

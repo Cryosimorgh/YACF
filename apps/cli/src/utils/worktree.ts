@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { access, mkdir, rm } from "node:fs/promises";
 import * as path from "node:path";
 import { promisify } from "node:util";
-import { resolveClineDir } from "@cline/shared/storage";
+import { resolveClineDir } from "@rimeforge/shared/storage";
 
 const execFileAsync = promisify(execFile);
 const TASK_ID_LENGTH = 5;

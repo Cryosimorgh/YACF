@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as vscode from "vscode"
 import { Logger } from "@/shared/services/Logger"
 

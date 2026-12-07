@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCliSubscriptionUrl } from "../utils/cline-pass-errors";
 
@@ -55,8 +56,8 @@ const CLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE =
 	"Organization accounts cannot use ClinePass subscriptions. Go to /account -> change account to switch to your personal account for ClinePass";
 
 vi.mock(
-	"@cline/core",
-	async (importActual: () => Promise<typeof import("@cline/core")>) => ({
+	"@rimeforge/core",
+	async (importActual: () => Promise<typeof import("@rimeforge/core")>) => ({
 		...(await importActual()),
 		getClineOrgIndividualInferenceSubscriptionMessage: () =>
 			CLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE,

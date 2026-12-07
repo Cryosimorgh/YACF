@@ -1,4 +1,5 @@
-import { CLINE_CONNECTOR_STARTING_INSTANCE_ENV } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { CLINE_CONNECTOR_STARTING_INSTANCE_ENV } from "@rimeforge/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ConnectorSupervisor } from "./connector-supervisor";
 import { reconnectDaemonConnectors } from "./daemon-connector-reconnect";

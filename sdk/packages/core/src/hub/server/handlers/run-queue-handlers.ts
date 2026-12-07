@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Queue-backed run admission (`run.enqueue`), queue introspection
  * (`run.list`), and drain lifecycle (`hub.drain`, `hub.status`).
@@ -8,7 +9,7 @@
  * execution that never depends on the requesting socket staying alive.
  */
 
-import type { HubCommandEnvelope, HubReplyEnvelope } from "@cline/shared";
+import type { HubCommandEnvelope, HubReplyEnvelope } from "@rimeforge/shared";
 import {
 	HubRunAdmissionRejectedError,
 	type HubRunQueue,

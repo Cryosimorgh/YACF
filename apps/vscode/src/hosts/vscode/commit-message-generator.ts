@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as path from "path"
 import * as vscode from "vscode"
 import { Controller } from "@/core/controller"

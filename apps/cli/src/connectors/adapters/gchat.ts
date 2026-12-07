@@ -1,13 +1,14 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createGoogleChatAdapter } from "@chat-adapter/gchat";
-import type { ChatStartSessionRequest } from "@cline/core";
+import type { ChatStartSessionRequest } from "@rimeforge/core";
 import {
 	createUserInstructionConfigService,
 	HubSessionClient,
-} from "@cline/core";
+} from "@rimeforge/core";
 import type {
 	ConnectGoogleChatOptions,
 	GoogleChatConnectorState,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { Chat, ConsoleLogger, type Thread } from "chat";
 import type { Command } from "commander";
 import type { CliLoggerAdapter } from "../../logging/adapter";

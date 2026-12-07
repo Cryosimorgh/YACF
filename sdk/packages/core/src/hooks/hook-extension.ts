@@ -1,4 +1,5 @@
-import type { AgentExtension, AgentHooks } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentExtension, AgentHooks } from "@rimeforge/shared";
 
 export function createAgentHooksExtension(
 	name: string,

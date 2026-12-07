@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ContentBlock,
 	MessageWithMetadata,
 	ToolResultContent,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { isTurnStartMessage } from "../compaction-shared";
 import type {
 	BudgetAction,

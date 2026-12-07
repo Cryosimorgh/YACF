@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ChatMessage as CoreChatMessage,
 	ProviderListItem,
 	ProviderModel,
-} from "@cline/core";
-import type { GeneratedMedia } from "@cline/shared";
+} from "@rimeforge/core";
+import type { GeneratedMedia } from "@rimeforge/shared";
 
 export type WebviewUsage = {
 	inputTokens?: number;

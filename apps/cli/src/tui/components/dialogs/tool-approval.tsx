@@ -1,4 +1,5 @@
-import type { ToolApprovalRequest } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ToolApprovalRequest } from "@rimeforge/shared";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import { useDialogKeyboard } from "@opentui-ui/dialog/react";
 import type React from "react";

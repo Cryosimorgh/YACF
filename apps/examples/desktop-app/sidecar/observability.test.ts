@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { version } from "../package.json";
 
@@ -18,9 +19,9 @@ const logger = {
 };
 const telemetry = { capture: vi.fn() };
 
-vi.mock("@cline/core", async () => {
+vi.mock("@rimeforge/core", async () => {
 	const actual =
-		await vi.importActual<typeof import("@cline/core")>("@cline/core");
+		await vi.importActual<typeof import("@rimeforge/core")>("@rimeforge/core");
 	return {
 		...actual,
 		captureExtensionActivated: mocks.captureExtensionActivated,

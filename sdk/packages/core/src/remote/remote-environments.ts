@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { constants, createReadStream } from "node:fs";
@@ -20,8 +21,8 @@ import {
 	CLINE_HUB_LAUNCHER_TRANSPORT_ENV,
 	CLINE_HUB_LAUNCHER_VERSION_ENV,
 	getClineClientIdentity,
-} from "@cline/shared";
-import { resolveClineDataDir } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import { resolveClineDataDir } from "@rimeforge/shared/storage";
 import { requestHubShutdown } from "../hub/client";
 
 export interface RemoteEnvironmentProfile {

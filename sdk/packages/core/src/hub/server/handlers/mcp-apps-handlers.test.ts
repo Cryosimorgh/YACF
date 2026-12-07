@@ -1,4 +1,5 @@
-import type { HubCommandEnvelope } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { HubCommandEnvelope } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
 	SESSION_NOT_FOUND_ERROR_CODE,

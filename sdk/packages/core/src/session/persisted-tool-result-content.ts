@@ -1,4 +1,5 @@
-import type { ToolResultContent } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ToolResultContent } from "@rimeforge/shared";
 
 /**
  * Preserve the runtime tool-output serialization used by canonical session

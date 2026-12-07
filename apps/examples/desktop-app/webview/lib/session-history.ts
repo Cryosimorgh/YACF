@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 export type SessionHistoryStatus =
 	| "running"
 	| "completed"
@@ -25,7 +26,7 @@ export type SessionMetadata = {
 	};
 	/**
 	 * Provenance the cron runner stamps onto sessions it starts (see
-	 * `buildRunSessionMetadata` in @cline/core). The sidebar groups a
+	 * `buildRunSessionMetadata` in @rimeforge/core). The sidebar groups a
 	 * schedule's runs by `scheduleId` and labels each with `scheduleRunNumber`.
 	 */
 	scheduleId?: string;

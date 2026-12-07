@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type GatewayModelRoute,
 	type GatewayPromptCacheStrategy,
@@ -6,7 +7,7 @@ import {
 	type GatewayProviderMetadata,
 	type GatewayStreamRequest,
 	resolveReasoningBudgetFromRatio,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	getModelReasoningControls,
 	isAnthropicCompatibleModel,

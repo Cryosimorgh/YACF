@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Web Fetch Executor
  *
  * Built-in implementation for fetching web content using native fetch.
  */
 
-import type { AgentToolContext } from "@cline/shared";
+import type { AgentToolContext } from "@rimeforge/shared";
 import type { WebFetchExecutor } from "../types";
 
 /**

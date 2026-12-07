@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgendaAutomationPolicy,
 	AgendaTaskCreateInput,
 	AgendaTaskRecord,
 	AgendaTaskRunRecord,
 	AgendaTaskUpdateInput,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HubSessionClient } from "./session-client";
 

@@ -1,10 +1,11 @@
-import type { MessageWithMetadata } from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { MessageWithMetadata } from "@rimeforge/llms";
 import type {
 	AgentConfig,
 	AutomationEventEnvelope,
 	BasicLogger,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { CronEventSuppression } from "../cron/events/cron-event-ingress";
 import type {
 	CronEventLogRecord,
@@ -259,7 +260,7 @@ export interface ClineCoreOptions {
 	 *   - `startHubServer({ fetch })` / `ensureHubServer({ fetch })` from
 	 *     `@cline/hub`
 	 *   - `createLocalHubScheduleRuntimeHandlers({ fetch })` from
-	 *     `@cline/core/hub` for the scheduler
+	 *     `@rimeforge/core/hub` for the scheduler
 	 */
 	fetch?: typeof fetch;
 	/**

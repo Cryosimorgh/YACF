@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import type * as LlmsProviders from "@cline/llms";
+import type * as LlmsProviders from "@rimeforge/llms";
 import type { HookEventPayload } from "../../hooks";
 import type { CoreSessionEvent } from "../../types/events";
 import type {

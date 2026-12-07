@@ -1,4 +1,5 @@
-import { TeamMessageType } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { TeamMessageType } from "@rimeforge/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TeamEvent } from "../../extensions/tools/team";
 import type { TeamPersistenceBatch } from "../../types/storage";

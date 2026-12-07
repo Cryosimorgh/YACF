@@ -1,19 +1,20 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	buildClineClientHeaders,
 	GENERATED_CLINE_RECOMMENDED_MODELS,
 	getGeneratedProviderModels,
 	VERCEL_OPENROUTER_MODEL_ID_ALIAS_RULES,
-} from "@cline/llms";
+} from "@rimeforge/llms";
 import type {
 	ClineRecommendedModel,
 	ClineRecommendedModelsData,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	CLINE_DEFAULT_MODEL_ID,
 	getClineEnvironmentConfig,
 	type ProviderModel,
 	type ProviderModelFeaturedTier,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { ProviderSettingsManager } from "../storage/provider-settings-manager";
 import { getLiveModelsCatalog } from "./provider-defaults";
 import type { ModelInfo } from "./provider-settings";
@@ -21,7 +22,7 @@ import type { ModelInfo } from "./provider-settings";
 export type {
 	ClineRecommendedModel,
 	ClineRecommendedModelsData,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 type ModelsCatalog = Record<string, Record<string, ModelInfo>>;
 

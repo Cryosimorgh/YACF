@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ClientContext,
 	HubCommandEnvelope,
@@ -7,12 +8,12 @@ import type {
 	PluginPolicies,
 	ToolApprovalRequest,
 	UserContext,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	createSessionId,
 	parseRuntimeConfigExtensions,
 	ReasoningEffortSchema,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	isCoreBuiltinToolAvailable,
 	resolveToolClientType,

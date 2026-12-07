@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	existsSync,
 	linkSync,
@@ -19,8 +20,8 @@ import {
 	resolve,
 	sep,
 } from "node:path";
-import type { AgendaTaskScope } from "@cline/shared";
-import { resolveTaskSpecsDir } from "@cline/shared/storage";
+import type { AgendaTaskScope } from "@rimeforge/shared";
+import { resolveTaskSpecsDir } from "@rimeforge/shared/storage";
 import {
 	type AgendaTaskSpec,
 	type AgendaTaskSpecParseResult,

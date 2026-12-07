@@ -1,6 +1,7 @@
-import type { CoreSessionConfig } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { CoreSessionConfig } from "@rimeforge/core"
 import type { StateManager } from "@/core/storage/StateManager"
-import { buildSessionConfig, type SessionConfigInput } from "./cline-session-factory"
+import { buildSessionConfig, type SessionConfigInput } from "./rimeforge-session-factory"
 import { buildAgentHooks, type HookMessageEmitter } from "./hooks-adapter"
 
 export interface SdkSessionConfigBuilderOptions {

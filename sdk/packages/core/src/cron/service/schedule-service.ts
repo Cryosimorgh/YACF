@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type BasicLogger,
 	type ChatRunTurnRequest,
@@ -11,8 +12,8 @@ import {
 	type ScheduleExecutionRecord,
 	type ScheduleExecutionStatus,
 	type ScheduleRecord,
-} from "@cline/shared";
-import type { ResolveCronSpecsDirOptions } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import type { ResolveCronSpecsDirOptions } from "@rimeforge/shared/storage";
 import { CronMaterializer } from "../runner/cron-materializer";
 import { CronRunner } from "../runner/cron-runner";
 import { validateCronPattern, validateTimezone } from "../schedule/scheduler";

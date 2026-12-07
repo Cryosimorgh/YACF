@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { useState } from "react"
 import type { DraftQuote } from "./chat-view/utils/quoteDraft"
 

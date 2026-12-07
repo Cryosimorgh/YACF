@@ -1,8 +1,9 @@
-import type { SaveProviderSettingsActionRequest } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { SaveProviderSettingsActionRequest } from "@rimeforge/core";
 import {
 	type ProviderSettingsManager,
 	saveLocalProviderSettings,
-} from "@cline/core";
+} from "@rimeforge/core";
 import { describe, expect, it, vi } from "vitest";
 
 describe("saveLocalProviderSettings", () => {

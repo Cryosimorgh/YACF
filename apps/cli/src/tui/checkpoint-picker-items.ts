@@ -1,7 +1,8 @@
-import type { CheckpointEntry } from "@cline/core";
-import { getUserRunSpan } from "@cline/core";
-import type { Message } from "@cline/shared";
-import { formatDisplayUserInput, truncateStr } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { CheckpointEntry } from "@rimeforge/core";
+import { getUserRunSpan } from "@rimeforge/core";
+import type { Message } from "@rimeforge/shared";
+import { formatDisplayUserInput, truncateStr } from "@rimeforge/shared";
 import type { CheckpointPickerItem } from "./components/dialogs/checkpoint-picker";
 
 /** Highest checkpoint recorded at or before `runCount`. */

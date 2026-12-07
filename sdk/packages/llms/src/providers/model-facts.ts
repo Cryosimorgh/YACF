@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	GatewayModelRoute,
 	GatewayProviderContext,
@@ -6,8 +7,8 @@ import type {
 	ModelOperation,
 	ModelReasoningOption,
 	ReasoningEffort,
-} from "@cline/shared";
-import { REASONING_LEVELS } from "@cline/shared";
+} from "@rimeforge/shared";
+import { REASONING_LEVELS } from "@rimeforge/shared";
 
 const ACTIVE_REASONING_EFFORTS = REASONING_LEVELS.filter(
 	(level): level is ReasoningEffort => level !== "none",
@@ -339,7 +340,7 @@ export function modelRouteMatches(
 		family?: string;
 		capabilities?: readonly string[];
 		operation?: ModelOperation;
-		modalities?: import("@cline/shared").ModelModalities;
+		modalities?: import("@rimeforge/shared").ModelModalities;
 	},
 ): boolean {
 	if (

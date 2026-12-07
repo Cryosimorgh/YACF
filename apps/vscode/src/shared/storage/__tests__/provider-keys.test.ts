@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { describe, it } from "bun:test"
-import { getProviderCollectionSync } from "@cline/llms"
+import { getProviderCollectionSync } from "@rimeforge/llms"
 import { expect } from "chai"
 import { getProviderDefaultModelId, getProviderModelIdKey } from "../provider-keys"
 

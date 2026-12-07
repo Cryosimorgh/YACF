@@ -1,2 +1,3 @@
-export type { ConnectorCatalogEntry } from "@cline/shared";
-export { CONNECTOR_CATALOG, listConnectorCatalog } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+export type { ConnectorCatalogEntry } from "@rimeforge/shared";
+export { CONNECTOR_CATALOG, listConnectorCatalog } from "@rimeforge/shared";

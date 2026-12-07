@@ -1,4 +1,5 @@
-import type { ChatStartSessionRequest } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ChatStartSessionRequest } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import type { RuntimeHost } from "../runtime/host/runtime-host";
 import { createClineCoreAutomationRuntimeHandlers } from "./automation";

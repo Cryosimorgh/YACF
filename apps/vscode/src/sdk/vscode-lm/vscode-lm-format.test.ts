@@ -1,4 +1,5 @@
-import type { Message } from "@cline/llms"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { Message } from "@rimeforge/llms"
 import { describe, expect, it, vi } from "vitest"
 
 // The shared vscode vitest stub does not define the Language Model API classes,

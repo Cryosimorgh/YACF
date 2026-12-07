@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { AgentConversationHeader, SessionStatus } from "@cline/ui";
+import { AgentConversationHeader, SessionStatus } from "@rimeforge/ui";
 import {
 	AlertCircle,
 	Bot,

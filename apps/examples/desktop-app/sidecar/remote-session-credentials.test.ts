@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,9 +11,9 @@ const mocks = vi.hoisted(() => ({
 	settings: new Map<string, Record<string, unknown>>(),
 	refresh: vi.fn(),
 }));
-vi.mock("@cline/core", async () => {
+vi.mock("@rimeforge/core", async () => {
 	const actual =
-		await vi.importActual<typeof import("@cline/core")>("@cline/core");
+		await vi.importActual<typeof import("@rimeforge/core")>("@rimeforge/core");
 	return {
 		...actual,
 		ProviderSettingsManager: class {

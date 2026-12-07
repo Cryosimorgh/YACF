@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	existsSync,
 	mkdirSync,
@@ -6,8 +7,8 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import type { BasicLogger } from "@cline/shared";
-import { resolveSessionDataDir } from "@cline/shared/storage";
+import type { BasicLogger } from "@rimeforge/shared";
+import { resolveSessionDataDir } from "@rimeforge/shared/storage";
 import type { SessionMessagesArtifactUploader } from "../../types/session";
 import type { SessionRow } from "../models/session-row";
 import type {

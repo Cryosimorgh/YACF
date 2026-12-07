@@ -1,4 +1,5 @@
-import type { TeamProgressProjectionEvent } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { TeamProgressProjectionEvent } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import {
 	createTaskUpdateFingerprint,

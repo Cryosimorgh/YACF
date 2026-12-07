@@ -1,9 +1,9 @@
 {
-	"name": "@cline/code",
+	"name": "@rimeforge/code",
 	"version": "0.0.51",
 	"private": true,
 	"scripts": {
-		"build:ui": "bun -F @cline/ui build",
+		"build:ui": "bun -F @rimeforge/ui build",
 		"predev:web": "bun run build:ui",
 		"dev:web": "next dev webview -p 3125 --turbo",
 		"dev:sidecar": "bun run sidecar/index.ts",
@@ -42,10 +42,10 @@
 		"@ai-sdk/gateway": "^4.0.110",
 		"@ai-sdk/openai": "^4.0.91",
 		"@base-ui/react": "^1.2.0",
-		"@cline/core": "workspace:*",
-		"@cline/llms": "workspace:*",
-		"@cline/shared": "workspace:*",
-		"@cline/ui": "workspace:*",
+		"@rimeforge/core": "workspace:*",
+		"@rimeforge/llms": "workspace:*",
+		"@rimeforge/shared": "workspace:*",
+		"@rimeforge/ui": "workspace:*",
 		"@fontsource-variable/geist-mono": "^5.2.8",
 		"@fontsource-variable/inter": "^5.2.8",
 		"@hookform/resolvers": "^3.9.1",
@@ -112,7 +112,7 @@
 		"zod": "^3.24.1"
 	},
 	"devDependencies": {
-		"@cline/sdk": "workspace:*",
+		"@rimeforge/sdk": "workspace:*",
 		"@tailwindcss/postcss": "^4.2.0",
 		"@tauri-apps/cli": "^2.12.3",
 		"@types/bun": "^1.4.2",

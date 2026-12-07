@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFileSync } from "node:child_process";
 import {
 	existsSync,
@@ -14,7 +15,7 @@ import {
 	resolvePluginConfigSearchPaths,
 	setClineDir,
 	setHomeDir,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	installPlugin,

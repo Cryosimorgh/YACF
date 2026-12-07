@@ -1,4 +1,5 @@
-import * as LlmsModels from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import * as LlmsModels from "@rimeforge/llms";
 import { afterEach, describe, expect, it } from "vitest";
 import { registerCustomProvider } from "./local-provider-registry";
 import { getProviderConfigFields } from "./provider-config-fields";

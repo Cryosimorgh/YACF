@@ -1,11 +1,12 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @jsxImportSource @opentui/react
 
-import type { SessionHistoryRecord } from "@cline/core";
+import type { SessionHistoryRecord } from "@rimeforge/core";
 import {
 	formatDisplayUserInput,
 	formatHumanReadableDate,
 	truncateStr,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { useTerminalDimensions } from "@opentui/react";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import { useDialogKeyboard } from "@opentui-ui/dialog/react";

@@ -1,12 +1,13 @@
-import type { ChatStartSessionRequest, RuntimeLoggerConfig } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ChatStartSessionRequest, RuntimeLoggerConfig } from "@rimeforge/core";
 import {
 	CoreSessionService,
 	HubSessionClient,
 	Llms,
 	ProviderSettingsManager,
 	SqliteSessionStore,
-} from "@cline/core";
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared";
+} from "@rimeforge/core";
+import { CLINE_DEFAULT_MODEL_ID } from "@rimeforge/shared";
 import type { Thread } from "chat";
 import {
 	ensureOAuthProviderApiKey,

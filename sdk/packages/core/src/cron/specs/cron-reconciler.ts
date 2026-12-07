@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { relative } from "node:path";
-import type { CronSpecParseResult } from "@cline/shared";
+import type { CronSpecParseResult } from "@rimeforge/shared";
 import {
 	type ResolveCronSpecsDirOptions,
 	resolveCronSpecsDir,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import { getNextCronTime } from "../schedule/scheduler";
 import {
 	type CronSpecRecord,

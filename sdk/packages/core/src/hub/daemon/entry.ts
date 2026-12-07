@@ -1,10 +1,11 @@
-import { AgentRuntimeAbortError } from "@cline/agents";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { AgentRuntimeAbortError } from "@rimeforge/agents";
 import {
 	captureSdkError,
 	ensureLoopbackProxyBypass,
 	initVcr,
 	resolveClineBuildEnv,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	resolveAgentPluginPathsWithDiagnostics,
 	resolvePluginExecutionMode,

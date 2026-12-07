@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @jsxImportSource @opentui/react
 
 import {
 	type ClineRecommendedModelsData,
 	fetchClineRecommendedModels,
-} from "@cline/core";
+} from "@rimeforge/core";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import "opentui-spinner/react";

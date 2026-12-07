@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({
@@ -9,7 +10,7 @@ const hoisted = vi.hoisted(() => ({
 	openMock: vi.fn(() => Promise.resolve()),
 }));
 
-vi.mock("@cline/core", () => ({
+vi.mock("@rimeforge/core", () => ({
 	loginLocalProvider: hoisted.loginLocalProvider,
 	startClineDeviceAuth: hoisted.startClineDeviceAuth,
 	completeClineDeviceAuth: hoisted.completeClineDeviceAuth,
@@ -17,7 +18,7 @@ vi.mock("@cline/core", () => ({
 	ProviderSettingsManager: class {},
 }));
 
-vi.mock("@cline/shared", () => ({
+vi.mock("@rimeforge/shared", () => ({
 	getClineEnvironmentConfig: () => ({ apiBaseUrl: "https://api.example" }),
 }));
 

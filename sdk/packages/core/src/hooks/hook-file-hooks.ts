@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { appendFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type {
@@ -11,9 +12,9 @@ import type {
 	HookControl,
 	HookSessionContext,
 	WorkspaceInfo,
-} from "@cline/shared";
-import { augmentNodeCommandForDebug } from "@cline/shared";
-import { ensureHookLogDir } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import { augmentNodeCommandForDebug } from "@rimeforge/shared";
+import { ensureHookLogDir } from "@rimeforge/shared/storage";
 import { createAgentHooksExtension } from "./hook-extension";
 import { listHookConfigFiles } from "./hook-file-config";
 import {

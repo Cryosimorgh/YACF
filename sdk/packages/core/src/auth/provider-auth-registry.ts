@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	decodeJwtPayload,
 	getClineEnvironmentConfig,
 	type ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { ProviderSettingsManager } from "../services/storage/provider-settings-manager";
 import type { ProviderSettings } from "../types/provider-settings";
 import {

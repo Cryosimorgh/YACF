@@ -1,4 +1,5 @@
-import { setClineClientIdentity } from "@cline/shared"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { setClineClientIdentity } from "@rimeforge/shared"
 import { HostProvider } from "@/hosts/host-provider"
 import { ExtensionRegistryInfo } from "@/registry"
 import { ClineClient } from "@/shared/cline"

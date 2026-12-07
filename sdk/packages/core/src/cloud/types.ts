@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentMode,
 	HubEventEnvelope,
 	MessageWithMetadata,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { CloudSessionRecord, CreateCloudSessionInput } from "./api";
 
 export type JsonRecord = Record<string, unknown>;

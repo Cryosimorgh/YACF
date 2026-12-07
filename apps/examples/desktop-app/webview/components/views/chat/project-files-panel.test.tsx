@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @vitest-environment jsdom
 
 import { act } from "react";
@@ -85,7 +86,7 @@ vi.mock("@/lib/desktop-client", () => ({
 
 // Plain rendering keeps shiki out of jsdom; highlighted-code.test.tsx covers
 // the highlighter wiring.
-vi.mock("@cline/ui/components/markdown", () => ({
+vi.mock("@rimeforge/ui/components/markdown", () => ({
 	markdownCodeHighlighter: {
 		supportsLanguage: () => false,
 		getThemes: () => ["github-light", "github-dark"],

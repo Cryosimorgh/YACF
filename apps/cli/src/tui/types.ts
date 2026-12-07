@@ -1,16 +1,17 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentEvent,
 	AgentMode,
 	CheckpointEntry,
 	ClineSubscriptionPlan,
 	TeamEvent,
-} from "@cline/core";
-import type { HubCloudSessionClient } from "@cline/core/cloud";
+} from "@rimeforge/core";
+import type { HubCloudSessionClient } from "@rimeforge/core/cloud";
 import type {
 	MessageWithMetadata,
 	ToolApprovalRequest,
 	ToolApprovalResult,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { CliMigrationNotice } from "../kanban-migration/notice";
 import type {
 	PendingPromptSnapshot,

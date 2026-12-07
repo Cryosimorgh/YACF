@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { generatePaletteAlpha } from "./palette-alpha";
@@ -28,7 +29,7 @@ const componentThemeHeader = `/*
  */
 
 `;
-const paletteImport = '@import "@cline/ui/theme/palette.css";';
+const paletteImport = '@import "@rimeforge/ui/theme/palette.css";';
 
 function stripContractComment(source: string, sourcePath: string): string {
 	const withoutHeader = source.replace(/^\/\*[\s\S]*?\*\/\s*/, "");
@@ -195,10 +196,10 @@ if (checkOnly) {
 			throw new Error(`${outputPath} is out of date`);
 		}
 	}
-	console.log("@cline/ui generated theme files are current");
+	console.log("@rimeforge/ui generated theme files are current");
 } else {
 	for (const [outputPath, generated] of outputs) {
 		writeFileSync(outputPath, generated);
 	}
-	console.log("Generated @cline/ui alpha palette, scoped and component themes");
+	console.log("Generated @rimeforge/ui alpha palette, scoped and component themes");
 }

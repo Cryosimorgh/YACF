@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Replaces classic message streaming from src/core/task/index.ts (see origin/main)
 //
 // Bridges SDK session events to the webview's gRPC streaming subscriptions.
@@ -6,7 +7,7 @@
 // the subscribeToPartialMessage and subscribeToState streams the webview
 // already listens on.
 
-import type { CoreSessionEvent } from "@cline/core"
+import type { CoreSessionEvent } from "@rimeforge/core"
 import { sendStateUpdate } from "@core/controller/state/subscribeToState"
 import { sendPartialMessageEvent } from "@core/controller/ui/subscribeToPartialMessage"
 import type { ClineMessage, ExtensionState } from "@shared/ExtensionMessage"

@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Maps the extension's legacy Bedrock ApiConfiguration onto the SDK's
 // structured AWS provider options (region + aws block).
 //
 // Both inference paths need this:
 //   - buildSdkProviderConfig() in sdk-api-handler.ts (standalone utility calls)
-//   - buildSessionConfig() in cline-session-factory.ts (main task loop, which
+//   - buildSessionConfig() in rimeforge-session-factory.ts (main task loop, which
 //     hands a CoreSessionConfig.providerConfig to ClineCore)
 //
 // Without it, the SDK gateway never receives the AWS region or authentication
@@ -12,7 +13,7 @@
 // credential chain with no region. This mirrors the structured aws block built
 // by the shared provider-settings legacy migration and the CLI.
 
-import type { ProviderConfig } from "@cline/llms"
+import type { ProviderConfig } from "@rimeforge/llms"
 import type { ApiConfiguration } from "@shared/api"
 import type { Mode } from "@shared/storage/types"
 

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Unit tests for `createAgentRuntimeConfig` and its small pure
  * helpers (`buildModelOptions`, `buildMessageModelInfo`,
@@ -11,7 +12,7 @@ import type {
 	AgentModelEvent,
 	AgentTool,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import { version as clineCoreVersion } from "../../../package.json";
 import {

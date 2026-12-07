@@ -1,4 +1,4 @@
-@import "@cline/ui/components/markdown.css" layer(components);
+@import "@rimeforge/ui/components/markdown.css" layer(components);
 
 :root {
 	color-scheme: light;

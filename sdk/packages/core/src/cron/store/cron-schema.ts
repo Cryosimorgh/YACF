@@ -1,8 +1,9 @@
-import type { SqliteDb } from "@cline/shared/db";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { SqliteDb } from "@rimeforge/shared/db";
 
 /**
- * Bootstrap the dedicated cron.db schema. Unlike @cline/shared's
- * `ensureSessionSchema`, this schema is fully owned by @cline/core
+ * Bootstrap the dedicated cron.db schema. Unlike @rimeforge/shared's
+ * `ensureSessionSchema`, this schema is fully owned by @rimeforge/core
  * because cron lifecycle (specs, runs, reports) is a core concern and
  * should not be coupled to session storage.
  */

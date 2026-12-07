@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import {
 	formatDisplayUserInput,
 	type ProviderAuthInfo,
-} from "@cline/shared/browser";
+} from "@rimeforge/shared/browser";
 import {
 	createElement,
 	useCallback,

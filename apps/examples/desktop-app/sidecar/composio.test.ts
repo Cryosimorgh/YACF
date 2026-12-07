@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createHash } from "node:crypto";
 import {
 	mkdirSync,
@@ -25,8 +26,8 @@ vi.mock("./cline-auth", async () => ({
 }));
 
 const beta = vi.hoisted(() => ({ enabled: true }));
-vi.mock("@cline/core", async () => ({
-	...(await vi.importActual<typeof import("@cline/core")>("@cline/core")),
+vi.mock("@rimeforge/core", async () => ({
+	...(await vi.importActual<typeof import("@rimeforge/core")>("@rimeforge/core")),
 	isClineAccountFeatureEnabled: async () => beta.enabled,
 }));
 

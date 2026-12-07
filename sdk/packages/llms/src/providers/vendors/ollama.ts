@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Ollama vendor backed by the native Ollama API (`/api/chat`) via the
 // `ollama-ai-provider-v2` AI SDK provider.
 //
@@ -12,7 +13,7 @@
 import type {
 	GatewayProviderContext,
 	GatewayResolvedProviderConfig,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { wrapLanguageModel } from "ai";
 // The installed package is patched (see
 // `patches/ollama-ai-provider-v2@4.0.1.patch`) to preserve four native wire

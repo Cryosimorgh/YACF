@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * AgentTool Presets
  *
  * Pre-configured tool combinations for common use cases.
  */
 
-import type { AgentMode, AgentTool, ToolPolicy } from "@cline/shared";
+import type { AgentMode, AgentTool, ToolPolicy } from "@rimeforge/shared";
 import { ALL_DEFAULT_TOOL_NAMES } from "./constants";
 import { createDefaultTools } from "./definitions";
 import type { CreateDefaultToolsOptions, DefaultToolsConfig } from "./types";

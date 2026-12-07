@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync } from "node:fs";
 import { isAbsolute, resolve as resolvePath } from "node:path";
 import {
 	augmentNodeCommandForDebug,
 	type ClineDebugRole,
 	isBunEmbeddedModulePath,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 export interface ResolveCliLaunchSpecOptions {
 	execPath?: string;

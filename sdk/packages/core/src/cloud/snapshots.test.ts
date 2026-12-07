@@ -1,4 +1,5 @@
-import type { HubEventEnvelope } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { HubEventEnvelope } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { reconcileBufferedCloudEvents } from "./snapshots";
 

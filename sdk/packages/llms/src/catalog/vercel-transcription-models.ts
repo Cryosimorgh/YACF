@@ -1,4 +1,5 @@
-import { isTranscriptionModel } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { isTranscriptionModel } from "@rimeforge/shared";
 import { z } from "zod";
 import type { ProviderConfig } from "../providers/config";
 import { resolveVercelAiGatewayBaseUrl } from "../providers/url";

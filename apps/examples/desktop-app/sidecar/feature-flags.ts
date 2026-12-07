@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	existsSync,
 	mkdirSync,
@@ -15,13 +16,13 @@ import {
 	type ITelemetryService,
 	NoOpFeatureFlagsProvider,
 	resolveCoreDistinctId,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	buildClinePostHogClient,
 	PostHogFeatureFlagsProvider,
-} from "@cline/core/services/feature-flags/posthog";
-import { FeatureFlag as SharedFeatureFlag } from "@cline/shared";
-import { resolveClineDataDir } from "@cline/shared/storage";
+} from "@rimeforge/core/services/feature-flags/posthog";
+import { FeatureFlag as SharedFeatureFlag } from "@rimeforge/shared";
+import { resolveClineDataDir } from "@rimeforge/shared/storage";
 
 const FEATURE_FLAG_CODE_CLOUD_AGENTS = SharedFeatureFlag.CODE_CLOUD_AGENTS;
 

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	existsSync,
 	readdirSync,
@@ -19,7 +20,7 @@ import {
 import {
 	discoverPluginModulePaths,
 	resolvePluginConfigSearchPaths,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import { readGlobalSettings, writeGlobalSettings } from "./global-settings";
 import { removePluginMcpServersFromSettings } from "./plugin-mcp-settings";
 

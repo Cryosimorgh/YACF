@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { ProviderConfig } from "./provider-settings";
 import type {
 	BuiltInProviderSummary,
@@ -59,7 +60,7 @@ export function toBuiltInProviderSummary(input: {
 	collection: BuiltInProviderSummary["id"] extends string
 		? {
 				provider: Pick<
-					import("@cline/llms").ProviderInfo,
+					import("@rimeforge/llms").ProviderInfo,
 					| "id"
 					| "name"
 					| "description"

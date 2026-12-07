@@ -1,5 +1,6 @@
-import { type AgentEvent, buildClineClientHeaders } from "@cline/core";
-import { getClineEnvironmentConfig } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { type AgentEvent, buildClineClientHeaders } from "@rimeforge/core";
+import { getClineEnvironmentConfig } from "@rimeforge/shared";
 import type { Config } from "./types";
 
 const CLINE_RECOMMENDED_MODELS_TIMEOUT_MS = 5_000;

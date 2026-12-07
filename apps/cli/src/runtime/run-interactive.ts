@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	getCurrentContextSize,
 	type ProviderSettings,
@@ -6,8 +7,8 @@ import {
 	setPlanActModeGlobally,
 	setToolAutoApproveGlobally,
 	type UserInstructionConfigService,
-} from "@cline/core";
-import { formatModeSwitchNotice } from "@cline/shared";
+} from "@rimeforge/core";
+import { formatModeSwitchNotice } from "@rimeforge/shared";
 import type { CliMigrationNotice } from "../kanban-migration/notice";
 import { logCliError } from "../logging/errors";
 import { exportHistorySession } from "../session/history-export";

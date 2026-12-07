@@ -7,11 +7,11 @@
 		"noUnusedLocals": false,
 		"noUnusedParameters": false,
 		"paths": {
-			"@cline/agents": ["../agents/src/index.ts"],
-			"@cline/agents/*": ["../agents/src/*", "../agents/src/*/index.ts"],
-			"@cline/llms": ["../llms/src/index.ts"],
-			"@cline/shared": ["../shared/src/index.ts"],
-			"@cline/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
+			"@rimeforge/agents": ["../agents/src/index.ts"],
+			"@rimeforge/agents/*": ["../agents/src/*", "../agents/src/*/index.ts"],
+			"@rimeforge/llms": ["../llms/src/index.ts"],
+			"@rimeforge/shared": ["../shared/src/index.ts"],
+			"@rimeforge/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
 		}
 	},
 	"include": ["scripts/**/*", "src/**/*"]

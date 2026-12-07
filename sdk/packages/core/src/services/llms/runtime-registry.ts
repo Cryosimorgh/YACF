@@ -1,4 +1,5 @@
-import type { ApiHandler } from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ApiHandler } from "@rimeforge/llms";
 import {
 	BUILT_IN_PROVIDER_IDS,
 	createHandler as createProviderHandler,
@@ -9,7 +10,7 @@ import {
 	registerHandler,
 	registerModel as registerModelInCatalog,
 	registerProvider as registerProviderInCatalog,
-} from "@cline/llms";
+} from "@rimeforge/llms";
 import {
 	ConfiguredProviderRegistry,
 	toBuiltInProviderSummary,

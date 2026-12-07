@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createMistral } from "@ai-sdk/mistral";
 import type { LanguageModelV4 } from "@ai-sdk/provider";
-import type { GatewayResolvedProviderConfig } from "@cline/shared";
+import type { GatewayResolvedProviderConfig } from "@rimeforge/shared";
 import { wrapLanguageModel } from "ai";
 import { resolveApiKey } from "../http";
 import { splitToolImagesMiddleware } from "../middleware/split-tool-images";

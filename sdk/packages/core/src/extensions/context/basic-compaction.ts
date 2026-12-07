@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	BasicLogger,
 	ContentBlock,
 	MessageWithMetadata,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { getUserRunSpan } from "../../session/user-run-messages";
 import type {
 	CoreCompactionContext,

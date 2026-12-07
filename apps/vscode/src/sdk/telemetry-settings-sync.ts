@@ -1,4 +1,5 @@
-import { setTelemetryOptOutGlobally } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { setTelemetryOptOutGlobally } from "@rimeforge/core"
 import type { TelemetrySetting } from "@shared/TelemetrySetting"
 interface TelemetryStateManager {
 	getGlobalSettingsKey(key: "telemetrySetting"): TelemetrySetting | boolean | undefined

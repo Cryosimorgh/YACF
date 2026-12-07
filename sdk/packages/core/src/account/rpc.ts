@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ClineAccountActionRequest,
 	ProviderActionRequest,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type {
 	ClineAccountBalance,
 	ClineAccountOrganization,

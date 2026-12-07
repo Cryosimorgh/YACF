@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import type {
 	HubClientRegistration,
@@ -5,13 +6,13 @@ import type {
 	HubReplyEnvelope,
 	HubTransportFrame,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	captureSdkError,
 	HUB_COMMAND_SLOW_LOG_MS,
 	resolveHubCommandTimeoutMs,
 	safeJsonParse,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type {
 	HubCommandTransport,
 	HubConnectionAuthority,

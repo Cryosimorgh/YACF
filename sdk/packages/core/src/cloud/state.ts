@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	formatDisplayUserInput,
 	type HubEventEnvelope,
 	type MessageWithMetadata,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { CloudSessionState, JsonRecord } from "./types";
 
 export function immutableCopy<T>(value: T): T {

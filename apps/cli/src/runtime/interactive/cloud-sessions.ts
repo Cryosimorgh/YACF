@@ -1,5 +1,6 @@
-import { NodeHubClient } from "@cline/core";
-import { HubCloudSessionClient } from "@cline/core/cloud";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { NodeHubClient } from "@rimeforge/core";
+import { HubCloudSessionClient } from "@rimeforge/core/cloud";
 import { ensureCliHubServer } from "../../utils/hub-runtime";
 
 /** Cloud sessions are experimental; `CLINE_CLOUD_SESSIONS=1` opts in. */

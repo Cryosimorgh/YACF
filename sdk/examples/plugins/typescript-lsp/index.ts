@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * TypeScript LSP Plugin
  *
@@ -19,7 +20,7 @@
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
-import { type AgentPlugin, createTool } from "@cline/core";
+import { type AgentPlugin, createTool } from "@rimeforge/core";
 
 // ---------------------------------------------------------------------------
 // TypeScript Language Service setup

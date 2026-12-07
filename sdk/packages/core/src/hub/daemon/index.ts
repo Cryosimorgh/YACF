@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { spawn } from "node:child_process";
 import {
 	closeSync,
@@ -16,7 +17,7 @@ import {
 	resolveClineBuildEnv,
 	withHubLauncherIdentity,
 	withResolvedClineBuildEnv,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	queryHubSessionActivity,
 	rememberRecoverableLocalHubUrl,

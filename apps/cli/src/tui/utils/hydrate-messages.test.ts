@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { readFileSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
-import type { Message, MessageWithMetadata } from "@cline/shared";
+import type { Message, MessageWithMetadata } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { ACT_MODE_CONTINUATION_PROMPT } from "../../runtime/interactive/mode";
 import { hydrateSessionMessages } from "./hydrate-messages";

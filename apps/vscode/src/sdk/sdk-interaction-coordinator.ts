@@ -1,5 +1,6 @@
-import type { AskQuestionExecutor } from "@cline/core"
-import type { ConsecutiveMistakeLimitContext, ConsecutiveMistakeLimitDecision, ImageContent, TextContent } from "@cline/shared"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AskQuestionExecutor } from "@rimeforge/core"
+import type { ConsecutiveMistakeLimitContext, ConsecutiveMistakeLimitDecision, ImageContent, TextContent } from "@rimeforge/shared"
 import type { ClineAskQuestion, ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
 import type { ClineAskResponse } from "@shared/WebviewMessage"
 import { processFilesIntoText } from "@/integrations/misc/extract-text"

@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	GatewayProviderContext,
 	GatewayStreamRequest,
 	GeneratedMedia,
 	ModelTool,
 	ModelToolName,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { CallSettings, ToolSet } from "ai";
 import type { RetryEmptyResponseOptions } from "../middleware/retry-empty-response";
 

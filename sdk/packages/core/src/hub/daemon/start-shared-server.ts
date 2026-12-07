@@ -1,4 +1,5 @@
-import { resolveClineBuildEnv } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { resolveClineBuildEnv } from "@rimeforge/shared";
 import { resolveHubEndpointOptions } from "../discovery/defaults";
 import {
 	resolveProductionHubOwnerContext,

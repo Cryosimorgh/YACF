@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import type { GeneratedMedia } from "@cline/shared/browser";
-import { GeneratedMediaContent } from "@cline/ui";
+import type { GeneratedMedia } from "@rimeforge/shared/browser";
+import { GeneratedMediaContent } from "@rimeforge/ui";
 import { GitBranchIcon, Loader2Icon, PlusIcon, Trash2Icon } from "lucide-react";
 import { nanoid } from "nanoid";
 import {

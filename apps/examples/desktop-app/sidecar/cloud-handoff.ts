@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto";
-import { buildCloudHandoffDashboardUrl, type ClineCore } from "@cline/core";
+import { buildCloudHandoffDashboardUrl, type ClineCore } from "@rimeforge/core";
 import {
 	type CloudCreationOptions,
 	type CloudHubScope,
@@ -7,14 +8,14 @@ import {
 	type HandoffGitPreview,
 	inspectHandoffGit,
 	previewHandoffGit,
-} from "@cline/core/cloud";
-import type { MessageWithMetadata } from "@cline/llms";
+} from "@rimeforge/core/cloud";
+import type { MessageWithMetadata } from "@rimeforge/llms";
 import {
 	type AgentMode,
 	createMediaBudgetState,
 	getClineEnvironmentConfig,
 	validateAndReserveImageMedia,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	type CloudSessionManager,
 	getCloudSessionManager,

@@ -1,4 +1,5 @@
-import type { ConnectSlackOptions } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ConnectSlackOptions } from "@rimeforge/shared";
 import { type Message, ThreadImpl } from "chat";
 import { describe, expect, it } from "vitest";
 import { __test__, slackConnector } from "./slack";

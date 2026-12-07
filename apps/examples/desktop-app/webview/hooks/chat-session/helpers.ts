@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	createSessionId,
 	type GeneratedMedia,
 	isGeneratedMedia,
 	type ProviderAuthInfo,
-} from "@cline/shared/browser";
+} from "@rimeforge/shared/browser";
 import type {
 	ChatMessage,
 	ChatSessionConfig,

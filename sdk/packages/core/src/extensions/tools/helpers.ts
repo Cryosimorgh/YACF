@@ -1,4 +1,5 @@
-import { validateWithZod } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { validateWithZod } from "@rimeforge/shared";
 import type { z } from "zod";
 import {
 	type EditFileInput,

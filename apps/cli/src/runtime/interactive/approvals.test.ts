@@ -1,4 +1,5 @@
-import type { ToolApprovalRequest } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ToolApprovalRequest } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import type { Config } from "../../utils/types";
 import { createInteractiveApprovalController } from "./approvals";

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -22,9 +23,9 @@ const mocks = vi.hoisted(() => ({
 	getFlagPayload: vi.fn((_flag: unknown): unknown => undefined),
 }));
 
-vi.mock("@cline/core", async () => {
+vi.mock("@rimeforge/core", async () => {
 	const actual =
-		await vi.importActual<typeof import("@cline/core")>("@cline/core");
+		await vi.importActual<typeof import("@rimeforge/core")>("@rimeforge/core");
 	return {
 		...actual,
 		// Two known flags keep the snapshot assertions meaningful even as the
@@ -46,7 +47,7 @@ vi.mock("@cline/core", async () => {
 	};
 });
 
-vi.mock("@cline/core/services/feature-flags/posthog", () => ({
+vi.mock("@rimeforge/core/services/feature-flags/posthog", () => ({
 	buildClinePostHogClient: mocks.buildClinePostHogClient,
 	PostHogFeatureFlagsProvider: mocks.PostHogFeatureFlagsProvider,
 }));

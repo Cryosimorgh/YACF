@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	formatDisplayUserInput,
 	type Message,
 	normalizeUserInput,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 const FORK_TITLE_SUFFIX = " (fork)";
 const MAX_FORK_TITLE_LENGTH = 120;

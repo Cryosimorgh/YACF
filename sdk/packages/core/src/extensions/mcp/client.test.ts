@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	existsSync,
 	mkdtempSync,
@@ -7,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { HUB_DEFAULT_COMMAND_TIMEOUT_MS } from "@cline/shared";
+import { HUB_DEFAULT_COMMAND_TIMEOUT_MS } from "@rimeforge/shared";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
 	createDefaultMcpServerClientFactory,

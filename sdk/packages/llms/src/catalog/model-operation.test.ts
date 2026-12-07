@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	isChatCompatibleModel,
 	ModelInfoSchema,
 	type ModelModalities,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import {
 	builtinProviderSupportsModelOperation,

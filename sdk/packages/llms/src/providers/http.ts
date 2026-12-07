@@ -1,4 +1,5 @@
-import type { GatewayProviderSettings } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { GatewayProviderSettings } from "@rimeforge/shared";
 
 export function ensureFetch(fetchImpl?: typeof fetch): typeof fetch {
 	const resolved = fetchImpl ?? globalThis.fetch;

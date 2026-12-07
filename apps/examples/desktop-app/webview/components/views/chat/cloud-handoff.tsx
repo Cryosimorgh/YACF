@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import type { HandoffGitPreview } from "@cline/core/cloud";
+import type { HandoffGitPreview } from "@rimeforge/core/cloud";
 import { Cloud, ExternalLink, Loader2, X } from "lucide-react";
 import {
 	AlertDialog,

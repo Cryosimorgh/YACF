@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import {
 	WorkActivity,
 	WorkActivityContent,
 	WorkActivityTrigger,
-} from "@cline/ui/components/agent-chat";
+} from "@rimeforge/ui/components/agent-chat";
 import { memo, type ReactNode } from "react";
 
 /**

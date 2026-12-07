@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Shared picker and drag/drop policy. Keep supported formats in one place.
 export const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"] as const
 export const DOCUMENT_EXTENSIONS = ["xml", "json", "txt", "log", "md", "docx", "ipynb", "pdf", "xlsx", "csv"] as const

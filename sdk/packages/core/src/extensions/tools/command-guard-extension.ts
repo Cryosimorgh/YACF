@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Plan-Mode Command Guard Extension
  *
@@ -20,7 +21,7 @@ import type {
 	AgentBeforeToolResult,
 	AgentExtension,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { capturePlanModeCommandBlocked } from "../../services/telemetry/core-events";
 import {
 	findFileEditingCommand,

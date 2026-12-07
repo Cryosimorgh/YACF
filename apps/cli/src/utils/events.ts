@@ -1,4 +1,5 @@
-import type { AgentEvent, TeamEvent } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentEvent, TeamEvent } from "@rimeforge/core";
 import {
 	formatCompactionDividerLabel,
 	parseCompactionNoticeMetadata,

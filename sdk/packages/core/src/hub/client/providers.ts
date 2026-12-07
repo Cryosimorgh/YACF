@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	HubCommandInput,
 	HubCommandOutputMap,
 	HubProviderCommandName,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { HubCommandError, type NodeHubClient } from "./index";
 
 /** Uses the caller's registered local Hub connection; mutations are never retried after dispatch. */

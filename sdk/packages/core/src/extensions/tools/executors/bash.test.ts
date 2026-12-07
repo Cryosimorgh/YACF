@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import {
@@ -12,7 +13,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { AgentToolContext } from "@cline/shared";
+import type { AgentToolContext } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import {
 	CommandExitError,

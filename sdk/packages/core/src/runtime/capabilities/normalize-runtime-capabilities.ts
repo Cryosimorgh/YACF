@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { RuntimeCapabilities } from "./runtime-capabilities";
 
 export function normalizeRuntimeCapabilities(

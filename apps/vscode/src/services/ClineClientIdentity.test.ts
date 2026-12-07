@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const identityMocks = vi.hoisted(() => ({
@@ -14,7 +15,7 @@ const hostState = vi.hoisted(() => ({
 	hostVersionError: undefined as Error | undefined,
 }))
 
-vi.mock("@cline/shared", () => ({
+vi.mock("@rimeforge/shared", () => ({
 	setClineClientIdentity: identityMocks.setClineClientIdentity,
 }))
 

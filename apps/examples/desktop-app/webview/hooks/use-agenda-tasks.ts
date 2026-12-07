@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import type {
@@ -6,7 +7,7 @@ import type {
 	AgendaTaskRecord,
 	AgendaTaskStatus,
 	HubTaskCreateInput,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { desktopClient } from "@/lib/desktop-client";
 

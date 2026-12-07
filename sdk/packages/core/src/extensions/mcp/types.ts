@@ -1,4 +1,5 @@
-import type { AgentToolContext } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentToolContext } from "@rimeforge/shared";
 
 /**
  * Tool behavior hints as declared by the server (MCP `ToolAnnotations`).

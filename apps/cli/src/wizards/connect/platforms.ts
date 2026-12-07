@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	CONNECTOR_PLATFORMS,
 	shouldIncludeConnectorField,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 export type {
 	ConnectorFieldCondition as FieldCondition,
@@ -9,7 +10,7 @@ export type {
 	ConnectorPlatformDef as PlatformDef,
 	ConnectorSecurityDef as SecurityDef,
 	ConnectorSecurityFieldDef as SecurityFieldDef,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 export { CONNECTOR_PLATFORMS, shouldIncludeConnectorField };
 
 export const PLATFORMS = CONNECTOR_PLATFORMS;

@@ -1,5 +1,6 @@
-import type { ClineCore } from "@cline/core";
-import type { MessageWithMetadata } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ClineCore } from "@rimeforge/core";
+import type { MessageWithMetadata } from "@rimeforge/shared";
 
 export async function loadInteractiveResumeMessages(
 	sessionManager: ClineCore,

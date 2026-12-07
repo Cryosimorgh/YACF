@@ -1,4 +1,5 @@
-import type { AgentEvent, AgentTool } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentEvent, AgentTool } from "@rimeforge/shared";
 import {
 	createBuiltinTools,
 	resolveToolPresetName,

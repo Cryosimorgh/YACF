@@ -1,4 +1,5 @@
-import { getFileIndex } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { getFileIndex } from "@rimeforge/core";
 import type { SidecarContext } from "../types";
 
 export function searchWorkspaceFiles(

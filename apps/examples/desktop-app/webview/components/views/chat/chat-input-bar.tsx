@@ -1,12 +1,13 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import type { PluginCommandCatalog } from "@cline/core";
+import type { PluginCommandCatalog } from "@rimeforge/core";
 
 import {
 	ANTHROPIC_DEFAULT_MODEL_ID,
 	CLINE_DEFAULT_MODEL_ID,
 	formatDisplayUserInput,
-} from "@cline/shared/browser";
+} from "@rimeforge/shared/browser";
 import {
 	AgentComposer,
 	AgentComposerActions,
@@ -21,7 +22,7 @@ import {
 	AgentComposerTextarea,
 	AgentPromptQueue,
 	SearchCombobox,
-} from "@cline/ui";
+} from "@rimeforge/ui";
 import {
 	ArrowUp,
 	Brain,

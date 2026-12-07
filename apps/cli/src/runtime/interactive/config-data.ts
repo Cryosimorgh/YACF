@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type CoreSettingsListInput,
 	type CoreSettingsMutationResult,
@@ -10,7 +11,7 @@ import {
 	syncPluginMcpServersToSettings,
 	type UserInstructionConfigService,
 	uninstallPlugin,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	type InteractiveConfigData,
 	type InteractiveConfigItem,

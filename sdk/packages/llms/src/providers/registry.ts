@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	GatewayModelDefinition,
 	GatewayModelSelection,
@@ -8,7 +9,7 @@ import type {
 	GatewayProviderRegistration,
 	GatewayResolvedModel,
 	GatewayResolvedProviderConfig,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 interface ProviderRecord {
 	manifest: GatewayProviderManifest;

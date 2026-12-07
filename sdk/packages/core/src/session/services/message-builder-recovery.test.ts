@@ -1,4 +1,5 @@
-import type { ImageContent, Message, ToolResultContent } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ImageContent, Message, ToolResultContent } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { MessageBuilder } from "./message-builder";
 

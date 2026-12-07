@@ -1,15 +1,16 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import nodePath, { dirname } from "node:path";
 import {
 	getUserRunSpan,
 	projectSessionMessagesForDisplay,
 	resolveMessageDisplayRole,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	isGeneratedMedia,
 	type MessageWithMetadata,
 	validateImageMedia,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	readSessionManifest,
 	sharedSessionMessagesPath,

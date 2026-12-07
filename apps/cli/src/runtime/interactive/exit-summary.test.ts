@@ -1,4 +1,5 @@
-import type { SessionRecord } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { SessionRecord } from "@rimeforge/core";
 import { describe, expect, it } from "vitest";
 import {
 	createInteractiveExitSummary,

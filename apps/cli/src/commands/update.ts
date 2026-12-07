@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { type ChildProcess, spawn } from "node:child_process";
 import { realpathSync } from "node:fs";
 import {
@@ -6,9 +7,9 @@ import {
 	readHubDiscovery,
 	resolveProductionHubOwnerContext,
 	resolveSharedHubOwnerContext,
-} from "@cline/core";
-import { hasActiveHubSessions } from "@cline/core/hub";
-import { resolveClineBuildEnv } from "@cline/shared";
+} from "@rimeforge/core";
+import { hasActiveHubSessions } from "@rimeforge/core/hub";
+import { resolveClineBuildEnv } from "@rimeforge/shared";
 import { version } from "../../package.json";
 import { c, writeErr, writeln } from "../utils/output";
 import {

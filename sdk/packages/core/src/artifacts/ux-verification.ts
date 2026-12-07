@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	createTool,
 	UxScreenshotSchema,
@@ -6,7 +7,7 @@ import {
 	UxVerificationReportSchema,
 	validateWithZod,
 	zodToJsonSchema,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { z } from "zod";
 
 const check = UxVerificationCheckSchema.shape;

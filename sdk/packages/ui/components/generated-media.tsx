@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import {
@@ -6,7 +7,7 @@ import {
 	type GeneratedMediaModality,
 	isCanonicalBase64,
 	SUPPORTED_IMAGE_MEDIA_TYPES,
-} from "@cline/shared/browser";
+} from "@rimeforge/shared/browser";
 import { useEffect, useState } from "react";
 
 export interface GeneratedMediaClassNames

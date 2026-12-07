@@ -1,4 +1,5 @@
-import type { AgentEvent } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentEvent } from "@rimeforge/core";
 import { describe, expect, it, vi } from "vitest";
 import { subscribeToAgentEvents } from "./session-events";
 

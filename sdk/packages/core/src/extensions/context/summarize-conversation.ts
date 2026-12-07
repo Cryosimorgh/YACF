@@ -1,8 +1,9 @@
-import { getProviderCollectionSync, normalizeProviderId } from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { getProviderCollectionSync, normalizeProviderId } from "@rimeforge/llms";
 import {
 	createImageAwareReplacer,
 	type MessageWithMetadata,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	type ConnectionConfig,
 	resolveConnectionProviderConfig,

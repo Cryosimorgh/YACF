@@ -1,13 +1,14 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { basename } from "node:path";
 import type {
 	BasicLogger,
 	ChatRunTurnRequest,
 	ChatStartSessionRequest,
 	ITelemetryService,
-} from "@cline/shared";
-import { buildClineSystemPrompt } from "@cline/shared";
-import { nowIso } from "@cline/shared/db";
-import type { ResolveCronSpecsDirOptions } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import { buildRimeForgeSystemPrompt } from "@rimeforge/shared";
+import { nowIso } from "@rimeforge/shared/db";
+import type { ResolveCronSpecsDirOptions } from "@rimeforge/shared/storage";
 import { DefaultToolNames } from "../../extensions/tools/constants";
 import { mergeRulesForSystemPrompt } from "../../runtime/safety/rules";
 import { captureScheduleRun } from "../../services/telemetry/core-events";
@@ -683,7 +684,7 @@ export class CronRunner {
 		const notes = buildNotesSystemPromptSection(spec.notesDirectory);
 		const additional = mergeRulesForSystemPrompt(undefined, notes);
 		const metadata = await buildWorkspaceMetadata(workspaceRoot);
-		const base = buildClineSystemPrompt({
+		const base = buildRimeForgeSystemPrompt({
 			ide: "Cline Cron",
 			workspaceRoot,
 			workspaceName: basename(workspaceRoot),

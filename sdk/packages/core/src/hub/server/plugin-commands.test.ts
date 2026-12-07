@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { HubCommandEnvelope, ITelemetryService } from "@cline/shared";
-import { setClineDir, setHomeDir } from "@cline/shared/storage";
+import type { HubCommandEnvelope, ITelemetryService } from "@rimeforge/shared";
+import { setClineDir, setHomeDir } from "@rimeforge/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocalRuntimeHost } from "../../runtime/host/local-runtime-host";
 import { splitCoreSessionConfig } from "../../runtime/host/runtime-host";

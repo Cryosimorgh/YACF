@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync } from "node:fs";
-import { isHubDaemonProcess, resolveClineBuildEnv } from "@cline/shared";
+import { isHubDaemonProcess, resolveClineBuildEnv } from "@rimeforge/shared";
 import {
 	compareHubBuilds,
 	getManagedHubCompatibility,

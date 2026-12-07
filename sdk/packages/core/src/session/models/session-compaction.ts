@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createHash } from "node:crypto";
 import {
 	formatDisplayUserInput,
 	type MessageWithMetadata,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { z } from "zod";
 
 function isMessageWithMetadata(value: unknown): value is MessageWithMetadata {

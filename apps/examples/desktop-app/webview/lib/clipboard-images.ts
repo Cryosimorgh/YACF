@@ -1,4 +1,5 @@
-import { SUPPORTED_IMAGE_MEDIA_TYPES } from "@cline/shared/browser";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { SUPPORTED_IMAGE_MEDIA_TYPES } from "@rimeforge/shared/browser";
 
 // Restricted to the media types message serialization accepts
 // (SUPPORTED_IMAGE_MEDIA_TYPES); anything else would render an attachment

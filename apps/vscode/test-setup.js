@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 const tsConfigPaths = require("tsconfig-paths")
 const fs = require("fs")
 const path = require("path")
@@ -72,9 +73,9 @@ Module.prototype.require = function (id) {
 
 	// The SDK packages are ESM-only and expose only an `import` condition.
 	// Integration tests run the tsc-built `out/` tree as CommonJS in VS Code's
-	// extension host, so `require("@cline/core")` fails before tests start.
+	// extension host, so `require("@rimeforge/core")` fails before tests start.
 	// Mock the small surface needed by legacy VS Code integration tests.
-	if (id === "@cline/core") {
+	if (id === "@rimeforge/core") {
 		const createNoopTelemetry = () => ({
 			setDistinctId() {},
 			setMetadata() {},
@@ -236,7 +237,7 @@ Module.prototype.require = function (id) {
 		}
 	}
 
-	if (id === "@cline/core/cloud") {
+	if (id === "@rimeforge/core/cloud") {
 		class CloudSessionError extends Error {}
 		class CloudCreationUnconfirmedError extends CloudSessionError {}
 		return {
@@ -251,12 +252,12 @@ Module.prototype.require = function (id) {
 		}
 	}
 
-	if (id === "@cline/shared") {
+	if (id === "@rimeforge/shared") {
 		// Mirrors USER_REJECTED_TOOL_REASON / TOOL_REJECTION_SUFFIX in
 		// sdk/packages/shared/src/llms/tools.ts (the ESM-only real package
 		// cannot be required from this CommonJS test host).
 		return {
-			buildClineSystemPrompt: () => "",
+			buildRimeForgeSystemPrompt: () => "",
 			USER_REJECTED_TOOL_REASON: "This tool call was rejected by the user and not executed.",
 			TOOL_REJECTION_SUFFIX: "NOT a tool or system failure. Clarify with user before proceeding.",
 			createTool: (tool) => tool,
@@ -264,13 +265,13 @@ Module.prototype.require = function (id) {
 		}
 	}
 
-	if (id === "@cline/shared/storage") {
+	if (id === "@rimeforge/shared/storage") {
 		return {
 			resolveGlobalSettingsPath: () => path.join(baseUrl, ".vscode-test", "shared-global-settings.json"),
 		}
 	}
 
-	if (id === "@cline/llms") {
+	if (id === "@rimeforge/llms") {
 		return {
 			getAllProviders: async () => [],
 			getGeneratedModelsForProvider: () => ({}),

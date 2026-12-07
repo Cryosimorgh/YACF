@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFile } from "node:child_process"
 import path from "node:path"
 import { promisify } from "node:util"

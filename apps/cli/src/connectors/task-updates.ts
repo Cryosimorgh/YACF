@@ -1,5 +1,6 @@
-import type { HubSessionClient } from "@cline/core";
-import type { TeamProgressProjectionEvent } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { HubSessionClient } from "@rimeforge/core";
+import type { TeamProgressProjectionEvent } from "@rimeforge/shared";
 import type { Chat, Thread } from "chat";
 import type { CliLoggerAdapter } from "../logging/adapter";
 import { truncateConnectorText } from "./runtime-turn";

@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as readline from "node:readline";
-import { Agent, createTool, Llms } from "@cline/sdk";
+import { Agent, createTool, Llms } from "@rimeforge/sdk";
 import { z } from "zod";
 
 const agent = new Agent({

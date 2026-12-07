@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { resolve } from "node:path";
 import { bunRuntimeEntries } from "../../../scripts/third-party-notices/bun-runtime";
 import {
@@ -9,7 +10,7 @@ const rootDir = resolve(import.meta.dir, "../../..");
 
 // Directories compile.assets embeds unchanged in every compiled CLI.
 export const CLI_EMBEDDED_INPUT_LISTS = {
-	dashboard: resolve(rootDir, "apps/cline-hub/dist/webview-inputs.json"),
+	dashboard: resolve(rootDir, "apps/rimeforge-hub/dist/webview-inputs.json"),
 	"plugin runtime": PLUGIN_RUNTIME_INPUTS,
 };
 

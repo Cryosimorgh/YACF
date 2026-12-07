@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as os from "node:os";
-import type { RuntimeEnv } from "@cline/shared";
+import type { RuntimeEnv } from "@rimeforge/shared";
 import { displayName, version } from "../../package.json";
 
 export function getCliBuildInfo(): RuntimeEnv {

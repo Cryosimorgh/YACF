@@ -4,7 +4,7 @@ sidebarTitle: "Model Providers"
 description: "Configure provider credentials, model IDs, and the LLM gateway."
 ---
 
-The `@cline/llms` package provides provider registries, model catalogs, handlers, and a gateway. `@cline/agents` and `@cline/core` use this layer internally.
+The `@rimeforge/llms` package provides provider registries, model catalogs, handlers, and a gateway. `@rimeforge/agents` and `@rimeforge/core` use this layer internally.
 
 ## Configure a Provider
 
@@ -61,7 +61,7 @@ const agent = new Agent({
 Use `DefaultGateway` or `createGateway` when you need direct provider/model access:
 
 ```typescript
-import { DefaultGateway } from "@cline/llms"
+import { DefaultGateway } from "@rimeforge/llms"
 
 const gateway = new DefaultGateway()
 

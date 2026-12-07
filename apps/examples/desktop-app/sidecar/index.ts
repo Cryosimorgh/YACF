@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { homedir } from "node:os";
 import {
 	checkManagedHubBuildMismatch,
@@ -7,14 +8,14 @@ import {
 	setHomeDirIfUnset,
 	setModelToolEnabledGlobally,
 	watchManagedHubBuildMismatch,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	buildTelemetrySelfcheckReport,
 	captureSdkError,
 	disableCurrentDirectoryExecutableSearch,
 	ensureLoopbackProxyBypass,
 	setClineClientIdentity,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { prewarmWorkspaceMetadata } from "./chat-session";
 import { adoptDesktopCliRuntime, ensureHubWithDesktopCli } from "./cli-runtime";
 import { DESKTOP_CLIENT_CONTEXT } from "./client-context";

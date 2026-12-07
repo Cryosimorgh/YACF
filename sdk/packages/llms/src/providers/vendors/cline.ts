@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import type {
 	LanguageModelV4,
@@ -8,11 +9,11 @@ import { createProviderDefinedToolFactory } from "@ai-sdk/provider-utils";
 import type {
 	GatewayProviderContext,
 	GatewayResolvedProviderConfig,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	modelProducesImages,
 	usesImageGenerationOperation,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { wrapLanguageModel } from "ai";
 import { z } from "zod";

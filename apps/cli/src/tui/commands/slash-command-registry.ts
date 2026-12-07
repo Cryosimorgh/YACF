@@ -1,4 +1,5 @@
-import { formatUserCommandBlock } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { formatUserCommandBlock } from "@rimeforge/shared";
 import type { InteractiveSlashCommand } from "../interactive-welcome";
 
 export type SlashCommandSource =

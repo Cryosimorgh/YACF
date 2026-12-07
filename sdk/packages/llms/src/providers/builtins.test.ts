@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	CLINE_DEFAULT_MODEL_ID,
 	CLINE_ENVIRONMENT_ENV,
 	CLINE_ENVIRONMENTS,
 	type GatewayProviderContext,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GENERATED_CLINE_RECOMMENDED_MODELS } from "../catalog/cline-recommended.generated";
 import {

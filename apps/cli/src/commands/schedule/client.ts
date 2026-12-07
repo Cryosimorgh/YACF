@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	createLocalHubScheduleRuntimeHandlers,
 	HubScheduleCommandService,
 	HubScheduleService,
 	NodeHubClient,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	ensureCliHubServer,
 	parseHubEndpointOverride,

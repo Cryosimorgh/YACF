@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import fs from "node:fs/promises"
 import sizeOf from "image-size"
 import path from "node:path"

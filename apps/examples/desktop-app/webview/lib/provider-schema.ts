@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ModelModality,
 	ModelOperation,
 	ModelOperationMode,
 	ModelToolName,
 	ProviderAuthInfo,
-} from "@cline/shared/browser";
+} from "@rimeforge/shared/browser";
 
 /** Which tier of the Cline recommended-models feed featured a model. */
 export type ProviderModelFeaturedTier = "recommended" | "free" | "subscribed";

@@ -1,4 +1,5 @@
-import type { AgentConfig, AgentEvent, AgentResult } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentConfig, AgentEvent, AgentResult } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
 	AgentTeamsRuntime,

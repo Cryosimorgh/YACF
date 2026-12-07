@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -105,7 +106,7 @@ function resolveDefaultWebviewDistDir(): string | undefined {
 	const moduleDir = dirname(fileURLToPath(import.meta.url));
 	const candidates = [
 		// Source checkout: apps/cli/src/commands/dashboard.ts
-		join(moduleDir, "../../../cline-hub/dist/webview"),
+		join(moduleDir, "../../../rimeforge-hub/dist/webview"),
 		// Node bundle: apps/cli/dist/index.js
 		join(moduleDir, "cline-hub/webview"),
 	];
@@ -114,7 +115,7 @@ function resolveDefaultWebviewDistDir(): string | undefined {
 }
 
 async function startDefaultDashboardServer(): Promise<DashboardServerHandle> {
-	const { startClineHubDashboardServer } = await import("@cline/cline-hub");
+	const { startClineHubDashboardServer } = await import("@rimeforge/hub");
 	return await startClineHubDashboardServer();
 }
 

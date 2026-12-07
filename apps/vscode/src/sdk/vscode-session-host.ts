@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // VscodeSessionHost — wraps ClineCore with VSCode-specific customizations
 //
 // Uses ClineCore.create() so the SDK owns session input normalization,
@@ -33,8 +34,8 @@ import {
 	type StartSessionResult,
 	type ToolExecutors,
 	toClineCoreStartInput,
-} from "@cline/core"
-import { RUNTIME_CONFIG_EXTENSION_KINDS, type ToolApprovalRequest, type ToolApprovalResult, type ToolPolicy } from "@cline/shared"
+} from "@rimeforge/core"
+import { RUNTIME_CONFIG_EXTENSION_KINDS, type ToolApprovalRequest, type ToolApprovalResult, type ToolPolicy } from "@rimeforge/shared"
 import { StateManager } from "@/core/storage/StateManager"
 import { extractTextFromFile } from "@/integrations/misc/extract-text"
 import fs from "node:fs/promises"

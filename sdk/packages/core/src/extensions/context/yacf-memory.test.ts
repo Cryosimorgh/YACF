@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -7,7 +8,7 @@ import { buildProjectIndex, compactGraphLookup, locateInGraph, readGraphSymbols 
 import { YacfMemory } from "./yacf-memory";
 import { extractStandingInstructions } from "./yacf-standing-instructions";
 import { planYacfInput, projectYacfLargeInputs } from "./yacf-input-projection";
-import type { MessageWithMetadata } from "@cline/shared";
+import type { MessageWithMetadata } from "@rimeforge/shared";
 import { ToolResultCache } from "../../session/services/tool-result-cache";
 
 describe("YACF persistent memory", () => {

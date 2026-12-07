@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentExtensionCommand,
 	AgentExtensionCommandResult,
 	ITelemetryService,
-} from "@cline/shared";
-import { createSessionId } from "@cline/shared";
+} from "@rimeforge/shared";
+import { createSessionId } from "@rimeforge/shared";
 import {
 	captureToolUsage,
 	type TelemetryAgentIdentityProperties,

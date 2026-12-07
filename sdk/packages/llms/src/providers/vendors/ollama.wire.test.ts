@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Wire-contract tests for the Ollama vendor, exercised through the *real*
 // `ollama-ai-provider-v2` package (patched via
 // `patches/ollama-ai-provider-v2@4.0.1.patch`) rather than a mocked
@@ -22,7 +23,7 @@ import type {
 import type {
 	GatewayProviderContext,
 	GatewayResolvedProviderConfig,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { createOllamaProviderModule } from "./ollama";
 

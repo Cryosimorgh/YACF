@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
- * AgentRuntime contract types (ported from clinee `@cline/shared`).
+ * AgentRuntime contract types (ported from clinee `@rimeforge/shared`).
  *
  * These are the canonical type definitions consumed by `AgentRuntime`.
  *

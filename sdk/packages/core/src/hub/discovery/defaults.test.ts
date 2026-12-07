@@ -1,4 +1,5 @@
-import { CLINE_BUILD_ENV_ENV } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { CLINE_BUILD_ENV_ENV } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import {
 	DEFAULT_HUB_PORT,

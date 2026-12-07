@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type ClineAccountBalance,
 	type ClineAccountOrganization,
@@ -15,8 +16,8 @@ import {
 	resolveClineAccountTelemetryIdentity,
 	saveLocalProviderOAuthCredentials,
 	type UserCurrentPlan,
-} from "@cline/core";
-import { getClineEnvironmentConfig, resolveClineAppUrl } from "@cline/shared";
+} from "@rimeforge/core";
+import { getClineEnvironmentConfig, resolveClineAppUrl } from "@rimeforge/shared";
 import { formatCreditBalance, normalizeCreditBalance } from "../utils/output";
 import { identifyTelemetryAccount } from "../utils/telemetry";
 import type { Config } from "../utils/types";

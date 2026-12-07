@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	fetchClineRecommendedModels,
 	getProviderConfigFields,
@@ -5,8 +6,8 @@ import {
 	ProviderSettingsManager,
 	refreshProviderModelsFromSource,
 	resolveProviderConfig,
-} from "@cline/core";
-import { isClineProvider } from "@cline/shared";
+} from "@rimeforge/core";
+import { isClineProvider } from "@rimeforge/shared";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import type { DialogActions } from "@opentui-ui/dialog/react";
 import { useCallback } from "react";

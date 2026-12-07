@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { normalizeYacfReasoningStyle, type YacfReasoningStyle } from "./yacf-reasoning-style"
 
 export const YACF_REASONING_EFFORTS = ["default", "none", "low", "medium", "high", "xhigh"] as const

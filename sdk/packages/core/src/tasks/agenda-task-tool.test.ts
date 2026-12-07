@@ -1,4 +1,5 @@
-import type { AgendaTaskRecord } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgendaTaskRecord } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import type { AgendaTaskManagerApi } from "./agenda-task-api";
 import {

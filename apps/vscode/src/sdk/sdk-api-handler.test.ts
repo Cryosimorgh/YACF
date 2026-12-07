@@ -1,4 +1,5 @@
-import { CORE_BUILD_VERSION } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { CORE_BUILD_VERSION } from "@rimeforge/core"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { version as extensionVersion } from "../../package.json"
 import { buildSdkProviderConfig } from "./sdk-api-handler"

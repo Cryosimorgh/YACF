@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { isChatWorkspacePath } from "@cline/shared/browser";
-import { Switch } from "@cline/ui";
+import { isChatWorkspacePath } from "@rimeforge/shared/browser";
+import { Switch } from "@rimeforge/ui";
 import {
 	Check,
 	FilePlus2,

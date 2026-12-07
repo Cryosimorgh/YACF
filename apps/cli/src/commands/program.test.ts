@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { relative, sep } from "node:path";
 import {
 	resolveClineDataDir,
 	resolveClineDir,
 	setHomeDir,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CLI_DEFAULT_MAX_CONSECUTIVE_MISTAKES } from "../runtime/defaults";
 import { createProgram } from "./program";

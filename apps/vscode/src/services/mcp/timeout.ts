@@ -1,6 +1,7 @@
-export { augmentMcpTimeoutError } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+export { augmentMcpTimeoutError } from "@rimeforge/core"
 
-import { resolveMcpTimeoutSeconds } from "@cline/shared"
+import { resolveMcpTimeoutSeconds } from "@rimeforge/shared"
 import { secondsToMs } from "@utils/time"
 
 /**

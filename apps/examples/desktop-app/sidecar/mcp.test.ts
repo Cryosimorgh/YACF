@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleCommand } from "./commands";
 import type { SidecarContext } from "./types";
@@ -13,8 +14,8 @@ const { api, client } = vi.hoisted(() => ({
 		inspect: vi.fn(),
 	},
 }));
-vi.mock("@cline/core", async (original) => ({
-	...(await original<typeof import("@cline/core")>()),
+vi.mock("@rimeforge/core", async (original) => ({
+	...(await original<typeof import("@rimeforge/core")>()),
 	createHubMcpApi: (actual: unknown) => {
 		expect(actual).toBe(client);
 		return api;

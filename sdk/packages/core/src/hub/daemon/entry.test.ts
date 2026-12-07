@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -72,8 +73,8 @@ const {
 	};
 });
 
-vi.mock("@cline/shared", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@cline/shared")>();
+vi.mock("@rimeforge/shared", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@rimeforge/shared")>();
 	return {
 		...actual,
 		initVcr: mockInitVcr,
@@ -81,7 +82,7 @@ vi.mock("@cline/shared", async (importOriginal) => {
 	};
 });
 
-vi.mock("@cline/agents", () => ({
+vi.mock("@rimeforge/agents", () => ({
 	AgentRuntimeAbortError: class AgentRuntimeAbortError extends Error {},
 }));
 
@@ -347,7 +348,7 @@ describe("hub daemon entry", () => {
 		// Cancelling a turn can leave provider fetches rejecting on floating
 		// promises after the run settled. None of these may kill the daemon —
 		// it hosts every resident session.
-		const { AgentRuntimeAbortError } = await import("@cline/agents");
+		const { AgentRuntimeAbortError } = await import("@rimeforge/agents");
 		onUnhandledRejection?.(new AgentRuntimeAbortError("run aborted"));
 		const domAbort = new Error("This operation was aborted");
 		domAbort.name = "AbortError";

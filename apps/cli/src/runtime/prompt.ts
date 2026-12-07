@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, resolve } from "node:path";
@@ -7,8 +8,8 @@ import {
 	mergeRulesForSystemPrompt,
 	readGlobalSettings,
 	type UserInstructionConfigService,
-} from "@cline/core";
-import { type AgentMode, buildClineSystemPrompt } from "@cline/shared";
+} from "@rimeforge/core";
+import { type AgentMode, buildRimeForgeSystemPrompt } from "@rimeforge/shared";
 import { isImagePath, loadImageAsDataUrl } from "../utils/image-attachments";
 
 export async function resolveSystemPrompt(input: {
@@ -21,9 +22,9 @@ export async function resolveSystemPrompt(input: {
 	const metadata = await buildWorkspaceMetadata(input.cwd);
 	// Mode-tag and plan-mode instructions are appended by the shared prompt
 	// builder itself (see MODE_TAG_INSTRUCTIONS / PLAN_MODE_INSTRUCTIONS in
-	// @cline/shared), so only the caller-specific rules are merged here.
+	// @rimeforge/shared), so only the caller-specific rules are merged here.
 	const rules = mergeRulesForSystemPrompt(undefined, input.rules);
-	return buildClineSystemPrompt({
+	return buildRimeForgeSystemPrompt({
 		ide: "Terminal Shell",
 		workspaceRoot: input.cwd,
 		workspaceName: basename(input.cwd),

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import type {
@@ -9,11 +10,11 @@ import type {
 	ClineAccountUsageTransaction,
 	ClineAccountUser,
 	UserCurrentPlan,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	getClineEnvironmentConfig,
 	resolveClineAppUrl,
-} from "@cline/shared/browser";
+} from "@rimeforge/shared/browser";
 import {
 	AlertCircle,
 	Building,

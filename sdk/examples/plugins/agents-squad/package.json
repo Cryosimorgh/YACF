@@ -25,10 +25,10 @@
 		]
 	},
 	"peerDependencies": {
-		"@cline/core": "*"
+		"@rimeforge/core": "*"
 	},
 	"peerDependenciesMeta": {
-		"@cline/core": {
+		"@rimeforge/core": {
 			"optional": true
 		}
 	},

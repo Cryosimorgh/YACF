@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	installPlugin,
 	type PluginInstallOptions,
@@ -5,19 +6,19 @@ import {
 	type PluginMcpOAuthCandidate,
 	type PluginUninstallOptions,
 	uninstallPlugin,
-} from "@cline/core";
+} from "@rimeforge/core";
 
 export type {
 	PluginInstallOptions,
 	PluginInstallResult,
 	PluginMcpOAuthCandidate,
-} from "@cline/core";
+} from "@rimeforge/core";
 export {
 	collectPluginMcpOAuthCandidates,
 	installPlugin,
 	isOfficialPluginSlug,
 	parsePluginSource,
-} from "@cline/core";
+} from "@rimeforge/core";
 
 export interface PluginInstallMcpOAuthOptions {
 	interactive?: boolean;

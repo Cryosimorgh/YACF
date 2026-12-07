@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConnectIo } from "../connectors/types";
 
@@ -10,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 	clientOptions: vi.fn(),
 }));
 
-vi.mock("@cline/core", () => ({
+vi.mock("@rimeforge/core", () => ({
 	ensureDetachedHubServer: mocks.ensureDetachedHubServer,
 	readHubDiscovery: mocks.readHubDiscovery,
 	resolveProductionHubOwnerContext: () => ({

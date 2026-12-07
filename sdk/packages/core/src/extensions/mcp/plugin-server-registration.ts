@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentExtensionMcpEnvValue,
 	AgentExtensionMcpServer,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { McpServerRegistration } from "./types";
 
 export interface PluginMcpServerResolution<TOwner> {

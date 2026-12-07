@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, extname, join } from "node:path";
@@ -15,8 +16,8 @@ import {
 	resolvePluginConfigSearchPaths,
 	type SkillConfig,
 	type WorkflowConfig,
-} from "@cline/core";
-import { readFileSyncStrippingUtf8Bom } from "@cline/shared/node";
+} from "@rimeforge/core";
+import { readFileSyncStrippingUtf8Bom } from "@rimeforge/shared/node";
 import { Command } from "commander";
 import { getToolCatalog } from "../runtime/tools";
 import { createCliCore } from "../session/session";

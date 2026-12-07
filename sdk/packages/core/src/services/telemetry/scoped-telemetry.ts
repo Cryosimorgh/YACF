@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ClientContext,
 	ITelemetryService,
 	TelemetryMetadata,
 	TelemetryProperties,
 	UserContext,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { resolveClientSessionSource } from "../../session/history-origin";
 
 /**

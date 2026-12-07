@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * User-input / first-turn content assembler.
  *
@@ -5,7 +6,7 @@
  * the injected `userFileContentLoader`.
  */
 
-import type * as LlmsProviders from "@cline/llms";
+import type * as LlmsProviders from "@rimeforge/llms";
 
 export async function buildInitialUserContent(
 	userMessage: string,

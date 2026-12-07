@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import {
 	useMessageScroller,
 	useMessageScrollerVisibility,
-} from "@cline/ui/components/message-scroller";
+} from "@rimeforge/ui/components/message-scroller";
 import {
 	memo,
 	type RefObject,

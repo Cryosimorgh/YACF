@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	resolveDefaultMcpSettingsPath,
 	setMcpServerDisabled,
-} from "@cline/core";
+} from "@rimeforge/core";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import { useDialogKeyboard } from "@opentui-ui/dialog/react";
 import { useState } from "react";

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	closeSync,
 	existsSync,
@@ -7,8 +8,8 @@ import {
 	truncateSync,
 } from "node:fs";
 import { dirname } from "node:path";
-import type { BasicLogger, RuntimeLoggerConfig } from "@cline/core";
-import { registerDisposable } from "@cline/shared";
+import type { BasicLogger, RuntimeLoggerConfig } from "@rimeforge/core";
+import { registerDisposable } from "@rimeforge/shared";
 import pino, {
 	type DestinationStream,
 	type LevelWithSilent,

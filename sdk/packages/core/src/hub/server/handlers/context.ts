@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentExtension,
 	AgentTool,
@@ -9,8 +10,8 @@ import type {
 	ITelemetryService,
 	JsonValue,
 	SessionParticipant,
-} from "@cline/shared";
-import { createSessionId } from "@cline/shared";
+} from "@rimeforge/shared";
+import { createSessionId } from "@rimeforge/shared";
 import type {
 	CommandExecutionRuntimeService,
 	McpAppsRuntimeService,

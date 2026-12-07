@@ -1,4 +1,5 @@
-import type { CoreSessionConfig, ProviderSettings } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { CoreSessionConfig, ProviderSettings } from "@rimeforge/core"
 import { reasoningEffortFromThinkingBudget } from "@shared/utils/reasoning-support"
 
 export type ReasoningEffort = NonNullable<CoreSessionConfig["reasoningEffort"]>

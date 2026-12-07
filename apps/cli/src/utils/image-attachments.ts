@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { readFileSync } from "node:fs";
-import { resolveExistingFilePath } from "@cline/shared/storage";
+import { resolveExistingFilePath } from "@rimeforge/shared/storage";
 
 const IMAGE_EXTENSIONS = new Set([
 	".png",

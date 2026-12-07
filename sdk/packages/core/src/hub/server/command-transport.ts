@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	HubClientRegistration,
 	HubCommandEnvelope,
 	HubEventEnvelope,
 	HubReplyEnvelope,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 /** Authority captured once by an authenticated transport connection. */
 export interface HubConnectionAuthority {

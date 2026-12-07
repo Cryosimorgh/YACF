@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import * as LlmsModels from "@cline/llms";
+import * as LlmsModels from "@rimeforge/llms";
 import type {
 	AddProviderActionRequest,
 	ITelemetryService,
@@ -11,13 +12,13 @@ import type {
 	ProviderModel,
 	SaveProviderSettingsActionRequest,
 	VoiceInputSelection,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	isTranscriptionModel,
 	MODEL_TOOL_NAMES,
 	resolveProviderApiKeyOptional,
 	resolveProviderLocalCli,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { createOAuthClientCallbacks } from "../../auth/client";
 import {
 	getProviderAuthHandler,

@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import type { UxVerificationCheck } from "@cline/shared/browser";
-import { AgentUxVerification } from "@cline/ui";
+import type { UxVerificationCheck } from "@rimeforge/shared/browser";
+import { AgentUxVerification } from "@rimeforge/ui";
 import { type ReactNode, useRef, useState } from "react";
 import {
 	Dialog,

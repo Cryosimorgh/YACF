@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Early SDK logger for components that operate before/outside of `ClineCore`
  * sessions, plus a secret-hashing helper for credential diagnostics.
@@ -16,7 +17,7 @@
  */
 
 import { createHash } from "node:crypto";
-import type { BasicLogger } from "@cline/shared";
+import type { BasicLogger } from "@rimeforge/shared";
 
 let earlyLogger: BasicLogger | undefined;
 

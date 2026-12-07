@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 export {
 	countPromptOccurrences,
 	isRootSessionRow,
@@ -6,4 +7,4 @@ export {
 	sessionRowModelId,
 	submittedPromptsFromEvents,
 	updatedAt,
-} from "@cline/core/cloud";
+} from "@rimeforge/core/cloud";

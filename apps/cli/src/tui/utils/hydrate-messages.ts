@@ -1,10 +1,11 @@
-import { type AgentMode, projectSessionMessagesForDisplay } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { type AgentMode, projectSessionMessagesForDisplay } from "@rimeforge/core";
 import {
 	formatDisplayUserInput,
 	type GeneratedMedia,
 	type MessageWithMetadata,
 	parseUserInputMode,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { ACT_MODE_CONTINUATION_PROMPT } from "../../runtime/interactive/mode";
 import { materializeGeneratedMedia } from "../../utils/generated-media";
 import { formatToolInput } from "../../utils/helpers";

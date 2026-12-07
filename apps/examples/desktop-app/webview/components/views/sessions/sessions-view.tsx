@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { SessionStatus } from "@cline/ui";
+import { SessionStatus } from "@rimeforge/ui";
 import {
 	ArrowUpDown,
 	Check,

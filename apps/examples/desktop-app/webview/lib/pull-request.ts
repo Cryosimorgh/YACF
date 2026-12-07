@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 export type PullRequestCheck = {
 	name: string;
 	state: "pending" | "success" | "failure" | "skipped";
@@ -26,4 +27,4 @@ export type PullRequestStatus = {
 export {
 	getAgentPullRequestMergeStatus as getMergeStatus,
 	summarizeAgentPullRequestChecks as summarizeChecks,
-} from "@cline/ui";
+} from "@rimeforge/ui";

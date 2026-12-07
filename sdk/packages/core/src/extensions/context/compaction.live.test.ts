@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import type { ProviderConfig } from "@cline/llms";
-import { resolveProviderSettingsPath } from "@cline/shared/storage";
+import type { ProviderConfig } from "@rimeforge/llms";
+import { resolveProviderSettingsPath } from "@rimeforge/shared/storage";
 import { describe, expect, it } from "vitest";
 import { createContextCompactionPrepareTurn } from "./compaction";
 

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Replaces classic manual-condense handling from src/core/task (see origin/main)
 //
 // Coordinates a manual "/compact" (alias "/smol") request triggered from the
@@ -24,7 +25,7 @@
 // which the SDK does not treat as a runtime command, so the model improvised a
 // fake "Conversation Summary" instead of compacting (CLINE-2503).
 
-import type { Message as SdkMessage } from "@cline/llms"
+import type { Message as SdkMessage } from "@rimeforge/llms"
 import type { ClineCompactionInfo, ClineMessage } from "@shared/ExtensionMessage"
 import type { Mode } from "@shared/storage/types"
 import type { StateManager } from "@/core/storage/StateManager"

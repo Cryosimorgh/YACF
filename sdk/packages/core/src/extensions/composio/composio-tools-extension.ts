@@ -1,12 +1,13 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import type { AgentExtension, AgentTool, BasicLogger } from "@cline/shared";
+import type { AgentExtension, AgentTool, BasicLogger } from "@rimeforge/shared";
 import {
 	createTool,
 	FeatureFlag,
 	getClineEnvironmentConfig,
-} from "@cline/shared";
-import { resolveClineDataDir } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import { resolveClineDataDir } from "@rimeforge/shared/storage";
 import {
 	OAuthReauthRequiredError,
 	RuntimeOAuthTokenManager,

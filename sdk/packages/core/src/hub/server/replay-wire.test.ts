@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Wire-level proof of the durable-event upgrade: a client that was never
  * connected while a run streamed can subscribe later with a cursor and
@@ -8,7 +9,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { HubEventEnvelope, HubTransportFrame } from "@cline/shared";
+import type { HubEventEnvelope, HubTransportFrame } from "@rimeforge/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocket } from "ws";
 

@@ -1,11 +1,12 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import type {
 	McpServerConfigInput,
 	McpServerInspection,
 	McpServersResponse,
-} from "@cline/shared";
-import { resolveMcpSettingsPath } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import { resolveMcpSettingsPath } from "@rimeforge/shared/storage";
 import {
 	createDefaultMcpServerClientFactory,
 	probeMcpServerConnection,

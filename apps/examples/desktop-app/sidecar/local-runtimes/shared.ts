@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { spawn } from "node:child_process";
 import { constants as fsConstants } from "node:fs";
 import { access } from "node:fs/promises";
-import { ProviderSettingsManager } from "@cline/core";
+import { ProviderSettingsManager } from "@rimeforge/core";
 import type {
 	LocalModelDetails,
 	LocalModelsStatus,

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Wire-contract tests for Bedrock reasoning, exercised through the *real*
 // `@ai-sdk/amazon-bedrock` adapter (bedrock.test.ts mocks the constructor).
 // Each case streams one turn through the gateway with a stubbed fetch and
@@ -15,7 +16,7 @@
 //   3. the families the adapter does classify keep their native shapes from
 //      the id alone even when the catalog does not list the model, so a
 //      catalog that lags a model launch never switches thinking off.
-import type { GatewayStreamRequest, ModelReasoningOption } from "@cline/shared";
+import type { GatewayStreamRequest, ModelReasoningOption } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { createGateway } from "../gateway";
 

@@ -1,14 +1,15 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	disableConnectorAutostart,
 	getPersistedConnectorConnection,
 	listActiveConnectors,
 	persistConnectorConnection,
 	removePersistedConnectorConnection,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	isSupervisedConnectorProcess,
 	setStartingConnectorInstance,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	CLINE_CONNECTOR_DETACHED_CHILD_ENV,
 	CONNECT_ALREADY_RUNNING_EXIT_CODE,

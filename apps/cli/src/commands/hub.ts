@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	clearHubDiscovery,
 	ensureDetachedHubServer,
@@ -10,12 +11,12 @@ import {
 	resolveProductionHubOwnerContext,
 	resolveSharedHubOwnerContext,
 	stopLocalHubServerGracefully,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	formatUptime,
 	type PluginStatusRecord,
 	resolveClineBuildEnv,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { Command, InvalidArgumentError } from "commander";
 import { version as cliVersion } from "../../package.json";
 import { createDashboardCommand } from "./dashboard-command";

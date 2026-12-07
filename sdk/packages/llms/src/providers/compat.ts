@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentModelEvent,
 	GatewayModelDefinition,
 	GatewayProviderFactory,
 	GatewayProviderRegistration,
 	GatewayStreamRequest,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { nanoid } from "nanoid";
 import type {
 	ModelInfo,

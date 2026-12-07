@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Node 22.16+; uses the exact prompt transform used by the extension.
 import { applyYacfReasoningStyle, YACF_REASONING_STYLES } from "../apps/vscode/src/sdk/yacf-reasoning-style.ts"
 

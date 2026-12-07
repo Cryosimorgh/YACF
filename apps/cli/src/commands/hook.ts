@@ -1,4 +1,5 @@
-import type { HookEventPayload } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { HookEventPayload } from "@rimeforge/core";
 import { handleSessionHookEvent } from "../session/session";
 import {
 	appendHookAudit,

@@ -1,4 +1,5 @@
-import type * as LlmsProviders from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type * as LlmsProviders from "@rimeforge/llms";
 
 type Block = LlmsProviders.ContentBlock;
 type Message = LlmsProviders.MessageWithMetadata;

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { YacfProfileRequest, type YacfProfileResponse } from "@shared/proto/cline/models"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"

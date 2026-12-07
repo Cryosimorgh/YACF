@@ -1,5 +1,6 @@
-import type * as LlmsProviders from "@cline/llms";
-import type { ITelemetryService } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type * as LlmsProviders from "@rimeforge/llms";
+import type { ITelemetryService } from "@rimeforge/shared";
 import type {
 	CheckpointEntry,
 	CheckpointMetadata,

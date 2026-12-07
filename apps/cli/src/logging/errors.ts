@@ -1,4 +1,5 @@
-import type { BasicLogger } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { BasicLogger } from "@rimeforge/core";
 import { createCliLoggerAdapter, flushCliLoggerAdapters } from "./adapter";
 
 export function logCliError(

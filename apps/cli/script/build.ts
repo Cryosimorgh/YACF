@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 
 import {
 	existsSync,
@@ -31,7 +32,7 @@ const pkg = JSON.parse(readFileSync(join(cliDir, "package.json"), "utf-8"));
 const version: string = pkg.version;
 const repository: unknown = pkg.repository;
 
-console.log(`Building @cline/cli v${version}`);
+console.log(`Building @rimeforge/cli v${version}`);
 
 const buildOptions = parseBuildOptions(process.argv.slice(2));
 
@@ -79,7 +80,7 @@ if (!buildOptions.skipSdkBuild) {
 	await $`bun run build:sdk`.cwd(rootDir);
 
 	console.log("Building CLI bundle...");
-	await $`bun -F @cline/cli build`.cwd(rootDir);
+	await $`bun -F @rimeforge/cli build`.cwd(rootDir);
 }
 
 const binaries: Record<string, string> = {};

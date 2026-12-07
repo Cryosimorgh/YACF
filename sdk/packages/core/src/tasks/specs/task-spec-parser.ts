@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createHash } from "node:crypto";
 import type {
 	AgendaTaskActor,
@@ -6,8 +7,8 @@ import type {
 	AgendaTaskScope,
 	AgendaTaskType,
 	GatewayModelSelection,
-} from "@cline/shared";
-import { stripUtf8Bom } from "@cline/shared";
+} from "@rimeforge/shared";
+import { stripUtf8Bom } from "@rimeforge/shared";
 import YAML from "yaml";
 import { normalizeAgendaTaskLocation } from "../task-location";
 

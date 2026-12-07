@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import "opentui-spinner/react";
-import type { AgentMode, ClineSubscriptionPlan } from "@cline/core";
+import type { AgentMode, ClineSubscriptionPlan } from "@rimeforge/core";
 import type { ScrollBoxRenderable } from "@opentui/core";
 import {
 	forwardRef,

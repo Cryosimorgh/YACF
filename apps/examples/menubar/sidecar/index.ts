@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import process from "node:process";
 import { createInterface } from "node:readline";
 import {
@@ -9,14 +10,14 @@ import {
 	ProviderSettingsManager,
 	stopLocalHubServerGracefully,
 	toHubStatusUrl,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	claimHubDaemonProcess,
 	ensureLoopbackProxyBypass,
 	type HubUINotifyPayload,
 	isBunEmbeddedModulePath,
 	type SessionRecord,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { configureMenubarConnectorCliLaunch } from "./connector-cli-launch";
 
 interface TrackedClient {
@@ -957,7 +958,7 @@ async function main(): Promise<void> {
 ensureLoopbackProxyBypass();
 const claimedDaemonSentinel = claimHubDaemonProcess();
 if (claimedDaemonSentinel || isBundledDaemonEntryInvocation()) {
-	await import("@cline/core/hub/daemon-entry");
+	await import("@rimeforge/core/hub/daemon-entry");
 } else {
 	main().catch((err) => {
 		const msg = err instanceof Error ? err.message : String(err);

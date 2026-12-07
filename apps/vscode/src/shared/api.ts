@@ -1,4 +1,5 @@
-import type { ModelModalities, ModelOperation, ModelOperationMode } from "@cline/shared"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ModelModalities, ModelOperation, ModelOperationMode } from "@rimeforge/shared"
 import { ApiFormat } from "./proto/cline/models"
 import type { ApiHandlerSettings } from "./storage/state-keys"
 
@@ -208,7 +209,7 @@ export const openAiModelInfoSafeDefaults: OpenAiCompatibleModelInfo = {
 // Uses OAuth authentication via ChatGPT, routes to chatgpt.com/backend-api/codex/responses
 // Subscription-based pricing (all costs are $0).
 //
-// The Codex catalog and default model id are sourced from the `@cline/llms`
+// The Codex catalog and default model id are sourced from the `@rimeforge/llms`
 // SDK.
 // Azure OpenAI
 // https://learn.microsoft.com/en-us/azure/ai-services/openai/api-version-deprecation

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Web Search Plugin Example
  *
@@ -12,7 +13,7 @@
  *                            is still required for CLI inference.
  */
 
-import { type AgentPlugin, createTool } from "@cline/core";
+import { type AgentPlugin, createTool } from "@rimeforge/core";
 
 export interface WebSearchInput {
 	query: string;

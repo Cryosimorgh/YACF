@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Handler Interface Types
  *
  * Core interfaces that all provider handlers must implement.
  */
 
-import type { Message, ModelInfo, ToolDefinition } from "@cline/shared";
+import type { Message, ModelInfo, ToolDefinition } from "@rimeforge/shared";
 import type { ApiStream, ApiStreamUsageChunk } from "./stream";
 
 /**

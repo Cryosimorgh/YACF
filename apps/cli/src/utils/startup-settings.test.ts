@@ -1,4 +1,5 @@
-import type { GlobalSettings } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { GlobalSettings } from "@rimeforge/core";
 import { describe, expect, it } from "vitest";
 import {
 	resolveStartupCompactionMode,

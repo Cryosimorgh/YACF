@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import {
 	type ResolveCronSpecsDirOptions,
 	resolveCronReportsDir,
 	resolveCronSpecsDir,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import type {
 	CronEventLogRecord,
 	CronRunRecord,

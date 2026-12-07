@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import type { CloudArtifactDownload } from "@cline/core/cloud";
-import type { GeneratedMediaSource } from "@cline/shared/browser";
+import type { CloudArtifactDownload } from "@rimeforge/core/cloud";
+import type { GeneratedMediaSource } from "@rimeforge/shared/browser";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAccount } from "@/contexts/account-context";
 import {

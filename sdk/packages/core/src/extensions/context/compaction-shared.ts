@@ -1,11 +1,12 @@
-import type { ModelInfo, ToolResultContent } from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ModelInfo, ToolResultContent } from "@rimeforge/llms";
 import {
 	CHARS_PER_TOKEN,
 	createImageAwareReplacer,
 	ESTIMATED_TOKENS_PER_IMAGE,
 	estimateTokens,
 	type MessageWithMetadata,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 export { CHARS_PER_TOKEN, estimateTokens };
 

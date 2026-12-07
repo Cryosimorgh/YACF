@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import type { AgendaTaskRecord } from "@cline/shared";
+import type { AgendaTaskRecord } from "@rimeforge/shared";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {

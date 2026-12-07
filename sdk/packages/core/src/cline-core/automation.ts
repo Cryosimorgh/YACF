@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentExtensionAutomationContext,
 	AgentResult,
@@ -8,7 +9,7 @@ import type {
 	ChatTurnResult,
 	ExtensionContext,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { CronEventIngressResult } from "../cron/events/cron-event-ingress";
 import type { CronService } from "../cron/service/cron-service";
 import type { HubScheduleRuntimeHandlers } from "../cron/service/schedule-service";

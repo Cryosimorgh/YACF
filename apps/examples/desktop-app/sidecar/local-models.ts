@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFile } from "node:child_process";
 import { statfs } from "node:fs/promises";
 import os from "node:os";
 import { promisify } from "node:util";
-import { clearPublicModelsCatalogCache } from "@cline/core";
+import { clearPublicModelsCatalogCache } from "@rimeforge/core";
 import {
 	isLocalRuntime,
 	LOCAL_MODEL_PULL_PROGRESS_EVENT,

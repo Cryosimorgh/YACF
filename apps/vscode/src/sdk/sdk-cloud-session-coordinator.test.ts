@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto"
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import * as os from "node:os"
 import path from "node:path"
-import { CloudCreationUnconfirmedError, type CloudModel } from "@cline/core/cloud"
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared"
+import { CloudCreationUnconfirmedError, type CloudModel } from "@rimeforge/core/cloud"
+import { CLINE_DEFAULT_MODEL_ID } from "@rimeforge/shared"
 import { CLOUD_CREATION_UNCONFIRMED_ERROR_CODE, type CloudSessionStatus } from "@shared/cloud/cloud-sessions"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { HostProvider } from "@/hosts/host-provider"

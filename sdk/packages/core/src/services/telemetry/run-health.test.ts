@@ -1,4 +1,5 @@
-import type { AgentMessage, AgentRuntimeEvent } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentMessage, AgentRuntimeEvent } from "@rimeforge/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RUN_IDLE_REPORT_MS, RunHealthObserver } from "./run-health";
 

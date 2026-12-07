@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Per-session conversation transcript store.
  *
@@ -9,7 +10,7 @@
  * class uses to decide when to fire `session_start` hooks.
  */
 
-import type { MessageWithMetadata } from "@cline/shared";
+import type { MessageWithMetadata } from "@rimeforge/shared";
 
 /** Generate a fresh conversation id. Exported for reuse by `SessionRuntime`. */
 export function createConversationId(): string {

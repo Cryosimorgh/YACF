@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	appendFileSync,
 	existsSync,
@@ -9,8 +10,8 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import type { TeamRuntimeState, TeamTeammateSpec } from "@cline/shared";
-import { resolveTeamDataDir } from "@cline/shared/storage";
+import type { TeamRuntimeState, TeamTeammateSpec } from "@rimeforge/shared";
+import { resolveTeamDataDir } from "@rimeforge/shared/storage";
 import type { TeamEvent } from "../../extensions/tools/team";
 import {
 	isDurableTeamEvent,

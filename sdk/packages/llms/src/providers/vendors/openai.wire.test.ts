@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Wire-contract tests for reasoning effort on native OpenAI, exercised
 // through the *real* `@ai-sdk/openai` Responses adapter (openai.test.ts mocks
 // the constructor). The adapter writes the AI SDK's top-level `reasoning`
@@ -13,7 +14,7 @@
 //      `max` they reject;
 //   2. `max` reaches the wire for models that advertise it;
 //   3. models the catalog does not describe get the requested level as-is.
-import type { GatewayStreamRequest, ModelReasoningOption } from "@cline/shared";
+import type { GatewayStreamRequest, ModelReasoningOption } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { createGateway } from "../gateway";
 

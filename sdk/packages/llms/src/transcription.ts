@@ -1,12 +1,13 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createGateway } from "@ai-sdk/gateway";
 import { createOpenAI } from "@ai-sdk/openai";
 import { detectMediaType } from "@ai-sdk/provider-utils";
 import type {
 	GatewayProviderMetadata,
 	StreamingAudioTranscriptionSession,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
-export type { StreamingAudioTranscriptionSession } from "@cline/shared";
+export type { StreamingAudioTranscriptionSession } from "@rimeforge/shared";
 
 import { type TranscriptionResult, transcribe } from "ai";
 import { BUILTIN_PROVIDER_MANIFESTS_BY_ID } from "./providers/builtins";

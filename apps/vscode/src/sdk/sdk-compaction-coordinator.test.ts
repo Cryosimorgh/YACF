@@ -1,9 +1,10 @@
-import { createContextCompactionPrepareTurn } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { createContextCompactionPrepareTurn } from "@rimeforge/core"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { StateManager } from "@/core/storage/StateManager"
 import { SdkCompactionCoordinator, type SdkCompactionCoordinatorOptions } from "./sdk-compaction-coordinator"
 
-vi.mock("@cline/core", () => ({
+vi.mock("@rimeforge/core", () => ({
 	createContextCompactionPrepareTurn: vi.fn(),
 	createSessionCompactionState: vi.fn((input: { compactedMessages: unknown[] }) => ({
 		version: 1,

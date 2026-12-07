@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Host-level telemetry smoke test for ENG-1902.
  *
@@ -13,7 +14,7 @@
 import {
 	createClineTelemetryServiceConfig,
 	type ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	captureExtensionActivated,
 	identifyAccount,
@@ -70,7 +71,7 @@ function dumpActivationEvents(
  * `apps/cli/src/utils/telemetry.ts` (`captureCliExtensionActivated`).
  *
  * Cross-importing from `apps/cli/...` here would pull the full
- * `@cline/core` barrel which transitively requires `@cline/llms`, so
+ * `@rimeforge/core` barrel which transitively requires `@rimeforge/llms`, so
  * we replicate the exact memoization pattern locally and call the same
  * underlying core helper.
  */

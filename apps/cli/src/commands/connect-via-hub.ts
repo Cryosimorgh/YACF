@@ -1,15 +1,16 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	ensureDetachedHubServer,
 	NodeHubClient,
 	readHubDiscovery,
 	resolveProductionHubOwnerContext,
 	resolveSharedHubOwnerContext,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	type ConnectorStartResult,
 	resolveClineBuildEnv,
 	type SupervisedConnectorRecord,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { ConnectIo } from "../connectors/types";
 
 /**

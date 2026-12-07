@@ -1,4 +1,5 @@
-import type { AgentMessageRole } from "@cline/ui/components/agent-chat";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentMessageRole } from "@rimeforge/ui/components/agent-chat";
 import type { ChatMessage } from "@/lib/chat-schema";
 import {
 	getPublishedArtifacts,
@@ -131,7 +132,7 @@ export function getThoughtDurationMilliseconds(
 	return thinkingTimestamp - previousTimestamp;
 }
 
-export { formatThoughtLabel } from "@cline/ui/components/agent-chat";
+export { formatThoughtLabel } from "@rimeforge/ui/components/agent-chat";
 
 export type CollapseWorkOptions = {
 	/**

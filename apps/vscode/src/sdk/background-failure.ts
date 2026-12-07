@@ -1,4 +1,5 @@
-import { CommandExitError, CommandSpawnError, CommandTerminationError } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { CommandExitError, CommandSpawnError, CommandTerminationError } from "@rimeforge/core"
 
 /** Telemetry dimensions for one failed background (`child_process`) execution. */
 export interface BackgroundFailureDimensions {

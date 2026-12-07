@@ -1,5 +1,6 @@
-import { formatSessionPluginIssue } from "@cline/core";
-import type { SessionPluginIssue } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { formatSessionPluginIssue } from "@rimeforge/core";
+import type { SessionPluginIssue } from "@rimeforge/shared";
 
 /**
  * One warning line per plugin the session asked for but could not load.

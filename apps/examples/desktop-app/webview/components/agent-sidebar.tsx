@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import {
 	AgentSessionOverview,
 	AgentSessionRow,
 	AgentSessionRowEditor,
-} from "@cline/ui";
+} from "@rimeforge/ui";
 
 import {
 	ArrowLeft,

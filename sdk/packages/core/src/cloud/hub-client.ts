@@ -1,4 +1,5 @@
-import type { HubEventEnvelope, HubReplyEnvelope } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { HubEventEnvelope, HubReplyEnvelope } from "@rimeforge/shared";
 import type { NodeHubClient } from "../hub/client";
 import { CloudSessionError, type CloudSessionRecord } from "./api";
 import type {

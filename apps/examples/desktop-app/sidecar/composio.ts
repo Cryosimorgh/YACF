@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto";
 import {
 	existsSync,
@@ -10,9 +11,9 @@ import { dirname, join } from "node:path";
 import {
 	isClineAccountFeatureEnabled,
 	resolveComposioConnectionStatePath,
-} from "@cline/core";
-import { type BasicLogger, FeatureFlag } from "@cline/shared";
-import { resolveClineDir } from "@cline/shared/storage";
+} from "@rimeforge/core";
+import { type BasicLogger, FeatureFlag } from "@rimeforge/shared";
+import { resolveClineDir } from "@rimeforge/shared/storage";
 import {
 	COMPOSIO_RECOMMENDED_TOOLKITS,
 	type ComposioCatalogResponse,

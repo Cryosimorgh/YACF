@@ -1,4 +1,5 @@
-import { buildGroupedToolLabel } from "@cline/ui/components/agent-chat/tool-summary";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { buildGroupedToolLabel } from "@rimeforge/ui/components/agent-chat/tool-summary";
 import { describe, expect, it } from "vitest";
 import type { ChatMessage } from "@/lib/chat-schema";
 import {

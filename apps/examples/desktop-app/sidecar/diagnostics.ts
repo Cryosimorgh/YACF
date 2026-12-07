@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	closeSync,
 	existsSync,
@@ -9,7 +10,7 @@ import {
 } from "node:fs";
 import { arch, homedir, platform, release } from "node:os";
 import { join } from "node:path";
-import { readGlobalSettings, resolveClineDataDir } from "@cline/core";
+import { readGlobalSettings, resolveClineDataDir } from "@rimeforge/core";
 import packageJson from "../package.json";
 import { readSessionManifest } from "./paths";
 

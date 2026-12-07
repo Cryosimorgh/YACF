@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	GatewayProviderContext,
 	GatewayResolvedProviderConfig,
 	GatewayStreamRequest,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { composeAiSdkProviderOptions } from "../routing/provider-options";
 import { createCline, createClineProviderModule } from "./cline";

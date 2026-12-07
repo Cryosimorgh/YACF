@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentToolContext,
 	BasicLogger,
@@ -8,9 +9,9 @@ import type {
 	RemoteEnvironmentConnection,
 	RemoteEnvironmentService,
 	ToolApprovalResult,
-} from "@cline/core";
-import type { MessageWithMetadata } from "@cline/llms";
-import type { UserContext } from "@cline/shared";
+} from "@rimeforge/core";
+import type { MessageWithMetadata } from "@rimeforge/llms";
+import type { UserContext } from "@rimeforge/shared";
 import type { HubStartup } from "./hub-startup";
 
 export const LOCAL_ENVIRONMENT_ID = "local";

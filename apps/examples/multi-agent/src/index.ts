@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createServer } from "node:http";
-import { Agent, Llms } from "@cline/sdk";
+import { Agent, Llms } from "@rimeforge/sdk";
 
 const PORT = Number(process.env.PORT || 3456);
 

@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { AgentAskQuestion } from "@cline/ui";
+import { AgentAskQuestion } from "@rimeforge/ui";
 import {
 	MessageScroller,
 	MessageScrollerButton,
@@ -8,7 +9,7 @@ import {
 	MessageScrollerItem,
 	MessageScrollerProvider,
 	MessageScrollerViewport,
-} from "@cline/ui/components/message-scroller";
+} from "@rimeforge/ui/components/message-scroller";
 import { Loader2 } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {

@@ -1,4 +1,5 @@
-import { createTool, type AgentTool, zodToJsonSchema } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { createTool, type AgentTool, zodToJsonSchema } from "@rimeforge/shared";
 import { z } from "zod";
 import { YacfMemory } from "./yacf-memory";
 import { compactGraphLookup } from "./project-graph-index";

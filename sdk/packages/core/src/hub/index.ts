@@ -1,4 +1,5 @@
-export type { ITelemetryService } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+export type { ITelemetryService } from "@rimeforge/shared";
 export { HubScheduleCommandService } from "../cron/service/schedule-command-service";
 export { HubScheduleService } from "../cron/service/schedule-service";
 export {
@@ -12,7 +13,7 @@ export {
 /**
  * Re-exported so detached hub daemon entry points (e.g. the VS Code
  * `hub-daemon.ts` companion process) can construct a telemetry service
- * from a single `@cline/core/hub` import. The hub daemon is the
+ * from a single `@rimeforge/core/hub` import. The hub daemon is the
  * canonical owner of telemetry forwarding for sessions executed inside
  * the detached process, so the factory belongs on the hub surface even
  * though its implementation lives under `services/telemetry`.

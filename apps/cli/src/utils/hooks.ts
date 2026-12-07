@@ -1,4 +1,5 @@
-import type { AgentHooks, HookEventPayload } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentHooks, HookEventPayload } from "@rimeforge/core";
 import { closeInlineStreamIfNeeded } from "./events";
 import {
 	c,

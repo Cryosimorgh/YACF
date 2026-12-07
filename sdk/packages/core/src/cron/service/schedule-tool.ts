@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { realpathSync, statSync } from "node:fs";
 import { isAbsolute, relative, sep } from "node:path";
 import type {
@@ -8,11 +9,11 @@ import type {
 	ITelemetryService,
 	ScheduleExecutionRecord,
 	ScheduleRecord,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	ONE_TIME_SCHEDULE_CRON_PATTERN,
 	ONE_TIME_SCHEDULE_RUN_AT_METADATA_KEY,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { z } from "zod";
 import { captureToolUsage } from "../../services/telemetry/core-events";
 import type { ListSchedulesOptions } from "./schedule-service";

@@ -1,4 +1,5 @@
-import { setClineClientIdentity } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { setClineClientIdentity } from "@rimeforge/shared";
 import { getCliBuildInfo } from "./common";
 
 export function registerClineClientIdentity(name: string): void {

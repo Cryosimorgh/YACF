@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type AgentAbortHookPayload,
 	type AgentAfterToolContext,
@@ -32,7 +33,7 @@ import {
 	type ToolResultHookPayload,
 	type UserPromptSubmitData,
 	type WorkspaceInfo,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { z } from "zod";
 import {
 	type RunSubprocessEventResult,

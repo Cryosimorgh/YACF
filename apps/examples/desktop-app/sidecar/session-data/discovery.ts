@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { SqliteSessionStore } from "@cline/core";
+import { SqliteSessionStore } from "@rimeforge/core";
 import { readSessionManifest, sharedSessionDataDir } from "../paths";
 import type { JsonRecord } from "../types";
 import {

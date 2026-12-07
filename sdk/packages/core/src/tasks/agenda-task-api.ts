@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgendaAutomationPolicy,
 	AgendaTaskActor,
@@ -6,7 +7,7 @@ import type {
 	AgendaTaskRecord,
 	AgendaTaskRunRecord,
 	AgendaTaskUpdateInput,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 /**
  * The single mutation boundary for agenda tasks. File reconciliation, Hub

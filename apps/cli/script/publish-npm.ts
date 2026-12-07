@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 
 // Publishes cline and all platform-specific binary packages to npm.
 //
@@ -42,11 +43,11 @@ const expectedPlatformPackages = [
 ] as const;
 
 const hostSdkPackages = [
-	{ name: "@cline/sdk", directory: "sdk" },
-	{ name: "@cline/core", directory: "core" },
-	{ name: "@cline/agents", directory: "agents" },
-	{ name: "@cline/llms", directory: "llms" },
-	{ name: "@cline/shared", directory: "shared" },
+	{ name: "@rimeforge/sdk", directory: "sdk" },
+	{ name: "@rimeforge/core", directory: "core" },
+	{ name: "@rimeforge/agents", directory: "agents" },
+	{ name: "@rimeforge/llms", directory: "llms" },
+	{ name: "@rimeforge/shared", directory: "shared" },
 ] as const;
 
 interface PlatformPackageManifest {

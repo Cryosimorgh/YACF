@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
 	AGENTS_RULES_FILE_NAME,
 	resolveChatWorkspacePath,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import type {
 	RuntimeSessionConfig,
 	StartSessionConfig,

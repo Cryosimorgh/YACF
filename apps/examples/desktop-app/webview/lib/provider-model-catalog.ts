@@ -1,11 +1,12 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import type { CloudModel } from "@cline/core/cloud";
+import type { CloudModel } from "@rimeforge/core/cloud";
 import {
 	isChatCompatibleModel,
 	isTranscriptionModel,
 	type ProviderAuthInfo,
-} from "@cline/shared/browser";
+} from "@rimeforge/shared/browser";
 import { desktopClient } from "@/lib/desktop-client";
 import { isProviderConnected } from "@/lib/provider-connection";
 import type {

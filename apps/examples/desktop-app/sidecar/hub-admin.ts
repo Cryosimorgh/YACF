@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	ensureDetachedHubServer,
 	type NodeHubClient,
 	probeHubServer,
 	requestHubShutdown,
-} from "@cline/core";
-import type { HubClientRecord } from "@cline/shared";
+} from "@rimeforge/core";
+import type { HubClientRecord } from "@rimeforge/shared";
 import type { HubActivity, HubStatus } from "../webview/lib/hub-status";
 import type { SidecarContext } from "./types";
 

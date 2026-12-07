@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @vitest-environment jsdom
 
-import type { CloudArtifactDownload } from "@cline/core/cloud";
+import type { CloudArtifactDownload } from "@rimeforge/core/cloud";
 import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

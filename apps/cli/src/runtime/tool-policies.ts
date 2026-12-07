@@ -1,4 +1,5 @@
-import type { ToolPolicy } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ToolPolicy } from "@rimeforge/core";
 
 const SAFE_AUTO_APPROVE_TOOL_NAMES = [
 	"ask_followup_question",

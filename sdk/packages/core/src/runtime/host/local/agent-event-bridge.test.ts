@@ -1,4 +1,5 @@
-import type { AgentEvent } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentEvent } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import type { TeamEvent } from "../../../extensions/tools/team";
 import type { CoreSessionConfig } from "../../../types/config";

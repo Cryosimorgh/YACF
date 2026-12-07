@@ -1,4 +1,5 @@
-import type { BasicLogger } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { BasicLogger } from "@rimeforge/shared";
 import { countUserRunMessages } from "../../session/user-run-messages";
 import type {
 	CoreCompactionContext,

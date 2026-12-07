@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto"
 import { mkdtemp, rm } from "node:fs/promises"
 import { createServer, type IncomingMessage, type Server } from "node:http"
@@ -11,8 +12,8 @@ import {
 	LocalRuntimeHost,
 	SqliteSessionStore,
 	startHubWebSocketServer,
-} from "@cline/core"
-import type { MessageWithMetadata as SdkMessage } from "@cline/llms"
+} from "@rimeforge/core"
+import type { MessageWithMetadata as SdkMessage } from "@rimeforge/llms"
 import WebSocket, { type RawData, WebSocketServer } from "ws"
 import type { UserResponse } from "@/shared/ClineAccount"
 

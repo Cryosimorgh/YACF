@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { UserOrganization } from "@shared/proto/cline/account"
 import type React from "react"
 import { createContext, useContext } from "react"

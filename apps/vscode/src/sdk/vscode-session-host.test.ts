@@ -1,12 +1,13 @@
-import { type ClineCoreStartInput, type ITelemetryService, toClineCoreStartInput } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { type ClineCoreStartInput, type ITelemetryService, toClineCoreStartInput } from "@rimeforge/core"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const mockClineCoreCreate = vi.hoisted(() => vi.fn())
 const mockCreateVscodeExtraTools = vi.hoisted(() => vi.fn(async () => []))
 const mockInnerStart = vi.hoisted(() => vi.fn())
 
-vi.mock("@cline/core", async () => {
-	const actual = await vi.importActual<typeof import("@cline/core")>("@cline/core")
+vi.mock("@rimeforge/core", async () => {
+	const actual = await vi.importActual<typeof import("@rimeforge/core")>("@rimeforge/core")
 	return { ...actual, ClineCore: { create: mockClineCoreCreate } }
 })
 vi.mock("@/services/logging/distinctId", () => ({ getDistinctId: () => "distinct-id" }))

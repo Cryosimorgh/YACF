@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadSqliteDb } from "@cline/shared/db";
+import { loadSqliteDb } from "@rimeforge/shared/db";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SqliteTeamStore } from "./sqlite-team-store";
 import {

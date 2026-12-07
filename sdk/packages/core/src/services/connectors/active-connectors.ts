@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ActiveConnectorRecord } from "@cline/shared";
-import { listConnectorCatalog } from "@cline/shared";
-import { resolveConnectorDataDir } from "@cline/shared/storage";
+import type { ActiveConnectorRecord } from "@rimeforge/shared";
+import { listConnectorCatalog } from "@rimeforge/shared";
+import { resolveConnectorDataDir } from "@rimeforge/shared/storage";
 
 type ConnectorFieldKey = keyof Omit<
 	ActiveConnectorRecord,

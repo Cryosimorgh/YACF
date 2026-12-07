@@ -1,4 +1,5 @@
-import type { ITelemetryService } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ITelemetryService } from "@rimeforge/shared";
 import { CORE_TELEMETRY_EVENTS } from "../services/telemetry/core-events";
 import { SessionSource } from "../types/common";
 import type { ClineCoreStartInput } from "./types";

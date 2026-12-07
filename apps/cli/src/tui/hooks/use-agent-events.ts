@@ -1,5 +1,6 @@
-import type { AgentEvent, TeamEvent } from "@cline/core";
-import { formatDisplayUserInput } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentEvent, TeamEvent } from "@rimeforge/core";
+import { formatDisplayUserInput } from "@rimeforge/shared";
 import { useCallback, useRef } from "react";
 import type {
 	PendingPromptSnapshot,

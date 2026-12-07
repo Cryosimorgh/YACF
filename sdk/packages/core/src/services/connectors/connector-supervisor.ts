@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { type ChildProcess, spawn } from "node:child_process";
 import { openSync } from "node:fs";
 import {
@@ -9,11 +10,11 @@ import {
 	type SupervisedConnectorOrigin,
 	type SupervisedConnectorRecord,
 	type SupervisedConnectorState,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	ensureParentDir,
 	resolveConnectorLogPath,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import { listActiveConnectors } from "./active-connectors";
 import {
 	disableConnectorAutostart,

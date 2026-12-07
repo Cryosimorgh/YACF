@@ -1,4 +1,5 @@
-import { readGlobalSettings, setAutoUpdateEnabledGlobally } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { readGlobalSettings, setAutoUpdateEnabledGlobally } from "@rimeforge/core";
 import { useTerminalDimensions } from "@opentui/react";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import { useDialogKeyboard } from "@opentui-ui/dialog/react";

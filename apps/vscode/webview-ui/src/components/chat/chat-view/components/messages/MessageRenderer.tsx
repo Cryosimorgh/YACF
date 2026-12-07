@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { isActivityGroup } from "../../utils/promptSections"
 import type { ClineMessage } from "@shared/ExtensionMessage"
 import type React from "react"

@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @vitest-environment jsdom
 
-import type { ClineAccountUser } from "@cline/core";
+import type { ClineAccountUser } from "@rimeforge/core";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

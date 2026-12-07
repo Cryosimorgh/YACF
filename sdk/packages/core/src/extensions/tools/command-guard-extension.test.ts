@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentBeforeToolContext,
 	AgentRuntimeStateSnapshot,
 	AgentTool,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
 	createPlanModeCommandGuardExtension,

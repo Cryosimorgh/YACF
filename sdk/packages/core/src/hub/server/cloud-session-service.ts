@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto";
 import { isAbsolute } from "node:path";
-import type { BasicLogger, ITelemetryService } from "@cline/shared";
-import { FeatureFlag, getClineEnvironmentConfig } from "@cline/shared";
+import type { BasicLogger, ITelemetryService } from "@rimeforge/shared";
+import { FeatureFlag, getClineEnvironmentConfig } from "@rimeforge/shared";
 import { z } from "zod";
 import { ClineAccountService } from "../../account";
 import { getProviderAuthHandler } from "../../auth/provider-auth-registry";

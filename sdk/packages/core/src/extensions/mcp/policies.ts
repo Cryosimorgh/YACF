@@ -1,4 +1,5 @@
-import type { ToolPolicy } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ToolPolicy } from "@rimeforge/shared";
 import { defaultMcpToolNameTransform } from "./name-transform";
 import type { McpToolNameTransform } from "./types";
 

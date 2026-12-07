@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import {
@@ -7,7 +8,7 @@ import {
 	createContributionRegistry,
 	type ITelemetryService,
 	type Message,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	resolveAgentPluginPaths,
 	resolveAndLoadAgentPlugins,

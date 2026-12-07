@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	Agent,
 	AgentSideConnection,
@@ -30,8 +31,8 @@ import {
 	Llms,
 	ProviderSettingsManager,
 	SessionSource,
-} from "@cline/core";
-import { isLikelyAuthError, type MessageWithMetadata } from "@cline/shared";
+} from "@rimeforge/core";
+import { isLikelyAuthError, type MessageWithMetadata } from "@rimeforge/shared";
 import { getPersistedProviderApiKey } from "../commands/auth";
 import { resolveSystemPrompt } from "../runtime/prompt";
 import { subscribeToAgentEvents } from "../runtime/session-events";

@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	listLocalProviders as internalListLocalProviders,
 	type ProviderSettingsManager,
-} from "@cline/core";
+} from "@rimeforge/core";
 
 export async function listLocalProviders(
 	manager: ProviderSettingsManager,

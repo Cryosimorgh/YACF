@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { isDeepStrictEqual } from "node:util";
-import type { HubMcpOAuthSnapshot } from "@cline/shared";
-import { resolveMcpSettingsPath } from "@cline/shared/storage";
+import type { HubMcpOAuthSnapshot } from "@rimeforge/shared";
+import { resolveMcpSettingsPath } from "@rimeforge/shared/storage";
 import {
 	parseMcpServerRegistration,
 	resolveMcpServerRegistration,

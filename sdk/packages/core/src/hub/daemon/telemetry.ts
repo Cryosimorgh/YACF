@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { release } from "node:os";
 import {
 	claimHubLauncherIdentity,
@@ -5,7 +6,7 @@ import {
 	type HubLauncherIdentity,
 	type ITelemetryService,
 	readHubLauncherIdentity,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { AuthSettings } from "../../services/llms/provider-settings";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";
 import {

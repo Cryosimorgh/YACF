@@ -1,4 +1,5 @@
-import type { AgentMessage, AgentModelEvent } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentMessage, AgentModelEvent } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createGateway } from "./gateway";
 

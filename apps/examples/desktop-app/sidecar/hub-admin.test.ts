@@ -1,4 +1,5 @@
-import type { NodeHubClient } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { NodeHubClient } from "@rimeforge/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SidecarContext } from "./types";
 
@@ -7,7 +8,7 @@ const mocks = vi.hoisted(() => ({
 	probe: vi.fn(),
 	shutdown: vi.fn(),
 }));
-vi.mock("@cline/core", () => ({
+vi.mock("@rimeforge/core", () => ({
 	ensureDetachedHubServer: mocks.ensure,
 	probeHubServer: mocks.probe,
 	requestHubShutdown: mocks.shutdown,

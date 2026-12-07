@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";
-import type * as LlmsProviders from "@cline/llms";
-import type { AgentResult } from "@cline/shared";
-import { resolveRootSessionId } from "@cline/shared";
-import { ensureHookLogDir } from "@cline/shared/storage";
+import type * as LlmsProviders from "@rimeforge/llms";
+import type { AgentResult } from "@rimeforge/shared";
+import { resolveRootSessionId } from "@rimeforge/shared";
+import { ensureHookLogDir } from "@rimeforge/shared/storage";
 import { z } from "zod";
 import type {
 	SubAgentEndContext,

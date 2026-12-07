@@ -1,11 +1,12 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { Llms } from "@cline/core";
-import { type ProviderLocalCli, resolveProviderLocalCli } from "@cline/shared";
+import { Llms } from "@rimeforge/core";
+import { type ProviderLocalCli, resolveProviderLocalCli } from "@rimeforge/shared";
 
 const execFileAsync = promisify(execFile);
 
-export type { ProviderLocalCli } from "@cline/shared";
+export type { ProviderLocalCli } from "@rimeforge/shared";
 
 export type LocalCliStatus =
 	| {

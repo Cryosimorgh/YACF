@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readlinkSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -11,13 +12,13 @@ import {
 	resolveProductionHubOwnerContext,
 	resolveSharedHubOwnerContext,
 	stopLocalHubServerGracefully,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	type ActiveConnectorRecord,
 	formatUptime,
 	resolveClineBuildEnv,
 	type SupervisedConnectorRecord,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { Command } from "commander";
 import { version as cliVersion } from "../../package.json";
 import { isProcessRunning } from "../connectors/common";

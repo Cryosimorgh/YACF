@@ -1,5 +1,6 @@
-import type { AgentEvent } from "@cline/core";
-import { setClineClientIdentity } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentEvent } from "@rimeforge/core";
+import { setClineClientIdentity } from "@rimeforge/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerClineClientIdentity } from "./cline-client-identity";
 import {

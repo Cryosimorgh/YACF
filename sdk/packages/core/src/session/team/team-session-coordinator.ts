@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type AgentMode,
 	type AgentResult,
 	formatUserInputBlock,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { TeamEvent } from "../../extensions/tools/team";
 import {
 	buildTeamProgressSummary,

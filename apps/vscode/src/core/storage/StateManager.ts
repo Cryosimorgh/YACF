@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { ApiConfiguration } from "@shared/api"
 import {
 	ApiHandlerSettingsKeys,

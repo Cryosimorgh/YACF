@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { ModelInfo } from "@shared/api"
 import { ApiFormat } from "@shared/proto/cline/models"
 
-/** SDK string spelling of an API format (matches @cline/shared ApiFormatSchema). */
+/** SDK string spelling of an API format (matches @rimeforge/shared ApiFormatSchema). */
 export type SdkApiFormatString = "r1" | "openai-responses" | "default"
 
 export function finiteNumber(value: unknown): number | undefined {

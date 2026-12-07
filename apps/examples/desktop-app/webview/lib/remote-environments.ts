@@ -1,14 +1,15 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 export const DEFAULT_REMOTE_ENVIRONMENT_PORT = 22;
 
 export type {
 	RemoteEnvironmentInput as RemoteEnvironmentProfile,
 	RemoteEnvironmentStatus,
-} from "@cline/core";
+} from "@rimeforge/core";
 
 import type {
 	RemoteEnvironmentInput as RemoteEnvironmentProfile,
 	RemoteEnvironmentStatus,
-} from "@cline/core";
+} from "@rimeforge/core";
 
 export type RemoteEnvironmentListResult = {
 	profiles: RemoteEnvironmentProfile[];

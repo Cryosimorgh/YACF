@@ -1,4 +1,5 @@
-import type { AgentExtensionCommand } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentExtensionCommand } from "@rimeforge/shared";
 
 const pluginCommands = new WeakSet<AgentExtensionCommand>();
 

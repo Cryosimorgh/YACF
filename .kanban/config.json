@@ -2,7 +2,7 @@
 	"shortcuts": [
 		{
 			"label": "Build & Link CLI",
-			"command": "bun -F @cline/cli build && bun -F @cline/cli link",
+			"command": "bun -F @rimeforge/cli build && bun -F @rimeforge/cli link",
 			"icon": "play"
 		}
 	]

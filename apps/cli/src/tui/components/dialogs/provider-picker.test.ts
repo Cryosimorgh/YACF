@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ProviderSettingsManager } from "@cline/core";
+import { ProviderSettingsManager } from "@rimeforge/core";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	getPersistedProviderApiKey,

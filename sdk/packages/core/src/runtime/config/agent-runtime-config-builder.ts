@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Build an `AgentRuntimeConfig` from an `AgentConfig` plus session-owned
  * supporting objects (model handler, tools, hooks, plugins, telemetry).
@@ -24,7 +25,7 @@ import type {
 	AgentTool,
 	BasicLogger,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { version as clineCoreVersion } from "../../../package.json";
 
 /**

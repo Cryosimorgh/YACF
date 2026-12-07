@@ -1,4 +1,5 @@
-import { isClineProvider } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { isClineProvider } from "@rimeforge/shared";
 import { inferProviderOptionsTarget } from "./provider-options-types";
 
 export type ProviderOptionsPatch = Record<string, Record<string, unknown>>;

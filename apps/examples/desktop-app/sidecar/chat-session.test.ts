@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	existsSync,
 	mkdirSync,
@@ -8,8 +9,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SessionNotFoundError } from "@cline/core";
-import { resolveClineDir, setClineDir } from "@cline/shared/storage";
+import { SessionNotFoundError } from "@rimeforge/core";
+import { resolveClineDir, setClineDir } from "@rimeforge/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { materializeUserFiles } from "./attachments";
 import {
@@ -48,8 +49,8 @@ const { createContextCompactionPrepareTurnMock } = vi.hoisted(() => ({
 	createContextCompactionPrepareTurnMock: vi.fn(),
 }));
 
-vi.mock("@cline/core", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@cline/core")>();
+vi.mock("@rimeforge/core", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@rimeforge/core")>();
 	createContextCompactionPrepareTurnMock.mockImplementation(
 		actual.createContextCompactionPrepareTurn,
 	);

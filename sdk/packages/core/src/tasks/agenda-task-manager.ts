@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { FSWatcher } from "node:fs";
 import { existsSync, realpathSync, statSync, watch } from "node:fs";
 import { relative } from "node:path";
@@ -10,8 +11,8 @@ import type {
 	AgendaTaskRunRecord,
 	AgendaTaskUpdateInput,
 	BasicLogger,
-} from "@cline/shared";
-import { createSessionId, noopBasicLogger } from "@cline/shared";
+} from "@rimeforge/shared";
+import { createSessionId, noopBasicLogger } from "@rimeforge/shared";
 import type { AgendaTaskManagerApi } from "./agenda-task-api";
 import { AgendaTaskSpecFileStore } from "./specs/task-spec-file-store";
 import {

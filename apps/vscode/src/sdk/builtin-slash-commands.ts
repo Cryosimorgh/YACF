@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Built-in slash commands that expand into a prompt on the SDK runtime.
  *
@@ -13,7 +14,7 @@
  * user confirmation.
  */
 
-import type { AvailableRuntimeCommand } from "@cline/core"
+import type { AvailableRuntimeCommand } from "@rimeforge/core"
 
 const DEEP_PLANNING_INSTRUCTIONS = `<explicit_instructions type="deep-planning">
 Your task is to create a comprehensive implementation plan before writing any code. This process has four distinct steps that must be completed in order.

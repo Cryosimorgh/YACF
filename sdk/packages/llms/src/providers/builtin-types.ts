@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	GatewayModelOperationCapability,
 	GatewayModelToolCapability,
@@ -5,7 +6,7 @@ import type {
 	GatewayProviderSettings,
 	ProviderCapability,
 	ProviderConfigField,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type {
 	ModelInfo,
 	ProviderClient,

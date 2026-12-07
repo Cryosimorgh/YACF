@@ -1,4 +1,5 @@
-import type { SessionStatusTone } from "@cline/ui";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { SessionStatusTone } from "@rimeforge/ui";
 import type { ChatSessionStatus } from "@/lib/chat-schema";
 import type { SessionHistoryStatus } from "@/lib/session-history";
 

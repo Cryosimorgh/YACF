@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { stat } from "node:fs/promises";
 import path from "node:path";
-import { toPosixSeparators } from "@cline/shared";
+import { toPosixSeparators } from "@rimeforge/shared";
 import { type FastFileIndexOptions, getFileIndex } from "./file-indexer";
 
 const TRAILING_PUNCTUATION_CHARS = new Set("),.:;!?`'\"");

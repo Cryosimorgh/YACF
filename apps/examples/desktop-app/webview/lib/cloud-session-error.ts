@@ -1,4 +1,5 @@
-import { CLINE_ENVIRONMENTS } from "@cline/shared/browser";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { CLINE_ENVIRONMENTS } from "@rimeforge/shared/browser";
 
 const CLOUD_SESSION_ERROR_PREFIX = "CLOUD_SESSION_ERROR:";
 

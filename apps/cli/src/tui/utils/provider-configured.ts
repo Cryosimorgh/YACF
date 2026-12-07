@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	isProviderSettingsUsable,
 	Llms,
 	ProviderSettingsManager,
-} from "@cline/core";
+} from "@rimeforge/core";
 import type { TuiProps } from "../types";
 
 /**

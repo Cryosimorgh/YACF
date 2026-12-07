@@ -1,4 +1,5 @@
-import { toPosixSeparators } from "@cline/shared"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { toPosixSeparators } from "@rimeforge/shared"
 import type { WorkspaceRoot } from "@shared/multi-root/types"
 import * as childProcess from "child_process"
 import * as fs from "fs"

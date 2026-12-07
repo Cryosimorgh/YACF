@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFile } from "node:child_process";
-import { setHubDaemonLauncher, setPluginSandboxLauncher } from "@cline/core";
-import { withHubLauncherIdentity } from "@cline/shared";
+import { setHubDaemonLauncher, setPluginSandboxLauncher } from "@rimeforge/core";
+import { withHubLauncherIdentity } from "@rimeforge/shared";
 import { DESKTOP_CLIENT_CONTEXT } from "./client-context";
 
 /** Absolute path of the Cline CLI binary the desktop shell bundles and launched us with. */

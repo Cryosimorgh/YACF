@@ -1,4 +1,5 @@
-import type { ToolApprovalRequest, ToolApprovalResult } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ToolApprovalRequest, ToolApprovalResult } from "@rimeforge/shared";
 import type { Config } from "../../utils/types";
 import {
 	applyInteractiveAutoApproveOverride,

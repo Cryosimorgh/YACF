@@ -1,5 +1,6 @@
-import { SessionSource } from "@cline/core"
-import { CLOUD_SESSION_SYSTEM_PROMPT } from "@cline/core/cloud"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { SessionSource } from "@rimeforge/core"
+import { CLOUD_SESSION_SYSTEM_PROMPT } from "@rimeforge/core/cloud"
 import { afterEach, describe, expect, it } from "vitest"
 import { CloudSessionHost } from "@/sdk/cloud-session-host"
 import { CloudSessionsService } from "@/services/cloud/CloudSessionsService"

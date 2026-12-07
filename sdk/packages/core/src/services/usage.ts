@@ -1,4 +1,5 @@
-import type * as LlmsProviders from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type * as LlmsProviders from "@rimeforge/llms";
 import type { SessionAccumulatedUsage } from "../runtime/host/runtime-host";
 
 export function createInitialAccumulatedUsage(): SessionAccumulatedUsage {

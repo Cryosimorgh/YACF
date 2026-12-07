@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdirSync, mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -5,7 +6,7 @@ import type {
 	HubEventEnvelope,
 	ToolApprovalRequest,
 	ToolApprovalResult,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 vi.mock("@ai-sdk/provider-utils", () => ({

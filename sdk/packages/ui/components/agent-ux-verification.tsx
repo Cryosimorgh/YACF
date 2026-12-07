@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -14,7 +15,7 @@ import {
 import {
 	UxVerificationReportSchema,
 	type UxVerificationCheck,
-} from "@cline/shared/browser";
+} from "@rimeforge/shared/browser";
 import { GeneratedMediaContent } from "./generated-media.js";
 import { clsx as cn } from "clsx";
 import {

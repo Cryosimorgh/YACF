@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Telemetry & Logger Plugin Example
  *
@@ -50,7 +51,7 @@ import {
 	type BasicLogger,
 	createTool,
 	type ITelemetryService,
-} from "@cline/core";
+} from "@rimeforge/core";
 
 // ---------------------------------------------------------------------------
 // Plugin-level state

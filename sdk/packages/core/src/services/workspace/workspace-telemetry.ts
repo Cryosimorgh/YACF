@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createHash } from "node:crypto";
-import type { ITelemetryService, WorkspaceInfo } from "@cline/shared";
+import type { ITelemetryService, WorkspaceInfo } from "@rimeforge/shared";
 import {
 	captureWorkspaceInitError,
 	captureWorkspaceInitialized,

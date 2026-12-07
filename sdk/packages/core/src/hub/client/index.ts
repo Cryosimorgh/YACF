@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	createSessionId,
 	ensureLoopbackProxyBypass,
@@ -9,7 +10,7 @@ import {
 	isHubProtocolCompatible,
 	resolveClineBuildEnv,
 	resolveHubCommandTimeoutMs,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { HttpProxyAgent } from "http-proxy-agent";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import { getProxyForUrl } from "proxy-from-env";
@@ -204,7 +205,7 @@ export interface HubClientOptions {
 	clientId?: string;
 	clientType?: string;
 	displayName?: string;
-	/** Version reported to the hub; defaults to the @cline/core version. */
+	/** Version reported to the hub; defaults to the @rimeforge/core version. */
 	clientVersion?: string;
 	/** Additional registration metadata; version and pid are owned by the client. */
 	metadata?: Record<string, unknown>;

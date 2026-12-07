@@ -1,4 +1,5 @@
-import { type CoreSessionEvent, SessionSource } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { type CoreSessionEvent, SessionSource } from "@rimeforge/core"
 import { afterEach, describe, expect, it } from "vitest"
 import { CloudSessionHost } from "@/sdk/cloud-session-host"
 import { MessageTranslatorState, translateSessionEvent } from "@/sdk/message-translator"

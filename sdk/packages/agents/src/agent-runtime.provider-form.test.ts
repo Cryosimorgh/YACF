@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentMessage,
 	AgentModel,
 	AgentModelEvent,
 	AgentModelRequest,
 	AgentRuntimeEvent,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentRuntime, AgentRuntimeAbortError } from "./agent-runtime";
 import { Agent, createAgent } from "./index";
@@ -17,7 +18,7 @@ const { createAgentModel, createGateway } = vi.hoisted(() => {
 	return { createAgentModel, createGateway };
 });
 
-vi.mock("@cline/llms", () => ({
+vi.mock("@rimeforge/llms", () => ({
 	createGateway,
 }));
 

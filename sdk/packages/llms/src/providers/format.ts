@@ -1,4 +1,5 @@
-import { safeJsonParse, safeJsonStringify } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { safeJsonParse, safeJsonStringify } from "@rimeforge/shared";
 
 export function extractErrorMessage(error: unknown): string {
 	// Generic SDK wrappers carry no signal of their own — when present we prefer

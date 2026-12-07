@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Wire-contract tests for reasoning effort on OpenAI-compatible providers,
 // exercised through the *real* `@ai-sdk/openai-compatible` adapter. That
 // adapter writes the AI SDK's top-level `reasoning` value to the request as
@@ -18,7 +19,7 @@ import type {
 	GatewayStreamRequest,
 	ModelInfo,
 	ModelReasoningOption,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { createGateway } from "../gateway";
 

@@ -1,5 +1,6 @@
-import type { ITelemetryService } from "@cline/shared";
-import { resolveDocumentsExtensionPath } from "@cline/shared/storage";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ITelemetryService } from "@rimeforge/shared";
+import { resolveDocumentsExtensionPath } from "@rimeforge/shared/storage";
 import { listHookConfigFiles } from "../hooks/hook-file-config";
 import type { CoreSessionConfig } from "../types/config";
 import {

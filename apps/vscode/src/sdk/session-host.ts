@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ClineCoreListHistoryOptions,
 	ClineCoreStartInput,
@@ -19,8 +20,8 @@ import type {
 	SessionRecord,
 	StartSessionInput,
 	StartSessionResult,
-} from "@cline/core"
-import type { AgentResult } from "@cline/shared"
+} from "@rimeforge/core"
+import type { AgentResult } from "@rimeforge/shared"
 
 export interface SdkSessionHost {
 	readonly runtimeAddress: string | undefined

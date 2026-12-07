@@ -1,4 +1,5 @@
-import { decodeJwtPayload } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { decodeJwtPayload } from "@rimeforge/shared";
 
 export interface ProviderRequestHeaderClientContext {
 	name?: string;

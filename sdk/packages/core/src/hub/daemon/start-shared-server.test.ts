@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EnsureHubServerOptions } from "./start-shared-server";
 
@@ -33,7 +34,7 @@ const {
 	mockStartHubWebSocketServer: vi.fn(),
 }));
 
-vi.mock("@cline/shared", () => ({
+vi.mock("@rimeforge/shared", () => ({
 	resolveClineBuildEnv: mockResolveClineBuildEnv,
 }));
 

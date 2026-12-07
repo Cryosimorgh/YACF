@@ -1,4 +1,5 @@
-import { SKILLS_CLI_PACKAGE } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { SKILLS_CLI_PACKAGE } from "@rimeforge/core";
 import { describe, expect, it } from "vitest";
 import { buildSkillsArgs } from "./skill";
 

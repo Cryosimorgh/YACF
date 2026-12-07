@@ -1,4 +1,5 @@
-import type { BasicLogger, ITelemetryService } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { BasicLogger, ITelemetryService } from "@rimeforge/shared";
 import type { CronServiceOptions } from "../../cron/service/cron-service";
 import type {
 	HubScheduleRuntimeHandlers,

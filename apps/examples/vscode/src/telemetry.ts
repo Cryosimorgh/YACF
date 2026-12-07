@@ -1,12 +1,13 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as os from "node:os";
 import {
 	type ConfiguredTelemetryHandle,
 	createConfiguredTelemetryHandle,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	createClineTelemetryServiceConfig,
 	createClineTelemetryServiceMetadata,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 export interface VscodeTelemetryOptions {
 	extensionVersion: string;

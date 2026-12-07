@@ -1,4 +1,5 @@
-import type { AgentMode } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentMode } from "@rimeforge/core";
 import { useTerminalDimensions } from "@opentui/react";
 import {
 	shouldShowCliUsageCost,

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Types for Default Tools
  *
@@ -9,7 +10,7 @@ import type {
 	ImageContent,
 	ITelemetryService,
 	TextContent,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type {
 	ApplyPatchInput,
 	EditFileInput,

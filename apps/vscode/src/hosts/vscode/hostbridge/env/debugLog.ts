@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { Empty, StringRequest } from "@shared/proto/cline/common"
 import * as vscode from "vscode"
 

@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
- * Message Types — re-exported from @cline/shared
+ * Message Types — re-exported from @rimeforge/shared
  */
 export type {
 	ContentBlock,
@@ -14,4 +15,4 @@ export type {
 	ToolDefinition,
 	ToolResultContent,
 	ToolUseContent,
-} from "@cline/shared";
+} from "@rimeforge/shared";

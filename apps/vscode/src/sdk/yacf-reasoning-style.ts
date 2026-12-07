@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 export const YACF_REASONING_STYLES = ["native", "compact", "symbolic", "adaptive"] as const
 export type YacfReasoningStyle = (typeof YACF_REASONING_STYLES)[number]
 

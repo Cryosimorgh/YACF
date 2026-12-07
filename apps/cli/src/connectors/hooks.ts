@@ -1,9 +1,10 @@
-import { runSubprocessEvent } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { runSubprocessEvent } from "@rimeforge/core";
 import type {
 	ConnectorAuthorizationDecision,
 	ConnectorAuthorizationRequest,
 	ConnectorHookEvent,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { z } from "zod";
 import type { CliLoggerAdapter } from "../logging/adapter";
 

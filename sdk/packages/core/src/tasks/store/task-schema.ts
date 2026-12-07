@@ -1,4 +1,5 @@
-import type { SqliteDb } from "@cline/shared/db";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { SqliteDb } from "@rimeforge/shared/db";
 
 const TASK_SCHEMA_STATEMENTS: readonly string[] = [
 	`CREATE TABLE IF NOT EXISTS agenda_tasks (

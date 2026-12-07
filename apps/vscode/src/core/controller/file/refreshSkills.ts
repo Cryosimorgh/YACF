@@ -1,4 +1,5 @@
-import { type CoreSettingsItem, createCoreSettingsService } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { type CoreSettingsItem, createCoreSettingsService } from "@rimeforge/core"
 import { parseRemoteSkillEntries } from "@core/context/instructions/user-instructions/skills"
 import { RefreshedSkills, SkillInfo } from "@shared/proto/cline/file"
 import { HostProvider } from "@/hosts/host-provider"

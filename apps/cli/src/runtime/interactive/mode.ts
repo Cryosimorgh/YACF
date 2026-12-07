@@ -1,4 +1,5 @@
-import { createTool } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { createTool } from "@rimeforge/shared";
 import type { Config } from "../../utils/types";
 import { resolveSystemPrompt } from "../prompt";
 
@@ -107,13 +108,13 @@ export async function sendTurnWithActModeContinuation<
 	};
 }
 
-// The tracker moved to @cline/shared so the VSCode extension can share the
+// The tracker moved to @rimeforge/shared so the VSCode extension can share the
 // exact round-trip-cancelling semantics; re-exported here to keep the CLI's
 // import surface stable.
 export {
 	createModeSwitchNoticeTracker,
 	type ModeSwitchNotice,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 export async function applyInteractiveModeConfig(input: {
 	config: Config;

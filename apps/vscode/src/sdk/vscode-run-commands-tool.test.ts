@@ -1,4 +1,5 @@
-import { CommandExitError } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { CommandExitError } from "@rimeforge/core"
 import { EventEmitter } from "events"
 import * as fs from "fs"
 import { afterEach, describe, expect, it, vi } from "vitest"

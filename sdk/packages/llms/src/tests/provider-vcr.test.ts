@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { disposeAll, initVcr } from "@cline/shared";
-import { resolveProviderSettingsPath } from "@cline/shared/storage";
+import { disposeAll, initVcr } from "@rimeforge/shared";
+import { resolveProviderSettingsPath } from "@rimeforge/shared/storage";
 import { afterEach, describe, expect, it } from "vitest";
 import { createHandlerAsync, type ProviderConfig } from "../providers";
 

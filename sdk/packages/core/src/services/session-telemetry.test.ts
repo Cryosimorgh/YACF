@@ -1,5 +1,6 @@
-import type { ITelemetryService } from "@cline/shared";
-import * as storage from "@cline/shared/storage";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ITelemetryService } from "@rimeforge/shared";
+import * as storage from "@rimeforge/shared/storage";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as hookConfig from "../hooks/hook-file-config";
 import { captureHookDiscoveryTelemetry } from "./session-telemetry";

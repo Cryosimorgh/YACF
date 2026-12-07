@@ -1,4 +1,5 @@
-import { isTranscriptionModel } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { isTranscriptionModel } from "@rimeforge/shared";
 import type { ModelOperation, ModelOperationMode } from "./types";
 
 interface CatalogOperationDescriptor {

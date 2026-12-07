@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Applies the `ModelInfo` fields the extension owns locally, on top of
  * an adapted SDK `ModelInfo`. Today this is Ollama's effective context
@@ -10,7 +11,7 @@
  * flags upstream, the override and this file can be removed together.
  */
 
-import { OLLAMA_DEFAULT_CONTEXT_WINDOW } from "@cline/llms"
+import { OLLAMA_DEFAULT_CONTEXT_WINDOW } from "@rimeforge/llms"
 import type { ModelInfo } from "@shared/api"
 import { StateManager } from "@/core/storage/StateManager"
 import { getProviderSettingsManager } from "../provider-migration"

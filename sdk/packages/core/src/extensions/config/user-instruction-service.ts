@@ -1,4 +1,5 @@
-import type { AgentExtension, AgentTool } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentExtension, AgentTool } from "@rimeforge/shared";
 import { loadRulesForSystemPromptFromRecords } from "../../runtime/safety/rules";
 import { createSkillsTool, type SkillsExecutorWithMetadata } from "../tools";
 import {

@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Shape adapter: translates SDK-shaped model metadata into the extension's
  * {@link ModelInfo} shape. This is a boundary translation layer — it does
- * NOT import any SDK runtime (no `@cline/core` imports). It validates
+ * NOT import any SDK runtime (no `@rimeforge/core` imports). It validates
  * unknown input and maps documented SDK fields onto `ModelInfo` fields.
  *
  * The SDK model-metadata shape this adapter reads from:

@@ -1,4 +1,5 @@
-import type { RemoteConfigBundle, RemoteConfigManagedInstructionFile } from "@cline/shared"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { RemoteConfigBundle, RemoteConfigManagedInstructionFile } from "@rimeforge/shared"
 import axios, { AxiosRequestConfig, AxiosResponse } from "axios"
 import { ClineEnv } from "@/config"
 import { AuthService } from "@/services/auth/AuthService"

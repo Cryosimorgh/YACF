@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { MermaidConfig } from "mermaid";
 import {
 	buildMermaidConfig,
@@ -32,7 +33,7 @@ const TOKEN_VARIABLES = {
 
 const FONT_VARIABLE = "--font-sans";
 
-// Attributes that change the resolved tokens: `.dark` (@cline/ui theme),
+// Attributes that change the resolved tokens: `.dark` (@rimeforge/ui theme),
 // the desktop theme/accent data attributes, and inline style overrides.
 const THEME_ATTRIBUTES = [
 	"class",

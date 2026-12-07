@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * SDK-backed Model Catalog — Contracts
  *
@@ -269,7 +270,7 @@ export interface Disposable {
  */
 /**
  * SDK-driven hint for how to display per-token / total cost in the UI.
- * Mirrors `ProviderUsageCostDisplay` from `@cline/llms` and the CLI's
+ * Mirrors `ProviderUsageCostDisplay` from `@rimeforge/llms` and the CLI's
  * `shouldShowCliUsageCost` consumer. Anything other than `"show"` means
  * downstream UIs MUST suppress per-token pricing rows (in model info
  * cards) and total-cost lines (in task summaries / status bars);

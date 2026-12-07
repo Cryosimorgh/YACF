@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as vscode from "vscode"
 
 /** URI scheme for immutable virtual documents used by multi-file diffs and review comments. */

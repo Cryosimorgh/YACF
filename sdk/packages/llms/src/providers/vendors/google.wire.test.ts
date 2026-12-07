@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Wire-contract tests for Gemini reasoning and output limits, exercised
 // through the *real* `@ai-sdk/google` adapter. Each case streams one turn
 // through the gateway with a stubbed fetch and asserts on the request body's
@@ -11,7 +12,7 @@
 //   4. thinking counts toward the output limit, so the default limit is not
 //      lowered below the 32K default, and an explicit larger limit passes
 //      through up to the model's advertised maximum.
-import type { GatewayStreamRequest, ModelReasoningOption } from "@cline/shared";
+import type { GatewayStreamRequest, ModelReasoningOption } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { createGateway } from "../gateway";
 

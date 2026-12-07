@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 export { sanitizeTeamName } from "./sanitize-team-name";
 
-import type { AgentResult } from "@cline/shared";
+import type { AgentResult } from "@rimeforge/shared";
 import {
 	type AgentTool,
 	createTool,
@@ -72,7 +73,7 @@ import {
 	type TeamTeammateSpec,
 	validateWithZod,
 	zodToJsonSchema,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	buildDelegatedAgentConfig,
 	type DelegatedAgentConfigProvider,

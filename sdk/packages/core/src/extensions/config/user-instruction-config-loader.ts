@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { readdir, readFile, realpath, stat } from "node:fs/promises";
 import {
 	basename,
@@ -8,7 +9,7 @@ import {
 	relative,
 	resolve,
 } from "node:path";
-import { stripUtf8Bom } from "@cline/shared";
+import { stripUtf8Bom } from "@rimeforge/shared";
 import {
 	AGENTS_RULES_FILE_NAME,
 	RULES_CONFIG_DIRECTORY_NAME,
@@ -18,7 +19,7 @@ import {
 	resolveWorkflowsConfigSearchPaths as resolveWorkflowsConfigSearchPathsFromShared,
 	SKILLS_CONFIG_DIRECTORY_NAME,
 	WORKFLOWS_CONFIG_DIRECTORY_NAME,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import YAML from "yaml";
 import {
 	type AgentPluginPackageSkill,

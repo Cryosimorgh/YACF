@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import type {
 	HubCommandEnvelope,
@@ -5,8 +6,8 @@ import type {
 	HubScheduleCreateInput,
 	HubScheduleUpdateInput,
 	ScheduleRecord,
-} from "@cline/shared";
-import { createSessionId, readHubScheduleMode } from "@cline/shared";
+} from "@rimeforge/shared";
+import { createSessionId, readHubScheduleMode } from "@rimeforge/shared";
 import type { HubConnectionAuthority } from "../../hub/server/command-transport";
 import type { HubScheduleService } from "./schedule-service";
 

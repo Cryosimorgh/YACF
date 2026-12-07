@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // LanguageModelV4 middleware that recovers image bytes from
 // `role:"tool"` messages whose content arrays the downstream chat-completions
 // converter would otherwise destroy.
@@ -61,7 +62,7 @@ import {
 	type MediaBudgetState,
 	reserveImageMediaBytes,
 	validateAndReserveImageMedia,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 const IMAGE_PLACEHOLDER = "(see following user message for image)";
 

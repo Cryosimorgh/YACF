@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	closeSync,
 	mkdirSync,
@@ -10,7 +11,7 @@ import {
 	type BasicLogger,
 	type RuntimeLoggerConfig,
 	resolveClineDataDir,
-} from "@cline/core";
+} from "@rimeforge/core";
 import pino, {
 	type DestinationStream,
 	type LevelWithSilent,

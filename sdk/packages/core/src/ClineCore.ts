@@ -1,4 +1,5 @@
-import type { BasicLogger, ITelemetryService } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { BasicLogger, ITelemetryService } from "@rimeforge/shared";
 import {
 	ClineCoreAutomationController,
 	createClineCoreAutomationExtensionContext,
@@ -92,7 +93,7 @@ export type {
  *
  * @example
  * ```ts
- * import { ClineCore } from "@cline/core";
+ * import { ClineCore } from "@rimeforge/core";
  *
  * const cline = await ClineCore.create({ clientName: "my-app" });
  * const session = await cline.start({ ... });

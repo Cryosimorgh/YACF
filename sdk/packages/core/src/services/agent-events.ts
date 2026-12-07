@@ -1,4 +1,5 @@
-import type { AgentEvent } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentEvent } from "@rimeforge/shared";
 import type { SessionAccumulatedUsage } from "../runtime/host/runtime-host";
 import type { CoreSessionConfig } from "../types/config";
 import type { CoreSessionEvent } from "../types/events";

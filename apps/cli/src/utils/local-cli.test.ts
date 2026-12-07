@@ -1,4 +1,5 @@
-import { isLocalAuthProvider } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { isLocalAuthProvider } from "@rimeforge/core";
 import { describe, expect, it } from "vitest";
 import { getLocalCliInfo } from "./local-cli";
 

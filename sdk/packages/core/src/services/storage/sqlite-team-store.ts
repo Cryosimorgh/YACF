@@ -1,12 +1,13 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import {
 	safeJsonParse,
 	type TeamRuntimeState,
 	type TeamTeammateSpec,
-} from "@cline/shared";
-import { loadSqliteDb, nowIso, type SqliteDb } from "@cline/shared/db";
-import { resolveDbDataDir } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import { loadSqliteDb, nowIso, type SqliteDb } from "@rimeforge/shared/db";
+import { resolveDbDataDir } from "@rimeforge/shared/storage";
 import type {
 	TeamEvent,
 	TeamRuntimeStateDelta,
@@ -223,7 +224,7 @@ export class SqliteTeamStore implements TeamStore {
 		db.exec("PRAGMA journal_mode = WAL;");
 		db.exec("PRAGMA busy_timeout = 5000;");
 		// Single-row table so ALTER-based upgrades can run in order (baseline = 1).
-		// Session/schedule schemas use separate migration paths in @cline/shared.
+		// Session/schedule schemas use separate migration paths in @rimeforge/shared.
 		db.exec(`
 			CREATE TABLE IF NOT EXISTS team_store_schema_version (
 				lock INTEGER PRIMARY KEY CHECK (lock = 1),

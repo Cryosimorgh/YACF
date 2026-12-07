@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	DEFAULT_MAX_IMAGE_BASE64_BYTES,
 	DEFAULT_MAX_TOTAL_MEDIA_BYTES,
 	SUPPORTED_IMAGE_MEDIA_TYPES,
-} from "@cline/shared/browser";
+} from "@rimeforge/shared/browser";
 
 export function cloudImageAttachmentError(
 	files: Pick<File, "size">[],

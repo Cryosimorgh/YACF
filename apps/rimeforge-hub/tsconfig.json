@@ -1,0 +1,21 @@
+{
+	"extends": "../../sdk/packages/tsconfig.base.json",
+	"compilerOptions": {
+		"noEmit": true,
+		"types": ["bun", "node"],
+		"paths": {
+			"@rimeforge/core": ["../../sdk/packages/core/src/index.ts"],
+			"@rimeforge/core/*": [
+				"../../sdk/packages/core/src/*",
+				"../../sdk/packages/core/src/*/index.ts"
+			],
+			"@rimeforge/shared": ["../../sdk/packages/shared/src/index.ts"],
+			"@rimeforge/shared/*": [
+				"../../sdk/packages/shared/src/*",
+				"../../sdk/packages/shared/src/*/index.ts"
+			]
+		}
+	},
+	"include": ["src/**/*.ts"],
+	"exclude": ["src/webview/**"]
+}

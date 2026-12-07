@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createHash } from "node:crypto";
 import type { Dirent } from "node:fs";
 import { lstat, readdir, readFile, realpath, stat } from "node:fs/promises";
@@ -16,7 +17,7 @@ import {
 	resolveAgentPluginSearchPaths,
 	resolveClineDataDir,
 	SKILLS_CONFIG_DIRECTORY_NAME,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import type { McpServerRegistration, McpServerTransportConfig } from "../mcp";
 import { parseAgentSkillMarkdown } from "./agent-skill";
 import type {

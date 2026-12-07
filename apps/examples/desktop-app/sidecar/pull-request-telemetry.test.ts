@@ -1,4 +1,5 @@
-import type { ITelemetryService } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ITelemetryService } from "@rimeforge/shared";
 import { expect, it, vi } from "vitest";
 import { capturePullRequestEvent } from "./pull-request-telemetry";
 

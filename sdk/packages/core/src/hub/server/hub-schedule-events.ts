@@ -1,4 +1,5 @@
-import type { HubCommandEnvelope, HubEventEnvelope } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { HubCommandEnvelope, HubEventEnvelope } from "@rimeforge/shared";
 
 export function eventNameForScheduleCommand(
 	command: HubCommandEnvelope["command"],

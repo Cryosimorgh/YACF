@@ -1,4 +1,5 @@
-import { isChatWorkspacePath } from "@cline/shared/browser";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { isChatWorkspacePath } from "@rimeforge/shared/browser";
 
 export const WORKSPACE_SELECTION_STORAGE_KEY =
 	"cline.code.workspace-selection.v2";

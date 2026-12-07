@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -112,7 +113,7 @@ if (!values.dry) {
 	// dependency, so the release would ship versions CI never tested.
 	await runCommandOrThrow(["bun", "install", "--lockfile-only"], root);
 	await runCommandOrThrow(
-		["bun", "-F", "@cline/llms", "generate:models"],
+		["bun", "-F", "@rimeforge/llms", "generate:models"],
 		root,
 	);
 	await runCommandOrThrow(["bun", "format", "--write"], root);

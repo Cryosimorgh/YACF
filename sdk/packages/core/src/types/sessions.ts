@@ -1,4 +1,5 @@
-import type { SessionLineage, SessionRuntimeRecordShape } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { SessionLineage, SessionRuntimeRecordShape } from "@rimeforge/shared";
 import type { SessionSource, SessionStatus } from "./common";
 
 export interface SessionUsageMetadata {

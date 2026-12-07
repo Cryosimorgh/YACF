@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, readFileSync } from "node:fs";
-import { SqliteSessionStore } from "@cline/core";
-import type { MessageWithMetadata } from "@cline/shared";
+import { SqliteSessionStore } from "@rimeforge/core";
+import type { MessageWithMetadata } from "@rimeforge/shared";
 
 /**
  * Child agents of a chat session: `spawn_agent` subagent runs and team-task

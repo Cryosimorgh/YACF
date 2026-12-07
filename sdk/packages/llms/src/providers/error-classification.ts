@@ -1,4 +1,5 @@
-import { type ProviderErrorClass, safeJsonParse } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { type ProviderErrorClass, safeJsonParse } from "@rimeforge/shared";
 import { AISDKError, APICallError, RetryError, TypeValidationError } from "ai";
 
 /**

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	LanguageModelV4,
 	LanguageModelV4StreamPart,
@@ -8,7 +9,7 @@ import type {
 	AgentToolDefinition,
 	GatewayProviderContext,
 	GatewayStreamRequest,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
 	createAnthropicProvider,

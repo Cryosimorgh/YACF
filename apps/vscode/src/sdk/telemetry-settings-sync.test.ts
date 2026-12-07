@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
@@ -11,7 +12,7 @@ const state = vi.hoisted(() => ({
 	setGlobalState: vi.fn(),
 }))
 
-vi.mock("@cline/core", () => ({
+vi.mock("@rimeforge/core", () => ({
 	isTelemetryOptedOutGlobally: () => {
 		const filePath = process.env.CLINE_GLOBAL_SETTINGS_PATH
 		if (!filePath || !existsSync(filePath)) {

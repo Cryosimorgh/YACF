@@ -1,4 +1,5 @@
-import type { AgentModelEvent, ModelInfo } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentModelEvent, ModelInfo } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createAgentModelFromConfig } from "./handler-factory";
 import { toProviderConfig } from "./provider-settings";

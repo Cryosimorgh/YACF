@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { Mode } from "@shared/storage/types"
 import styled from "styled-components"
 import { YacfApiProfiles } from "./YacfApiProfiles"

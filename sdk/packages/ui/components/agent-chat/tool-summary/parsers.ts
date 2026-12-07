@@ -1,4 +1,5 @@
-import { validateImageMedia } from "@cline/shared/browser";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { validateImageMedia } from "@rimeforge/shared/browser";
 import { FRAGMENT_HUNK_HEADER, hunkHeader } from "./diff.js";
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

@@ -1,4 +1,5 @@
-import { validateImageMedia } from "@cline/shared/browser";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { validateImageMedia } from "@rimeforge/shared/browser";
 import type { ChatMessageImage } from "@/lib/chat-schema";
 import { imageAttachmentMediaType } from "@/lib/image-attachments";
 import type { SerializedAttachmentFile, SerializedAttachments } from "./types";

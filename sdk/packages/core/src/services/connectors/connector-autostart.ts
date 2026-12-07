@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type ConnectorConnectionRecord,
 	withConnectorStore,
-} from "@cline/shared/db";
+} from "@rimeforge/shared/db";
 
 const INTERACTIVE_FLAGS = new Set(["-i", "--interactive"]);
 

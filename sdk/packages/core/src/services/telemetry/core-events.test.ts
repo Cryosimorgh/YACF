@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	AGENT_UNEXPECTED_REASONING_TOKENS_EVENT,
 	captureTaskLifecycleEvent as captureSharedTaskLifecycleEvent,
@@ -8,7 +9,7 @@ import {
 	TASK_PROVIDER_REQUEST_STARTED_EVENT,
 	TASK_PROVIDER_STREAM_FAILED_EVENT,
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, test, vi } from "vitest";
 import {
 	CORE_TELEMETRY_EVENTS,

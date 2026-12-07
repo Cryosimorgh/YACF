@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { attachmentKind, MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
 import { ATTACH_URIS_EVENT, collectDrop } from "./chat-view/utils/dropAttachments"
 import { mentionRegex, mentionRegexGlobal } from "@shared/context-mentions"

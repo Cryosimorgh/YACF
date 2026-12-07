@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import {
@@ -5,8 +6,8 @@ import {
 	CLINE_DEFAULT_MODEL_ID,
 	ONE_TIME_SCHEDULE_CRON_PATTERN,
 	ONE_TIME_SCHEDULE_RUN_AT_METADATA_KEY,
-} from "@cline/shared/browser";
-import { Switch } from "@cline/ui";
+} from "@rimeforge/shared/browser";
+import { Switch } from "@rimeforge/ui";
 import {
 	CheckCircle2,
 	ChevronDown,

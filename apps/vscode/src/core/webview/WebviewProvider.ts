@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import path from "node:path"
 import { Controller } from "@core/controller/index"
 import axios from "axios"

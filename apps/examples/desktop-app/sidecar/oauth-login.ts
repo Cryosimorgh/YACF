@@ -1,4 +1,5 @@
-import type { ProviderSettingsManager } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ProviderSettingsManager } from "@rimeforge/core";
 import {
 	completeClineDeviceAuth,
 	getProviderAuthStorageId,
@@ -6,8 +7,8 @@ import {
 	markLocalProviderEnabled,
 	saveLocalProviderOAuthCredentials,
 	startClineDeviceAuth,
-} from "@cline/core";
-import { getClineEnvironmentConfig } from "@cline/shared";
+} from "@rimeforge/core";
+import { getClineEnvironmentConfig } from "@rimeforge/shared";
 
 export class OAuthLoginCancelledError extends Error {
 	constructor(providerId: string) {

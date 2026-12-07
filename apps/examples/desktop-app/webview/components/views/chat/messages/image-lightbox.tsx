@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { AgentImageLightboxContent } from "@cline/ui";
+import { AgentImageLightboxContent } from "@rimeforge/ui";
 import type { ChatMessageImage } from "@/lib/chat-schema";
 
 export function ChatImageLightbox({

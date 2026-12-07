@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Per-session `SessionRuntime` orchestrator.
  *
@@ -20,8 +21,8 @@
  */
 
 import { randomUUID } from "node:crypto";
-import type { AgentRuntime } from "@cline/agents";
-import { createAgentRuntime } from "@cline/agents";
+import type { AgentRuntime } from "@rimeforge/agents";
+import { createAgentRuntime } from "@rimeforge/agents";
 import {
 	type AgentConfig,
 	type AgentEvent,
@@ -51,7 +52,7 @@ import {
 	modelSupportsToolCalling,
 	type ToolCallRecord,
 	usesImageGenerationOperation,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { YacfMemory, YACF_MEMORY_MARKER } from "../../extensions/context/yacf-memory";
 import { createYacfMemoryTool } from "../../extensions/context/yacf-memory-tools";
 import { projectYacfLargeInputs } from "../../extensions/context/yacf-input-projection";

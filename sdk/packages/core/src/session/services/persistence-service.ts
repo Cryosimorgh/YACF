@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { dirname } from "node:path";
-import type * as LlmsProviders from "@cline/llms";
-import type { AgentResult, BasicLogger } from "@cline/shared";
+import type * as LlmsProviders from "@rimeforge/llms";
+import type { AgentResult, BasicLogger } from "@rimeforge/shared";
 import { nanoid } from "nanoid";
 import type {
 	SubAgentEndContext,

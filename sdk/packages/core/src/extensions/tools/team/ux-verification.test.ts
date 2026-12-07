@@ -1,5 +1,6 @@
-import { AgentRuntime } from "@cline/agents";
-import type { AgentModel, ToolPolicy } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { AgentRuntime } from "@rimeforge/agents";
+import type { AgentModel, ToolPolicy } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createUxVerifierTool } from "./ux-verification";
 

@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { resolve } from "node:path";
 import type {
 	AgendaAutomationPolicy,
 	AgendaTaskRecord,
 	HubCommandEnvelope,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import type { AgendaTaskManagerApi } from "../../tasks/agenda-task-api";
 import { HubAgendaTaskCommandService } from "./task-command-service";

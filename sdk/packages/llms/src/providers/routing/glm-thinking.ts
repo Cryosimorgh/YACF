@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	GatewayProviderContext,
 	GatewayProviderMetadata,
 	GatewayStreamRequest,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { isGlmModel } from "../model-facts";
 import { buildProviderAndAliasPatch, type ProviderOptionsPatch } from "./utils";
 

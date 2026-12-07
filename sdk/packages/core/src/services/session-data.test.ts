@@ -1,6 +1,7 @@
-import type { MessageWithMetadata } from "@cline/llms";
-import type { AgentResult } from "@cline/shared";
-import { formatModeSwitchNotice, formatUserInputBlock } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { MessageWithMetadata } from "@rimeforge/llms";
+import type { AgentResult } from "@rimeforge/shared";
+import { formatModeSwitchNotice, formatUserInputBlock } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { withSessionHistoryOriginMetadata } from "../session/history-origin";
 import { makeSubSessionId } from "../session/models/session-graph";

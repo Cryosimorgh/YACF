@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { resolve } from "node:path";
-import type { AgentExtension, PluginSetupContext } from "@cline/shared";
-import { normalizePluginManifest } from "@cline/shared";
+import type { AgentExtension, PluginSetupContext } from "@rimeforge/shared";
+import { normalizePluginManifest } from "@rimeforge/shared";
 import type {
 	PluginInitializationFailure,
 	PluginInitializationWarning,

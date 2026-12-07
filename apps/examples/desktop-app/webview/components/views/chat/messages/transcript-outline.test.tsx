@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @vitest-environment jsdom
 
 import { act } from "react";
@@ -11,7 +12,7 @@ const scroller = vi.hoisted(() => ({
 	currentAnchorId: null as string | null,
 	scrollToMessage: vi.fn(),
 }));
-vi.mock("@cline/ui/components/message-scroller", () => ({
+vi.mock("@rimeforge/ui/components/message-scroller", () => ({
 	useMessageScroller: () => ({ scrollToMessage: scroller.scrollToMessage }),
 	useMessageScrollerVisibility: () => ({
 		currentAnchorId: scroller.currentAnchorId,

@@ -1,6 +1,7 @@
-import { isPrivateModelCatalogProvider, listLocalProviders, type ModelCatalogConfig, resolveProviderConfig } from "@cline/core"
-import { type ProviderConfig, resolveProviderUsageCostDisplay } from "@cline/llms"
-import { type ProviderListItem } from "@cline/shared"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { isPrivateModelCatalogProvider, listLocalProviders, type ModelCatalogConfig, resolveProviderConfig } from "@rimeforge/core"
+import { type ProviderConfig, resolveProviderUsageCostDisplay } from "@rimeforge/llms"
+import { type ProviderListItem } from "@rimeforge/shared"
 import { getProviderSettingsManager } from "../provider-migration"
 import type {
 	CatalogError,

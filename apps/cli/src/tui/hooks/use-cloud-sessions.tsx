@@ -1,10 +1,11 @@
-import { readCloudModelIdGlobally, setCloudModelIdGlobally } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { readCloudModelIdGlobally, setCloudModelIdGlobally } from "@rimeforge/core";
 import type {
 	CloudModel,
 	CloudRepositoryOption,
 	CloudSessionSnapshot,
-} from "@cline/core/cloud";
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared";
+} from "@rimeforge/core/cloud";
+import { CLINE_DEFAULT_MODEL_ID } from "@rimeforge/shared";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import type { DialogActions } from "@opentui-ui/dialog/react";
 import { useCallback, useEffect, useRef, useState } from "react";

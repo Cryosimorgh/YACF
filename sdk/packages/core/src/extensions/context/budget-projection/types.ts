@@ -1,4 +1,5 @@
-import type { ContentBlock, MessageWithMetadata } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ContentBlock, MessageWithMetadata } from "@rimeforge/shared";
 
 export type BudgetPolicyIntent =
 	| "agentic_summary"

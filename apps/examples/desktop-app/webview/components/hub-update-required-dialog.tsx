@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { describeOutdatedHubSessions } from "@cline/shared/browser";
+import { describeOutdatedHubSessions } from "@rimeforge/shared/browser";
 import { useCallback, useEffect, useState } from "react";
 import {
 	AlertDialog,

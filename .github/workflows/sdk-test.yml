@@ -32,7 +32,7 @@ jobs:
             - name: Typecheck
               run: |
                   bun run build:sdk
-                  bun run -F @cline/cli build
+                  bun run -F @rimeforge/cli build
                   bun run types
 
             - name: Lint & Format
@@ -76,7 +76,7 @@ jobs:
             - name: Build CLI
               id: build_cli_step
               if: ${{ !cancelled() && steps.build_sdk_step.outcome == 'success' }}
-              run: bun -F @cline/cli build
+              run: bun -F @rimeforge/cli build
 
             - name: Run Tests
               if: ${{ !cancelled() && steps.build_sdk_step.outcome == 'success' && steps.build_cli_step.outcome == 'success' && matrix.os != 'windows-latest' }}
@@ -89,20 +89,20 @@ jobs:
             - name: Run Desktop Sidecar Tests
               if: ${{ !cancelled() && steps.build_sdk_step.outcome == 'success' && matrix.os == 'ubuntu-latest' }}
               run: |
-                  bun -F @cline/code test:sidecar
-                  bun -F @cline/code test:sidecar-startup
+                  bun -F @rimeforge/code test:sidecar
+                  bun -F @rimeforge/code test:sidecar-startup
 
             - name: Run Windows compiled plugin resource tests
               if: ${{ !cancelled() && steps.build_sdk_step.outcome == 'success' && matrix.os == 'windows-latest' }}
-              run: bun -F @cline/code test:sidecar-startup --test-name-pattern "standalone CLI"
+              run: bun -F @rimeforge/code test:sidecar-startup --test-name-pattern "standalone CLI"
 
             - name: Run Desktop Settings UI Tests
               if: ${{ !cancelled() && steps.build_sdk_step.outcome == 'success' }}
-              run: bun -F @cline/code test:settings-ui
+              run: bun -F @rimeforge/code test:settings-ui
 
             - name: Run Desktop Chat UI Tests
               if: ${{ !cancelled() && steps.build_sdk_step.outcome == 'success' }}
-              run: bun -F @cline/code test:chat-ui
+              run: bun -F @rimeforge/code test:chat-ui
 
             - name: Smoke test SQLite under Node
               if: ${{ !cancelled() && steps.build_sdk_step.outcome == 'success' && matrix.os != 'windows-latest' }}
@@ -111,7 +111,7 @@ jobs:
 
             - name: Run TUI e2e tests
               if: ${{ !cancelled() && steps.build_sdk_step.outcome == 'success' && steps.build_cli_step.outcome == 'success' && matrix.os == 'ubuntu-latest' && matrix.node-version == '24.x' }}
-              run: bun -F @cline/cli test:e2e:cli:tui
+              run: bun -F @rimeforge/cli test:e2e:cli:tui
 
             - name: Verify packages are publishable
               if: ${{ !cancelled() && steps.build_sdk_step.outcome == 'success' && steps.build_cli_step.outcome == 'success' && matrix.os == 'ubuntu-latest' && matrix.node-version == '24.x' }}

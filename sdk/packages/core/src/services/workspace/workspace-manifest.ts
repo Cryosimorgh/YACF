@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFile } from "node:child_process";
 import { basename, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { promisify } from "node:util";
-import type { WorkspaceInfo } from "@cline/shared";
-import { processWorkspaceInfo } from "@cline/shared";
+import type { WorkspaceInfo } from "@rimeforge/shared";
+import { processWorkspaceInfo } from "@rimeforge/shared";
 import simpleGit from "simple-git";
 
 const execFileAsync = promisify(execFile);

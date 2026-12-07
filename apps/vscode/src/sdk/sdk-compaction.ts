@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Replaces classic manual-condense handling from src/core/task (see origin/main)
 //
 // Manual context compaction for the VSCode SDK adapter. This mirrors the CLI's
@@ -15,8 +16,8 @@ import {
 	createContextCompactionPrepareTurn,
 	createSessionCompactionState,
 	type SessionCompactionState,
-} from "@cline/core"
-import type { Message as SdkMessage, ModelInfo as SdkModelInfo } from "@cline/llms"
+} from "@rimeforge/core"
+import type { Message as SdkMessage, ModelInfo as SdkModelInfo } from "@rimeforge/llms"
 import { Logger } from "@/shared/services/Logger"
 
 // When the active model does not declare a context window, fall back to a

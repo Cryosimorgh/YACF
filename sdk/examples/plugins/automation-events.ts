@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Automation Event Plugin Example
  *
@@ -12,7 +13,7 @@
  *   CLINE_LOCAL_EVENT_INTERVAL_MS=2000 cline -i "wait for the plugin event"
  */
 
-import type { AgentPlugin } from "@cline/core";
+import type { AgentPlugin } from "@rimeforge/core";
 
 export const plugin: AgentPlugin = {
 	name: "local-automation-events",

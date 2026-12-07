@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import RimeForgeMark from "@/assets/RimeForgeMark"
 interface HomeHeaderProps {
 	shouldShowQuickWins?: boolean

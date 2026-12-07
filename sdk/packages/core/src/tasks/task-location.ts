@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
-import type { AgendaTaskScope } from "@cline/shared";
+import type { AgendaTaskScope } from "@rimeforge/shared";
 
 export interface AgendaTaskLocationInput {
 	scope: AgendaTaskScope;

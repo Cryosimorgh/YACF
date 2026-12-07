@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { AgentSideConnection } from "@agentclientprotocol/sdk";
-import type { AgentEvent } from "@cline/core";
+import type { AgentEvent } from "@rimeforge/core";
 import { describe, expect, it, vi } from "vitest";
 import { forwardAgentEvent } from "./session-updates";
 

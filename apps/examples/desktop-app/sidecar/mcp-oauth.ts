@@ -1,4 +1,5 @@
-import { createHubMcpApi } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { createHubMcpApi } from "@rimeforge/core";
 import { ensureSharedHubClient } from "./context";
 import type { SidecarContext } from "./types";
 

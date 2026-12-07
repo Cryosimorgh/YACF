@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Telemetry smoke test for ENG-1902.
  *
@@ -13,7 +14,7 @@
  *   # or
  *   bun packages/core/scripts/telemetry-smoke.ts
  */
-import type { ITelemetryService, TelemetryProperties } from "@cline/shared";
+import type { ITelemetryService, TelemetryProperties } from "@rimeforge/shared";
 import {
 	captureConversationTurnEvent,
 	captureExtensionActivated,

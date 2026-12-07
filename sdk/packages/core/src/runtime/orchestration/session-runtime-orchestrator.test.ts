@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Unit tests for the new `SessionRuntime` orchestrator (PLAN.md
  * Step 8d).
@@ -18,7 +19,7 @@ import {
 	type AgentRuntime,
 	type AgentRuntimeConfig,
 	createAgentRuntime,
-} from "@cline/agents";
+} from "@rimeforge/agents";
 import {
 	type AgentConfig,
 	type AgentEvent,
@@ -31,7 +32,7 @@ import {
 	type AgentTool,
 	type AgentToolContext,
 	EMPTY_CONTENT_TEXT,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createContextCompactionPrepareTurn } from "../../extensions/context/compaction";
 import { createDefaultTools } from "../../extensions/tools/definitions";

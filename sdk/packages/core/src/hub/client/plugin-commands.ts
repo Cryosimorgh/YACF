@@ -1,4 +1,5 @@
-import type { HubCommandEnvelope, HubReplyEnvelope } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { HubCommandEnvelope, HubReplyEnvelope } from "@rimeforge/shared";
 import type {
 	PluginCommandCatalog,
 	PluginCommandResult,

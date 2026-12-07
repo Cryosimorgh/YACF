@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import type {
@@ -17,8 +18,8 @@ import type {
 	PluginSetupContext,
 	PluginStatusRecord,
 	SessionPluginIssue,
-} from "@cline/shared";
-import { getPluginDisplayName } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import { getPluginDisplayName } from "@rimeforge/shared/storage";
 import { markPluginCommand } from "./plugin-command-origin";
 import type {
 	PluginInitializationFailure,

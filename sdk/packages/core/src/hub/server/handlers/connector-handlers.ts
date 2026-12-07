@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ConfiguredConnectorRecord,
 	ConnectorChannelsResponse,
@@ -5,7 +6,7 @@ import type {
 	ConnectorPlatformDef,
 	HubCommandEnvelope,
 	HubReplyEnvelope,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	buildConnectorConnectArgs,
 	CONNECTOR_PLATFORMS,
@@ -13,8 +14,8 @@ import {
 	listConnectorCatalog,
 	mergeConnectorConnectArgs,
 	shouldIncludeConnectorField,
-} from "@cline/shared";
-import { withConnectorStore } from "@cline/shared/db";
+} from "@rimeforge/shared";
+import { withConnectorStore } from "@rimeforge/shared/db";
 import { listActiveConnectors } from "../../../services/connectors/active-connectors";
 import { getActiveConnectorSupervisor } from "../../../services/connectors/connector-supervisor";
 import { captureToolUsage } from "../../../services/telemetry/core-events";

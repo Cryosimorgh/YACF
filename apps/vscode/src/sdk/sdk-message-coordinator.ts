@@ -1,4 +1,5 @@
-import type { CoreSessionEvent } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { CoreSessionEvent } from "@rimeforge/core"
 import type { ClineApiReqInfo, ClineMessage } from "@shared/ExtensionMessage"
 import { Logger } from "@/shared/services/Logger"
 import type { MessageIdMinter } from "./message-id-minter"

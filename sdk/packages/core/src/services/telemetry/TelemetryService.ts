@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	BasicLogger,
 	ITelemetryService,
 	TelemetryMetadata,
 	TelemetryProperties,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { resolveCoreDeviceId } from "./distinct-id";
 import type { ITelemetryAdapter } from "./ITelemetryAdapter";
 import { TelemetryLoggerSink } from "./TelemetryLoggerSink";

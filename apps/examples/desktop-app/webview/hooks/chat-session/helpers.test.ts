@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { describe, expect, it } from "vitest";
 import type { ChatSessionConfig } from "@/lib/chat-schema";
 import {
@@ -108,7 +109,7 @@ describe("resolveCredentialError", () => {
 
 	it("allows a provider whose metadata declares the API key optional", () => {
 		// Local OpenAI-compatible endpoints (LM Studio, vLLM, ...) and Ollama
-		// have no key; the catalog carries the declaration from `@cline/llms`.
+		// have no key; the catalog carries the declaration from `@rimeforge/llms`.
 		expect(
 			resolveCredentialError(
 				makeConfig({

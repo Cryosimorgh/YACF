@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { VSCodeLink } from "@vscode/webview-ui-toolkit/react"
 import { PLATFORM_CONFIG } from "@/config/platform.config"

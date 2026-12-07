@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Config } from "../utils/types";
 
@@ -21,8 +22,8 @@ const telemetryMocks = vi.hoisted(() => ({
 	identifyTelemetryAccount: vi.fn(),
 }));
 
-vi.mock("@cline/core", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@cline/core")>();
+vi.mock("@rimeforge/core", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@rimeforge/core")>();
 	return {
 		...actual,
 		ClineAccountService: class {

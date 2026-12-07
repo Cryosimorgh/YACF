@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	HubClientRecord,
 	HubEventEnvelope,
@@ -5,7 +6,7 @@ import type {
 	HubUINotifyPayload,
 	HubUIShowWindowPayload,
 	SessionRecord,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type {
 	CoreSettingsMutationResult,
 	CoreSettingsToggleInput,

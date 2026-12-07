@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as os from "node:os";
 import { basename, join } from "node:path";
 import {
@@ -21,17 +22,17 @@ import {
 	rememberRecoverableLocalHubUrl,
 	resolveSharedHubOwnerContext,
 	type ToolPolicy,
-} from "@cline/core";
+} from "@rimeforge/core";
 import {
 	type AgentTool,
-	buildClineSystemPrompt,
+	buildRimeForgeSystemPrompt,
 	createClineTelemetryServiceConfig,
 	createClineTelemetryServiceMetadata,
 	formatDisplayUserInput,
 	isGeneratedMedia,
 	type MessageWithMetadata,
 	validateImageMedia,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import * as vscode from "vscode";
 import { displayName, version } from "../package.json";
 import { createVsCodeRuntimeCapabilities } from "./runtime-capabilities";
@@ -162,7 +163,7 @@ type StartConfig = {
 	apiKey: string;
 	autoApproveTools?: boolean;
 	logger: BasicLogger;
-	extensionContext?: import("@cline/shared").ExtensionContext;
+	extensionContext?: import("@rimeforge/shared").ExtensionContext;
 	extraTools?: AgentTool[];
 };
 
@@ -1300,7 +1301,7 @@ class CoreChatWebviewController implements vscode.Disposable {
 		mode: "act" | "plan" | "yolo" = "act",
 	): Promise<string> {
 		const metadata = await buildWorkspaceMetadata(cwd);
-		return buildClineSystemPrompt({
+		return buildRimeForgeSystemPrompt({
 			overridePrompt: explicitSystemPrompt,
 			ide: "VS Code",
 			mode,

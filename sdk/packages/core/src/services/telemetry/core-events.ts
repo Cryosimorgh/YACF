@@ -1,4 +1,5 @@
-import type { AgentMode } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentMode } from "@rimeforge/shared";
 import {
 	AGENT_UNEXPECTED_REASONING_TOKENS_EVENT,
 	type CaptureAgentUnexpectedReasoningTokensInput,
@@ -14,7 +15,7 @@ import {
 	TASK_PROVIDER_STREAM_FAILED_EVENT,
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
 	type TelemetryProperties,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type {
 	CoreCompactionBudgetPolicyIntent,
 	CoreCompactionLiveTailHandling,

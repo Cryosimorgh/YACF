@@ -1,4 +1,5 @@
-import { USER_REJECTED_TOOL_REASON } from "@cline/shared"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { USER_REJECTED_TOOL_REASON } from "@rimeforge/shared"
 import { isEditTool } from "./sdk-tool-policies"
 
 export const DEFAULT_TOOL_APPROVAL_DENIAL_REASON = USER_REJECTED_TOOL_REASON

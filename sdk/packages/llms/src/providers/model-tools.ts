@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	GatewayProviderManifest,
 	ModelOperation,
 	ModelToolName,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { BUILTIN_PROVIDER_MANIFESTS_BY_ID } from "./builtins";
 import { normalizeProviderId } from "./ids";
 import { modelRouteMatches } from "./model-facts";
@@ -20,7 +21,7 @@ function resolveModelRouteContext(
 	family?: string;
 	capabilities?: readonly string[];
 	operation?: ModelOperation;
-	modalities?: import("@cline/shared").ModelModalities;
+	modalities?: import("@rimeforge/shared").ModelModalities;
 } {
 	const resolvedModelId = modelId?.trim() || manifest.defaultModelId;
 	const model = manifest.models.find((entry) => entry.id === resolvedModelId);

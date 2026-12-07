@@ -1,11 +1,12 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import type {
 	McpServerConfigView as McpServer,
 	McpServersResponse,
 	McpServerConfigInput as McpServerUpsertInput,
-} from "@cline/shared";
-import { Switch } from "@cline/ui";
+} from "@rimeforge/shared";
+import { Switch } from "@rimeforge/ui";
 import {
 	ChevronRight,
 	Circle,

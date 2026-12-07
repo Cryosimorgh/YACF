@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Best-effort description of who holds the Hub port when the daemon dies with
  * `EADDRINUSE`. The daemon takes the owner instance lock before binding, so an
@@ -7,7 +8,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import type { TelemetryProperties } from "@cline/shared";
+import type { TelemetryProperties } from "@rimeforge/shared";
 import { createHubServerUrl, probeHubServer } from "../discovery";
 
 const LOOKUP_TIMEOUT_MS = 5_000;

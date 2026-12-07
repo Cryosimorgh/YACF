@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Model Information Types
  *
  * Zod schemas and inferred types for model capabilities, pricing,
  * and metadata. These live in shared so that agent types can reference
- * ModelInfo without depending on @cline/llms.
+ * ModelInfo without depending on @rimeforge/llms.
  */
 
 import { z } from "zod";

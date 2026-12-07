@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { SessionHistoryRecord } from "@cline/core";
+import type { SessionHistoryRecord } from "@rimeforge/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { exportHistorySession } from "../session/history-export";
 import {

@@ -1,4 +1,5 @@
-import { type AgentMode, normalizeUserInput } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { type AgentMode, normalizeUserInput } from "@rimeforge/shared";
 import { nanoid } from "nanoid";
 import type {
 	CoreSessionEvent,

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	existsSync,
 	mkdirSync,
@@ -16,7 +17,7 @@ import {
 	type ITelemetryService,
 	Llms,
 	stripUtf8Bom,
-} from "@cline/core";
+} from "@rimeforge/core";
 import YAML from "yaml";
 import { z } from "zod";
 

@@ -1,4 +1,5 @@
-import type { AgentEvent, TeamEvent } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentEvent, TeamEvent } from "@rimeforge/core";
 import type React from "react";
 import { createContext, useEffect, useRef } from "react";
 import type {

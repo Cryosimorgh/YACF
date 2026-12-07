@@ -1,4 +1,5 @@
-import type { GatewayResolvedProviderConfig } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { GatewayResolvedProviderConfig } from "@rimeforge/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBedrockProviderModule, resolveBedrockModelId } from "./bedrock";
 

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type AgentEvent,
 	type AgentResult,
@@ -6,7 +7,7 @@ import {
 	createTool,
 	type HookErrorMode,
 	zodToJsonSchema,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { z } from "zod";
 import type { ConfiguredAgentConfig } from "./configured-agent-config";
 import {

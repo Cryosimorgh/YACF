@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // CloudSessionHost — an SdkSessionHost backed by a Cline Cloud sandbox.
 //
 // A cloud session has two ids: the outer `ses-…` record owned by the Cline
@@ -34,9 +35,9 @@ import {
 	type SessionRecord,
 	type StartSessionInput,
 	type StartSessionResult,
-} from "@cline/core"
-import { buildCloudSessionSystemPrompt } from "@cline/core/cloud"
-import type { AgentResult, ToolApprovalRequest, ToolApprovalResult } from "@cline/shared"
+} from "@rimeforge/core"
+import { buildCloudSessionSystemPrompt } from "@rimeforge/core/cloud"
+import type { AgentResult, ToolApprovalRequest, ToolApprovalResult } from "@rimeforge/shared"
 import { CLOUD_SESSION_MODE, CLOUD_WORKSPACE_ROOT, type CloudSessionStatus } from "@shared/cloud/cloud-sessions"
 import { Logger } from "@/shared/services/Logger"
 import type { SdkInitialMessages, SdkSessionHost } from "./session-host"

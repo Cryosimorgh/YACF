@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type ChatModelModalities,
 	isChatCompatibleModel,
 	type ModelModality,
 	type ModelOperation,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 export type ChatCatalogModel = {
 	readonly operation?: ModelOperation;

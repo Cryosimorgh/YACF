@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as p from "@clack/prompts";
 import {
 	authorizeMcpServerOAuth,
 	resolveDefaultMcpSettingsPath,
-} from "@cline/core";
+} from "@rimeforge/core";
 import open from "../../utils/open";
 
 function toErrorMessage(error: unknown): string {

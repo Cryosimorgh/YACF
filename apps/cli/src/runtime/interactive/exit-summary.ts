@@ -1,5 +1,6 @@
-import type { SessionAccumulatedUsage, SessionRecord } from "@cline/core";
-import type { Message } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { SessionAccumulatedUsage, SessionRecord } from "@rimeforge/core";
+import type { Message } from "@rimeforge/shared";
 import { c, formatUsd } from "../../utils/output";
 import { shouldShowCliUsageCost } from "../../utils/usage-cost-display";
 

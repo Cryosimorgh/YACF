@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { GitHubIcon } from "@cline/ui";
+import { GitHubIcon } from "@rimeforge/ui";
 import {
 	CalendarDays,
 	Check,

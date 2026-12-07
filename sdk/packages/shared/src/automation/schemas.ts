@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { z } from "zod";
 
 /**
  * Zod schemas for automation spec frontmatter. Used by the parser in
- * `@cline/core` to validate frontmatter shape before normalization.
+ * `@rimeforge/core` to validate frontmatter shape before normalization.
  *
  * The schemas are deliberately permissive: they accept the raw parsed YAML
  * object and let the parser layer apply normalization rules (trim, default

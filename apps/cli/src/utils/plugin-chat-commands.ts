@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	BasicLogger,
 	PluginCommandCatalog,
 	PluginCommandsApi,
-} from "@cline/core";
+} from "@rimeforge/core";
 import { chatCommandHost } from "./chat-commands";
 
 export async function createWorkspaceChatCommandHost(input: {

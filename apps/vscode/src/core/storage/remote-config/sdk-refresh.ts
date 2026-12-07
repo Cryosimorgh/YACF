@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
-import { prepareRemoteConfigCoreIntegration } from "@cline/core"
-import { clearMaterializedRemoteConfigRuntime } from "@cline/shared"
+import { prepareRemoteConfigCoreIntegration } from "@rimeforge/core"
+import { clearMaterializedRemoteConfigRuntime } from "@rimeforge/shared"
 import { Controller } from "@/sdk/SdkController"
 import { telemetryService } from "@/services/telemetry"
 import { Logger } from "@/shared/services/Logger"

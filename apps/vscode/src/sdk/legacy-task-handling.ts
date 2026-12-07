@@ -1,4 +1,5 @@
-import { type ContentBlock, formatDisplayUserInput, type MessageWithMetadata } from "@cline/shared"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { type ContentBlock, formatDisplayUserInput, type MessageWithMetadata } from "@rimeforge/shared"
 import type { ClineMessage } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
 import { sanitizeInitialMessagesForSessionStart } from "./initial-message-sanitizer"

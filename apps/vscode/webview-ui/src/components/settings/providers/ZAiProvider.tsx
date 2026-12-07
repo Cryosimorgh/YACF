@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { openAiModelInfoSafeDefaults } from "@shared/api"
 import { Mode } from "@shared/storage/types"
 import { VSCodeDropdown, VSCodeOption } from "@vscode/webview-ui-toolkit/react"
@@ -37,7 +38,7 @@ interface ZAiProviderProps {
 /**
  * The Z AI provider configuration component.
  *
- * Model catalog and default come from the `@cline/llms` SDK via gRPC.
+ * Model catalog and default come from the `@rimeforge/llms` SDK via gRPC.
  * The SDK consumes `apiLine` from the effective provider config so the
  * international vs. mainland catalog selection happens upstream — the
  * webview sees a single catalog per render.

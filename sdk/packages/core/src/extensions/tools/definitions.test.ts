@@ -1,10 +1,11 @@
-import { Agent } from "@cline/agents";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { Agent } from "@rimeforge/agents";
 import type {
 	AgentMessage,
 	AgentModel,
 	AgentToolContext,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
 	buildRunCommandsDescription,

@@ -1,1 +1,2 @@
-export * from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+export * from "@rimeforge/core";

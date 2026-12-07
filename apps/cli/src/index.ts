@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 
 import { isMainThread } from "node:worker_threads";
-import { setPluginSandboxLauncher } from "@cline/core";
+import { setPluginSandboxLauncher } from "@rimeforge/core";
 import {
 	buildTelemetrySelfcheckReport,
 	claimHubDaemonProcess,
@@ -12,7 +13,7 @@ import {
 	ensureLoopbackProxyBypass,
 	initVcr,
 	setConnectorCliLaunchSpec,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { logCliProcessError } from "./logging/errors";
 import {
 	abortActiveRuntime,
@@ -59,7 +60,7 @@ if (!isMainThread) {
 	// The hub daemon owns its process-level abort handling. Installing the CLI's
 	// fatal rejection handler first would make expected abort rejections exit it.
 	registerClineClientIdentity("cline-cli");
-	void import("@cline/core/hub/daemon-entry");
+	void import("@rimeforge/core/hub/daemon-entry");
 } else {
 	// Same reasoning as the daemon sentinel above: consume the supervised-connector
 	// marker so the processes an agent session spawns cannot inherit it and mistake

@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
- * @cline/core
+ * @rimeforge/core
  *
  * Core contracts, shared state utilities, and Node runtime services.
  */
 
-export * as Llms from "@cline/llms";
+export * as Llms from "@rimeforge/llms";
 export {
 	buildClineClientHeaders,
 	ClineFreeModelLimitError,
@@ -25,7 +26,7 @@ export {
 	isClineOrgIndividualInferenceSubscriptionMessage,
 	isClinePassLimitError,
 	isClinePassLimitMessage,
-} from "@cline/llms";
+} from "@rimeforge/llms";
 // Shared contracts and path helpers re-exported for app consumers.
 export type {
 	AddProviderActionRequest,
@@ -97,9 +98,9 @@ export type {
 	WorkspaceInfoSchema,
 	WorkspaceManifest,
 	WorkspaceManifestSchema,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 export {
-	buildClineSystemPrompt as getClineDefaultSystemPrompt,
+	buildRimeForgeSystemPrompt as getClineDefaultSystemPrompt,
 	buildSdkErrorProperties,
 	ContributionRegistry,
 	captureSdkError,
@@ -119,8 +120,8 @@ export {
 	registerDisposable,
 	SDK_ERROR_TELEMETRY_EVENT,
 	stripUtf8Bom,
-} from "@cline/shared";
-export * from "@cline/shared/storage";
+} from "@rimeforge/shared";
+export * from "@rimeforge/shared/storage";
 export {
 	type ClineAccountBalance,
 	type ClineAccountOperations,
@@ -987,7 +988,7 @@ export { CORE_BUILD_VERSION } from "./version";
 export async function loadOpenTelemetryAdapter() {
 	return import("./services/telemetry/index.js");
 }
-export { Agent, createAgentRuntime } from "@cline/agents";
+export { Agent, createAgentRuntime } from "@rimeforge/agents";
 export {
 	type ArtifactPublicationFile,
 	type ArtifactPublicationResult,

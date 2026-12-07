@@ -1,9 +1,10 @@
-import type { ApiStreamChunk } from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ApiStreamChunk } from "@rimeforge/llms";
 import type {
 	MessageWithMetadata,
 	ToolResultContent,
 	ToolUseContent,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toPersistedToolResultContent } from "../../session/persisted-tool-result-content";
 import { buildSummaryMessage, estimateTokens } from "./compaction-shared";
@@ -14,8 +15,8 @@ const { createHandlerMock, createMessageMock } = vi.hoisted(() => ({
 	createMessageMock: vi.fn(),
 }));
 
-vi.mock("@cline/llms", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@cline/llms")>()),
+vi.mock("@rimeforge/llms", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@rimeforge/llms")>()),
 	createHandlerAsync: createHandlerMock,
 }));
 

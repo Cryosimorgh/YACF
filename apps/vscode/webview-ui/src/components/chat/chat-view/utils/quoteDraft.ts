@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /** Quote indexes are scoped to one draft, never to the quote's array position. */
 export interface DraftQuote {
 	index: number

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { ChildProcess } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -308,7 +309,7 @@ describe("deferred auto update", () => {
 			createLocalHubScheduleRuntimeHandlers,
 			NodeHubClient,
 			startHubWebSocketServer,
-		} = await import("@cline/core");
+		} = await import("@rimeforge/core");
 		const server = await startHubWebSocketServer({
 			host: "127.0.0.1",
 			port: 0,

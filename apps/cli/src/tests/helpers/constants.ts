@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // ---------------------------------------------------------------------------
 // Shared constants for all test files.
 //
@@ -15,7 +16,7 @@ function resolveClineBin(): string {
 	}
 
 	throw new Error(
-		"Unable to resolve cline binary. Run bun -F @cline/cli build",
+		"Unable to resolve cline binary. Run bun -F @rimeforge/cli build",
 	);
 }
 

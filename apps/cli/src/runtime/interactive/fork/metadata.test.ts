@@ -1,5 +1,6 @@
-import { SessionSource } from "@cline/core";
-import type { Message } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { SessionSource } from "@rimeforge/core";
+import type { Message } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { buildForkSessionMetadata } from "./metadata";
 

@@ -1,4 +1,5 @@
-import type { SessionRecord as HubSessionRecord } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { SessionRecord as HubSessionRecord } from "@rimeforge/shared";
 import { readPersistedMessagesFile } from "../../runtime/host/runtime-host-support";
 
 function extractAssistantText(content: unknown): string | undefined {

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	captureExtensionActivated,
 	createClineTelemetryServiceConfig,
@@ -6,8 +7,8 @@ import {
 	identifyAccount,
 	ProviderSettingsManager,
 	setSdkLogger,
-} from "@cline/core";
-import type { UserContext } from "@cline/shared";
+} from "@rimeforge/core";
+import type { UserContext } from "@rimeforge/shared";
 import {
 	DESKTOP_TELEMETRY_METADATA,
 	resolveDesktopTelemetryUser,

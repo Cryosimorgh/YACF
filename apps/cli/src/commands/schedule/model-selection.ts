@@ -1,5 +1,6 @@
-import { type ProviderSettings, ProviderSettingsManager } from "@cline/core";
-import { CLINE_DEFAULT_MODEL_ID } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { type ProviderSettings, ProviderSettingsManager } from "@rimeforge/core";
+import { CLINE_DEFAULT_MODEL_ID } from "@rimeforge/shared";
 
 export const DEFAULT_SCHEDULE_PROVIDER = "cline";
 

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { $ } from "bun";
@@ -12,8 +13,8 @@ export function buildDashboardRuntimeDirectory(): Promise<string> {
 
 async function buildDirectory(): Promise<string> {
 	const root = resolve(import.meta.dir, "../../..");
-	await $`bun -F @cline/cline-hub build:webview`.cwd(root).quiet();
-	const directory = join(root, "apps/cline-hub/dist/webview");
+	await $`bun -F @rimeforge/hub build:webview`.cwd(root).quiet();
+	const directory = join(root, "apps/rimeforge-hub/dist/webview");
 	if (!existsSync(join(directory, "index.html")))
 		throw new Error("Dashboard build produced no index.html");
 	return directory;

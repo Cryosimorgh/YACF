@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ApiHandler,
 	ApiStreamChunk,
 	HandlerModelInfo,
 	Message,
-} from "@cline/llms";
-import type { AgentModelEvent, AgentModelRequest } from "@cline/shared";
+} from "@rimeforge/llms";
+import type { AgentModelEvent, AgentModelRequest } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createAgentModelFromApiHandler } from "./apihandler-agent-model-adapter";
 

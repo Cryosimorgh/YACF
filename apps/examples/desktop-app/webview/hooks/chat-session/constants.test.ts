@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @vitest-environment jsdom
 
-import { GENERATED_CLINE_RECOMMENDED_MODELS } from "@cline/llms/browser";
+import { GENERATED_CLINE_RECOMMENDED_MODELS } from "@rimeforge/llms/browser";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const invoke = vi.hoisted(() => vi.fn());

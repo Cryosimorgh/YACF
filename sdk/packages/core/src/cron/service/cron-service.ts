@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AutomationEventEnvelope,
 	BasicLogger,
 	ITelemetryService,
-} from "@cline/shared";
-import type { ResolveCronSpecsDirOptions } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import type { ResolveCronSpecsDirOptions } from "@rimeforge/shared/storage";
 import {
 	CronEventIngress,
 	type CronEventIngressResult,

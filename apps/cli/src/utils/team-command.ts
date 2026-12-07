@@ -1,4 +1,5 @@
-import { formatUserCommandBlock } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { formatUserCommandBlock } from "@rimeforge/shared";
 
 export const TEAM_COMMAND_USAGE =
 	"Usage: /team <task description>\nStarts a team of agents for the given task.";

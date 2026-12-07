@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { groupActivity } from "./chat-view/utils/promptSections"
 import { appendQuote } from "./chat-view/utils/quoteDraft"
 import { combineApiRequests } from "@shared/combineApiRequests"

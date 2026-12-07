@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	classifyTool,
 	normalizeToolName,
 	type ToolKind,
-} from "@cline/ui/components/agent-chat/tool-summary";
+} from "@rimeforge/ui/components/agent-chat/tool-summary";
 import {
 	BlocksIcon,
 	BoxIcon,

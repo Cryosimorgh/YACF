@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type AgentTool,
 	type AgentToolContext,
 	createTool,
 	zodToJsonSchema,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { z } from "zod";
 import type { SpawnAgentInput } from "./spawn-agent-tool";
 

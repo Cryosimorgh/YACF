@@ -1,4 +1,5 @@
-import { estimateRequestInputTokens, type MessageWithMetadata, type ModelInfo } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { estimateRequestInputTokens, type MessageWithMetadata, type ModelInfo } from "@rimeforge/shared";
 import { createTokenEstimator, resolveEffectiveMaxInputTokens } from "./compaction-shared";
 import { reserveOutput } from "./yacf-compaction-policy";
 import type { YacfMemory } from "./yacf-memory";

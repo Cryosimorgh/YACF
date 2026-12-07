@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { GeneratedMedia } from "@cline/shared";
+import type { GeneratedMedia } from "@rimeforge/shared";
 
 export interface MaterializedGeneratedMedia {
 	path: string;

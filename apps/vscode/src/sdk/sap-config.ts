@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Maps the extension's legacy SAP AI Core ApiConfiguration onto the SDK's
 // structured SAP provider options (baseUrl + sap block).
 //
 // buildSessionConfig() uses this to hand the SDK runtime the same structured
 // SAP fields that the legacy UI stores in ApiConfiguration.
 
-import type { ProviderSettings } from "@cline/core"
+import type { ProviderSettings } from "@rimeforge/core"
 import type { ApiConfiguration } from "@shared/api"
 import type { Mode } from "@shared/storage/types"
 

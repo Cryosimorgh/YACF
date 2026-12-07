@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto";
 import {
 	existsSync,
@@ -13,12 +14,12 @@ import {
 import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import type { BasicLogger } from "@cline/shared";
+import type { BasicLogger } from "@rimeforge/shared";
 import {
 	isMcpTimeoutConfigured,
 	resolveMcpTimeoutSeconds,
-} from "@cline/shared";
-import { resolveMcpSettingsPath } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import { resolveMcpSettingsPath } from "@rimeforge/shared/storage";
 import { z } from "zod";
 import { resolveNativeMcpTransport } from "./remote-proxy";
 import type {

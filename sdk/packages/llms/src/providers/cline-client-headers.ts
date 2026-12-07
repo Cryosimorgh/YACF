@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type ClineClientIdentity,
 	getClineClientIdentity,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { DEFAULT_CLINE_REQUEST_HEADERS } from "./request-headers";
 
 function trimNonEmpty(value: string | undefined): string | undefined {

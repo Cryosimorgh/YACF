@@ -1,4 +1,5 @@
-import type { MessageWithMetadata } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { MessageWithMetadata } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
 	CloudCreationUnconfirmedError,

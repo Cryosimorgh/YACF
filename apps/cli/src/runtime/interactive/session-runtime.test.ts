@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	createSessionCompactionState,
 	type ProviderSettingsManager,
@@ -6,8 +7,8 @@ import {
 	SessionSource,
 	type ToolApprovalRequest,
 	type ToolApprovalResult,
-} from "@cline/core";
-import type { AgentTool, Message } from "@cline/shared";
+} from "@rimeforge/core";
+import type { AgentTool, Message } from "@rimeforge/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatCommandState } from "../../utils/chat-commands";
 import type { Config } from "../../utils/types";

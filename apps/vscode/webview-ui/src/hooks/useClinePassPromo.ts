@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 export const CLINE_PASS_PROVIDER_ID = "cline-pass"
 export function useClinePassPromo() {
 	return {

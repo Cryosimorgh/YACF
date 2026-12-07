@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { AgentApprovalCard } from "@cline/ui";
+import { AgentApprovalCard } from "@rimeforge/ui";
 import { Clock3, ShieldAlert } from "lucide-react";
 
 export type ToolApprovalRequestItem = {

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import {
@@ -6,8 +7,8 @@ import {
 	CONFIGURABLE_MODEL_TOOL_NAMES,
 	type ConfigurableModelToolName,
 	type ModelToolSettings,
-} from "@cline/shared";
-import { resolveGlobalSettingsPath } from "@cline/shared/storage";
+} from "@rimeforge/shared";
+import { resolveGlobalSettingsPath } from "@rimeforge/shared/storage";
 import { z } from "zod";
 
 type AgentExtension = NonNullable<AgentConfig["extensions"]>[number];

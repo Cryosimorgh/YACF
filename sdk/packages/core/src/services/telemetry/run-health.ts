@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentMessage,
 	AgentModelFinishReason,
 	AgentRuntimeEvent,
 	ITelemetryService,
 	TelemetryProperties,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { captureRunIdle } from "./core-events";
 import { classifyFinalTurnText } from "./stall-signals";
 

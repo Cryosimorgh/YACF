@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	CLINE_CONNECTOR_STARTING_INSTANCE_ENV,
 	CLINE_RUN_AS_HUB_DAEMON_ENV,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 /**
  * Env markers a connector sets on its own detached child: the shared

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { version as extensionVersion } from "../../package.json"
 
@@ -13,7 +14,7 @@ vi.mock("@/hosts/host-provider", () => ({
 	},
 }))
 
-import { resolveClineRequestClientContext } from "./cline-session-factory"
+import { resolveClineRequestClientContext } from "./rimeforge-session-factory"
 
 describe("resolveClineRequestClientContext", () => {
 	beforeEach(() => {

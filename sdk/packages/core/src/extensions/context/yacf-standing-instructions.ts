@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /** Only explicit directives from direct user input, not tool output or quoted excerpts. */
 export function extractStandingInstructions(prompt: string): string[] {
 	const direct = prompt.replace(/\[context\][\s\S]*?\[\/context\]/gi, "");

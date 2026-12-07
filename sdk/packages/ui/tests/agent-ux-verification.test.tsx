@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -6,7 +7,7 @@ import {
 	AgentUxVerification,
 	type UxScreenshotRenderer,
 } from "../components/agent-ux-verification.js";
-import type { UxVerificationReport } from "@cline/shared/browser";
+import type { UxVerificationReport } from "@rimeforge/shared/browser";
 
 const report: UxVerificationReport = {
 	kind: "ux_verification",

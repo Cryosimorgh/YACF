@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @jsxImportSource @opentui/react
-import type { ClineAccountOrganization } from "@cline/core";
+import type { ClineAccountOrganization } from "@rimeforge/core";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import { useDialogKeyboard } from "@opentui-ui/dialog/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

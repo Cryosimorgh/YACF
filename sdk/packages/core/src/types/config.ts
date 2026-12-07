@@ -1,4 +1,5 @@
-import type { ModelInfo } from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ModelInfo } from "@rimeforge/llms";
 import type {
 	AgentConfig,
 	AgentHooks,
@@ -14,7 +15,7 @@ import type {
 	SessionExecutionConfig,
 	SessionPromptConfig,
 	SessionWorkspaceConfig,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { ToolRoutingRule } from "../extensions/tools/model-tool-routing";
 import type { TeamEvent } from "../extensions/tools/team";
 import type { ProviderConfig } from "./provider-settings";

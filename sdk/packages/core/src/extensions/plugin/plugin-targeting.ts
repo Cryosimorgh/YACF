@@ -1,4 +1,5 @@
-import type { PluginManifest } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { PluginManifest } from "@rimeforge/shared";
 
 export interface PluginTargeting {
 	providerId?: string;

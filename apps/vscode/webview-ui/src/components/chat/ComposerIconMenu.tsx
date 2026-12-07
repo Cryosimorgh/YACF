@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { type ReactNode, useEffect, useRef, useState } from "react"
 
 export const toolbarIconClass = "flex h-5 w-5 shrink-0 items-center justify-center rounded border-0 bg-transparent p-0 cursor-pointer text-description hover:bg-[var(--vscode-toolbar-hoverBackground)] hover:text-foreground focus-visible:outline focus-visible:outline-1 disabled:opacity-40 disabled:cursor-default"

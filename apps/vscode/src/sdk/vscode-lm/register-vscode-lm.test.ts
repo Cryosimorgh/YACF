@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const registerHandler = vi.fn()
 const registerProvider = vi.fn()
-vi.mock("@cline/llms", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@cline/llms")>()),
+vi.mock("@rimeforge/llms", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@rimeforge/llms")>()),
 	registerHandler,
 	registerProvider,
 }))

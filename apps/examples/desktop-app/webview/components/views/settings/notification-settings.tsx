@@ -1,4 +1,5 @@
-import { Switch } from "@cline/ui";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { Switch } from "@rimeforge/ui";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {

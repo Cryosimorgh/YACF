@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -6,7 +7,7 @@ import {
 	resolveDocumentsClineDirectoryPath,
 	setClineDir,
 	setHomeDir,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
 	createHookAuditHooks,

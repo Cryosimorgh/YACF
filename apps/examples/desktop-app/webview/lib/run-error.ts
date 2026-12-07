@@ -1,4 +1,5 @@
-import type { ProviderAuthInfo } from "@cline/shared/browser";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ProviderAuthInfo } from "@rimeforge/shared/browser";
 import {
 	isCredentialFailure,
 	resolveCredentialFailureHint,

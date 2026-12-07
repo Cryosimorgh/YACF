@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Replaces classic provider credential management (see origin/main)
 //
 // Uses the SDK's ProviderSettingsManager and migrateLegacyProviderSettings
@@ -12,7 +13,7 @@
 // - Auto-migration on ProviderSettingsManager construction
 
 import path from "node:path"
-import { ProviderSettingsManager } from "@cline/core"
+import { ProviderSettingsManager } from "@rimeforge/core"
 import { Logger } from "@shared/services/Logger"
 import { resolveDataDir } from "./legacy-state-reader"
 

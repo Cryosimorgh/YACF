@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Extracted from classic src/core/controller/index.ts (see origin/main)
 //
 // Standalone function to build ExtensionState from a Controller instance.
 // This allows the SdkController to reuse the classic state-building logic
 // without inheriting the entire classic Controller implementation.
 
-import { isModelToolEnabledGlobally } from "@cline/core"
+import { isModelToolEnabledGlobally } from "@rimeforge/core"
 import { getHooksEnabledSafe } from "@core/hooks/hooks-utils"
 import type { ExtensionState, Platform } from "@shared/ExtensionMessage"
 import { ClineEnv } from "@/config"

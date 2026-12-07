@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	chmod,
 	mkdir,
@@ -8,7 +9,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { UserInstructionConfigService } from "@cline/core";
+import type { UserInstructionConfigService } from "@rimeforge/core";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	buildSlashCommandRegistry,

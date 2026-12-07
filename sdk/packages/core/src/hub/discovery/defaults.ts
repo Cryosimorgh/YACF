@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	CLINE_HUB_DEV_PORT,
 	CLINE_HUB_PORT,
 	resolveClineBuildEnv,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 const HUB_HOST_ENV = "CLINE_HUB_HOST";
 const HUB_PORT_ENV = "CLINE_HUB_PORT";

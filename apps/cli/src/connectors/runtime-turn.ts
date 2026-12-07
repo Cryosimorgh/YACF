@@ -1,5 +1,6 @@
-import type { ChatRunTurnRequest, HubSessionClient } from "@cline/core";
-import { type GeneratedMedia, isGeneratedMedia } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ChatRunTurnRequest, HubSessionClient } from "@rimeforge/core";
+import { type GeneratedMedia, isGeneratedMedia } from "@rimeforge/shared";
 import type { CliLoggerAdapter } from "../logging/adapter";
 
 export type PendingConnectorApproval = {

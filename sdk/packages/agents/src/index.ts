@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
- * @cline/agents
+ * @rimeforge/agents
  *
  * Browser-safe agent runtime for the next-generation Cline SDK.
  *
@@ -11,10 +12,10 @@
  *   - `AgentRuntimeConfig` and its two variants (`AgentRuntimeConfigWithModel`,
  *     `AgentRuntimeConfigWithProvider`) — the discriminated config union.
  *   - `AgentRunInput` / `AgentEventListener` — convenience type aliases.
- *   - `createTool` — re-exported from `@cline/shared` for authoring tools.
+ *   - `createTool` — re-exported from `@rimeforge/shared` for authoring tools.
  *
  * Shared types (`AgentMessage`, `AgentRunResult`, etc.) should be imported
- * directly from `@cline/shared`.
+ * directly from `@rimeforge/shared`.
  */
 
 export type {
@@ -39,8 +40,8 @@ export type {
 	AgentUsage,
 	ToolApprovalResult,
 	ToolPolicy,
-} from "@cline/shared";
-export { createTool } from "@cline/shared";
+} from "@rimeforge/shared";
+export { createTool } from "@rimeforge/shared";
 export type {
 	AgentEventListener,
 	AgentRunInput,

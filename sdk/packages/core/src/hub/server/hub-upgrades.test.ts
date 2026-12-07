@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Vertical-slice coverage for the Hub's app-server upgrades: durable
  * sequence-stamped events with cursor replay, queue-backed run admission
@@ -8,7 +9,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { HubEventEnvelope } from "@cline/shared";
+import type { HubEventEnvelope } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@ai-sdk/provider-utils", () => ({

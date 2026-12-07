@@ -1,4 +1,5 @@
-import { supportsModelTool } from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { supportsModelTool } from "@rimeforge/llms";
 import type {
 	AgentTool,
 	BasicLogger,
@@ -6,11 +7,11 @@ import type {
 	ModelTool,
 	RuntimeConfigExtensionKind,
 	TeamTeammateSpec,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	hasRuntimeConfigExtension,
 	resolveMcpTimeoutSeconds,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { nanoid } from "nanoid";
 import type { AgentPluginPackageMcpServer } from "../../extensions/agent-plugin";
 import {

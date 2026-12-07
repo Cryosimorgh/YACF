@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { BasicLogger } from "../logging/logger";
 import type { ITelemetryService } from "../services/telemetry";
 import type { WorkspaceInfo } from "../session/workspace";
@@ -51,7 +52,7 @@ export interface UserContext {
  * Everything needed to describe the workspace and build the system prompt.
  *
  * Extends WorkspaceInfo (rootPath + git fields) with the additional fields
- * required by buildClineSystemPrompt, so callers can spread a WorkspaceInfo
+ * required by buildRimeForgeSystemPrompt, so callers can spread a WorkspaceInfo
  * and add only what they know.
  */
 export interface WorkspaceContext extends WorkspaceInfo {

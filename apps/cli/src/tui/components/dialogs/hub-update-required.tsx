@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @jsxImportSource @opentui/react
-import { describeOutdatedHubSessions } from "@cline/shared";
+import { describeOutdatedHubSessions } from "@rimeforge/shared";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import { useDialogKeyboard } from "@opentui-ui/dialog/react";
 import { useDialogPalette } from "../../hooks/use-theme";

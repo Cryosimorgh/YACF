@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	GENERATED_CLINE_RECOMMENDED_MODELS,
 	getGeneratedProviderModels,
-} from "@cline/llms";
-import { setClineClientIdentity } from "@cline/shared";
+} from "@rimeforge/llms";
+import { setClineClientIdentity } from "@rimeforge/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	applyClineFeaturedModels,

@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * API Stream Types
  *
  * Unified streaming response types that all providers yield.
  * This provides a consistent interface regardless of the underlying provider.
  */
-import type { GeneratedMedia } from "@cline/shared";
+import type { GeneratedMedia } from "@rimeforge/shared";
 
 /**
  * The main stream type - an async generator that yields chunks

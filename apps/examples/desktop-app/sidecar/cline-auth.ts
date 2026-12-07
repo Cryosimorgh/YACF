@@ -1,12 +1,13 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	captureAuthRefreshSoftFailure,
 	getProviderAuthHandler,
 	OAuthReauthRequiredError,
 	ProviderSettingsManager,
 	RuntimeOAuthTokenManager,
-} from "@cline/core";
-import type { BasicLogger, ITelemetryService } from "@cline/shared";
-import { getClineEnvironmentConfig } from "@cline/shared";
+} from "@rimeforge/core";
+import type { BasicLogger, ITelemetryService } from "@rimeforge/shared";
+import { getClineEnvironmentConfig } from "@rimeforge/shared";
 
 /**
  * Shared Cline-account auth for the sidecar: one refresh-aware OAuth manager

@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { AgentContextUsage, type AgentContextUsageData } from "@cline/ui";
+import { AgentContextUsage, type AgentContextUsageData } from "@rimeforge/ui";
 import { Button } from "@/components/ui/button";
 import {
 	Popover,

@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { StateManager } from "@/core/storage/StateManager"
-import type { ActiveSession } from "./cline-session-factory"
+import type { ActiveSession } from "./rimeforge-session-factory"
 import {
 	SdkSessionConfigChangeCoordinator,
 	type SdkSessionConfigChangeCoordinatorOptions,

@@ -1,4 +1,5 @@
-import { CloudCreationUnconfirmedError } from "@cline/core/cloud"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { CloudCreationUnconfirmedError } from "@rimeforge/core/cloud"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { CloudSessionError, CloudSessionsService, type CloudSessionsServiceOptions } from "@/services/cloud/CloudSessionsService"
 import { type LocalCloudEnvironment, startLocalCloudEnvironment } from "./local-cloud-environment"

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	cancelMcpOAuthAuthorization,
@@ -7,8 +8,8 @@ import {
 import type { SidecarContext } from "./types";
 
 const { authorize } = vi.hoisted(() => ({ authorize: vi.fn() }));
-vi.mock("@cline/core", async (original) => ({
-	...(await original<typeof import("@cline/core")>()),
+vi.mock("@rimeforge/core", async (original) => ({
+	...(await original<typeof import("@rimeforge/core")>()),
 	createHubMcpApi: () => ({ authorize }),
 }));
 vi.mock("./context", () => ({ ensureSharedHubClient: async () => ({}) }));

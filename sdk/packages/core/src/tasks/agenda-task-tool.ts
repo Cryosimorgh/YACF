@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { resolve } from "node:path";
 import type {
 	AgendaTaskActor,
@@ -9,7 +10,7 @@ import type {
 	AgentTool,
 	GatewayModelSelection,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { z } from "zod";
 import { captureToolUsage } from "../services/telemetry/core-events";
 import type { AgendaTaskManagerApi } from "./agenda-task-api";

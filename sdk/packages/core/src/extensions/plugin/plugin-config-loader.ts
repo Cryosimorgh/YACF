@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import type {
@@ -6,14 +7,14 @@ import type {
 	PluginSetupContext,
 	SessionPluginIssue,
 	WorkspaceInfo,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	discoverPluginModulePaths as discoverPluginModulePathsFromShared,
 	getPluginDisplayName,
 	resolveConfiguredPluginModulePaths,
 	resolvePluginConfigSearchPaths as resolvePluginConfigSearchPathsFromShared,
 	SKILLS_CONFIG_DIRECTORY_NAME,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import { filterDisabledPluginPaths } from "../../services/global-settings";
 import type { PluginLoadDiagnostics } from "./plugin-load-report";
 import {

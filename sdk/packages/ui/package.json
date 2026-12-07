@@ -1,5 +1,5 @@
 {
-	"name": "@cline/ui",
+	"name": "@rimeforge/ui",
 	"version": "0.2.2",
 	"description": "Shared Cline web theme and reusable agent UI components",
 	"repository": {
@@ -233,7 +233,7 @@
 		"vitest": "^4.0.18"
 	},
 	"dependencies": {
-		"@cline/shared": "workspace:*",
+		"@rimeforge/shared": "workspace:*",
 		"@radix-ui/react-slot": "1.2.4",
 		"@shadcn/react": "0.3.1",
 		"class-variance-authority": "^0.7.1",

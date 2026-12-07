@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { QuoteIcon } from "lucide-react"
 import { useEffect, useState, type RefObject } from "react"
 import { createPortal } from "react-dom"

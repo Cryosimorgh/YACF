@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -10,8 +11,8 @@ const identity = vi.hoisted(() => ({
 	accountId: "account-a" as string | undefined,
 }));
 const beta = vi.hoisted(() => ({ enabled: true }));
-vi.mock("@cline/core", async () => ({
-	...(await vi.importActual<typeof import("@cline/core")>("@cline/core")),
+vi.mock("@rimeforge/core", async () => ({
+	...(await vi.importActual<typeof import("@rimeforge/core")>("@rimeforge/core")),
 	isClineAccountFeatureEnabled: async () => beta.enabled,
 }));
 

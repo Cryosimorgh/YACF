@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
- * Telemetry adapter interface for the @cline/core SDK.
+ * Telemetry adapter interface for the @rimeforge/core SDK.
  *
  * This is the SDK-side counterpart to the extension's ITelemetryProvider.
  * It is intentionally free of VS Code / host-provider dependencies so that
@@ -7,7 +8,7 @@
  * backend without pulling in the full extension runtime.
  */
 
-import type { TelemetryProperties } from "@cline/shared";
+import type { TelemetryProperties } from "@rimeforge/shared";
 
 export type {
 	TelemetryArray,
@@ -16,7 +17,7 @@ export type {
 	TelemetryPrimitive,
 	TelemetryProperties,
 	TelemetryValue,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 // ---------------------------------------------------------------------------
 // Adapter interface

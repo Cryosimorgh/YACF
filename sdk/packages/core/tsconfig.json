@@ -4,17 +4,17 @@
 		"rootDir": "..",
 		"noEmit": true,
 		"paths": {
-			"@cline/agents": ["../agents/src/index.ts"],
-			"@cline/agents/*": ["../agents/src/*", "../agents/src/*/index.ts"],
-			"@cline/llms": ["../llms/src/index.ts"],
-			"@cline/llms/browser": ["../llms/src/index.browser.ts"],
-			"@cline/shared": ["../shared/src/index.ts"],
-			"@cline/shared/automation": ["../shared/src/automation/index.ts"],
-			"@cline/shared/browser": ["../shared/src/index.browser.ts"],
-			"@cline/shared/db": ["../shared/src/db/index.ts"],
-			"@cline/shared/storage": ["../shared/src/storage/index.ts"],
-			"@cline/shared/types": ["../shared/src/types/index.ts"],
-			"@cline/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
+			"@rimeforge/agents": ["../agents/src/index.ts"],
+			"@rimeforge/agents/*": ["../agents/src/*", "../agents/src/*/index.ts"],
+			"@rimeforge/llms": ["../llms/src/index.ts"],
+			"@rimeforge/llms/browser": ["../llms/src/index.browser.ts"],
+			"@rimeforge/shared": ["../shared/src/index.ts"],
+			"@rimeforge/shared/automation": ["../shared/src/automation/index.ts"],
+			"@rimeforge/shared/browser": ["../shared/src/index.browser.ts"],
+			"@rimeforge/shared/db": ["../shared/src/db/index.ts"],
+			"@rimeforge/shared/storage": ["../shared/src/storage/index.ts"],
+			"@rimeforge/shared/types": ["../shared/src/types/index.ts"],
+			"@rimeforge/shared/*": ["../shared/src/*", "../shared/src/*/index.ts"]
 		}
 	},
 	"include": ["src/**/*"],

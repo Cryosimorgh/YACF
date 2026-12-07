@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
 import { createGateway } from "@ai-sdk/gateway";
 import { createOpenAI } from "@ai-sdk/openai";
-import type { StreamingAudioTranscriptionSession } from "@cline/shared/browser";
+import type { StreamingAudioTranscriptionSession } from "@rimeforge/shared/browser";
 import { experimental_streamTranscribe as streamTranscribe } from "ai";
 import { desktopClient, writeDesktopDebugLog } from "@/lib/desktop-client";
 

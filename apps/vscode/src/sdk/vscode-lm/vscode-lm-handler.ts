@@ -1,4 +1,5 @@
-// Cline SDK `ApiHandler` (from `@cline/llms`) backed by the VS Code Language
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+// Cline SDK `ApiHandler` (from `@rimeforge/llms`) backed by the VS Code Language
 // Model API (`vscode.lm`). Registered via `registerHandler("vscode-lm", ...)`
 // (see ./register-vscode-lm.ts) so the SDK routes "vscode-lm" inference here.
 //
@@ -8,7 +9,7 @@
 // uses) and is parsed back into a `LanguageModelChatSelector` here. See
 // parseVsCodeLmSelector / apps/vscode/src/shared/vsCodeSelectorUtils.ts.
 
-import type { ApiHandler, ApiStreamChunk, HandlerModelInfo, Message, ProviderConfig, ToolDefinition } from "@cline/llms"
+import type { ApiHandler, ApiStreamChunk, HandlerModelInfo, Message, ProviderConfig, ToolDefinition } from "@rimeforge/llms"
 import { nanoid } from "nanoid"
 import * as vscode from "vscode"
 import { Logger } from "@/shared/services/Logger"

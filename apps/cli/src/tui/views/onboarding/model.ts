@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ChatModelModalities,
 	ModelModality,
 	ModelOperation,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { isChatProviderModel } from "../../../utils/chat-models";
 import type {
 	LocalCliStatus,

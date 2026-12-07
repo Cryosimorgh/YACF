@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto"
 import axios from "axios"
 import { getAxiosSettings } from "@/shared/net"

@@ -1,4 +1,5 @@
-import type { GatewayProviderManifest } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { GatewayProviderManifest } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import { BUILTIN_PROVIDER_MANIFESTS_BY_ID } from "./builtins";
 import {

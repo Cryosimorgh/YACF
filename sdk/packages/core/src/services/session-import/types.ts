@@ -1,4 +1,5 @@
-import type * as LlmsProviders from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type * as LlmsProviders from "@rimeforge/llms";
 
 /** External tools whose session history Cline can import. */
 export const SESSION_IMPORT_TOOLS = [

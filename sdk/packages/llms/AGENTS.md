@@ -1,10 +1,10 @@
 ---
-description: Development guidance for the @cline/llms package.
+description: Development guidance for the @rimeforge/llms package.
 globs: "src/**/*.ts,src/**/*.tsx,*.md"
 alwaysApply: true
 ---
 
-# @cline/llms Development Guidance
+# @rimeforge/llms Development Guidance
 
 ## Provider Option Routing
 

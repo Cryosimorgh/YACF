@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Env Blocker Plugin Example
  *
@@ -17,7 +18,7 @@
  */
 
 import { basename } from "node:path";
-import type { AgentPlugin } from "@cline/core";
+import type { AgentPlugin } from "@rimeforge/core";
 
 // .env.example / .env.sample / .env.template hold placeholders, not secrets.
 const TEMPLATE = /\.env\.(example|sample|template)$/i;

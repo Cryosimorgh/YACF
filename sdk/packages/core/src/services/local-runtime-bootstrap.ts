@@ -1,4 +1,5 @@
-import { resolveProviderRequestHeaders } from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { resolveProviderRequestHeaders } from "@rimeforge/llms";
 import type {
 	AgentConfig,
 	AgentEvent,
@@ -13,11 +14,11 @@ import type {
 	ToolApprovalRequest,
 	ToolApprovalResult,
 	WorkspaceInfo,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
-	buildClineSystemPrompt,
+	buildRimeForgeSystemPrompt,
 	hasRuntimeConfigExtension,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { version as corePackageVersion } from "../../package.json";
 import {
 	type AgentPluginPackageDiagnostic,
@@ -173,7 +174,7 @@ function resolveBootstrapSystemPrompt(
 		return config.systemPrompt;
 	}
 
-	return buildClineSystemPrompt({
+	return buildRimeForgeSystemPrompt({
 		ide: "Terminal Shell",
 		workspaceRoot: workspaceInfo.rootPath,
 		workspaceName: workspaceInfo.hint,

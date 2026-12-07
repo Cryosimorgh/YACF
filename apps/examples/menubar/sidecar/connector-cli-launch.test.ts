@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	CLINE_CONNECTOR_CLI_LAUNCH_ENV,
 	readConnectorCliLaunchSpec,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import {
 	configureMenubarConnectorCliLaunch,

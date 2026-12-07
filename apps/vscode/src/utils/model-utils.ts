@@ -1,4 +1,5 @@
-import { MODEL_COLLECTIONS_BY_PROVIDER_ID } from "@cline/llms"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { MODEL_COLLECTIONS_BY_PROVIDER_ID } from "@rimeforge/llms"
 import { ApiHandlerModel } from "@core/api"
 import type { AnthropicModelId } from "@/shared/api"
 

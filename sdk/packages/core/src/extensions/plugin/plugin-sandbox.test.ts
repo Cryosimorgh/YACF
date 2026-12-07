@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,7 +9,7 @@ import type {
 	AgentTool,
 	AgentToolContext,
 	Message,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	afterAll,
 	beforeAll,
@@ -300,7 +301,7 @@ describe.each([
 		await writeFile(
 			join(sdkDepDir, "package.json"),
 			JSON.stringify({
-				name: "@cline/shared",
+				name: "@rimeforge/shared",
 				type: "module",
 				exports: "./index.js",
 			}),
@@ -314,7 +315,7 @@ describe.each([
 		await writeFile(
 			join(dir, "sdk-plugin", "plugin-sdk.ts"),
 			[
-				"import { sdkMarker } from '@cline/shared';",
+				"import { sdkMarker } from '@rimeforge/shared';",
 				"export default {",
 				"  name: sdkMarker,",
 				"  manifest: { capabilities: ['tools'] },",
@@ -326,7 +327,7 @@ describe.each([
 		await writeFile(
 			join(dir, "plugin-host-dep.ts"),
 			[
-				"import { resolveClineDataDir } from '@cline/shared/storage';",
+				"import { resolveClineDataDir } from '@rimeforge/shared/storage';",
 				"import YAML from 'yaml';",
 				"export default {",
 				"  name: YAML.stringify({ host: !!resolveClineDataDir() }).trim(),",
@@ -339,7 +340,7 @@ describe.each([
 		await writeFile(
 			join(dir, "plugin-create-tool.ts"),
 			[
-				"import { createTool } from '@cline/agents';",
+				"import { createTool } from '@rimeforge/agents';",
 				"export default {",
 				"  name: 'sandbox-create-tool',",
 				"  manifest: { capabilities: ['tools'] },",
@@ -873,7 +874,7 @@ describe.each([
 			await mkdir(corePackageDirectory, { recursive: true });
 			await writeFile(
 				join(corePackageDirectory, "package.json"),
-				JSON.stringify({ name: "@cline/core" }),
+				JSON.stringify({ name: "@rimeforge/core" }),
 			);
 			await writeFile(
 				join(runtimeDirectory, "package.json"),

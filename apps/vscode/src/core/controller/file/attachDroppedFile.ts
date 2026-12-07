@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import fs from "node:fs/promises"
 import path from "node:path"
 import { URI } from "vscode-uri"

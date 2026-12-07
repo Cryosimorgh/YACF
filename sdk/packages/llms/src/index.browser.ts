@@ -1,10 +1,11 @@
-/** @deprecated Import from `@cline/shared`; kept for compatibility. */
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+/** @deprecated Import from `@rimeforge/shared`; kept for compatibility. */
 export {
 	ANTHROPIC_DEFAULT_MODEL_ID,
 	CLINE_DEFAULT_MODEL_ID,
 	type ProviderLocalCli,
 	resolveProviderLocalCli,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 export type {
 	GetModelsForProviderOptions,
 	ModelCollection,

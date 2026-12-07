@@ -1,4 +1,5 @@
-import { SESSION_STATUS_VALUES } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { SESSION_STATUS_VALUES } from "@rimeforge/shared";
 
 export const SESSION_STATUSES = SESSION_STATUS_VALUES;
 

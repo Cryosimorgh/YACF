@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentExtension,
 	AgentExtensionApi,
@@ -9,7 +10,7 @@ import type {
 	Message,
 	PluginStatusRecord,
 	SessionPluginIssue,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	type PluginExecutionMode,
 	resolvePluginExecutionMode,

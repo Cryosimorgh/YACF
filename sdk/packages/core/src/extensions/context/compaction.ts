@@ -1,4 +1,5 @@
-import { estimateRequestInputTokens } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { estimateRequestInputTokens } from "@rimeforge/shared";
 import { resolveConnectionProviderConfig } from "../../services/llms/handler-factory";
 import {
 	captureCompactionBudgetEmergency,

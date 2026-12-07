@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { isDeepStrictEqual } from "node:util";
 import {
 	type HubCommandEnvelope,
@@ -6,7 +7,7 @@ import {
 	ProviderClientSchema,
 	ProviderProtocolSchema,
 	type ProviderSettingsObjectPatch,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { z } from "zod";
 import { getProviderAuthHandler } from "../../../auth/provider-auth-registry";
 import { fetchClineRecommendedModels } from "../../../services/llms/cline-recommended-models";

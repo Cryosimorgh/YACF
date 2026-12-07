@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, readdirSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import {
 	HOOKS_CONFIG_DIRECTORY_NAME,
 	resolveHooksConfigSearchPaths as resolveHooksConfigSearchPathsFromShared,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import type { HookEventName } from "./subprocess";
 
 export { HOOKS_CONFIG_DIRECTORY_NAME };

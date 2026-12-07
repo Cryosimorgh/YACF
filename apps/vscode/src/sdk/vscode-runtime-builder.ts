@@ -1,5 +1,6 @@
-import { createMcpTools, type McpResourceReadResult, type McpToolAnnotations } from "@cline/core"
-import type { AgentMode, AgentTool, AgentToolContext } from "@cline/shared"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { createMcpTools, type McpResourceReadResult, type McpToolAnnotations } from "@rimeforge/core"
+import type { AgentMode, AgentTool, AgentToolContext } from "@rimeforge/shared"
 import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import type { McpHub } from "@/services/mcp/McpHub"
 import { resolveMcpServerTimeoutMs } from "@/services/mcp/timeout"

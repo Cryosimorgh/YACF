@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { CoreSessionSnapshot } from "../session/session-snapshot";
 
 export interface SessionChunkEvent {
@@ -34,8 +35,8 @@ export interface SessionToolEvent {
 export interface SessionTeamProgressEvent {
 	sessionId: string;
 	teamName: string;
-	lifecycle: import("@cline/shared").TeamProgressLifecycleEvent;
-	summary: import("@cline/shared").TeamProgressSummary;
+	lifecycle: import("@rimeforge/shared").TeamProgressLifecycleEvent;
+	summary: import("@rimeforge/shared").TeamProgressSummary;
 }
 
 export interface SessionPendingPrompt {
@@ -75,7 +76,7 @@ export type CoreSessionEvent =
 			type: "agent_event";
 			payload: {
 				sessionId: string;
-				event: import("@cline/shared").AgentEvent;
+				event: import("@rimeforge/shared").AgentEvent;
 				/** Identifies the named agent within the team (e.g. "educator", "assessor", "coordinator") for both lead and teammate agents */
 				teamAgentId?: string;
 				/** Whether this is the lead agent or a teammate */

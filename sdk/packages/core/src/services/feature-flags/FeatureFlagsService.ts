@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type {
@@ -7,12 +8,12 @@ import type {
 	FeatureFlagsContext,
 	IFeatureFlagsProvider,
 	ITelemetryService,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	FEATURE_FLAGS,
 	type FeatureFlag,
 	FeatureFlagDefaultValue,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { CORE_TELEMETRY_EVENTS } from "../telemetry/core-events";
 
 const DEFAULT_CACHE_TTL_MS = 60 * 60 * 1000;

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * File Read Executor
  *
@@ -9,8 +10,8 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
-import type { AgentToolContext } from "@cline/shared";
-import { resolveExistingFilePath } from "@cline/shared/storage";
+import type { AgentToolContext } from "@rimeforge/shared";
+import { resolveExistingFilePath } from "@rimeforge/shared/storage";
 import {
 	TOOL_RESULT_CACHE_MISS,
 	ToolResultCache,

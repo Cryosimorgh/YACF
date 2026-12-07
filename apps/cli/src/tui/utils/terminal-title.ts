@@ -1,4 +1,5 @@
-import { formatDisplayUserInput } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { formatDisplayUserInput } from "@rimeforge/shared";
 import type { AppView, ChatEntry } from "../types";
 
 const APP_TITLE = "Cline";

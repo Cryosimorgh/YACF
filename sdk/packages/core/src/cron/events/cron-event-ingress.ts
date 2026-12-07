@@ -1,4 +1,5 @@
-import type { AutomationEventEnvelope, BasicLogger } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AutomationEventEnvelope, BasicLogger } from "@rimeforge/shared";
 import type {
 	CronEventLogRecord,
 	CronRunRecord,

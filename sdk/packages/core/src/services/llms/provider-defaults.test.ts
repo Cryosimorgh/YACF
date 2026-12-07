@@ -1,4 +1,5 @@
-import { getGeneratedModelsForProvider } from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { getGeneratedModelsForProvider } from "@rimeforge/llms";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	clearLiveModelsCatalogCache,

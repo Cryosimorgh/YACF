@@ -20,20 +20,20 @@
 		],
 		"paths": {
 			"@/*": ["./*"],
-			"@cline/agents": ["../../../sdk/packages/agents/src/index.ts"],
-			"@cline/core": ["../../../sdk/packages/core/src/index.ts"],
-			"@cline/core/cloud": ["../../../sdk/packages/core/src/cloud/index.ts"],
-			"@cline/core/hub": ["../../../sdk/packages/core/src/hub/index.ts"],
-			"@cline/core/hub/daemon-entry": [
+			"@rimeforge/agents": ["../../../sdk/packages/agents/src/index.ts"],
+			"@rimeforge/core": ["../../../sdk/packages/core/src/index.ts"],
+			"@rimeforge/core/cloud": ["../../../sdk/packages/core/src/cloud/index.ts"],
+			"@rimeforge/core/hub": ["../../../sdk/packages/core/src/hub/index.ts"],
+			"@rimeforge/core/hub/daemon-entry": [
 				"../../../sdk/packages/core/src/hub/daemon/entry.ts"
 			],
-			"@cline/llms": ["../../../sdk/packages/llms/src/index.ts"],
-			"@cline/shared": ["../../../sdk/packages/shared/src/index.ts"],
-			"@cline/shared/storage": [
+			"@rimeforge/llms": ["../../../sdk/packages/llms/src/index.ts"],
+			"@rimeforge/shared": ["../../../sdk/packages/shared/src/index.ts"],
+			"@rimeforge/shared/storage": [
 				"../../../sdk/packages/shared/src/storage/index.ts"
 			],
-			"@cline/shared/db": ["../../../sdk/packages/shared/src/db/index.ts"],
-			"@cline/shared/*": [
+			"@rimeforge/shared/db": ["../../../sdk/packages/shared/src/db/index.ts"],
+			"@rimeforge/shared/*": [
 				"../../../sdk/packages/shared/src/*",
 				"../../../sdk/packages/shared/src/*/index.ts"
 			]

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFileSync } from "node:child_process";
 import {
 	existsSync,
@@ -8,7 +9,7 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { resolveSessionDataDir } from "@cline/shared/storage";
+import { resolveSessionDataDir } from "@rimeforge/shared/storage";
 import type { JsonRecord } from "./types";
 
 // ---------------------------------------------------------------------------
@@ -66,7 +67,7 @@ export function toolApprovalDir(): string {
 }
 
 // MCP settings intentionally have no resolver here: every reader and writer
-// must share @cline/shared/storage `resolveMcpSettingsPath()` so the sidecar,
+// must share @rimeforge/shared/storage `resolveMcpSettingsPath()` so the sidecar,
 // the hub runtime, and the CLI all agree on one canonical file. A local
 // duplicate silently diverged under CLINE_DIR/CLINE_DATA_DIR overrides
 // (cline/cline#14152).

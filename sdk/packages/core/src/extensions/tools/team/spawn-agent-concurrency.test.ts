@@ -1,5 +1,6 @@
-import { AgentRuntime } from "@cline/agents";
-import type { AgentConfig, AgentModel, AgentTool } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { AgentRuntime } from "@rimeforge/agents";
+import type { AgentConfig, AgentModel, AgentTool } from "@rimeforge/shared";
 import { expect, it, vi } from "vitest";
 import { createAgentRuntimeConfig } from "../../../runtime/config/agent-runtime-config-builder";
 import { createDelegatedAgentConfigProvider } from "./delegated-agent";

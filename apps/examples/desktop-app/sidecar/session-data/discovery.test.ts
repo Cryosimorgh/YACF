@@ -1,8 +1,9 @@
-import { cloudSessionToDiscoveryRecord } from "@cline/core/cloud";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { cloudSessionToDiscoveryRecord } from "@rimeforge/core/cloud";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@cline/core", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@cline/core")>()),
+vi.mock("@rimeforge/core", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@rimeforge/core")>()),
 	SqliteSessionStore: class {
 		get() {
 			return { metadata: {} };

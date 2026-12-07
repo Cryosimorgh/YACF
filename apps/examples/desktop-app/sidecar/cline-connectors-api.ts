@@ -1,5 +1,6 @@
-import { isClineAccountFeatureEnabled } from "@cline/core";
-import { type BasicLogger, FeatureFlag } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { isClineAccountFeatureEnabled } from "@rimeforge/core";
+import { type BasicLogger, FeatureFlag } from "@rimeforge/shared";
 import type { ComposioToolkitSlug } from "../webview/lib/composio-types";
 import {
 	type ClineAuthTelemetryContext,

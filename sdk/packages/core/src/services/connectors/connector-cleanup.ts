@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { spawn } from "node:child_process";
 import {
 	type ConnectorCliLaunchSpec,
 	readConnectorCliLaunchSpec,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { buildConnectorChildEnv } from "./connector-child-env";
 
 const CLEANUP_TIMEOUT_MS = 15_000;

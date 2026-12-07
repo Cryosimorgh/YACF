@@ -1,4 +1,5 @@
-import { isChatWorkspacePath } from "@cline/shared/browser";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { isChatWorkspacePath } from "@rimeforge/shared/browser";
 import { normalizeTitle } from "@/components/utils";
 import {
 	parseTimestamp,

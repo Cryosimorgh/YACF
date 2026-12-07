@@ -1,4 +1,5 @@
-import { FALLBACK_CLINE_RECOMMENDED_MODELS, fetchClineRecommendedModels } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { FALLBACK_CLINE_RECOMMENDED_MODELS, fetchClineRecommendedModels } from "@rimeforge/core"
 import { ClineEnv } from "@/config"
 import { fetch } from "@/shared/net"
 

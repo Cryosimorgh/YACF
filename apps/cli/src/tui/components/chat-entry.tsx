@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type ClineSubscriptionPlan,
 	extractClineFreeModelLimitResetTime,
-} from "@cline/core";
+} from "@rimeforge/core";
 import { useTerminalDimensions } from "@opentui/react";
 import type React from "react";
 import { useEffect, useState } from "react";

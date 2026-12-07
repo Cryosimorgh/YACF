@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	existsSync,
 	mkdirSync,
@@ -8,7 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AgendaTaskRecord } from "@cline/shared";
+import type { AgendaTaskRecord } from "@rimeforge/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	AgendaTaskManager,

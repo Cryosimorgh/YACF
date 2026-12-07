@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type ClineSubscriptionPlan,
 	extractClineFreeModelLimitResetTime,
@@ -12,9 +13,9 @@ import {
 	isClineOrgIndividualInferenceSubscriptionMessage,
 	isClinePassLimitError,
 	isClinePassLimitMessage,
-} from "@cline/core";
+} from "@rimeforge/core";
 
-import { getClineEnvironmentConfig } from "@cline/shared";
+import { getClineEnvironmentConfig } from "@rimeforge/shared";
 
 export { getClineOrgIndividualInferenceSubscriptionMessage };
 

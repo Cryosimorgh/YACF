@@ -1,5 +1,6 @@
-import type { SessionHistoryRecord } from "@cline/core";
-import { formatDisplayUserInput, truncateStr } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { SessionHistoryRecord } from "@rimeforge/core";
+import { formatDisplayUserInput, truncateStr } from "@rimeforge/shared";
 import { formatUsd } from "./output";
 import { shouldShowCliUsageCost } from "./usage-cost-display";
 

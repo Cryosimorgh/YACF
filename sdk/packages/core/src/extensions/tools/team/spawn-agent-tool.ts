@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Reusable spawn_agent tool for delegating tasks to sub-agents.
  */
@@ -17,7 +18,7 @@ import {
 	type ToolApprovalResult,
 	type ToolPolicy,
 	zodToJsonSchema,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { z } from "zod";
 import {
 	createDelegatedAgent,

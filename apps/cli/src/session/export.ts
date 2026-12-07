@@ -1,11 +1,12 @@
-import { projectSessionMessagesForDisplay } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { projectSessionMessagesForDisplay } from "@rimeforge/core";
 import {
 	type ContentBlock,
 	formatDisplayUserInput,
 	type MessageWithMetadata,
 	type ToolResultContent,
 	type ToolUseContent,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { formatStructuredCommand } from "../utils/helpers";
 
 export interface ConversationHistory {

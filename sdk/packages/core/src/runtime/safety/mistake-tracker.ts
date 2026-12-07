@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Per-session consecutive-mistake tracker.
  *
@@ -20,7 +21,7 @@ import type {
 	BasicLogMetadata,
 	ConsecutiveMistakeLimitContext,
 	ConsecutiveMistakeLimitDecision,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 /**
  * Legacy-agents-style leveled log function. The sdk-re `BasicLogger`

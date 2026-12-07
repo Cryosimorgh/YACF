@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import {
@@ -14,7 +15,7 @@ import {
 	type AgentPlugin,
 	type AgentToolContext,
 	createTool,
-} from "@cline/core";
+} from "@rimeforge/core";
 
 /**
  * Background Terminal Plugin Example

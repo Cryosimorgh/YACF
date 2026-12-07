@@ -1,4 +1,5 @@
-import type { TeamRuntimeState, TeamTeammateSpec } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { TeamRuntimeState, TeamTeammateSpec } from "@rimeforge/shared";
 import type {
 	TeamEvent,
 	TeamRuntimeStateDelta,

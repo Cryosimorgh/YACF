@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -9,8 +10,8 @@ import {
 	nowIso,
 	type SqliteDb,
 	toBoolInt,
-} from "@cline/shared/db";
-import { resolveDbDataDir } from "@cline/shared/storage";
+} from "@rimeforge/shared/db";
+import { resolveDbDataDir } from "@rimeforge/shared/storage";
 import {
 	isNonTerminalSessionStatus,
 	type SessionStatus,

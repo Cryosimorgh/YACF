@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	type GatewayModelDefinition,
 	type GatewayProviderContext,
@@ -5,7 +6,7 @@ import {
 	isClineProvider,
 	type ModelReasoningOption,
 	resolveReasoningBudgetFromRatio,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	getModelReasoningControls,
 	isClaudeFableModelId,

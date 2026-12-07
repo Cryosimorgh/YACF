@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { name, publisher, version } from "../package.json"
 import { HostProvider } from "./hosts/host-provider"
 
@@ -9,7 +10,7 @@ const prefix = name === "claude-dev" ? "cline" : name
  * For Nightly build, the publish script has updated all the commands to use the extension name as prefix.
  * In production, all commands are registered under "cline" for consistency.
  */
-const ClineCommands = {
+const RimeForgeCommands = {
 	PlusButton: prefix + ".plusButtonClicked",
 	McpButton: prefix + ".mcpButtonClicked",
 	MarketplaceButton: prefix + ".marketplaceButtonClicked",
@@ -37,7 +38,7 @@ const ClineCommands = {
  * IDs for the views registered by the extension.
  * These should match the name + view IDs defined in package.json.
  */
-const ClineViewIds = {
+const RimeForgeViewIds = {
 	Sidebar: name + ".SidebarProvider",
 }
 
@@ -50,8 +51,8 @@ export const ExtensionRegistryInfo = {
 	name,
 	version,
 	publisher,
-	commands: ClineCommands,
-	views: ClineViewIds,
+	commands: RimeForgeCommands,
+	views: RimeForgeViewIds,
 }
 
 export interface HostInfo {

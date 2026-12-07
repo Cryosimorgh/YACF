@@ -1,4 +1,5 @@
-import type { ConfiguredTelemetryHandle, ITelemetryService } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ConfiguredTelemetryHandle, ITelemetryService } from "@rimeforge/core"
 import type { Mock } from "vitest"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Setting } from "@/shared/proto/index.host"
@@ -8,7 +9,7 @@ const coreTelemetryMocks = vi.hoisted(() => ({
 	createHandle: vi.fn(),
 }))
 
-vi.mock("@cline/core", () => ({
+vi.mock("@rimeforge/core", () => ({
 	createClineTelemetryServiceConfig: coreTelemetryMocks.createConfig,
 	createConfiguredTelemetryHandle: coreTelemetryMocks.createHandle,
 }))

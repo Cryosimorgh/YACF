@@ -1,4 +1,5 @@
-import { normalizeUserInput, stripModeNotices } from "@cline/shared"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { normalizeUserInput, stripModeNotices } from "@rimeforge/shared"
 
 /**
  * Canned prompt SdkModeCoordinator sends to drive the plan -> act

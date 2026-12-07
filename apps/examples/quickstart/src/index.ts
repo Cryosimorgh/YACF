@@ -1,4 +1,5 @@
-import { Agent, Llms } from "@cline/sdk";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { Agent, Llms } from "@rimeforge/sdk";
 
 const agent = new Agent({
 	providerId: "cline",

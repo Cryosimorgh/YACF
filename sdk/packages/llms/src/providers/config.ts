@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Provider Configuration Types
  *
@@ -9,7 +10,7 @@ import type {
 	BasicLogger,
 	ExtensionContext,
 	ReasoningEffort,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { ModelInfo, ProviderClient } from "../catalog/types";
 import {
 	BUILT_IN_PROVIDER,

@@ -1,4 +1,5 @@
-import { FeatureFlag } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { FeatureFlag } from "@rimeforge/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -14,7 +15,7 @@ vi.mock("../storage/provider-settings-manager", () => ({
 		}
 	},
 }));
-vi.mock("@cline/core/services/feature-flags/posthog", () => ({
+vi.mock("@rimeforge/core/services/feature-flags/posthog", () => ({
 	buildClinePostHogClient: vi.fn(() => ({})),
 	PostHogFeatureFlagsProvider: class {
 		getAllFlagsAndPayloads = mocks.getAllFlagsAndPayloads;

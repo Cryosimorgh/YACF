@@ -1,4 +1,5 @@
-import type { TeamEvent } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { TeamEvent } from "@rimeforge/core";
 import type { ChatCommandState } from "../../utils/chat-commands";
 import type { Config } from "../../utils/types";
 import {

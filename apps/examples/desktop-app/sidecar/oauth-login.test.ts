@@ -1,4 +1,5 @@
-import type { ProviderSettingsManager } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ProviderSettingsManager } from "@rimeforge/core";
 import { describe, expect, it, vi } from "vitest";
 import {
 	cancelProviderOAuthLogin,

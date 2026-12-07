@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { Empty, EmptyRequest } from "@shared/proto/cline/common"
 import { ShowMessageType } from "@shared/proto/host/window"
 import { HostProvider } from "@/hosts/host-provider"
@@ -7,7 +8,7 @@ import { Controller } from ".."
 
 /**
  * Initiates OpenAI Codex OAuth authentication flow.
- * Uses the SDK-backed AuthService which delegates to @cline/core's
+ * Uses the SDK-backed AuthService which delegates to @rimeforge/core's
  * loginOpenAICodex() function.
  */
 export async function openAiCodexSignIn(controller: Controller, _: EmptyRequest): Promise<Empty> {

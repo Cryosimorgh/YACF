@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as os from "node:os";
 import {
 	type ConfiguredTelemetryHandle,
@@ -5,12 +6,12 @@ import {
 	createLocalHubScheduleRuntimeHandlers,
 	ensureHubWebSocketServer,
 	resolveSharedHubOwnerContext,
-} from "@cline/core/hub";
+} from "@rimeforge/core/hub";
 import {
 	createClineTelemetryServiceConfig,
 	createClineTelemetryServiceMetadata,
 	type TelemetryMetadata,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 
 type DetachedHubDaemonConfig = {
 	workspaceRoot: string;

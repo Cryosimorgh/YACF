@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as p from "@clack/prompts";
-import { parseMcpHeaders } from "@cline/core";
+import { parseMcpHeaders } from "@rimeforge/core";
 import { authorizeMcpServerOAuthWithBrowser as authorizeOAuth } from "./oauth";
 import {
 	addServer,

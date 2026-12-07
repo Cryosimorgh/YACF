@@ -1,14 +1,15 @@
-import { isUserRunMessage, resolveMessageDisplayRole } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { isUserRunMessage, resolveMessageDisplayRole } from "@rimeforge/core";
 import {
 	normalizeSessionTitle,
 	stringifyMessageContent,
-} from "@cline/core/cloud";
+} from "@rimeforge/core/cloud";
 
 export {
 	normalizeSessionTitle,
 	resolveSessionListTitle,
 	stringifyMessageContent,
-} from "@cline/core/cloud";
+} from "@rimeforge/core/cloud";
 
 import { readSessionManifest } from "../paths";
 import type { JsonRecord } from "../types";

@@ -1,4 +1,5 @@
-import type { ProviderConfig, ToolDefinition } from "@cline/llms"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ProviderConfig, ToolDefinition } from "@rimeforge/llms"
 import { describe, expect, it, vi } from "vitest"
 
 // Real-enough `vscode` mock: the handler uses `instanceof` on the stream parts

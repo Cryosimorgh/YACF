@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -7,7 +8,7 @@ const sharedManifestPath = fileURLToPath(
 	new URL("../../shared/package.json", import.meta.url),
 );
 
-describe("@cline/ui package", () => {
+describe("@rimeforge/ui package", () => {
 	it("is published with the SDK packages on their shared version", () => {
 		const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
 			internal?: boolean;

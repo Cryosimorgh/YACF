@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { ModelInfo } from "@shared/api"
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import type {
@@ -19,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 	getProviderSettings: vi.fn((): any => undefined),
 }))
 
-vi.mock("@cline/core", async (importOriginal: any) => {
+vi.mock("@rimeforge/core", async (importOriginal: any) => {
 	const actual = await importOriginal()
 	return {
 		...actual,
@@ -55,7 +56,7 @@ type TestReader = ProviderConfigReader & {
 }
 
 // Warm the catalog module graph once before any test runs. catalog.ts statically
-// pulls in @cline/core, @cline/llms and @cline/shared, so the first test to call
+// pulls in @rimeforge/core, @rimeforge/llms and @rimeforge/shared, so the first test to call
 // `await import("./catalog")` otherwise pays the entire (>5s on CI) import cost
 // inside its own 5s test timeout and flakily fails. Importing here moves that cost
 // outside any per-test clock (hooks get a generous timeout of their own).

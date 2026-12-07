@@ -1,4 +1,5 @@
-// Converts Cline SDK messages (@cline/llms `Message`) into VS Code Language
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+// Converts Cline SDK messages (@rimeforge/llms `Message`) into VS Code Language
 // Model API messages (`vscode.LanguageModelChatMessage`).
 //
 // SDK content blocks (text / image / tool_use / tool_result) map onto VS Code LM
@@ -6,7 +7,7 @@
 // placeholder. Tool calls and tool results round-trip as
 // `LanguageModelToolCallPart` / `LanguageModelToolResultPart`.
 
-import type { ContentBlock, Message } from "@cline/llms"
+import type { ContentBlock, Message } from "@rimeforge/llms"
 import * as vscode from "vscode"
 import { Logger } from "@/shared/services/Logger"
 import { extractToolOutputText } from "../message-translator"

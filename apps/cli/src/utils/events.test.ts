@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { readFileSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
-import type { AgentEvent, TeamEvent } from "@cline/core";
+import type { AgentEvent, TeamEvent } from "@rimeforge/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	handleEvent,

@@ -17,8 +17,8 @@ A GitHub integration plugin that:
 
 ```typescript
 // github-plugin.ts
-import { type AgentPlugin } from "@cline/sdk"
-import { createTool } from "@cline/sdk"
+import { type AgentPlugin } from "@rimeforge/sdk"
+import { createTool } from "@rimeforge/sdk"
 
 interface GitHubConfig {
   token: string
@@ -189,7 +189,7 @@ function createPostCommentTool(config: GitHubConfig) {
 ## Step 3: Use the Plugin
 
 ```typescript
-import { Agent } from "@cline/sdk"
+import { Agent } from "@rimeforge/sdk"
 import { createGitHubPlugin } from "./github-plugin"
 
 const agent = new Agent({
@@ -215,7 +215,7 @@ To load this plugin from a file in ClineCore, pass its path in `pluginPaths`:
 
 ```typescript
 // /absolute/path/to/github.ts
-import { type AgentPlugin, createTool } from "@cline/sdk"
+import { type AgentPlugin, createTool } from "@rimeforge/sdk"
 
 const plugin: AgentPlugin = {
   name: "github",
@@ -236,7 +236,7 @@ export default plugin
 Then include it in session config:
 
 ```typescript
-import { ClineCore } from "@cline/sdk"
+import { ClineCore } from "@rimeforge/sdk"
 
 const cline = await ClineCore.create({ clientName: "my-app" })
 
@@ -268,10 +268,10 @@ Single-file plugins can only import Node builtins and `@cline/*`. As soon as you
     "@octokit/rest": "^21.0.0"
   },
   "peerDependencies": {
-    "@cline/sdk": "*"
+    "@rimeforge/sdk": "*"
   },
   "peerDependenciesMeta": {
-    "@cline/sdk": {
+    "@rimeforge/sdk": {
       "optional": true
     }
   }

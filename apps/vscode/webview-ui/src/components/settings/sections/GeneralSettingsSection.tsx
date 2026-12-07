@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { GRAPHIZE_EVENT } from "@shared/slashCommands"
 import { useEffect, useState } from "react"
 import { UiServiceClient } from "@/services/grpc-client"

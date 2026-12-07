@@ -1,5 +1,6 @@
-import { GENERATED_CLINE_RECOMMENDED_MODELS } from "@cline/llms/browser";
-import { CLINE_DEFAULT_MODEL_ID, isClineProvider } from "@cline/shared/browser";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { GENERATED_CLINE_RECOMMENDED_MODELS } from "@rimeforge/llms/browser";
+import { CLINE_DEFAULT_MODEL_ID, isClineProvider } from "@rimeforge/shared/browser";
 import type { ChatSessionConfig } from "@/lib/chat-schema";
 import { desktopClient } from "@/lib/desktop-client";
 import {

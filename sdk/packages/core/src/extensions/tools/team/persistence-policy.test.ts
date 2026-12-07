@@ -1,4 +1,5 @@
-import { TeamMessageType } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { TeamMessageType } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import type { TeamEvent } from "./multi-agent";
 import {

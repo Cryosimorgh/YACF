@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
 	isChatWorkspacePath,
 	resolveChatWorkspacePath,
-} from "@cline/shared/storage";
+} from "@rimeforge/shared/storage";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { StartSessionConfig } from "../../runtime/host/runtime-host";
 import {

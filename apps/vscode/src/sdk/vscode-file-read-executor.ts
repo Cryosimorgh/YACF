@@ -1,4 +1,5 @@
-import { createDefaultExecutors, type ToolExecutors } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { createDefaultExecutors, type ToolExecutors } from "@rimeforge/core"
 import * as path from "path"
 
 type FileReadExecutor = NonNullable<ToolExecutors["readFile"]>

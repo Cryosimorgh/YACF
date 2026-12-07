@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	GeneratedMediaSchema,
 	type ProviderAuthInfo,
-} from "@cline/shared/browser";
+} from "@rimeforge/shared/browser";
 import { z } from "zod";
 
 export const ProviderAuthInfoSchema = z.object({

@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { closeSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { isAbsolute, join, posix, relative } from "node:path";
-import type { RemoteEnvironmentService } from "@cline/core";
+import type { RemoteEnvironmentService } from "@rimeforge/core";
 import type { SessionRuntimeBinding, SidecarContext } from "./types";
 
 // Project explorer backing for the desktop app: one directory level per

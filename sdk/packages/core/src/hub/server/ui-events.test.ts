@@ -1,4 +1,5 @@
-import type { HubUINotifyPayload } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { HubUINotifyPayload } from "@rimeforge/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import corePackage from "../../../package.json";
 import { SessionSource } from "../../types/common";

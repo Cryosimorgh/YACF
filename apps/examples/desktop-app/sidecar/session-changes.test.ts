@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { CheckpointEntry } from "@cline/core";
+import type { CheckpointEntry } from "@rimeforge/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
 	getSessionChanges,

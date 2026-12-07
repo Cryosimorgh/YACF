@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	GatewayModelDefinition,
 	GatewayModelOperationCapability,
@@ -7,7 +8,7 @@ import type {
 	ModelModalities,
 	ModelOperation,
 	ModelOperationMode,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { modelRouteMatches } from "./model-facts";
 
 const IMAGE_LANGUAGE_OPERATION: GatewayModelOperationCapability = {

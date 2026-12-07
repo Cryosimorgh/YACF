@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import { ThinkingBlock } from "@cline/ui/components/agent-chat";
+import { ThinkingBlock } from "@rimeforge/ui/components/agent-chat";
 import { MemoizedMarkdown } from "../../../ui/markdown";
 
 /** The shared ThinkingBlock with the app's Markdown pipeline as its body. */

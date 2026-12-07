@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Gitignore Read Guard Plugin Example
  *
@@ -11,7 +12,7 @@
 
 import { spawn } from "node:child_process";
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import type { AgentPlugin } from "@cline/core";
+import type { AgentPlugin } from "@rimeforge/core";
 
 const FILE_ACCESS_TOOL_NAMES = new Set(["read_files", "editor", "apply_patch"]);
 

@@ -1,5 +1,6 @@
-import type { AgentExtension, AgentTool } from "@cline/shared";
-import { createTool, zodToJsonSchema } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentExtension, AgentTool } from "@rimeforge/shared";
+import { createTool, zodToJsonSchema } from "@rimeforge/shared";
 import { z } from "zod";
 import {
 	executeScheduleOperation,

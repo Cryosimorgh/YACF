@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentEvent,
 	AutomationEventEnvelope,
 	BasicLogger,
 	BasicLogMetadata,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { TeamEvent } from "../../../extensions/tools/team";
 import {
 	type AgentEventContext,

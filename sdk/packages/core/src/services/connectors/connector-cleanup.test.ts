@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { EventEmitter } from "node:events";
-import type { ConnectorCliLaunchSpec } from "@cline/shared";
+import type { ConnectorCliLaunchSpec } from "@rimeforge/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanupConnectorInstanceViaCli } from "./connector-cleanup";
 

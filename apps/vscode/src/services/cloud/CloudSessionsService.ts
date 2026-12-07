@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	CloudCreationUnconfirmedError,
 	type CloudErrorCode,
@@ -6,7 +7,7 @@ import {
 	CloudSessionApi,
 	CloudSessionError as CoreCloudSessionError,
 	type CloudSessionRecord as CoreCloudSessionRecord,
-} from "@cline/core/cloud"
+} from "@rimeforge/core/cloud"
 import { ClineEnv } from "@/config"
 import { fetch } from "@/shared/net"
 import { Logger } from "@/shared/services/Logger"

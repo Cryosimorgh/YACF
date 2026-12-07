@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import type {
@@ -11,15 +12,15 @@ import type {
 	AgendaTaskStatus,
 	AgendaTaskUpdateInput,
 	GatewayModelSelection,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	asOptionalString,
 	asString,
 	loadSqliteDb,
 	nowIso,
 	type SqliteDb,
-} from "@cline/shared/db";
-import { resolveTasksDbPath } from "@cline/shared/storage";
+} from "@rimeforge/shared/db";
+import { resolveTasksDbPath } from "@rimeforge/shared/storage";
 import { normalizeAgendaTaskLocation } from "../task-location";
 import { ensureAgendaTaskSchema } from "./task-schema";
 

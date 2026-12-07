@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * OS-backed exclusive Hub instance lock.
  *
@@ -23,7 +24,7 @@
 
 import { chmodSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { loadSqliteDb, type SqliteDb } from "@cline/shared/db";
+import { loadSqliteDb, type SqliteDb } from "@rimeforge/shared/db";
 
 /** Exit code for a daemon that lost the singleton race: diagnose, never replace. */
 export const HUB_LOCK_HELD_EXIT_CODE = 3;

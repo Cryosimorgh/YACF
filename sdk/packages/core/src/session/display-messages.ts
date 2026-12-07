@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentModelToolActivity,
 	MessageWithMetadata,
 	ModelToolExecution,
 	ToolUseContent,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { toPersistedToolResultContent } from "./persisted-tool-result-content";
 
 const MODEL_TOOL_ACTIVITIES_METADATA_KEY = "modelToolActivities";

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /** Normalize VS Code workbench and OS drag payloads before the event expires. */
 export const ATTACH_URIS_EVENT = "rimeforge.attach-uris"
 

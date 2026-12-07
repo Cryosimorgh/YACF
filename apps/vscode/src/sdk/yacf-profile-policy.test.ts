@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { describe, expect, it } from "vitest"
 import {
 	discoveryCredentials,

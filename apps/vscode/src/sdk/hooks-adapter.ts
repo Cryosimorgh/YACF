@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Bridges Cline's file-based hook scripts into the SDK's runtime hooks.
 //
 // Runtime hooks use typed in-process lifecycle callbacks:
@@ -18,7 +19,7 @@ import type {
 	AgentRunLifecycleContext,
 	AgentRunStartResult,
 	AgentStopControl,
-} from "@cline/shared"
+} from "@rimeforge/shared"
 import type { ClineMessage } from "@shared/ExtensionMessage"
 import { Logger } from "@shared/services/Logger"
 import { HookFactory } from "@/core/hooks/hook-factory"

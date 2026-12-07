@@ -1,4 +1,5 @@
-import { GeneratedMediaContent } from "@cline/ui"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { GeneratedMediaContent } from "@rimeforge/ui"
 import { COMMAND_OUTPUT_STRING } from "@shared/combineCommandSequences"
 import {
 	ClineApiReqInfo,

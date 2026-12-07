@@ -1,4 +1,5 @@
-import { resolveClineAppUrl } from "@cline/shared/browser"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { resolveClineAppUrl } from "@rimeforge/shared/browser"
 import type { UsageTransaction as ClineAccountUsageTransaction, PaymentTransaction } from "@shared/ClineAccount"
 import { isClineInternalTester } from "@shared/internal/account"
 import type { UserOrganization } from "@shared/proto/cline/account"

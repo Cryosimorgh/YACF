@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @vitest-environment jsdom
-import type { MessageWithMetadata } from "@cline/shared";
-import type { UxVerificationReport } from "@cline/shared/browser";
+import type { MessageWithMetadata } from "@rimeforge/shared";
+import type { UxVerificationReport } from "@rimeforge/shared/browser";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";

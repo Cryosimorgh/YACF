@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentMode,
 	CoreSessionConfig,
@@ -7,8 +8,8 @@ import type {
 	SessionLineage,
 	SessionManifest,
 	ToolPolicy,
-} from "@cline/core";
-import type { Message } from "@cline/shared";
+} from "@rimeforge/core";
+import type { Message } from "@rimeforge/shared";
 
 export type CliOutputMode = "text" | "json";
 export type CliAgentMode = AgentMode;

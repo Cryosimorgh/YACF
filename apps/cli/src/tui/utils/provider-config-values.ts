@@ -1,4 +1,5 @@
-import type { ProviderConfigFieldKey } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ProviderConfigFieldKey } from "@rimeforge/core";
 import { resolveAwsRegion } from "../../utils/aws-region";
 
 export type ProviderConfigValues = Partial<

@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	createHubPluginCommandsApi,
 	type PluginCommandResult,
 	parsePluginCommand,
-} from "@cline/core";
+} from "@rimeforge/core";
 import { getSessionRuntimeBinding } from "./context";
 import type { SidecarContext } from "./types";
 

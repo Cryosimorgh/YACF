@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { readFile, writeFile } from "node:fs/promises";
-import { stripUtf8Bom } from "@cline/shared";
+import { stripUtf8Bom } from "@rimeforge/shared";
 import YAML from "yaml";
 
 export interface ToggleSkillFrontmatterOptions {

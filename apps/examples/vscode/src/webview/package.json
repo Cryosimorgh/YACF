@@ -9,8 +9,8 @@
 		"preview": "vite preview"
 	},
 	"dependencies": {
-		"@cline/shared": "workspace:*",
-		"@cline/ui": "workspace:*",
+		"@rimeforge/shared": "workspace:*",
+		"@rimeforge/ui": "workspace:*",
 		"@base-ui/react": "^1.3.0",
 		"@fontsource-variable/geist": "^5.2.8",
 		"@radix-ui/react-use-controllable-state": "^1.2.2",

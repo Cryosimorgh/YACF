@@ -1,6 +1,7 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { isDeepStrictEqual } from "node:util"
-import { parseRuleConfigFromMarkdown, parseSkillConfigFromMarkdown } from "@cline/core"
-import { stripUtf8Bom } from "@cline/shared"
+import { parseRuleConfigFromMarkdown, parseSkillConfigFromMarkdown } from "@rimeforge/core"
+import { stripUtf8Bom } from "@rimeforge/shared"
 import * as yaml from "js-yaml"
 import { isMap, isScalar, parseDocument } from "yaml"
 

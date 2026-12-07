@@ -1,4 +1,5 @@
-import { stripUtf8Bom } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { stripUtf8Bom } from "@rimeforge/shared";
 import YAML from "yaml";
 
 const AGENT_SKILL_FIELDS = new Set([

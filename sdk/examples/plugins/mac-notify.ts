@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * macOS Notification Plugin Example
  *
@@ -9,7 +10,7 @@
  */
 
 import { execFile } from "node:child_process";
-import type { AgentPlugin, AgentRunResult } from "@cline/core";
+import type { AgentPlugin, AgentRunResult } from "@rimeforge/core";
 
 function quoteAppleScriptString(value: string): string {
 	return `"${value

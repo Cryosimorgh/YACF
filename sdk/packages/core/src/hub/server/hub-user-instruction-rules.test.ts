@@ -1,4 +1,5 @@
-import type { AgentExtension } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AgentExtension } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import type { RuleConfig } from "../../extensions/config/user-instruction-config-loader";
 import {

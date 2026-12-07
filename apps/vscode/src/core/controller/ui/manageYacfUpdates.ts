@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { String as StringResponse, type StringRequest } from "@shared/proto/cline/common"
 import type { Controller } from ".."
 import { notifyTaskCompletion } from "@/hosts/vscode/rimeforge-desktop-notifications"

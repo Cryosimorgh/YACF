@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	CLINE_CONNECTOR_DETACHED_CHILD_ENV,
@@ -27,7 +28,7 @@ const mocks = vi.hoisted(() => ({
 	validate: vi.fn(),
 }));
 
-vi.mock("@cline/core", () => ({
+vi.mock("@rimeforge/core", () => ({
 	disableConnectorAutostart: mocks.disableConnectorAutostart,
 	getPersistedConnectorConnection: mocks.getPersistedConnectorConnection,
 	getProcessStartToken: mocks.getProcessStartToken,

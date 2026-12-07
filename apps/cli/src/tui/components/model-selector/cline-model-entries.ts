@@ -1,7 +1,8 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	ClineRecommendedModel,
 	ClineRecommendedModelsData,
-} from "@cline/core";
+} from "@rimeforge/core";
 
 export type ClineModelPickerTier = "recommended" | "subscribed" | "free";
 

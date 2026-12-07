@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { useRef, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"

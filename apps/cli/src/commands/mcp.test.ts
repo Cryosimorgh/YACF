@@ -1,9 +1,10 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TextOptions } from "@clack/prompts";
 import * as p from "@clack/prompts";
-import { installMcpServer } from "@cline/core";
+import { installMcpServer } from "@rimeforge/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	buildMcpInstallDefaults,
@@ -73,8 +74,8 @@ function addRemoteServerInWizard(headers: string[]): Promise<number> {
 	});
 }
 
-vi.mock("@cline/core", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@cline/core")>();
+vi.mock("@rimeforge/core", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@rimeforge/core")>();
 	return {
 		...actual,
 		installMcpServer: vi.fn((options) => {

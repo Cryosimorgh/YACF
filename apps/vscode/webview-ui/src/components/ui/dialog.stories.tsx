@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import RimeForgeLogo from "@/assets/RimeForgeLogo"
 import { Button } from "./button"

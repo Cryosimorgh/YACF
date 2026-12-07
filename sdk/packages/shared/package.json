@@ -1,5 +1,5 @@
 {
-	"name": "@cline/shared",
+	"name": "@rimeforge/shared",
 	"version": "0.2.2",
 	"description": "Shared utilities, types, and schemas for Cline packages",
 	"repository": {

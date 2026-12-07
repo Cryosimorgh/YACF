@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFile as execFileCallback } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import type { AgentMessage } from "@cline/shared";
+import type { AgentMessage } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
 	type CheckpointEntry,

@@ -1,10 +1,11 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	TeamOutcome,
 	TeamOutcomeFragment,
 	TeamProgressLifecycleEvent,
 	TeamProgressSummary,
 	TeamRuntimeState,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { TeamEvent } from "./multi-agent";
 
 function toIsoNow(): string {

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { LanguageModelV4 } from "@ai-sdk/provider";
 import type {
 	AgentMessage,
@@ -14,7 +15,7 @@ import type {
 	ModelToolExecution,
 	ModelToolName,
 	ProviderErrorClass,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	type AiSdkFormatterMessage,
 	type AiSdkFormatterPart,
@@ -31,7 +32,7 @@ import {
 	validateAndReserveBase64Media,
 	validateAndReserveImageMedia,
 	validateImageMedia,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	type CallSettings,
 	generateImage,

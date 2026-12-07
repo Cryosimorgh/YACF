@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Repeated tool-call loop detection.
  *
@@ -11,7 +12,7 @@
  * `SessionRuntime` installs as a `beforeTool` hook per §3.2.3.
  */
 
-import type { LoopDetectionConfig } from "@cline/shared";
+import type { LoopDetectionConfig } from "@rimeforge/shared";
 
 // =============================================================================
 // Pure helpers (verbatim port)

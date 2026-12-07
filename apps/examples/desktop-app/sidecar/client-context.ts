@@ -1,11 +1,12 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import * as os from "node:os";
-import { resolveCoreDistinctId } from "@cline/core";
+import { resolveCoreDistinctId } from "@rimeforge/core";
 import type {
 	ClientContext,
 	ExtensionContext,
 	TelemetryMetadata,
 	UserContext,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { version } from "../package.json";
 
 /** Shared identity for request headers, Hub attribution, and telemetry. */

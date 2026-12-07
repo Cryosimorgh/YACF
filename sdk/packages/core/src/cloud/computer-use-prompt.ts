@@ -1,5 +1,6 @@
-import { MODEL_COLLECTIONS_BY_PROVIDER_ID } from "@cline/llms";
-import { modelSupportsImageInput } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { MODEL_COLLECTIONS_BY_PROVIDER_ID } from "@rimeforge/llms";
+import { modelSupportsImageInput } from "@rimeforge/shared";
 
 /** Lets local development enable cloud computer use without the rollout flag. */
 export const CLOUD_COMPUTER_USE_ENV = "CLINE_CLOUD_COMPUTER_USE";

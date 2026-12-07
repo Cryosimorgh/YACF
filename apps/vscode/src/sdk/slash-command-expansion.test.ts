@@ -1,4 +1,5 @@
-import type { AvailableRuntimeCommand } from "@cline/core"
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { AvailableRuntimeCommand } from "@rimeforge/core"
 import { describe, expect, it } from "vitest"
 import { buildDisabledWorkflowNames, expandSlashCommands } from "./slash-command-expansion"
 

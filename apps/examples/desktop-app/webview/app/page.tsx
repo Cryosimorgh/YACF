@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 "use client";
 
-import type { HandoffGitPreview } from "@cline/core/cloud";
-import type { ProviderAuthInfo } from "@cline/shared/browser";
-import { AttachmentDropZone } from "@cline/ui";
+import type { HandoffGitPreview } from "@rimeforge/core/cloud";
+import type { ProviderAuthInfo } from "@rimeforge/shared/browser";
+import { AttachmentDropZone } from "@rimeforge/ui";
 import { Loader2, LoaderCircle, SquareTerminal } from "lucide-react";
 import dynamic from "next/dynamic";
 import {

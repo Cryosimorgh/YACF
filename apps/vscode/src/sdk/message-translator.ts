@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // Replaces classic message streaming from src/core/task/index.ts (see origin/main)
 //
 // Translates SDK session events into ClineMessage[] for webview consumption.
@@ -26,10 +27,10 @@
 // - SDK "agent_event" usage → ClineMessage say="api_req_started" with ClineApiReqInfo JSON
 // - SDK "ended" event → finalizes the session
 
-import type { CoreSessionEvent } from "@cline/core"
-import { PATCH_MARKERS, projectSessionMessagesForDisplay, resolveMessageDisplayRole, truncateCommandOutput } from "@cline/core"
-import type { MessageWithMetadata as SdkMessage } from "@cline/llms"
-import { type AgentEvent, formatDisplayUserInput, type ProviderErrorClass } from "@cline/shared"
+import type { CoreSessionEvent } from "@rimeforge/core"
+import { PATCH_MARKERS, projectSessionMessagesForDisplay, resolveMessageDisplayRole, truncateCommandOutput } from "@rimeforge/core"
+import type { MessageWithMetadata as SdkMessage } from "@rimeforge/llms"
+import { type AgentEvent, formatDisplayUserInput, type ProviderErrorClass } from "@rimeforge/shared"
 import { COMMAND_OUTPUT_STRING } from "@shared/combineCommandSequences"
 import type {
 	ClineApiReqInfo,

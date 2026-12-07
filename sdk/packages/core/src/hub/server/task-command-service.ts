@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { resolve } from "node:path";
 import type {
 	AgendaAutomationPolicy,
@@ -7,7 +8,7 @@ import type {
 	HubCommandEnvelope,
 	HubCommandName,
 	HubReplyEnvelope,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import type { AgendaTaskManagerApi } from "../../tasks/agenda-task-api";
 import type { HubConnectionAuthority } from "./command-transport";
 import { errorReply, okReply } from "./handlers/context";

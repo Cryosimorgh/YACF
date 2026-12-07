@@ -1,8 +1,9 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	GatewayModelRoute,
 	GatewayProviderContext,
 	GatewayProviderManifest,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import {
 	isAnthropicCompatibleModel,

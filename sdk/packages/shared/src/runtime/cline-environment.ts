@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 export const CLINE_ENVIRONMENT_ENV = "CLINE_ENVIRONMENT";
 export const CLINE_ENVIRONMENT_OVERRIDE_ENV = "CLINE_ENVIRONMENT_OVERRIDE";
 
@@ -59,7 +60,7 @@ function normalizeClineEnvironment(
 
 function readProcessEnv(): NodeJS.ProcessEnv {
 	// `process` may be absent in browser-style runtimes (this module ships
-	// from the browser entry of `@cline/shared`). Treat its absence as "no
+	// from the browser entry of `@rimeforge/shared`). Treat its absence as "no
 	// env vars set" so callers always get a deterministic default.
 	if (typeof process === "undefined" || !process?.env) {
 		return {};

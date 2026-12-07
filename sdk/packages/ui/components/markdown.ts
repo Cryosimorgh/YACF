@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { MermaidConfig } from "mermaid";
 import type {
 	HighlighterCore,
@@ -30,7 +31,7 @@ import { readMermaidTheme } from "./mermaid-dom.js";
  *     plugins={{ code: markdownCodeHighlighter }}
  *   >
  *
- * Pair with `@cline/ui/components/markdown.css` for the matching visual
+ * Pair with `@rimeforge/ui/components/markdown.css` for the matching visual
  * treatment (single quiet code blocks with a hover copy control, chat-scale
  * headings, table cards).
  *
@@ -85,7 +86,7 @@ export const DEFAULT_MERMAID_CONFIG: MermaidConfig =
  * Creates a Streamdown Mermaid *diagram plugin* (Streamdown's built-in block
  * chrome). Hosts that want the owned block (filename header, PNG/MMD
  * downloads, themed PNGs) register `createMermaidRenderer` from
- * `@cline/ui/components/mermaid-block` instead.
+ * `@rimeforge/ui/components/mermaid-block` instead.
  *
  * The default config is resolved from the live Cline design tokens at render
  * time (falling back to the palette without a DOM) and re-applied when the

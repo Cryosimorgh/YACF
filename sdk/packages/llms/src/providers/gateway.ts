@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
 	AgentModel,
 	AgentModelEvent,
@@ -11,11 +12,11 @@ import type {
 	GatewayStreamRequest,
 	ITelemetryService,
 	ReasoningEffort,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import {
 	estimateRequestInputTokens,
 	ReasoningEffortSchema,
-} from "@cline/shared";
+} from "@rimeforge/shared";
 import { toAsyncIterable } from "./async";
 import { BUILTIN_PROVIDER_REGISTRATIONS } from "./builtins-runtime";
 import { providerManifestSupportsModelOperation } from "./model-operations";
@@ -24,7 +25,7 @@ import { GatewayRegistry } from "./registry";
 import { resolveReasoningPreference } from "./routing/reasoning-options";
 import { isPositiveFiniteNumber } from "./utils";
 
-export type * from "@cline/shared";
+export type * from "@rimeforge/shared";
 
 export const DEFAULT_GATEWAY_MAX_OUTPUT_TOKENS = 32_000;
 /**

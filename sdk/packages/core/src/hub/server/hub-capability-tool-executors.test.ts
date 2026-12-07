@@ -1,5 +1,6 @@
-import { AgentRuntime } from "@cline/agents";
-import type { AgentModel } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { AgentRuntime } from "@rimeforge/agents";
+import type { AgentModel } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import { handleCapabilityProgress } from "./handlers/capability-handlers";
 import type { HubTransportContext } from "./handlers/context";

@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
  * Durable, cursor-addressed Hub event log.
  *
@@ -14,9 +15,9 @@
  */
 
 import { join } from "node:path";
-import type { HubEventEnvelope } from "@cline/shared";
-import { loadSqliteDb, type SqliteDb } from "@cline/shared/db";
-import { resolveDbDataDir } from "@cline/shared/storage";
+import type { HubEventEnvelope } from "@rimeforge/shared";
+import { loadSqliteDb, type SqliteDb } from "@rimeforge/shared/db";
+import { resolveDbDataDir } from "@rimeforge/shared/storage";
 
 const DEFAULT_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 const DEFAULT_MAX_ROWS = 200_000;

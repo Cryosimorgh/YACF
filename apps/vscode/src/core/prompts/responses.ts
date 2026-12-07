@@ -1,5 +1,6 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { Anthropic } from "@anthropic-ai/sdk"
-import { TOOL_REJECTION_SUFFIX, USER_REJECTED_TOOL_REASON } from "@cline/shared"
+import { TOOL_REJECTION_SUFFIX, USER_REJECTED_TOOL_REASON } from "@rimeforge/shared"
 import * as diff from "diff"
 import * as path from "path"
 import { Mode } from "@/shared/storage/types"

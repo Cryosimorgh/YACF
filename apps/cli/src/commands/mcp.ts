@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	buildMcpInstallTransport as buildCoreMcpInstallTransport,
 	type McpInstallOptions as CoreMcpInstallOptions,
@@ -7,10 +8,10 @@ import {
 	type McpUninstallOptions as CoreMcpUninstallOptions,
 	type McpUninstallResult as CoreMcpUninstallResult,
 	uninstallMcpServer,
-} from "@cline/core";
+} from "@rimeforge/core";
 import type { McpAddDefaults } from "../wizards/mcp";
 
-export { buildMcpInstallTransport, uninstallMcpServer } from "@cline/core";
+export { buildMcpInstallTransport, uninstallMcpServer } from "@rimeforge/core";
 
 export interface McpCommandIo {
 	writeln?: (text: string) => void;

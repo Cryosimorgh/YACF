@@ -1,9 +1,10 @@
-import type { ChatStartSessionRequest } from "@cline/core";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ChatStartSessionRequest } from "@rimeforge/core";
 import {
 	createUserInstructionConfigService,
 	HubSessionClient,
-} from "@cline/core";
-import type { ConnectLinearOptions, LinearConnectorState } from "@cline/shared";
+} from "@rimeforge/core";
+import type { ConnectLinearOptions, LinearConnectorState } from "@rimeforge/shared";
 import { type Adapter, Chat, ConsoleLogger, type Thread } from "chat";
 import type { Command } from "commander";
 import type { CliLoggerAdapter } from "../../logging/adapter";

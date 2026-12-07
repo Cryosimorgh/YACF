@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,7 +12,7 @@ const { loadSqliteDb } = vi.hoisted(() => ({
 
 // Simulates runtimes with a broken or missing SQLite backend (e.g.
 // node:sqlite unavailable) without touching a real database.
-vi.mock("@cline/shared/db", () => ({ loadSqliteDb }));
+vi.mock("@rimeforge/shared/db", () => ({ loadSqliteDb }));
 
 import {
 	HubInstanceLock,

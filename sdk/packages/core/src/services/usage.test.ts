@@ -1,4 +1,5 @@
-import type { MessageWithMetadata } from "@cline/llms";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { MessageWithMetadata } from "@rimeforge/llms";
 import { describe, expect, it } from "vitest";
 import { getCurrentContextSize, summarizeUsageFromMessages } from "./usage";
 

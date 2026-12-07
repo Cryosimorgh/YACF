@@ -1,4 +1,5 @@
-import { decodeJwtPayload, type ITelemetryService } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { decodeJwtPayload, type ITelemetryService } from "@rimeforge/shared";
 import { nanoid } from "nanoid";
 import {
 	captureAuthFailed,

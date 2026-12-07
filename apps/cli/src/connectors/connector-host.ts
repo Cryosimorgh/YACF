@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import type {
@@ -5,9 +6,9 @@ import type {
 	ChatStartSessionRequest,
 	HubSessionClient,
 	UserInstructionConfigService,
-} from "@cline/core";
-import { isUnusableSessionError } from "@cline/core";
-import type { GeneratedMedia } from "@cline/shared";
+} from "@rimeforge/core";
+import { isUnusableSessionError } from "@rimeforge/core";
+import type { GeneratedMedia } from "@rimeforge/shared";
 import type { SentMessage, Thread } from "chat";
 import type { CliLoggerAdapter } from "../logging/adapter";
 import { buildUserInputMessage, resolveSystemPrompt } from "../runtime/prompt";

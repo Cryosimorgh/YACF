@@ -1,3 +1,4 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto";
 import type {
 	OAuthClientProvider,
@@ -614,7 +615,7 @@ function buildClient(input: {
 	clientVersion?: string;
 }): Client {
 	return new Client({
-		name: input.clientName?.trim() || "@cline/core",
+		name: input.clientName?.trim() || "@rimeforge/core",
 		version: input.clientVersion?.trim() || "0.0.0",
 	});
 }

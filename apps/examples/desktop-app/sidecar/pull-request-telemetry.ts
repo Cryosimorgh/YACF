@@ -1,4 +1,5 @@
-import type { ITelemetryService } from "@cline/shared";
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import type { ITelemetryService } from "@rimeforge/shared";
 import { pullRequestTelemetrySchema } from "../webview/lib/pull-request-telemetry-schema";
 
 export function capturePullRequestEvent(
