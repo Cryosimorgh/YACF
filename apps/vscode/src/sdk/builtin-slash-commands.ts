@@ -100,7 +100,7 @@ export const BUILTIN_SLASH_COMMANDS: AvailableRuntimeCommand[] = [
 		id: "builtin:ingest-project",
 		name: "ingest-project",
 		kind: "skill",
-		instructions: "Build the RimeForge repository code index. First call context_memory with op index_project exactly once; inspect its coverage counts and skipped reasons. This automatically indexes eligible files, declarations, imports, resolved dependency edges and source snippets without sending full source to the model. Use op locate with focused feature/symbol queries to identify important entry points and architectural boundaries. Add concise semantic summaries for major files/components using propose_graph with label summary:<relative path>, documenting responsibility, inputs/outputs, invariants and uncertain relationships; cite path:line evidence. Do not manually enumerate or reread every indexed file. Do not write graph files directly, modify source code or commit. Report indexed/candidate counts, exclusions, unresolved dynamic edges and limitations. Call finish with an accurate verification summary; never invent coverage or passing tests.",
+		instructions: "Build the compact RimeForge symbol graph. Call context_memory op index_project exactly once. The deterministic indexer extracts symbols, spans, structural outlines and candidate references locally; do not re-read source or create redundant summaries. Report indexed/candidate files, symbols, call references, sourceReads, sourceBytesRead, reused files and exclusions from the tool result. Call finish with an accurate verification summary to persist the compressed graph. No source edits or commits. Never claim compiler-level resolution or passing tests.",
 	},
 	{
 		id: "builtin:deep-planning",

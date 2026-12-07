@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { gzipSync, gunzipSync } from "node:zlib";
 import { buildGraphTaskContext, buildProjectIndex, INDEX_LABEL, isIndexedFile, locateInGraph, readGraphSource, type IndexedFile } from "./project-graph-index";
 
 export const YACF_MEMORY_MARKER = "# YACF persistent task memory";
@@ -44,15 +45,45 @@ function appendRow(file: string, record: MemoryRecord): void {
 	fs.appendFileSync(file, JSON.stringify(record) + "\n", { mode: 0o600 });
 }
 
-function writeRows(file: string, rows: readonly MemoryRecord[]): void {
+const GRAPH_FILE = "graph.json.gz";
+const MAX_GRAPH_BYTES = 256 * 1024 * 1024;
+function readGraph(dir: string): MemoryRecord[] {
+	const file = path.join(dir, GRAPH_FILE);
+	try {
+		const stat = fs.lstatSync(file);
+		if (!stat.isFile() || stat.isSymbolicLink() || stat.size > MAX_GRAPH_BYTES) throw Error("Unsafe graph file.");
+		const decoded = gunzipSync(fs.readFileSync(file), { maxOutputLength: MAX_GRAPH_BYTES });
+		const rows = JSON.parse(decoded.toString("utf8")) as MemoryRecord[];
+		if (!Array.isArray(rows)) throw Error("Invalid graph format.");
+		return rows;
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+		return readRows(path.join(dir, "graph.jsonl"));
+	}
+}
+function writeGraph(dir: string, rows: readonly MemoryRecord[]): void {
+	const file = path.join(dir, GRAPH_FILE);
+	const raw = Buffer.from(JSON.stringify(rows));
+	if (raw.length > MAX_GRAPH_BYTES) throw Error("Graph exceeds decompressed size budget.");
+	const data = gzipSync(raw, { level: 6 });
+	if (fs.existsSync(file)) {
+		const stat = fs.lstatSync(file);
+		if (!stat.isFile() || stat.isSymbolicLink()) throw Error("Unsafe graph file.");
+		if (stat.size === data.length && fs.readFileSync(file).equals(data)) return;
+	}
+	const legacy = path.join(dir, "graph.jsonl");
+	if (fs.existsSync(legacy) && !fs.lstatSync(legacy).isFile()) throw Error("Unsafe legacy graph.");
 	const tmp = file + "." + randomUUID() + ".tmp";
 	try {
-		fs.writeFileSync(tmp, rows.map((row) => JSON.stringify(row)).join("\n") + (rows.length ? "\n" : ""), { flag: "wx", mode: 0o600 });
-		if (fs.existsSync(file) && fs.lstatSync(file).isSymbolicLink()) throw new Error("Unsafe memory file.");
+		fs.writeFileSync(tmp, data, { flag: "wx", mode: 0o600 });
 		fs.renameSync(tmp, file);
-	} finally {
-		fs.rmSync(tmp, { force: true });
-	}
+		// Migrate only after the replacement is durable. Retain one graph.
+		fs.rmSync(legacy, { force: true });
+	} finally { fs.rmSync(tmp, { force: true }); }
+}
+function graphRecordText(row: MemoryRecord): string {
+	if (!row.source) return row.text;
+	return JSON.stringify({ path: row.source.path, symbols: row.source.symbols.map(s => [s.qualified ?? s.name, s.line, s.end, s.declaration]), dependencies: row.source.edges });
 }
 
 export function resolveYacfRepository(cwd: string): string | undefined {
@@ -68,13 +99,13 @@ export function resolveYacfRepository(cwd: string): string | undefined {
 export function memorySearch(rows: readonly MemoryRecord[], query: string, limit = 8): Array<Omit<MemoryRecord, "text" | "source"> & { preview: string }> {
 	const terms = query.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 12);
 	return rows.map((row) => {
-		const searchable = (row.label + " " + row.text).toLowerCase();
+		const searchable = (row.label + " " + (row.source ? row.source.symbols.map(s => s.qualified ?? s.name).join(" ") : row.text)).toLowerCase();
 		const score = terms.reduce((sum, term) => sum + Number(searchable.includes(term)), 0);
 		return { row, score };
 	}).filter(({ score }) => !terms.length || score > 0)
 		.sort((a, b) => b.score - a.score || b.row.at - a.row.at)
 		.slice(0, Math.min(12, Math.max(1, limit)))
-		.map(({ row }) => ({ id: row.id, kind: row.kind, label: row.label, at: row.at, outcome: row.outcome, evidence: row.evidence, preview: row.text.slice(0, 320) }));
+		.map(({ row }) => ({ id: row.id, kind: row.kind, label: row.label, at: row.at, outcome: row.outcome, evidence: row.evidence, preview: row.source ? row.source.symbols.slice(0, 8).map(s => (s.qualified ?? s.name) + ":" + s.line).join(" ").slice(0, 320) : row.text.slice(0, 320) }));
 }
 
 /** Session-local raw evidence; frozen repository snapshot; staged graph writes. */
@@ -84,6 +115,8 @@ export class YacfMemory {
 	private readonly journal: string;
 	private readonly graph: MemoryRecord[];
 	private indexed?: MemoryRecord[];
+	private snapshot?: MemoryRecord[];
+	private lookupSnapshot?: MemoryRecord[];
 	private readonly knowledge: MemoryRecord[];
 	private readonly approaches: MemoryRecord[];
 	private readonly global: MemoryRecord[];
@@ -101,7 +134,7 @@ export class YacfMemory {
 		const root = resolveYacfRepository(cwd);
 		if (root) this.repoDir = path.join(root, ".yacf");
 		if (this.repoDir && fs.existsSync(this.repoDir)) ensureDirectory(this.repoDir);
-		this.graph = this.repoDir ? readRows(path.join(this.repoDir, "graph.jsonl")) : [];
+		this.graph = this.repoDir ? readGraph(this.repoDir) : [];
 		this.knowledge = this.repoDir ? readRows(path.join(this.repoDir, "knowledge.jsonl")) : [];
 		this.approaches = this.repoDir ? readRows(path.join(this.repoDir, "experience.jsonl")) : [];
 		this.global = readRows(path.join(home, "experience.jsonl"));
@@ -115,23 +148,26 @@ export class YacfMemory {
 		const row: MemoryRecord = { id, kind, label, text, at: Date.now(), outcome, evidence };
 		appendRow(this.journal, row);
 		this.records.push(row);
-		if (kind === "graph") this.staged.set(label, row);
+		if (kind === "graph") { this.staged.set(label, row); this.lookupSnapshot = undefined; }
 		return id;
 	}
 
 	private graphSnapshot(): MemoryRecord[] {
-		return this.indexed ? [...this.indexed, ...this.graph.filter(row => !isIndexedFile(row) && row.label !== INDEX_LABEL)] : this.graph;
+		return this.snapshot ??= this.indexed ? [...this.indexed, ...this.graph.filter(row => !isIndexedFile(row) && row.label !== INDEX_LABEL)] : this.graph;
 	}
 
 	indexProject() {
 		if (!this.repoDir) throw new Error("Project graph requires a Git repository.");
 		const result = buildProjectIndex(path.dirname(this.repoDir), this.graphSnapshot());
 		this.indexed = result.rows;
+		this.snapshot = undefined;
+		this.lookupSnapshot = undefined;
 		return { ...result.coverage, staged: true, note: "Index is available to locate now; persisted only after verified completion." };
 	}
 
 	locate(query: string, limit = 6) {
-		return locateInGraph(this.repoDir ? path.dirname(this.repoDir) : undefined, [...this.graphSnapshot(), ...this.staged.values()], query, limit);
+		const rows = this.staged.size ? (this.lookupSnapshot ??= [...new Map([...this.graphSnapshot(), ...this.staged.values()].map(row => [row.label, row])).values()]) : this.graphSnapshot();
+		return locateInGraph(this.repoDir ? path.dirname(this.repoDir) : undefined, rows, query, limit);
 	}
 
 	taskContext(query: string, maxChars = 4800) {
@@ -155,8 +191,9 @@ export class YacfMemory {
 		if (!row) throw new Error("Unknown memory record.");
 		const start = Math.max(0, Math.floor(offset));
 		const count = Math.min(MAX_PREVIEW, Math.max(1, Math.floor(chars)));
-		const text = row.text.slice(start, start + count);
-		return { id, label: row.label, kind: row.kind, offset: start, text, next: start + text.length < row.text.length ? start + text.length : null, length: row.text.length };
+		const raw = graphRecordText(row);
+		const text = raw.slice(start, start + count);
+		return { id, label: row.label, kind: row.kind, offset: start, text, next: start + text.length < raw.length ? start + text.length : null, length: raw.length };
 	}
 
 	stageGraph(node: string, text: string): string {
@@ -174,10 +211,19 @@ export class YacfMemory {
 
 	/** Only called after the runtime completes; no commits or changes while it is working. */
 	consolidate(): boolean {
-		if (!this.finished || !this.repoDir) return false;
+		if (!this.repoDir) return false;
+		// Successful runtime completion can refresh an already committed graph
+		// even if the model omitted finish; never persist unverified staged notes.
+		if (!this.finished) {
+			if (this.indexed || !this.graph.some(row => row.label === INDEX_LABEL)) return false;
+			const latest = readGraph(this.repoDir);
+			const next = buildProjectIndex(path.dirname(this.repoDir), latest).rows;
+			const merged = [...next, ...latest.filter(row => !isIndexedFile(row) && row.label !== INDEX_LABEL)];
+			writeGraph(this.repoDir, merged.sort((a,b) => a.label.localeCompare(b.label)));
+			return false;
+		}
 		ensureDirectory(this.repoDir);
-		const graphFile = path.join(this.repoDir, "graph.jsonl");
-		const latest = readRows(graphFile);
+		const latest = readGraph(this.repoDir);
 		const refreshIndex = !!this.indexed || latest.some(row => row.label === INDEX_LABEL);
 		const refreshed = refreshIndex ? buildProjectIndex(path.dirname(this.repoDir), this.indexed ?? latest).rows : undefined;
 		const merged = new Map(latest.filter(row => !refreshed || (!isIndexedFile(row) && row.label !== INDEX_LABEL)).map(row => [row.label, row]));
@@ -185,7 +231,7 @@ export class YacfMemory {
 		for (const [label, row] of this.staged) {
 			if (!label.startsWith("file:") && label !== INDEX_LABEL) merged.set(label, row);
 		}
-		if (this.staged.size || refreshed) writeRows(graphFile, [...merged.values()].sort((a, b) => a.label.localeCompare(b.label)));
+		if (this.staged.size || refreshed) writeGraph(this.repoDir, [...merged.values()].sort((a, b) => a.label.localeCompare(b.label)));
 		for (const [kind, name] of [["note", "knowledge.jsonl"], ["approach", "experience.jsonl"], ["checkpoint", "knowledge.jsonl"]] as const) {
 			const file = path.join(this.repoDir, name);
 			const known = new Set(readRows(file).map((row) => row.id));
