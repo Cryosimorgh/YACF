@@ -35,6 +35,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.4.2'
+      - name: Verify RimeForge asset identity and path casing
+        run: node apps/vscode/scripts/check-rimeforge-assets.mjs
       - run: bun install --frozen-lockfile
       - run: bun run build:sdk
       - name: Verify YACF interruption and steering
