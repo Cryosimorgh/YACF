@@ -36,7 +36,11 @@ describe("dropped file attachment import", () => {
 		const file = path.join(root, "notes.txt")
 		await fs.writeFile(file, "hello")
 		const result = await attachDroppedFile(controller, DroppedFileRequest.create({ uri: URI.file(file).toString() }))
-		expect(result.file).toBe(file)
+		expect(result.error).toBe("")
+		// vscode-uri normalizes Windows drive letters to lowercase. Compare
+		// filesystem identity, not the spelling of the drive prefix.
+		expect(path.relative(file, result.file)).toBe("")
+		expect(await fs.readFile(result.file, "utf8")).toBe("hello")
 		expect((await attachDroppedFile(controller, DroppedFileRequest.create({ uri: URI.file(root).toString() }))).directory).toBe(true)
 	})
 	it.each(["../evil.pdf", "file.exe", "CON.txt"])("rejects unsafe or unsupported filename %s", async name => {
