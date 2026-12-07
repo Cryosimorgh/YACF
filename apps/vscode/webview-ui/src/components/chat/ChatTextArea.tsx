@@ -1,6 +1,7 @@
+import { attachmentKind, MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
 import { mentionRegex, mentionRegexGlobal } from "@shared/context-mentions"
 import { StringRequest } from "@shared/proto/cline/common"
-import { FileSearchRequest, FileSearchType, RelativePathsRequest } from "@shared/proto/cline/file"
+import { DroppedFileRequest, FileSearchRequest, FileSearchType, RelativePathsRequest } from "@shared/proto/cline/file"
 import { PlanActMode, TogglePlanActModeRequest } from "@shared/proto/cline/state"
 import { type SlashCommand } from "@shared/slashCommands"
 import { Mode } from "@shared/storage/types"
@@ -86,6 +87,7 @@ interface ChatTextAreaProps {
 	graphizeDisabled?: boolean
 	onSelectFilesAndImages: () => void
 	shouldDisableFilesAndImages: boolean
+	onAttachmentProcessingChange?: (busy: boolean) => void
 	onHeightChange?: (height: number) => void
 	onFocusChange?: (isFocused: boolean) => void
 }
@@ -215,6 +217,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 			graphizeDisabled,
 			onSelectFilesAndImages,
 			shouldDisableFilesAndImages,
+			onAttachmentProcessingChange,
 			onHeightChange,
 			onFocusChange,
 		},
@@ -268,8 +271,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 		const [shownTooltipMode, setShownTooltipMode] = useState<Mode | null>(null)
 		const [pendingInsertions, setPendingInsertions] = useState<string[]>([])
 		const _shiftHoldTimerRef = useRef<NodeJS.Timeout | null>(null)
-		const [showUnsupportedFileError, setShowUnsupportedFileError] = useState(false)
-		const unsupportedFileTimerRef = useRef<NodeJS.Timeout | null>(null)
+		const [dropError, setDropError] = useState("")
+		const [dropBusy, setDropBusy] = useState(false)
+		const dropInFlight = useRef(false)
 		const [showDimensionError, setShowDimensionError] = useState(false)
 		const dimensionErrorTimerRef = useRef<NodeJS.Timeout | null>(null)
 
@@ -606,7 +610,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 				if (event.key === "Enter" && !event.shiftKey && !isComposing) {
 					event.preventDefault()
 
-					if (!sendingDisabled) {
+					if (!sendingDisabled && !dropInFlight.current) {
 						// Note: don't set isTextAreaFocused to false here. The textarea keeps
 						// DOM focus after sending, and clearing the flag without an actual
 						// blur desyncs it permanently (programmatic .focus() on an
@@ -904,7 +908,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 					const [type, subtype] = item.type.split("/")
 					return type === "image" && acceptedTypes.includes(subtype)
 				})
-				if (!shouldDisableFilesAndImages && imageItems.length > 0) {
+				if (!shouldDisableFilesAndImages && !dropInFlight.current && imageItems.length > 0) {
 					e.preventDefault()
 					const imagePromises = imageItems.map((item) => {
 						return new Promise<string | null>((resolve) => {
@@ -1206,42 +1210,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 		}, [apiConfiguration, mode, selectedProvider, selectedModelId, cloudActOnly, cloudModelId])
 
 		// Function to show error message for unsupported files for drag and drop
-		const showUnsupportedFileErrorMessage = () => {
-			// Show error message for unsupported files
-			setShowUnsupportedFileError(true)
-
-			// Clear any existing timer
-			if (unsupportedFileTimerRef.current) {
-				clearTimeout(unsupportedFileTimerRef.current)
-			}
-
-			// Set timer to hide error after 3 seconds
-			unsupportedFileTimerRef.current = setTimeout(() => {
-				setShowUnsupportedFileError(false)
-				unsupportedFileTimerRef.current = null
-			}, 3000)
-		}
-
 		const handleDragEnter = (e: React.DragEvent) => {
 			e.preventDefault()
 			setIsDraggingOver(true)
-
-			// Check if files are being dragged
-			if (e.dataTransfer.types.includes("Files")) {
-				// Check if any of the files are not images
-				const items = Array.from(e.dataTransfer.items)
-				const hasNonImageFile = items.some((item) => {
-					if (item.kind === "file") {
-						const type = item.type.split("/")[0]
-						return type !== "image"
-					}
-					return false
-				})
-
-				if (hasNonImageFile) {
-					showUnsupportedFileErrorMessage()
-				}
-			}
 		}
 		/**
 		 * Handles the drag over event to allow dropping.
@@ -1290,93 +1261,87 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 		 */
 		const onDrop = async (e: React.DragEvent) => {
 			e.preventDefault()
-			setIsDraggingOver(false) // Reset state on drop
-
-			// Clear any error message when something is actually dropped
-			setShowUnsupportedFileError(false)
-			if (unsupportedFileTimerRef.current) {
-				clearTimeout(unsupportedFileTimerRef.current)
-				unsupportedFileTimerRef.current = null
-			}
-
-			// --- 1. VSCode Explorer Drop Handling ---
-			let uris: string[] = []
-			const resourceUrlsData = e.dataTransfer.getData("resourceurls")
-			const vscodeUriListData = e.dataTransfer.getData("application/vnd.code.uri-list")
-
-			// 1a. Try 'resourceurls' first (used for multi-select)
-			if (resourceUrlsData) {
-				try {
-					uris = JSON.parse(resourceUrlsData)
-					uris = uris.map((uri) => decodeURIComponent(uri))
-				} catch (error) {
-					console.error("Failed to parse resourceurls JSON:", error)
-					uris = [] // Reset if parsing failed
-				}
-			}
-
-			// 1b. Fallback to 'application/vnd.code.uri-list' (newline separated)
-			if (uris.length === 0 && vscodeUriListData) {
-				uris = vscodeUriListData.split("\n").map((uri) => uri.trim())
-			}
-
-			// 1c. Filter for valid schemes (file or vscode-file) and non-empty strings
-			const validUris = uris.filter(
-				(uri) => uri && (uri.startsWith("vscode-file:") || uri.startsWith("file:") || uri.startsWith("vscode-remote:")),
-			)
-
-			if (validUris.length > 0) {
-				setPendingInsertions([])
-				let initialCursorPos = inputValue.length
-				if (textAreaRef.current) {
-					initialCursorPos = textAreaRef.current.selectionStart
-				}
-				setIntendedCursorPosition(initialCursorPos)
-
-				FileServiceClient.getRelativePaths(RelativePathsRequest.create({ uris: validUris }))
-					.then((response) => {
-						if (response.paths.length > 0) {
-							setPendingInsertions((prev) => [...prev, ...response.paths])
-						}
-					})
-					.catch((error) => {
-						console.error("Error getting relative paths:", error)
-					})
-				return
-			}
-
-			const text = e.dataTransfer.getData("text")
-			if (text) {
-				handleTextDrop(text)
-				return
-			}
-
-			// --- 3. Image Drop Handling ---
-			// Only proceed if it wasn't a VSCode resource or plain text drop
+			e.stopPropagation()
+			setIsDraggingOver(false)
+			if (dropInFlight.current) return
+			setDropError("")
+			// Copy DataTransfer values synchronously: browsers protect them after the event.
 			const files = Array.from(e.dataTransfer.files)
-			const acceptedTypes = ["png", "jpeg", "webp"]
-			const imageFiles = files.filter((file) => {
-				const [type, subtype] = file.type.split("/")
-				return type === "image" && acceptedTypes.includes(subtype)
-			})
-
-			if (shouldDisableFilesAndImages || imageFiles.length === 0) {
+			let uris: string[] = []
+			try {
+				const value = JSON.parse(e.dataTransfer.getData("resourceurls") || "[]")
+				if (Array.isArray(value)) uris = value.filter((uri): uri is string => typeof uri === "string")
+			} catch { /* Fall back to URI list or File objects. */ }
+			if (!uris.length) uris = (e.dataTransfer.getData("application/vnd.code.uri-list") || e.dataTransfer.getData("text/uri-list"))
+				.split(/\r?\n/).map(uri => uri.trim()).filter(uri => /^(?:file|vscode-file|vscode-remote):/.test(uri))
+			if (!files.length && !uris.length) {
+				const text = e.dataTransfer.getData("text")
+				if (text) handleTextDrop(text)
 				return
 			}
-
-			const imageDataArray = await readImageFiles(imageFiles)
-			const dataUrls = imageDataArray.filter((dataUrl): dataUrl is string => dataUrl !== null)
-
-			if (dataUrls.length > 0) {
-				const filesAndImagesLength = selectedImages.length + selectedFiles.length
-				const availableSlots = MAX_IMAGES_AND_FILES_PER_MESSAGE - filesAndImagesLength
-
-				if (availableSlots > 0) {
-					const imagesToAdd = Math.min(dataUrls.length, availableSlots)
-					setSelectedImages((prevImages) => [...prevImages, ...dataUrls.slice(0, imagesToAdd)])
+			const available = MAX_IMAGES_AND_FILES_PER_MESSAGE - selectedImages.length - selectedFiles.length
+			if (shouldDisableFilesAndImages || available <= 0) {
+				setDropError("Attachments are unavailable or the 20-file limit has been reached.")
+				return
+			}
+			dropInFlight.current = true
+			setDropBusy(true)
+			onAttachmentProcessingChange?.(true)
+			const images: string[] = []
+			const attachments: string[] = []
+			const errors: string[] = []
+			const folders: string[] = []
+			try {
+				// VS Code Explorer exposes local URIs. Desktop applications expose
+				// File objects without trusted paths; upload bytes to local extension storage.
+				const candidates = uris.length ? [...new Set(uris)].map(uri => ({ uri, file: undefined as File | undefined })) :
+					files.map(file => ({ file, uri: "" }))
+				for (const { file, uri } of candidates) {
+					if (images.length + attachments.length >= available) {
+						errors.push("Attachment limit reached; remaining files were not attached.")
+						break
+					}
+					try {
+						if (file && (!attachmentKind(file.name) || file.size > MAX_ATTACHMENT_BYTES)) {
+							errors.push("Unsupported or oversized: " + file.name)
+							continue
+						}
+						if (cloudActOnly && (uri || (file && attachmentKind(file.name) !== "image"))) {
+							errors.push("Local file attachments are unavailable for cloud tasks.")
+							continue
+						}
+						const base64 = file ? await new Promise<string>((resolve, reject) => {
+							const reader = new FileReader()
+							reader.onload = () => typeof reader.result === "string" ? resolve(reader.result.split(",")[1] ?? "") : reject(new Error("Could not read file."))
+							reader.onerror = () => reject(new Error("Could not read file."))
+							reader.onabort = () => reject(new Error("File read cancelled."))
+							reader.readAsDataURL(file)
+						}) : ""
+						const result = await FileServiceClient.attachDroppedFile(DroppedFileRequest.create({ name: file?.name ?? "", base64, uri }))
+						if (result.error) errors.push(result.error)
+						else if (result.directory) folders.push(uri)
+						else if (result.image) images.push(result.image)
+						else if (result.file) attachments.push(result.file)
+						else errors.push("Attachment could not be imported.")
+					} catch (error) {
+						errors.push((file?.name ?? uri) + ": " + (error instanceof Error ? error.message : "Import failed."))
+					}
 				}
-			} else {
-				console.warn("No valid images were processed")
+				if (images.length) setSelectedImages(prev => [...prev, ...images])
+				if (attachments.length) setSelectedFiles(prev => [...new Set([...prev, ...attachments])])
+				if (folders.length) {
+					const result = await FileServiceClient.getRelativePaths(RelativePathsRequest.create({ uris: folders }))
+					setIntendedCursorPosition(textAreaRef.current?.selectionStart ?? inputValue.length)
+					setPendingInsertions(prev => [...prev, ...result.paths])
+					if (result.paths.length < folders.length) errors.push("Some folders could not be added as workspace mentions.")
+				}
+			} catch (error) {
+				errors.push(error instanceof Error ? error.message : "Attachment import failed.")
+			} finally {
+				setDropError(errors.join(" · ").slice(0, 1200))
+				dropInFlight.current = false
+				setDropBusy(false)
+				onAttachmentProcessingChange?.(false)
 			}
 		}
 
@@ -1394,45 +1359,6 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 			setIntendedCursorPosition(newCursorPosition)
 		}
 
-		/**
-		 * Reads image files and returns their data URLs.
-		 * Uses FileReader to read the files as data URLs.
-		 *
-		 * @param {File[]} imageFiles - The image files to read.
-		 * @returns {Promise<(string | null)[]>} - A promise that resolves to an array of data URLs or null values.
-		 */
-		const readImageFiles = (imageFiles: File[]): Promise<(string | null)[]> => {
-			return Promise.all(
-				imageFiles.map(
-					(file) =>
-						new Promise<string | null>((resolve) => {
-							const reader = new FileReader()
-							reader.onloadend = async () => {
-								// Make async
-								if (reader.error) {
-									console.error("Error reading file:", reader.error)
-									resolve(null)
-								} else {
-									const result = reader.result
-									if (typeof result === "string") {
-										try {
-											await getImageDimensions(result) // Check dimensions
-											resolve(result)
-										} catch (error) {
-											console.warn((error as Error).message)
-											showDimensionErrorMessage() // Show error to user
-											resolve(null) // Don't add this image
-										}
-									} else {
-										resolve(null)
-									}
-								}
-							}
-							reader.readAsDataURL(file)
-						}),
-				),
-			)
-		}
 		// Replace Meta with the platform specific key and uppercase the command letter.
 		const togglePlanActKeys = usePlatform()
 			.togglePlanActKeys.replace("Meta", metaKeyChar)
@@ -1451,11 +1377,8 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							<span className="text-error font-bold text-xs text-center">Image dimensions exceed 7500px</span>
 						</div>
 					)}
-					{showUnsupportedFileError && (
-						<div className="absolute inset-2.5 bg-[rgba(var(--vscode-errorForeground-rgb),0.1)] border-2 border-error rounded-xs flex items-center justify-center z-10 pointer-events-none">
-							<span className="text-error font-bold text-xs">Files other than images are currently disabled</span>
-						</div>
-					)}
+					{isDraggingOver && !dropBusy && <div className="absolute inset-2.5 rounded border-2 border-dashed border-[var(--vscode-focusBorder)] flex items-center justify-center z-10 pointer-events-none bg-[var(--vscode-editor-background)] text-xs">Drop files to attach</div>}
+					{dropBusy && <div className="absolute inset-2.5 flex items-center justify-center z-10 pointer-events-none bg-[var(--vscode-editor-background)] text-xs" role="status">Importing attachments…</div>}
 					{showSlashCommandsMenu && (
 						<div ref={slashCommandsMenuContainerRef}>
 							<SlashCommandMenu
@@ -1538,7 +1461,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						onPaste={handlePaste}
 						onScroll={() => updateHighlights()}
 						onSelect={updateCursorPosition}
-						placeholder={showUnsupportedFileError || showDimensionError ? "" : placeholderText}
+						placeholder={showDimensionError ? "" : placeholderText}
 						ref={(el) => {
 							if (typeof ref === "function") {
 								ref(el)
@@ -1577,20 +1500,20 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							flex: 1,
 							zIndex: 1,
 							outline:
-								isDraggingOver && !showUnsupportedFileError // Only show drag outline if not showing error
+								isDraggingOver // Only show drag outline if not showing error
 									? "2px dashed var(--vscode-focusBorder)"
 									: isTextAreaFocused
 										? `1px solid ${mode === "plan" ? PLAN_MODE_COLOR : "var(--vscode-focusBorder)"}`
 										: "none",
-							outlineOffset: isDraggingOver && !showUnsupportedFileError ? "1px" : "0px", // Add offset for drag-over outline
+							outlineOffset: isDraggingOver ? "1px" : "0px", // Add offset for drag-over outline
 						}}
 						value={inputValue}
 					/>
 					{!inputValue && selectedImages.length === 0 && selectedFiles.length === 0 && (
 						<div className="text-xs absolute bottom-5 left-6.5 right-16 text-(--vscode-input-placeholderForeground)/50 whitespace-nowrap overflow-hidden text-ellipsis pointer-events-none z-1">
 							{cloudActOnly
-								? "Type / for slash commands & workflows, hold shift to drag in images"
-								: "Type @ for context, / for slash commands & workflows, hold shift to drag in files/images"}
+								? "Type / for slash commands & workflows, drop images to attach"
+								: "Type @ for context, / for slash commands & workflows, drop files/images to attach"}
 						</div>
 					)}
 					{(selectedImages.length > 0 || selectedFiles.length > 0) && (
@@ -1616,10 +1539,10 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						style={{ height: textAreaBaseHeight }}>
 						<div className="flex flex-row items-center">
 							<div
-								className={cn("input-icon-button", { disabled: sendingDisabled }, "codicon codicon-send text-sm")}
+								className={cn("input-icon-button", { disabled: sendingDisabled || dropBusy }, "codicon codicon-send text-sm")}
 								data-testid="send-button"
 								onClick={() => {
-									if (!sendingDisabled) {
+									if (!sendingDisabled && !dropInFlight.current) {
 										onSend()
 									}
 								}}
@@ -1627,6 +1550,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						</div>
 					</div>
 				</div>
+				{dropError && <p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">{dropError}</p>}
 				{unsupportedImagesAttached && (
 					<div
 						className="flex items-center gap-1.5 px-3.5 pb-1.5 text-xs"
@@ -1680,9 +1604,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 										aria-label="Add Files & Images"
 										className="p-0 m-0 flex items-center"
 										data-testid="files-button"
-										disabled={shouldDisableFilesAndImages}
+										disabled={shouldDisableFilesAndImages || dropBusy}
 										onClick={() => {
-											if (!shouldDisableFilesAndImages) {
+											if (!shouldDisableFilesAndImages && !dropInFlight.current) {
 												onSelectFilesAndImages()
 											}
 										}}>

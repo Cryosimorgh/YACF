@@ -33,6 +33,7 @@ service FileService {
 
   // Select images and other files from the file system and returns as data URLs & paths respectively
   rpc selectFiles(BooleanRequest) returns (StringArrays);
+  rpc attachDroppedFile(DroppedFileRequest) returns (DroppedFileResponse);
 
   // Convert URIs to workspace-relative paths
   rpc getRelativePaths(RelativePathsRequest) returns (RelativePaths);
@@ -349,4 +350,17 @@ message DeleteSkillRequest {
 message InstallYacfSkillRequest {
   string source_path = 1;
   bool is_global = 2;
+}
+
+// One attachment per request: either a local Explorer URI or browser file bytes.
+message DroppedFileRequest {
+  string name = 1;
+  string base64 = 2;
+  string uri = 3;
+}
+message DroppedFileResponse {
+  string image = 1;
+  string file = 2;
+  string error = 3;
+  bool directory = 4;
 }

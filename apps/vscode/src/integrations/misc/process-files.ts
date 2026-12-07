@@ -1,118 +1,50 @@
-import fs from "fs/promises"
+import fs from "node:fs/promises"
 import sizeOf from "image-size"
-import * as path from "path"
+import path from "node:path"
 import { HostProvider } from "@/hosts/host-provider"
 import { ShowMessageType } from "@/shared/proto/host/window"
 import { Logger } from "@/shared/services/Logger"
+import { attachmentKind, DOCUMENT_EXTENSIONS, IMAGE_EXTENSIONS, MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
 
-/**
- * Supports processing of images and other file types
- * For models which don't support images, will not allow them to be selected
- */
-export async function selectFiles(imagesAllowed: boolean): Promise<{ images: string[]; files: string[] }> {
-	const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"] // supported by anthropic and openrouter
-	const OTHER_FILE_EXTENSIONS = ["xml", "json", "txt", "log", "md", "docx", "ipynb", "pdf", "xlsx", "csv"]
-
-	const showDialogueResponse = await HostProvider.window.showOpenDialogue({
-		canSelectMany: true,
-		openLabel: "Select",
-		filters: {
-			files: imagesAllowed ? [...IMAGE_EXTENSIONS, ...OTHER_FILE_EXTENSIONS] : OTHER_FILE_EXTENSIONS,
-		},
-	})
-
-	const filePaths = showDialogueResponse.paths
-
-	if (!filePaths || filePaths.length === 0) {
-		return { images: [], files: [] }
+export async function prepareAttachment(filePath: string): Promise<{ type: "image" | "file"; data: string }> {
+	const name = path.basename(filePath)
+	const type = attachmentKind(name)
+	if (!type) throw new Error("Unsupported file type: " + name)
+	const stats = await fs.stat(filePath)
+	if (!stats.isFile()) throw new Error("Not a file: " + name)
+	if (stats.size > MAX_ATTACHMENT_BYTES) throw new Error("File exceeds 20 MB: " + name)
+	if (type === "file") return { type, data: filePath }
+	const buffer = await fs.readFile(filePath)
+	if (buffer.length > MAX_ATTACHMENT_BYTES) throw new Error("File exceeds 20 MB: " + name)
+	const dimensions = sizeOf(new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength))
+	if (!dimensions.width || !dimensions.height || dimensions.width > 7500 || dimensions.height > 7500) {
+		throw new Error("Image dimensions exceed 7500px or are invalid: " + name)
 	}
-
-	const processFilesPromises = filePaths.map(async (filePath) => {
-		const fileExtension = path.extname(filePath).toLowerCase().substring(1)
-
-		const isImage = IMAGE_EXTENSIONS.includes(fileExtension)
-
-		if (isImage) {
-			let buffer: Buffer
-			try {
-				// Read the file into a buffer first
-				buffer = await fs.readFile(filePath)
-				// Convert Node.js Buffer to Uint8Array
-				const uint8Array = new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength)
-				const dimensions = sizeOf(uint8Array) // Get dimensions from Uint8Array
-				if (dimensions.width! > 7680 || dimensions.height! > 7680) {
-					Logger.warn(`Image dimensions exceed 7500px, skipping: ${filePath}`)
-					HostProvider.window.showMessage({
-						type: ShowMessageType.ERROR,
-						message: `Image too large: ${path.basename(filePath)} was skipped (dimensions exceed 7500px).`,
-					})
-					return null
-				}
-			} catch (error) {
-				Logger.error(`Error reading file or getting dimensions for ${filePath}:`, error)
-				HostProvider.window.showMessage({
-					type: ShowMessageType.ERROR,
-					message: `Could not read dimensions for ${path.basename(filePath)}, skipping.`,
-				})
-				return null
-			}
-
-			// If dimensions are valid, proceed to convert the existing buffer to base64
-			const base64 = buffer.toString("base64")
-			const mimeType = getMimeType(filePath)
-
-			return { type: "image", data: `data:${mimeType};base64,${base64}` }
-		}
-		// for standard models we will check the size of the file to ensure its not too large
-		try {
-			const stats = await fs.stat(filePath)
-			if (stats.size > 20 * 1000 * 1024) {
-				Logger.warn(`File too large, skipping: ${filePath}`)
-				HostProvider.window.showMessage({
-					type: ShowMessageType.ERROR,
-					message: `File too large: ${path.basename(filePath)} was skipped (size exceeds 20MB).`,
-				})
-				return null
-			}
-		} catch (error) {
-			Logger.error(`Error checking file size for ${filePath}:`, error)
-			HostProvider.window.showMessage({
-				type: ShowMessageType.ERROR,
-				message: `Could not check file size for ${path.basename(filePath)}, skipping.`,
-			})
-			return null
-		}
-		return { type: "file", data: filePath }
-	})
-
-	const dataUrlsWithNulls = await Promise.all(processFilesPromises)
-	const dataUrlsWithoutNulls = dataUrlsWithNulls.filter((item) => item !== null)
-
-	const images: string[] = []
-	const files: string[] = []
-
-	for (const item of dataUrlsWithoutNulls) {
-		if (item.type === "image") {
-			images.push(item.data)
-		} else {
-			files.push(item.data)
-		}
+	const ext = path.extname(name).toLowerCase()
+	const mime = ext === ".jpg" || ext === ".jpeg" ? "image/jpeg" : "image/" + ext.slice(1)
+	if (dimensions.type !== (mime === "image/jpeg" ? "jpg" : mime.slice(6))) {
+		throw new Error("Image contents do not match the file extension: " + name)
 	}
-
-	return { images, files }
+	return { type, data: "data:" + mime + ";base64," + buffer.toString("base64") }
 }
 
-function getMimeType(filePath: string): string {
-	const ext = path.extname(filePath).toLowerCase()
-	switch (ext) {
-		case ".png":
-			return "image/png"
-		case ".jpeg":
-		case ".jpg":
-			return "image/jpeg"
-		case ".webp":
-			return "image/webp"
-		default:
-			throw new Error(`Unsupported file type: ${ext}`)
+export async function selectFiles(imagesAllowed: boolean): Promise<{ images: string[]; files: string[] }> {
+	const response = await HostProvider.window.showOpenDialogue({
+		canSelectMany: true,
+		openLabel: "Select",
+		filters: { files: imagesAllowed ? [...IMAGE_EXTENSIONS, ...DOCUMENT_EXTENSIONS] : [...DOCUMENT_EXTENSIONS] },
+	})
+	const images: string[] = []
+	const files: string[] = []
+	for (const filePath of response.paths ?? []) {
+		try {
+			if (!imagesAllowed && attachmentKind(filePath) === "image") continue
+			const attachment = await prepareAttachment(filePath)
+			;(attachment.type === "image" ? images : files).push(attachment.data)
+		} catch (error) {
+			Logger.warn("Attachment rejected: " + String(error))
+			void HostProvider.window.showMessage({ type: ShowMessageType.ERROR, message: error instanceof Error ? error.message : "Could not attach file." })
+		}
 	}
+	return { images, files }
 }
