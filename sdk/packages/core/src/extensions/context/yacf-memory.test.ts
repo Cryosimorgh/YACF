@@ -62,6 +62,43 @@ describe("YACF persistent memory", () => {
 		expect(qualified.matches[0]?.path).toBe("SwissTable.cs");
 		expect(qualified.matches[0]?.symbols.some(symbol => symbol.qualified === "SwissTable.Find")).toBe(true);
 	});
+	it("loads a bounded relevant graph packet automatically from a persisted repository", () => {
+		fs.writeFileSync(path.join(repo, "RadarReceiver.cs"), "public class RadarReceiver\n{\n    public void RecalculateRange()\n    {\n        return;\n    }\n}\n");
+		fs.writeFileSync(path.join(repo, "Inventory.cs"), "public class Inventory { }\n");
+		const first = new YacfMemory(repo, "graphize", home);
+		first.indexProject();
+		first.stageGraph("summary:RadarReceiver.cs", "Handles sensor range recalculation");
+		first.markVerified("Indexed fixture");
+		expect(first.consolidate()).toBe(true);
+		const next = new YacfMemory(repo, "implement", home);
+		const packet = next.taskContext("Please implement sensor range recalculation in RadarReceiver", 2000);
+		expect(packet).toBeDefined();
+		expect(packet!.length).toBeLessThanOrEqual(2000);
+		expect(JSON.parse(packet!)[0].path).toBe("RadarReceiver.cs");
+		expect(packet).toContain("RecalculateRange");
+		expect(packet).not.toContain("Inventory.cs");
+		expect(next.search("RadarReceiver", "graph").every(row => !("source" in row))).toBe(true);
+		fs.writeFileSync(path.join(repo, "RadarReceiver.cs"), "public class RadarReceiver { }\n");
+		const stale = JSON.parse(next.taskContext("RadarReceiver")!)[0];
+		expect(stale.stale).toBe(true);
+		expect(stale.snippets).toEqual([]);
+		expect(stale.notes).toEqual([]);
+	});
+	it("retrieves only bounded live source ranges from indexed paths", () => {
+		fs.writeFileSync(path.join(repo, "Source.cs"), Array.from({ length: 300 }, (_, i) => "// line " + (i + 1)).join("\n"));
+		const memory = new YacfMemory(repo, "read", home);
+		memory.indexProject();
+		const chunk = memory.readSource("Source.cs", 151, 999);
+		expect(chunk.start).toBe(151);
+		expect(chunk.end).toBe(270);
+		expect(chunk.next).toBe(271);
+		expect(chunk.text).toContain("// line 151");
+		expect(chunk.text).not.toContain("// line 150");
+		expect(chunk.stale).toBe(false);
+		fs.appendFileSync(path.join(repo, "Source.cs"), "\n// changed");
+		expect(memory.readSource("Source.cs", 301, 1).stale).toBe(true);
+		expect(() => memory.readSource("../outside.cs", 1)).toThrow();
+	});
 	it("partitions oversized input losslessly with bounded chunks", () => {
 		const input = "first\n" + "middle ".repeat(2000) + "\nlast";
 		const chunks = planYacfInput(input);
