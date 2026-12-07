@@ -99,6 +99,65 @@ describe("YACF persistent memory", () => {
 		expect(memory.readSource("Source.cs", 301, 1).stale).toBe(true);
 		expect(() => memory.readSource("../outside.cs", 1)).toThrow();
 	});
+	it("indexes function ranges and candidate call links without name collisions", () => {
+		fs.writeFileSync(path.join(repo, "Worker.cs"), [
+			"public class Worker", "{",
+			"    public int Run(int x)", "    {",
+			"        return MathUtil.Clamp(x);", "    }",
+			"}",
+		].join("\n"));
+		fs.writeFileSync(path.join(repo, "MathUtil.cs"), [
+			"public class MathUtil", "{",
+			"    public static int Clamp(int value)", "    {",
+			"        if (value < 0) return 0;", "        return value;", "    }",
+			"}",
+		].join("\n"));
+		const { rows, coverage } = buildProjectIndex(repo, []);
+		expect(coverage.symbols).toBe(4);
+		expect(coverage.callRefs).toBeGreaterThan(0);
+		const run = locateInGraph(repo, rows, "Worker.Run").matches[0]!;
+		expect(run.path).toBe("Worker.cs");
+		expect(run.symbols[0]).toMatchObject({ qualified: "Worker.Run", line: 3, end: 6 });
+		expect(run.references).toContainEqual(expect.objectContaining({ ref: "MathUtil.Clamp", candidates: ["MathUtil.cs:3"] }));
+		const clamp = locateInGraph(repo, rows, "MathUtil.Clamp").matches[0]!;
+		expect(clamp.path).toBe("MathUtil.cs");
+		expect(clamp.callers).toContain("Worker.cs:3 Worker.Run");
+	});
+	it("performs zero warm source reads, refreshes one changed file, and removes deleted files", () => {
+		for (let i = 0; i < 50; i++) fs.writeFileSync(path.join(repo, "Module" + i + ".cs"), "public class Module" + i + " { }\n");
+		const cold = buildProjectIndex(repo, []);
+		expect(cold.coverage.sourceReads).toBe(50);
+		const warm = buildProjectIndex(repo, cold.rows);
+		expect(warm.coverage.sourceReads).toBe(0);
+		expect(warm.coverage.sourceBytesRead).toBe(0);
+		expect(warm.coverage.reused).toBe(50);
+		fs.writeFileSync(path.join(repo, "Module0.cs"), "public class NewModule0 { }\n");
+		fs.unlinkSync(path.join(repo, "Module1.cs"));
+		const changed = buildProjectIndex(repo, warm.rows);
+		expect(changed.coverage.sourceReads).toBe(1);
+		expect(changed.coverage.reused).toBe(48);
+		expect(changed.coverage.indexed).toBe(49);
+		expect(changed.rows.some(row => row.label === "file:Module1.cs")).toBe(false);
+	});
+	it("persists a single compressed graph and refreshes it after a completed run", () => {
+		const source = path.join(repo, "Counter.cs");
+		fs.writeFileSync(source, "public class Counter { }\n");
+		const first = new YacfMemory(repo, "graphize", home);
+		first.indexProject();
+		first.markVerified("Indexed fixture");
+		expect(first.consolidate()).toBe(true);
+		const graphDir = path.join(repo, ".yacf");
+		expect(fs.existsSync(path.join(graphDir, "graph.json.gz"))).toBe(true);
+		expect(fs.existsSync(path.join(graphDir, "graph.jsonl"))).toBe(false);
+		const graph = fs.readFileSync(path.join(graphDir, "graph.json.gz"));
+		expect(graph.subarray(0, 2)).toEqual(Buffer.from([0x1f, 0x8b]));
+		const next = new YacfMemory(repo, "implement", home);
+		fs.writeFileSync(source, "public class NewCounter { }\n");
+		expect(next.consolidate()).toBe(false); // unverified task evidence is retained
+		expect(fs.existsSync(next.taskDir)).toBe(true);
+		const final = new YacfMemory(repo, "next", home);
+		expect(final.locate("NewCounter").matches[0]?.symbols[0]?.name).toBe("NewCounter");
+	});
 	it("partitions oversized input losslessly with bounded chunks", () => {
 		const input = "first\n" + "middle ".repeat(2000) + "\nlast";
 		const chunks = planYacfInput(input);
