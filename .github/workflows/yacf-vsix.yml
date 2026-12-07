@@ -84,3 +84,26 @@ jobs:
             exit 0
           fi
           gh release create "$TAG" "apps/vscode/rimeforge-${RIMEFORGE_VERSION}.vsix" --target "$GITHUB_SHA" --title "RimeForge ${RIMEFORGE_VERSION}" --notes "Windows VS Code extension; custom API only. Prerelease; targeted SDK regression tests passed before packaging." --prerelease
+  marketplace:
+    name: Publish tested VSIX to Marketplace
+    needs: package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RIMEFORGE_VERSION: 5.0.${{ github.run_number }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: rimeforge-${{ env.RIMEFORGE_VERSION }}-vsix
+          path: dist
+      - name: Publish exact tested package using trusted publishing
+        shell: bash
+        run: |
+          npm exec --yes --package=@vscode/vsce@4.1.1 -- vsce publish --oidc --skip-duplicate --packagePath "dist/rimeforge-${RIMEFORGE_VERSION}.vsix"
