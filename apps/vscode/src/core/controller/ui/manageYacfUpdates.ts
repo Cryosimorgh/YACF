@@ -1,5 +1,6 @@
 import { String as StringResponse, type StringRequest } from "@shared/proto/cline/common"
 import type { Controller } from ".."
+import { notifyTaskCompletion } from "@/hosts/vscode/rimeforge-desktop-notifications"
 
 export async function manageYacfUpdates(_controller: Controller, request: StringRequest): Promise<StringResponse> {
 	const vscode = await import("vscode")
@@ -11,6 +12,8 @@ export async function manageYacfUpdates(_controller: Controller, request: String
 		await config.update("updates.checkAutomatically", action === "check:on", vscode.ConfigurationTarget.Global)
 	} else if (action === "download:on" || action === "download:off") {
 		await config.update("updates.autoDownload", action === "download:on", vscode.ConfigurationTarget.Global)
+	} else if (action === "notifications:test") {
+		await notifyTaskCompletion("test")
 	} else if (action === "notifications:on" || action === "notifications:off") {
 		await config.update("notifications.taskCompletion", action === "notifications:on", vscode.ConfigurationTarget.Global)
 	} else if (action !== "get") {

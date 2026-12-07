@@ -340,7 +340,7 @@
 					"type": "boolean",
 					"default": true,
 					"scope": "application",
-					"description": "Show a RimeForge notification when a task or response completes successfully and no queued prompts remain."
+					"description": "Show a native desktop notification when a task or response completes successfully and no queued prompts remain."
 				},
 				"rimeforge.updates.autoDownload": {
 					"type": "boolean",

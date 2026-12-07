@@ -51,7 +51,10 @@ const GeneralSettingsSection = ({ renderSectionHeader }: GeneralSettingsSectionP
 					<input type="checkbox" disabled={busy || !updates} checked={updates?.taskCompletion ?? false} onChange={event => void manageUpdates(event.target.checked ? "notifications:on" : "notifications:off")} />
 					Notify when a task or response finishes
 				</label>
-				<p className="text-xs text-description">Show a VS Code notification when all queued work finishes successfully.</p>
+				<p className="text-xs text-description">Show a native desktop notification when all queued work finishes successfully, even when VS Code is minimized.</p>
+				<VSCodeButton appearance="secondary" disabled={busy} onClick={() => void manageUpdates("notifications:test")}>Test desktop notification</VSCodeButton>
+				<p className="text-xs text-description">Windows notification settings and Do Not Disturb still apply.</p>
+				{error && <p role="alert" className="text-[var(--vscode-errorForeground)]">{error}</p>}
 				<h3 className="text-sm font-semibold">Repository memory</h3>
 				<p className="text-sm text-description">
 					Build or refresh the project graph using the active model. Graph changes are staged until the ingestion task completes.

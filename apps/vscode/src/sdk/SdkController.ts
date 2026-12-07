@@ -43,6 +43,7 @@ import { clearSdkRemoteConfig, refreshSdkRemoteConfig } from "@/core/storage/rem
 import { StateManager } from "@/core/storage/StateManager"
 import { WorkspaceRootManager } from "@/core/workspace/WorkspaceRootManager"
 import { HostProvider } from "@/hosts/host-provider"
+import { notifyTaskCompletion } from "@/hosts/vscode/rimeforge-desktop-notifications"
 import { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import { ExtensionRegistryInfo } from "@/registry"
 import { OcaAuthService } from "@/services/auth/oca/OcaAuthService"
@@ -769,12 +770,10 @@ export class Controller {
 			setTurnPhase: (phase, anchorTs) => this.turnStateTracker.set(phase, anchorTs),
 			getTurnPhase: () => this.turnStateTracker.currentPhase,
 			onSuccessfulTurnFinished: (completed) => {
-				void import("vscode").then(vscode => {
+				void import("vscode").then(async vscode => {
 					if (!vscode.workspace.getConfiguration("rimeforge").get<boolean>("notifications.taskCompletion", true)) return
-					void vscode.window.showInformationMessage(completed
-						? "RimeForge: Task completed."
-						: "RimeForge: Response finished. Ready for your next instruction.")
-				}).catch(error => Logger.debug("[RimeForge] Completion notification unavailable:", error))
+					await notifyTaskCompletion(completed ? "task" : "response")
+				}).catch(error => Logger.error("[RimeForge] Desktop notification failed:", error))
 			},
 			captureProviderApiError: (event) => this.captureProviderFailure(event),
 			beginProviderFailureTelemetryTurn: () => this.beginProviderFailureTelemetryTurn(),
