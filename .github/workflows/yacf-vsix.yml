@@ -37,6 +37,12 @@ jobs:
           bun-version: '1.4.2'
       - run: bun install --frozen-lockfile
       - run: bun run build:sdk
+      - name: Verify YACF interruption and steering
+        working-directory: sdk/packages/agents
+        run: bun run test src/agent-runtime.test.ts
+      - name: Verify YACF graph, memory and queue
+        working-directory: sdk/packages/core
+        run: bun run test:unit src/extensions/context/yacf-memory.test.ts src/extensions/context/yacf-compaction-policy.test.ts src/runtime/turn-queue/pending-prompt-service.test.ts
       - name: Stamp numbered extension version
         working-directory: apps/vscode
         run: node -e "const fs=require('node:fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.RIMEFORGE_VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
@@ -61,4 +67,4 @@ jobs:
             echo "Version $RIMEFORGE_VERSION already published; keeping immutable release."
             exit 0
           fi
-          gh release create "$TAG" "apps/vscode/rimeforge-${RIMEFORGE_VERSION}.vsix" --target "$GITHUB_SHA" --title "RimeForge ${RIMEFORGE_VERSION}" --notes "Windows VS Code extension; custom API only. Build-only prerelease; automated tests not run." --prerelease
+          gh release create "$TAG" "apps/vscode/rimeforge-${RIMEFORGE_VERSION}.vsix" --target "$GITHUB_SHA" --title "RimeForge ${RIMEFORGE_VERSION}" --notes "Windows VS Code extension; custom API only. Prerelease; targeted SDK regression tests passed before packaging." --prerelease
