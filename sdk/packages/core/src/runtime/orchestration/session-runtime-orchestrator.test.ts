@@ -411,6 +411,8 @@ describe("SessionRuntime.getExtensionRegistry", () => {
 		const enabled = withCapturingFakeRuntime();
 		await new SessionRuntime(makeAgentConfig({ tools: [skillTool] }), enabled.deps).run("go");
 		expect(enabled.configs[0]?.systemPrompt).toContain("# Mandatory skill check");
+		expect(enabled.configs[0]?.systemPrompt).toContain("In both Plan and Act");
+		expect(enabled.configs[0]?.systemPrompt).toContain("takes precedence over graph-first");
 		const disabled = withCapturingFakeRuntime();
 		await new SessionRuntime(makeAgentConfig({ tools: [skillTool], toolPolicies: { skills: { enabled: false } } }), disabled.deps).run("go");
 		expect(disabled.configs[0]?.systemPrompt).not.toContain("# Mandatory skill check");

@@ -44,7 +44,7 @@ jobs:
         run: bun run test src/agent-runtime.test.ts
       - name: Verify YACF graph, memory and queue
         working-directory: sdk/packages/core
-        run: bun run test:unit src/extensions/context/yacf-memory.test.ts src/extensions/context/yacf-compaction-policy.test.ts src/runtime/turn-queue/pending-prompt-service.test.ts
+        run: bun run test:unit src/extensions/context/yacf-memory.test.ts src/extensions/context/yacf-compaction-policy.test.ts src/runtime/turn-queue/pending-prompt-service.test.ts src/extensions/tools/presets.test.ts src/extensions/tools/definitions.test.ts src/runtime/orchestration/session-runtime-orchestrator.test.ts
       - name: Verify VS Code task completion notifications
         working-directory: apps/vscode
         run: |

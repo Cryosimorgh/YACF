@@ -27,6 +27,15 @@ describe("default tool presets", () => {
 		expect(ToolPresets.yolo.enableWebFetch).toBe(false);
 	});
 
+	it.each(["plan", "act"] as const)("includes enabled skill executor in %s mode", mode => {
+		expect(ToolPresets[mode].enableSkills).toBe(true);
+		const tools = createDefaultToolsWithPreset(mode, {
+			executors: { skills: async () => "skill instructions" },
+		});
+		expect(tools.map(tool => tool.name)).toContain("skills");
+		expect(tools.map(tool => tool.name)).not.toContain("plan_mode");
+	});
+
 	it("keeps shell access enabled in plan mode", () => {
 		// Plan mode keeps run_commands for read-only investigation; the
 		// plan-mode command-guard hook registered by the runtime builder is
