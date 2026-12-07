@@ -86,6 +86,22 @@ export default function YacfComposerControls({
 			setBusy(false)
 		}
 	}
+	async function activateProfile(id: string) {
+		if (!id || pending.current || id === data?.activeId) return
+		pending.current = true
+		setBusy(true)
+		setError("")
+		setNotice("")
+		try {
+			setData(await ModelsServiceClient.manageYacfProfiles(YacfProfileRequest.create({ action: "activate", id })))
+			setNotice("Profile saved. The current request and queued work finish safely; the same chat then uses the selected profile.")
+		} catch (error) {
+			setError(error instanceof Error ? error.message : "Could not switch API profile.")
+		} finally {
+			pending.current = false
+			setBusy(false)
+		}
+	}
 	const profileNotice = error || notice || (!active && !busy ? "Select an API profile to enable reasoning controls." : "")
 	const profileStatus = profileNotice && <div role={error ? "alert" : "status"} className="flex flex-col gap-1 text-description">
 		<span>{profileNotice}</span>
@@ -94,6 +110,15 @@ export default function YacfComposerControls({
 	return (
 		<div className="flex shrink-0 items-center gap-0.5">
 			<ClineRulesToggleModal compact onUseSkill={onUseSkill} />
+			<ComposerIconMenu icon="codicon-server" label={`API profile: ${active?.name || "none"}`}>
+				<label className="flex flex-col gap-1">API profile
+					<select aria-label="Switch API profile in this chat" className={selectClass} disabled={busy || !data?.profiles.length} value={data?.activeId || ""} onChange={event => void activateProfile(event.target.value)}>
+						{!active && <option value="">Select a saved profile</option>}
+						{data?.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.name} — {profile.modelId}</option>)}
+					</select>
+				</label>
+				{profileStatus}
+			</ComposerIconMenu>
 			<ComposerIconMenu icon="codicon-dashboard" label={`Reasoning effort: ${active?.reasoningEffort || "default"}`}>
 				<label className="flex flex-col gap-1">Reasoning effort
 					<select aria-label="Reasoning effort" className={selectClass} disabled={busy || !active} value={active?.reasoningEffort || "default"} onChange={(event) => void change("reasoningEffort", event.target.value)}>

@@ -1600,9 +1600,11 @@ export class Controller {
 		images: string[],
 		files: string[],
 	): Promise<void> {
-		if (!this.task || this.turnStateTracker.currentPhase !== "streaming") {
-			throw new Error("The model is no longer running. Send the message normally.")
+		if (!this.task) {
+			throw new Error("No active chat. Send the message normally.")
 		}
+		// Core owns the queue and validates the session. A stale UI phase
+		// must not drop a follow-up at a streaming/tool/idle transition.
 		await this.followups.submitYacfFollowup(delivery, prompt, images, files)
 	}
 
