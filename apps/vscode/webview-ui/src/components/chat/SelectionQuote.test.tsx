@@ -54,7 +54,7 @@ describe("RimeForge selection quoting", () => {
 		render(<Harness onQuote={onQuote} />)
 		selectText("answer", 0, 5)
 		fireEvent.click(screen.getByRole("button", { name: "Quote selection" }))
-		selectText("output", 0, 29)
+		selectText("output", 0, screen.getByTestId("output").textContent!.length)
 		fireEvent.click(screen.getByRole("button", { name: "Quote selection" }))
 		expect(onQuote.mock.calls[1][0]).toBe("error: line 12\n  expected true")
 		expect(screen.getByTestId("draft").textContent).toBe("First\n\nerror: line 12\n  expected true")
