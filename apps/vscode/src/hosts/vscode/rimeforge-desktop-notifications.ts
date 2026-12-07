@@ -50,7 +50,7 @@ export function buildWindowsToastCommand(kind: NotificationKind): string {
 		"Write-Output ('RIMEFORGE_TOAST_ERROR: ' + $stage + ': ' + ($_.Exception.Message -replace '[\\r\\n]+', ' '))",
 		"exit 1",
 		"}",
-	].join(";\n")
+	].join("\n")
 }
 
 // execFile errors include the entire encoded script and PowerShell CLIXML.

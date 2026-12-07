@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process"
+import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { buildWindowsToastCommand, notificationFailure, type NotificationKind } from "./rimeforge-desktop-notifications"
 
@@ -25,6 +27,22 @@ describe("RimeForge native desktop notifications", () => {
 			.toBe("Desktop notification failed: toast submission: Access denied")
 		expect(notificationFailure({ message: "EncodedCommand SECRET", stderr: "CLIXML" })).not.toContain("SECRET")
 		expect(notificationFailure({ killed: true })).toContain("timed out")
+	})
+	it.skipIf(process.platform !== "win32")("parses the actual toast script with Windows PowerShell", () => {
+		const source = Buffer.from(buildWindowsToastCommand("test"), "utf16le").toString("base64")
+		const parser = [
+			"$source = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('" + source + "'))",
+			"$tokens = $null",
+			"$errors = $null",
+			"[System.Management.Automation.Language.Parser]::ParseInput($source, [ref]$tokens, [ref]$errors) | Out-Null",
+			"if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Output $_.Message }; exit 1 }",
+			"Write-Output 'PARSE_OK'",
+		].join("\n")
+		const executable = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+		const result = execFileSync(executable, ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(parser, "utf16le").toString("base64")], {
+			encoding: "utf8", windowsHide: true, timeout: 15000,
+		})
+		expect(result).toContain("PARSE_OK")
 	})
 	it("rejects arbitrary input instead of interpolating it into PowerShell", () => {
 		expect(() => buildWindowsToastCommand("invalid" as NotificationKind)).toThrow("Invalid notification type.")
