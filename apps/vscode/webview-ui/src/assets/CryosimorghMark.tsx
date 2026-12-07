@@ -1,1 +1,1 @@
-export { default } from "./RimeforgeMark"
+export { default } from "./RimeForgeMark"

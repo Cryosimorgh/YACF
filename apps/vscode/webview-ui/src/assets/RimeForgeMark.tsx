@@ -55,7 +55,7 @@ const layers = [
 	}
 ]
 
-export default function RimeforgeMark(props: SVGProps<SVGSVGElement>) {
+export default function RimeForgeMark(props: SVGProps<SVGSVGElement>) {
 	return (
 		<svg viewBox="0 0 254 254" role="img" aria-label="Rimeforge" width="72" height="72" {...props}>
 			{layers.map(({ color, d }) => <path key={color} d={d} fill={color} fillRule="evenodd" stroke={color} strokeWidth={0.6} strokeLinejoin="round" />)}
