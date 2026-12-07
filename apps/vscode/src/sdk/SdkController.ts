@@ -768,6 +768,14 @@ export class Controller {
 			postStateToWebview: () => this.postStateToWebview(),
 			setTurnPhase: (phase, anchorTs) => this.turnStateTracker.set(phase, anchorTs),
 			getTurnPhase: () => this.turnStateTracker.currentPhase,
+			onSuccessfulTurnFinished: (completed) => {
+				void import("vscode").then(vscode => {
+					if (!vscode.workspace.getConfiguration("rimeforge").get<boolean>("notifications.taskCompletion", true)) return
+					void vscode.window.showInformationMessage(completed
+						? "RimeForge: Task completed."
+						: "RimeForge: Response finished. Ready for your next instruction.")
+				}).catch(error => Logger.debug("[RimeForge] Completion notification unavailable:", error))
+			},
 			captureProviderApiError: (event) => this.captureProviderFailure(event),
 			beginProviderFailureTelemetryTurn: () => this.beginProviderFailureTelemetryTurn(),
 		})

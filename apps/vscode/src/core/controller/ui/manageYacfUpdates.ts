@@ -11,12 +11,15 @@ export async function manageYacfUpdates(_controller: Controller, request: String
 		await config.update("updates.checkAutomatically", action === "check:on", vscode.ConfigurationTarget.Global)
 	} else if (action === "download:on" || action === "download:off") {
 		await config.update("updates.autoDownload", action === "download:on", vscode.ConfigurationTarget.Global)
+	} else if (action === "notifications:on" || action === "notifications:off") {
+		await config.update("notifications.taskCompletion", action === "notifications:on", vscode.ConfigurationTarget.Global)
 	} else if (action !== "get") {
 		throw new Error("Unknown update action.")
 	}
 	return StringResponse.create({ value: JSON.stringify({
 		checkAutomatically: config.get<boolean>("updates.checkAutomatically", true),
 		autoDownload: config.get<boolean>("updates.autoDownload", false),
+		taskCompletion: config.get<boolean>("notifications.taskCompletion", true),
 		version: vscode.extensions.getExtension("cryosimorgh.rimeforge")?.packageJSON.version ?? "",
 	}) })
 }

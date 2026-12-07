@@ -12,7 +12,7 @@ interface GeneralSettingsSectionProps {
 
 const GeneralSettingsSection = ({ renderSectionHeader }: GeneralSettingsSectionProps) => {
 	const { navigateToChat } = useExtensionState()
-	const [updates, setUpdates] = useState<{ checkAutomatically: boolean; autoDownload: boolean; version: string }>()
+	const [updates, setUpdates] = useState<{ checkAutomatically: boolean; autoDownload: boolean; taskCompletion: boolean; version: string }>()
 	const [busy, setBusy] = useState(false)
 	const [error, setError] = useState("")
 	async function manageUpdates(action: string) {
@@ -33,7 +33,7 @@ const GeneralSettingsSection = ({ renderSectionHeader }: GeneralSettingsSectionP
 			{renderSectionHeader("general")}
 			<Section>
 				<PreferredLanguageSetting />
-				<p className="text-sm text-description">Remote telemetry is disabled in Rimeforge.</p>
+				<p className="text-sm text-description">Remote telemetry is disabled in RimeForge.</p>
 				<h3 className="text-sm font-semibold">Extension updates {updates?.version && <span className="text-description">· v{updates.version}</span>}</h3>
 				<label className="flex items-center gap-2">
 					<input type="checkbox" disabled={busy || !updates} checked={updates?.checkAutomatically ?? false} onChange={event => void manageUpdates(event.target.checked ? "check:on" : "check:off")} />
@@ -46,6 +46,12 @@ const GeneralSettingsSection = ({ renderSectionHeader }: GeneralSettingsSectionP
 				<p className="text-xs text-description">Checks every 30 minutes. Installation and reload wait for idle tasks and saved editors. Automatic installation is opt-in.</p>
 				<VSCodeButton appearance="secondary" disabled={busy} onClick={() => void manageUpdates("check")}>Check for Updates</VSCodeButton>
 				{error && <p role="alert" className="text-[var(--vscode-errorForeground)]">{error}</p>}
+				<h3 className="text-sm font-semibold">Notifications</h3>
+				<label className="flex items-center gap-2">
+					<input type="checkbox" disabled={busy || !updates} checked={updates?.taskCompletion ?? false} onChange={event => void manageUpdates(event.target.checked ? "notifications:on" : "notifications:off")} />
+					Notify when a task or response finishes
+				</label>
+				<p className="text-xs text-description">Show a VS Code notification when all queued work finishes successfully.</p>
 				<h3 className="text-sm font-semibold">Repository memory</h3>
 				<p className="text-sm text-description">
 					Build or refresh the project graph using the active model. Graph changes are staged until the ingestion task completes.

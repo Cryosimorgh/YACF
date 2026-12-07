@@ -37,6 +37,7 @@ export interface SdkSessionEventCoordinatorOptions {
 	setTurnPhase?: (phase: TurnPhase, anchorTs?: number) => void
 	/** Current authoritative UI turn phase, from the controller's TurnStateTracker. */
 	getTurnPhase?: () => TurnPhase
+	onSuccessfulTurnFinished?: (completed: boolean) => void
 	captureProviderApiError?: (event: ProviderFailureTelemetry) => void
 	beginProviderFailureTelemetryTurn?: () => void
 }
@@ -120,10 +121,16 @@ export class SdkSessionEventCoordinator {
 					// The turn surfaced a provider error (ask:"api_req_failed" was emitted) —
 					// offer error recovery (Retry / Start New Task), not the followup state.
 					this.options.setTurnPhase?.("error")
-				} else if (this.options.messageTranslatorState.wasAttemptCompletionSeen()) {
-					this.options.setTurnPhase?.("completed")
-				} else {
-					this.options.setTurnPhase?.("awaiting_followup")
+				 } else {
+					const previousPhase = this.options.getTurnPhase?.()
+					const completed = this.options.messageTranslatorState.wasAttemptCompletionSeen()
+					this.options.setTurnPhase?.(completed ? "completed" : "awaiting_followup")
+					// A queued follow-up is still outstanding work. Notify only at the
+					// final successful boundary, not duplicate done events or cancelled turns.
+					if ((previousPhase === "streaming" || previousPhase === "awaiting_approval") &&
+						(activeSession.queuedPromptCount ?? 0) === 0) {
+						this.options.onSuccessfulTurnFinished?.(completed)
+					}
 				}
 
 				this.options.sessions.setRunning(false)

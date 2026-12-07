@@ -392,6 +392,33 @@ describe("SdkSessionEventCoordinator", () => {
 	})
 })
 
+describe("RimeForge task notifications", () => {
+	it("notifies at a successful final turn boundary", async () => {
+		const { coordinator, options, event } = makeCoordinator({
+			translation: { messages: [], sessionEnded: false, turnComplete: true },
+		})
+		await coordinator.handleSessionEvent(event)
+		expect(options.onSuccessfulTurnFinished).toHaveBeenCalledExactlyOnceWith(false)
+	})
+	it("does not notify while queued work remains", async () => {
+		const { coordinator, options, event } = makeCoordinator({
+			activeSession: makeActiveSession({ queuedPromptCount: 1 }),
+			translation: { messages: [], sessionEnded: false, turnComplete: true },
+		})
+		await coordinator.handleSessionEvent(event)
+		expect(options.onSuccessfulTurnFinished).not.toHaveBeenCalled()
+	})
+	it("does not notify after cancelling", async () => {
+		const { coordinator, options, event } = makeCoordinator({
+			activeSession: makeActiveSession({ isRunning: false }),
+			turnPhase: "resumable",
+			translation: { messages: [], sessionEnded: false, turnComplete: true },
+		})
+		await coordinator.handleSessionEvent(event)
+		expect(options.onSuccessfulTurnFinished).not.toHaveBeenCalled()
+	})
+})
+
 function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 	const event: CoreSessionEvent = {
 		type: "agent_event",
@@ -417,6 +444,7 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		getTask: vi.fn(() => input.task),
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
 		setTurnPhase: vi.fn(),
+		onSuccessfulTurnFinished: vi.fn(),
 		getTurnPhase: vi.fn(() => input.turnPhase ?? "streaming"),
 		captureProviderApiError: vi.fn(),
 		beginProviderFailureTelemetryTurn: vi.fn(),
@@ -443,13 +471,14 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 	}
 }
 
-function makeActiveSession(input: Partial<{ isRunning: boolean }> = {}) {
+function makeActiveSession(input: Partial<{ isRunning: boolean; queuedPromptCount: number }> = {}) {
 	return {
 		sessionId: "session-123",
 		sdkHost: {},
 		unsubscribe: vi.fn(),
 		startResult: { sessionId: "session-123" },
 		isRunning: input.isRunning ?? true,
+		queuedPromptCount: input.queuedPromptCount ?? 0,
 	}
 }
 
