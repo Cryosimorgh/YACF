@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { buildProjectIndex, INDEX_LABEL, isIndexedFile, locateInGraph, type IndexedFile } from "./project-graph-index";
 
 export const YACF_MEMORY_MARKER = "# YACF persistent task memory";
 const MAX_PREVIEW = 3600;
@@ -17,6 +18,7 @@ export interface MemoryRecord {
 	at: number;
 	outcome?: "success" | "failure" | "unknown";
 	evidence?: string;
+	source?: IndexedFile;
 }
 
 function ensureDirectory(directory: string): void {
@@ -81,6 +83,7 @@ export class YacfMemory {
 	readonly repoDir?: string;
 	private readonly journal: string;
 	private readonly graph: MemoryRecord[];
+	private indexed?: MemoryRecord[];
 	private readonly knowledge: MemoryRecord[];
 	private readonly approaches: MemoryRecord[];
 	private readonly global: MemoryRecord[];
@@ -116,15 +119,30 @@ export class YacfMemory {
 		return id;
 	}
 
+	private graphSnapshot(): MemoryRecord[] {
+		return this.indexed ? [...this.indexed, ...this.graph.filter(row => !isIndexedFile(row) && row.label !== INDEX_LABEL)] : this.graph;
+	}
+
+	indexProject() {
+		if (!this.repoDir) throw new Error("Project graph requires a Git repository.");
+		const result = buildProjectIndex(path.dirname(this.repoDir), this.graphSnapshot());
+		this.indexed = result.rows;
+		return { ...result.coverage, staged: true, note: "Index is available to locate now; persisted only after verified completion." };
+	}
+
+	locate(query: string, limit = 6) {
+		return locateInGraph(this.repoDir ? path.dirname(this.repoDir) : undefined, [...this.graphSnapshot(), ...this.staged.values()], query, limit);
+	}
+
 	search(query: string, scope = "all", limit = 8) {
-		const rows = scope === "graph" ? this.graph : scope === "task" ? this.records :
+		const rows = scope === "graph" ? this.graphSnapshot() : scope === "task" ? this.records :
 			scope === "repo" ? [...this.knowledge, ...this.approaches] :
-			scope === "global" ? this.global : [...this.graph, ...this.knowledge, ...this.approaches, ...this.global, ...this.records];
+			scope === "global" ? this.global : [...this.graphSnapshot(), ...this.knowledge, ...this.approaches, ...this.global, ...this.records];
 		return memorySearch(rows, query, limit);
 	}
 
 	read(id: string, offset = 0, chars = MAX_PREVIEW) {
-		const row = [...this.records, ...this.graph, ...this.knowledge, ...this.approaches, ...this.global].find((item) => item.id === id);
+		const row = [...this.records, ...this.graphSnapshot(), ...this.knowledge, ...this.approaches, ...this.global].find((item) => item.id === id);
 		if (!row) throw new Error("Unknown memory record.");
 		const start = Math.max(0, Math.floor(offset));
 		const count = Math.min(MAX_PREVIEW, Math.max(1, Math.floor(chars)));
@@ -150,9 +168,15 @@ export class YacfMemory {
 		if (!this.finished || !this.repoDir) return false;
 		ensureDirectory(this.repoDir);
 		const graphFile = path.join(this.repoDir, "graph.jsonl");
-		const merged = new Map(readRows(graphFile).map((row) => [row.label, row]));
-		for (const [label, row] of this.staged) merged.set(label, row);
-		if (this.staged.size) writeRows(graphFile, [...merged.values()]);
+		const latest = readRows(graphFile);
+		const refreshIndex = !!this.indexed || latest.some(row => row.label === INDEX_LABEL);
+		const refreshed = refreshIndex ? buildProjectIndex(path.dirname(this.repoDir), this.indexed ?? latest).rows : undefined;
+		const merged = new Map(latest.filter(row => !refreshed || (!isIndexedFile(row) && row.label !== INDEX_LABEL)).map(row => [row.label, row]));
+		for (const row of refreshed ?? []) merged.set(row.label, row);
+		for (const [label, row] of this.staged) {
+			if (!label.startsWith("file:") && label !== INDEX_LABEL) merged.set(label, row);
+		}
+		if (this.staged.size || refreshed) writeRows(graphFile, [...merged.values()].sort((a, b) => a.label.localeCompare(b.label)));
 		for (const [kind, name] of [["note", "knowledge.jsonl"], ["approach", "experience.jsonl"], ["checkpoint", "knowledge.jsonl"]] as const) {
 			const file = path.join(this.repoDir, name);
 			const known = new Set(readRows(file).map((row) => row.id));
