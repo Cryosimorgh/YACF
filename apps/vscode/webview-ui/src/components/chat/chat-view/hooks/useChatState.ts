@@ -1,6 +1,7 @@
 import { ClineMessage } from "@shared/ExtensionMessage"
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ChatState, type DraftSnapshot, PendingResponse, PendingUserMessage } from "../types/chatTypes"
+import type { QuoteDraft } from "../utils/quoteDraft"
 
 const EMPTY_DRAFT: DraftSnapshot = {
 	revision: 0,
@@ -36,7 +37,7 @@ export function useChatState(messages: ClineMessage[]): ChatState {
 		(update) => updateDraft((current) => applyDraftFieldUpdate(current, "text", update)),
 		[updateDraft],
 	)
-	const setActiveQuote = useCallback<Dispatch<SetStateAction<string | null>>>(
+	const setActiveQuote = useCallback<Dispatch<SetStateAction<QuoteDraft>>>(
 		(update) => updateDraft((current) => applyDraftFieldUpdate(current, "activeQuote", update)),
 		[updateDraft],
 	)

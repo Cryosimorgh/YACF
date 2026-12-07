@@ -8,12 +8,7 @@ import { SlashServiceClient, TaskServiceClient, UiServiceClient } from "@/servic
 import { buttonsForPhase, getTurnStateMessage } from "../shared/buttonConfig"
 import type { ButtonActionInvocation, ChatState, MessageHandlers } from "../types/chatTypes"
 
-function formatDraftText(text: string, activeQuote: string | null): string {
-	if (!activeQuote) {
-		return text
-	}
-	return `[context] \n>  ${activeQuote} \n[/context] \n\n ${text}`
-}
+import { formatDraftText, hasQuoteReplies } from "../utils/quoteDraft"
 
 // `/compact` and its aliases `/smol` and `/newtask` run a real SDK manual
 // compaction via the condense RPC. Sending the literal text to the model would
@@ -100,9 +95,9 @@ export function useMessageHandlers(messages: ClineMessage[], chatState: ChatStat
 			const submittedText = recoveryDraft?.text ?? text
 			const submittedImages = recoveryDraft?.images ?? images
 			const submittedFiles = recoveryDraft?.files ?? files
-			const submittedQuote = recoveryDraft?.activeQuote ?? activeQuote
+			const submittedQuote = recoveryDraft ? recoveryDraft.activeQuote : activeQuote
 			let messageToSend = submittedText.trim()
-			const hasContent = messageToSend || submittedImages.length > 0 || submittedFiles.length > 0
+			const hasContent = messageToSend || hasQuoteReplies(submittedQuote) || submittedImages.length > 0 || submittedFiles.length > 0
 
 			// Prepend the active quote if it exists
 			if (submittedQuote && hasContent) {
@@ -518,7 +513,7 @@ export function useMessageHandlers(messages: ClineMessage[], chatState: ChatStat
 				case "proceed": {
 					const { draft } = invocation
 					const trimmedText = draft.text.trim()
-					const hasContent = trimmedText.length > 0 || draft.images.length > 0 || draft.files.length > 0
+					const hasContent = trimmedText.length > 0 || hasQuoteReplies(draft.activeQuote) || draft.images.length > 0 || draft.files.length > 0
 					const text = hasContent ? formatDraftText(trimmedText, draft.activeQuote) : undefined
 					const responseType = invocation.type === "reject" ? "noButtonClicked" : "yesButtonClicked"
 					await TaskServiceClient.askResponse(

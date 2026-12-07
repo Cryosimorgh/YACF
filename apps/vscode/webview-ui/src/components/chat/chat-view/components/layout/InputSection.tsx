@@ -7,6 +7,7 @@ import GitCompletionControls, { withGitCompletion } from "@/components/chat/GitC
 import QuotedMessagePreview from "@/components/chat/QuotedMessagePreview"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { ChatState, MessageHandlers, ScrollBehavior } from "../../types/chatTypes"
+import { hasQuoteReplies, quoteItems, removeQuote, updateQuoteReply } from "../../utils/quoteDraft"
 
 interface InputSectionProps {
 	chatState: ChatState
@@ -31,7 +32,6 @@ export const InputSection: React.FC<InputSectionProps> = ({
 	const {
 		activeQuote,
 		setActiveQuote,
-		isTextAreaFocused,
 		inputValue,
 		setInputValue,
 		sendingDisabled,
@@ -74,9 +74,10 @@ export const InputSection: React.FC<InputSectionProps> = ({
 		currentCloudTask?.status === "provisioning"
 
 	const streaming = turnState?.phase === "streaming"
-	const hasText = !!inputValue.trim() || !!activeQuote
+	const quotes = quoteItems(activeQuote)
+	const hasText = !!inputValue.trim() || hasQuoteReplies(activeQuote)
 	const hasAttachments = selectedImages.length > 0 || selectedFiles.length > 0
-	const graphizeDisabled = submittingDelivery || submitDisabled || !!pendingResponse || hasText || hasAttachments ||
+	const graphizeDisabled = submittingDelivery || submitDisabled || !!pendingResponse || hasText || quotes.length > 0 || hasAttachments ||
 		!!currentCloudTask || cloudSelectedForNewTask || legacyTaskRunning ||
 		(clineMessages.length > 0 && turnState?.phase !== "completed")
 	const graphize = useCallback(async () => {
@@ -125,13 +126,21 @@ export const InputSection: React.FC<InputSectionProps> = ({
 					read them from the repository.
 				</p>
 			)}
-			{activeQuote && (
-				<div style={{ marginBottom: "-12px", marginTop: "10px" }}>
-					<QuotedMessagePreview
-						isFocused={isTextAreaFocused}
-						onDismiss={() => setActiveQuote(null)}
-						text={activeQuote}
-					/>
+			{quotes.length > 0 && (
+				<div aria-label="Quoted excerpts" className="mx-[15px] mt-2 max-h-[35vh] overflow-y-auto flex flex-col gap-1.5">
+					<p className="m-0 text-xs text-description">Reply in a bubble or refer to its #number in the main message.</p>
+					{quotes.map((quote) => (
+						<QuotedMessagePreview
+							key={quote.index}
+							quote={quote}
+							onDismiss={() => setActiveQuote((current) => removeQuote(current, quote.index))}
+							onReplyChange={(reply) => setActiveQuote((current) => updateQuoteReply(current, quote.index, reply))}
+							onReference={() => {
+								setInputValue((current) => current + (current && !/\s$/.test(current) ? " " : "") + `#${quote.index} `)
+								textAreaRef.current?.focus()
+							}}
+						/>
+					))}
 				</div>
 			)}
 

@@ -1,4 +1,5 @@
 import { groupActivity } from "./chat-view/utils/promptSections"
+import { appendQuote } from "./chat-view/utils/quoteDraft"
 import { combineApiRequests } from "@shared/combineApiRequests"
 import { combineCommandSequences } from "@shared/combineCommandSequences"
 import { combineHookSequences } from "@shared/combineHookSequences"
@@ -71,7 +72,7 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 	const chatState = useChatState(messages)
 	const quoteRoot = useRef<HTMLDivElement>(null)
 	const addQuote = useCallback((text: string) => {
-		chatState.setActiveQuote(current => current ? current + "\n\n" + text : text)
+		chatState.setActiveQuote((current) => appendQuote(current, text))
 		chatState.textAreaRef.current?.focus()
 	}, [chatState.setActiveQuote, chatState.textAreaRef])
 	const {

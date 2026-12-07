@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils"
 import { useThinkingLoaderRow } from "../../hooks/useThinkingLoaderRow"
 import type { ChatState, MessageHandlers, ScrollBehavior } from "../../types/chatTypes"
 import { isPendingResponseUnconfirmed } from "../../utils/pendingResponse"
+import { appendQuote } from "../../utils/quoteDraft"
 import { createMessageRenderer } from "../messages/MessageRenderer"
 
 // Sentinel ts for the synthetic "Thinking..." placeholder row. Not a real message; ignored when
@@ -80,6 +81,9 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 	}, [scrollToMessage, scrolledPastUserMessageIndex])
 
 	const { expandedRows, inputValue, setActiveQuote } = chatState
+	const addQuote = useCallback((text: string | null) => {
+		if (text !== null) setActiveQuote((current) => appendQuote(current, text))
+	}, [setActiveQuote])
 	const lastVisibleRow = useMemo(() => groupedMessages.at(-1), [groupedMessages])
 	const lastVisibleMessage = useMemo(() => {
 		const lastRow = lastVisibleRow
@@ -174,7 +178,7 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 				toggleRowExpansion,
 				handleRowHeightChange,
 				handleLastRowContentChange,
-				setActiveQuote,
+				addQuote,
 				inputValue,
 				messageHandlers,
 				false,
@@ -186,7 +190,7 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 			toggleRowExpansion,
 			handleRowHeightChange,
 			handleLastRowContentChange,
-			setActiveQuote,
+			addQuote,
 			inputValue,
 			messageHandlers,
 		],
@@ -254,7 +258,7 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 							onCancelCommand={() => messageHandlers.executeButtonAction({ type: "cancel" })}
 							onHeightChange={handleRowHeightChange}
 							onLastRowContentChange={handleLastRowContentChange}
-							onSetQuote={setActiveQuote}
+							onSetQuote={addQuote}
 							onToggleExpand={toggleRowExpansion}
 							sendMessageFromChatRow={messageHandlers.handleSendMessage}
 						/>

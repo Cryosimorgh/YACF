@@ -5,11 +5,12 @@
 import { ClineAsk, ClineMessage } from "@shared/ExtensionMessage"
 import { ListRange, VirtuosoHandle } from "react-virtuoso"
 import type { ButtonActionType, SubmittingButtonActionType } from "../shared/buttonConfig"
+import type { QuoteDraft } from "../utils/quoteDraft"
 
 export interface DraftSnapshot {
 	revision: number
 	text: string
-	activeQuote: string | null
+	activeQuote: QuoteDraft
 	images: string[]
 	files: string[]
 }
@@ -39,8 +40,8 @@ export interface ChatState {
 	// State values
 	inputValue: string
 	setInputValue: React.Dispatch<React.SetStateAction<string>>
-	activeQuote: string | null
-	setActiveQuote: React.Dispatch<React.SetStateAction<string | null>>
+	activeQuote: QuoteDraft
+	setActiveQuote: React.Dispatch<React.SetStateAction<QuoteDraft>>
 	isTextAreaFocused: boolean
 	setIsTextAreaFocused: React.Dispatch<React.SetStateAction<boolean>>
 	selectedImages: string[]

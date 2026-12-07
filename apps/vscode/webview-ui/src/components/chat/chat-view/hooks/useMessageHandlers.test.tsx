@@ -1296,3 +1296,23 @@ describe("useMessageHandlers — send routing", () => {
 		expect(askResponse).not.toHaveBeenCalled()
 	})
 })
+
+// Indexed quote replies must take the same submission path as typed feedback.
+describe("Indexed quote submissions", () => {
+	it("submits a bubble-only reply without requiring general text", async () => {
+		mockTurnState = { phase: "completed", anchorTs: 2, seq: 3 }
+		const conversation: ClineMessage[] = [
+			{ ts: 1, type: "say", say: "task", text: "task" },
+			{ ts: 2, type: "say", say: "text", text: "answer" },
+		]
+		const activeQuote = { nextIndex: 3, items: [
+			{ index: 1, text: "first", reply: "" },
+			{ index: 2, text: "second", reply: "Fix this" },
+		] }
+		const { result } = renderHook(() => useMessageHandlers(conversation, makeChatState(conversation, { activeQuote })))
+		await act(async () => { await result.current.handleSendMessage("", [], []) })
+		expect(askResponse).toHaveBeenCalledWith(expect.objectContaining({
+			text: expect.stringContaining('Reply to quote #2: "Fix this"'),
+		}))
+	})
+})

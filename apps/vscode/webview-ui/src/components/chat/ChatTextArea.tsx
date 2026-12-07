@@ -13,6 +13,7 @@ import DynamicTextArea from "react-textarea-autosize"
 import styled from "styled-components"
 import ContextMenu from "@/components/chat/ContextMenu"
 import { CHAT_CONSTANTS } from "@/components/chat/chat-view/constants"
+import type { QuoteDraft } from "./chat-view/utils/quoteDraft"
 import SlashCommandMenu from "@/components/chat/SlashCommandMenu"
 import Thumbnails from "@/components/common/Thumbnails"
 import { getModeSpecificFields } from "@/components/settings/utils/providerUtils"
@@ -73,7 +74,7 @@ const DEFAULT_CONTEXT_MENU_OPTION = getContextMenuOptionIndex(ContextMenuOptionT
 
 interface ChatTextAreaProps {
 	inputValue: string
-	activeQuote: string | null
+	activeQuote: QuoteDraft
 	setInputValue: (value: string) => void
 	sendingDisabled: boolean
 	placeholderText: string
