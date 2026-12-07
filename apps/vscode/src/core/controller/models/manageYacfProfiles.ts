@@ -64,11 +64,9 @@ async function readData(controller: Controller): Promise<ProfileData> {
 }
 
 async function activate(controller: Controller, profile: YacfStoredProfile): Promise<void> {
-	// Do not let a task's existing history or outstanding tool calls cross
-	// servers. A new task is required after switching endpoint/model/key.
-	if (controller.task) throw new Error("Close the current task before changing API profiles.")
+	// Explicit user selection can change the API within an existing chat.
+	// The session rebuild scheduler preserves history and waits for outstanding turns.
 	const state = controller.stateManager
-	const previous = state.getApiConfiguration()
 	const store = createProviderConfigStore()
 	// Use an unsubscribed store to avoid model-only hot swapping in the middle
 	// of the endpoint/credential update. Explicitly replace old credentials
@@ -104,7 +102,9 @@ async function activate(controller: Controller, profile: YacfStoredProfile): Pro
 	store.commitSelection(providerId, "plan", selection)
 	store.commitSelection(providerId, "act", selection)
 	await state.flushPendingState()
-	controller.handleApiConfigurationChanged(previous, state.getApiConfiguration())
+	// Both profiles may be OpenAI-compatible, so provider-name comparison alone
+	// does not detect endpoint, model, credential or context-limit changes.
+	controller.handleYacfReasoningChanged()
 	await controller.postStateToWebview()
 }
 
@@ -186,7 +186,6 @@ async function manage(controller: Controller, request: YacfProfileRequest): Prom
 	}
 	if (request.action === "save") {
 		if (!request.profile) throw new Error("Profile details required.")
-		if (controller.task) throw new Error("Close the current task before saving and selecting a profile.")
 		const old = data.profiles.find((p) => p.id === request.profile?.id)
 		if (request.profile.id && !old) throw new Error("Profile not found.")
 		const profile = validateYacfProfile({ ...request.profile, id: old?.id ?? randomUUID() }, request.apiKey, old)

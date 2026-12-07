@@ -63,9 +63,9 @@ export class SdkSessionConfigChangeCoordinator {
 	handleYacfReasoningChanged(): void {
 		this.requestRebuild({
 			reason: "yacfReasoning",
-			description: "YACF reasoning settings",
+			description: "RimeForge API profile or reasoning settings",
 			disposeReason: "yacfReasoningChange",
-			failureMessage: "Failed to reload reasoning settings. The change may not apply until the next task.",
+			failureMessage: "Failed to reload API profile or reasoning settings. The change may not apply until the next task.",
 		})
 	}
 

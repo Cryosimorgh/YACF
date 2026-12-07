@@ -180,7 +180,7 @@ export function YacfApiProfiles() {
 				<VSCodeButton appearance="secondary" style={buttonStyle} disabled={busy} onClick={() => { setDraft(undefined); setKey(""); setError("") }}>Cancel</VSCodeButton>
 			</div>
 		</section>}
-		<p className={muted}>Close the current task before switching. Each profile applies to both Plan and Act. Use the server’s actual context limit.</p>
+		<p className={muted}>Switch models within this chat. Changes apply when the active turn and queued prompts are idle; conversation history is retained. Each profile applies to both Plan and Act. Use the server’s actual context limit.</p>
 		{error && <p role="alert" className="text-[var(--vscode-errorForeground)]">{error}</p>}
 	</div>
 }
