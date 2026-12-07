@@ -8,7 +8,7 @@ const FILE_LIMIT = 256 * 1024;
 const TOTAL_LIMIT = 128 * 1024 * 1024;
 const MAX_FILES = 20000;
 const MAX_SNIPPETS = 24;
-const INDEX_VERSION = 2;
+const INDEX_VERSION = 3;
 const SOURCE = /\.(?:tsx?|jsx?|mjs|cjs|mts|cts|py|pyi|go|rs|cs|fs|fsx|java|kt|kts|c|h|cc|cpp|hpp|cxx|hh|swift|rb|php|lua|zig|sh|ps1|bat|sql|proto|graphql|vue|svelte|html|css|scss|md|rst|toml|ya?ml|json|xml|cmake|gradle|gd|glsl|hlsl|wgsl|shader|uss|uxml)$/i;
 const EXCLUDED = /(?:^|\/)(?:node_modules|vendor|third_party|third-party|\.git|\.yacf|\.rimeforge|dist|build|out|coverage|target|bin|obj|\.next|\.venv|venv|__pycache__|generated|\.cache|Library|Temp|packages-lock|test-results)(?:\/|$)|(?:^|\/)(?:\.env(?:\..*)?|\.npmrc|\.pypirc|credentials[^/]*|secrets?[^/]*|id_(?:rsa|ed25519)|[^/]*\.lock|[^/]*\.min\.[^/]+|[^/]*\.generated\.[^/]+|[^/]*\.g\.cs|package-lock\.json|composer\.lock)$/i;
 const SENSITIVE = /-----BEGIN [^-]*PRIVATE KEY-----|(?:gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{24,}|AKIA[A-Z0-9]{16})|(?:api[_-]?key|password|secret|access[_-]?token)\s*[:=]\s*["'][^"'\r\n]{12,}["']/i;
@@ -25,7 +25,7 @@ export interface IndexedFile {
 	edges: string[];
 	snippets: SourceSnippet[];
 }
-export interface GraphCoverage { version: number; candidates: number; indexed: number; reused: number; skipped: number; truncated: boolean; reasons: Record<string, number> }
+export interface GraphCoverage { version: number; candidates: number; indexed: number; reused: number; skipped: number; truncated: boolean; reasons: Record<string, number>; revision?: string; trackedAndUnignoredFiles?: number; scope?: string }
 export const INDEX_LABEL = "@project-index";
 export const isIndexedFile = (row: MemoryRecord) => row.source !== undefined;
 
@@ -70,7 +70,12 @@ function extract(file: string, text: string, hash: string): IndexedFile {
 		for (const pattern of importPatterns) for (const match of line.matchAll(pattern)) if (match[1] && imports.size < 96) imports.add(match[1]);
 		const type = /^\s*(?:(?:export|public|private|protected|internal|static|abstract|sealed|partial|readonly|unsafe)\s+)*(?:class|struct|interface|trait|record)\s+([A-Za-z_$][\w$]*)/.exec(line);
 		if (type) owner = type[1]!;
-		const name = (declarations.exec(line) || method.exec(line))?.[1];
+		// C# and other Allman-style languages put the opening brace on the
+		// following line. Normalize generic spacing only for the heuristic.
+		const candidate = line.replace(/<[^<>]*>/g, value => value.replace(/\s+/g, ""));
+		const next = lines[i + 1]?.trim();
+		const name = (declarations.exec(line) || method.exec(candidate) ||
+			(next === "{" ? method.exec(candidate + " {") : null))?.[1];
 		if (name && !/^(?:if|else|for|while|switch|catch|return|match|with|try|await|throw|new)$/.test(name) && symbols.length < 160) {
 			const declaration = line.trim().slice(0, 180);
 			const qualified = owner === name ? name : owner + "." + name;
@@ -105,9 +110,11 @@ function resolveEdges(file: IndexedFile, available: Set<string>, aliases: Map<st
 	return [...edges].sort();
 }
 export function buildProjectIndex(root: string, previous: readonly MemoryRecord[]): { rows: MemoryRecord[]; coverage: GraphCoverage } {
-	const names = [...new Set(execFileSync("git", ["-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8", timeout: 30000, maxBuffer: 16 * 1024 * 1024, windowsHide: true }).split("\0").filter(Boolean).map(normalize))].filter(eligible).sort();
+	const allNames = [...new Set(execFileSync("git", ["-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8", timeout: 30000, maxBuffer: 16 * 1024 * 1024, windowsHide: true }).split("\0").filter(Boolean).map(normalize))].sort();
+	const names = allNames.filter(eligible);
 	const old = new Map(previous.flatMap(row => row.source ? [[row.source.path, row.source] as const] : []));
-	const coverage: GraphCoverage = { version: INDEX_VERSION, candidates: names.length, indexed: 0, reused: 0, skipped: 0, truncated: false, reasons: {} };
+	const coverage: GraphCoverage = { version: INDEX_VERSION, candidates: names.length, indexed: 0, reused: 0, skipped: 0, truncated: false, reasons: {}, trackedAndUnignoredFiles: allNames.length, scope: "Git tracked and unignored files, filtered to supported source/document extensions and exclusions" };
+	try { coverage.revision = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8", timeout: 5000, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { /* unborn branch */ }
 	const skip = (reason: string, count = 1) => { coverage.skipped += count; coverage.reasons[reason] = (coverage.reasons[reason] || 0) + count; };
 	const files: IndexedFile[] = [];
 	let bytes = 0;
@@ -177,5 +184,5 @@ export function locateInGraph(root: string | undefined, rows: readonly MemoryRec
 	});
 	const exact = indexed.flatMap(file => file.symbols.filter(s => s.name.toLowerCase() === normalized || s.qualified?.toLowerCase() === normalized || s.id === normalized).map(s => ({ path: file.path, ...s })));
 	const ambiguity = exact.length > 1 ? { count: exact.length, candidates: exact.slice(0, 12), note: "Ambiguous symbol. Supply qualified name, path or symbol ID; do not assume the first result." } : undefined;
-	return { matches, ambiguity, totalMatches: ranked.length, indexedFiles: indexed.length, note: indexed.length ? "Dependency edges are static best-effort; stale matches require a targeted source read. Verify live code before edits." : "No file index exists. Run index_project first." };
+	return { matches, ambiguity, totalMatches: ranked.length, indexedFiles: indexed.length, note: indexed.length ? "Dependency edges represent static file imports, not verified function callers. Type-qualified declarations are heuristic; ambiguous or stale matches require a targeted source read. Verify live code before edits." : "No file index exists. Run index_project first." };
 }

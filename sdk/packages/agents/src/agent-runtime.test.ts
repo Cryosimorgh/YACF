@@ -2307,6 +2307,7 @@ describe("AgentRuntime", () => {
 		]);
 		const runtime = new AgentRuntime({
 			model,
+			tools: [],
 			consumePendingUserMessage: () => {
 				const value = pending;
 				pending = undefined;
@@ -2377,7 +2378,7 @@ describe("AgentRuntime", () => {
 
 		const result = await runtime.run("Start");
 
-		expect(consumePendingUserMessage).toHaveBeenCalledTimes(2);
+		expect(consumePendingUserMessage).toHaveBeenCalledTimes(3);
 		expect(model.requests).toHaveLength(2);
 		expect(result.status).toBe("completed");
 		expect(result.messages.map((message) => message.role)).toEqual([
@@ -2447,7 +2448,7 @@ describe("AgentRuntime", () => {
 
 		expect(result.status).toBe("completed");
 		expect(prepareTurn).toHaveBeenCalledTimes(2);
-		expect(consumePendingUserMessage).toHaveBeenCalledTimes(2);
+		expect(consumePendingUserMessage).toHaveBeenCalledTimes(3);
 		expect(result.messages.map((message) => message.role)).toEqual([
 			"user",
 			"assistant",

@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { buildProjectIndex, locateInGraph } from "./project-graph-index";
 import { YacfMemory } from "./yacf-memory";
 import { planYacfInput, projectYacfLargeInputs } from "./yacf-input-projection";
 import type { MessageWithMetadata } from "@cline/shared";
@@ -45,6 +46,21 @@ describe("YACF persistent memory", () => {
 		expect(b.uriFor("call")).toBe(uri);
 		expect(b.read(uri)).toBe("output");
 		expect(() => b.read(uri.replace("session", "other"))).toThrow();
+	});
+	it("disambiguates colliding C# methods including Allman-style generic class declarations", () => {
+		for (const name of ["SwissTable", "SharedModuleEdit"]) {
+			fs.writeFileSync(path.join(repo, name + ".cs"),
+				"public class " + name + "<TKey, TValue>\n{\n    public TValue Find(TKey key)\n    {\n        return default;\n    }\n}\n");
+		}
+		fs.writeFileSync(path.join(repo, "ignored.meta"), "Unity metadata");
+		const { rows, coverage } = buildProjectIndex(repo, []);
+		expect(coverage.indexed).toBe(2);
+		expect(coverage.trackedAndUnignoredFiles).toBe(3);
+		const ambiguous = locateInGraph(repo, rows, "Find");
+		expect(ambiguous.ambiguity?.count).toBe(2);
+		const qualified = locateInGraph(repo, rows, "SwissTable<TKey,TValue>.Find");
+		expect(qualified.matches[0]?.path).toBe("SwissTable.cs");
+		expect(qualified.matches[0]?.symbols.some(symbol => symbol.qualified === "SwissTable.Find")).toBe(true);
 	});
 	it("partitions oversized input losslessly with bounded chunks", () => {
 		const input = "first\n" + "middle ".repeat(2000) + "\nlast";
