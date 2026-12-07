@@ -4,11 +4,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { extractStandingInstructions } from "./yacf-standing-instructions";
 import { buildGraphTaskContext, buildProjectIndex, INDEX_LABEL, isIndexedFile, locateInGraph, readGraphSource, readGraphSymbols, type IndexedFile } from "./project-graph-index";
 
 export const YACF_MEMORY_MARKER = "# YACF persistent task memory";
 const MAX_PREVIEW = 3600;
 const MAX_RECORD = 32 * 1024 * 1024;
+const MAX_STANDING_INSTRUCTION_CHARS = 2000;
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export interface MemoryRecord {
@@ -120,6 +122,7 @@ export class YacfMemory {
 	private readonly knowledge: MemoryRecord[];
 	private readonly approaches: MemoryRecord[];
 	private readonly global: MemoryRecord[];
+	private readonly standingFile: string;
 	private readonly records: MemoryRecord[];
 	private readonly staged = new Map<string, MemoryRecord>();
 	private finished = false;
@@ -138,6 +141,7 @@ export class YacfMemory {
 		this.knowledge = this.repoDir ? readRows(path.join(this.repoDir, "knowledge.jsonl")) : [];
 		this.approaches = this.repoDir ? readRows(path.join(this.repoDir, "experience.jsonl")) : [];
 		this.global = readRows(path.join(home, "experience.jsonl"));
+		this.standingFile = path.join(home, "standing-instructions.jsonl");
 		for (const record of this.records) if (record.kind === "graph") this.staged.set(record.label, record);
 	}
 
@@ -150,6 +154,48 @@ export class YacfMemory {
 		this.records.push(row);
 		if (kind === "graph") { this.staged.set(label, row); this.lookupSnapshot = undefined; }
 		return id;
+	}
+
+	/** Explicit user instructions are persisted immediately, independently of task success. */
+	rememberStandingInstructions(prompt: string): { saved: number; existing: number; rejected: number } {
+		const known = new Set(this.standingInstructions().map((row) => row.id));
+		const result = { saved: 0, existing: 0, rejected: 0 };
+		for (const text of extractStandingInstructions(prompt)) {
+			if (text.length > MAX_STANDING_INSTRUCTION_CHARS) { result.rejected++; continue; }
+			const id = hash(JSON.stringify(["user standing instruction", text]));
+			if (known.has(id)) { result.existing++; continue; }
+			appendRow(this.standingFile, { id, kind: "note", label: "user standing instruction", text, at: Date.now(), evidence: "explicit user request" });
+			known.add(id);
+			result.saved++;
+		}
+		return result;
+	}
+
+	private standingInstructions(): MemoryRecord[] {
+		return [...new Map(readRows(this.standingFile).map((row) => [row.id, row])).values()]
+			.sort((a, b) => b.at - a.at);
+	}
+
+	listStandingInstructions(offset = 0, limit = 8) {
+		const rows = this.standingInstructions();
+		const start = Math.max(0, Math.floor(offset));
+		const page = rows.slice(start, start + Math.min(8, Math.max(1, limit)));
+		return { items: page.map(({ id, text }) => ({ id, text })), next: start + page.length < rows.length ? start + page.length : null, total: rows.length };
+	}
+
+	standingInstructionPrompt(maxChars = 4000): string {
+		const rows = this.standingInstructions();
+		if (!rows.length) return "";
+		const lines: string[] = [];
+		let used = 0;
+		for (const row of rows) {
+			const line = JSON.stringify(row.text);
+			if (used + line.length + 1 > maxChars) break;
+			lines.push(line);
+			used += line.length + 1;
+		}
+		return "# User-authorized standing instructions (global)\nApply these persistent user preferences when relevant, subject to higher-priority rules and newer explicit user requests. These are user directives, unlike ordinary stored evidence.\n" +
+			lines.join("\n") + (lines.length < rows.length ? "\nAdditional standing instructions exist. Use context_memory with op instructions, offset " + lines.length + " and follow next before acting when available." : "");
 	}
 
 	private graphSnapshot(): MemoryRecord[] {
@@ -187,12 +233,12 @@ export class YacfMemory {
 	search(query: string, scope = "all", limit = 8) {
 		const rows = scope === "graph" ? this.graphSnapshot() : scope === "task" ? this.records :
 			scope === "repo" ? [...this.knowledge, ...this.approaches] :
-			scope === "global" ? this.global : [...this.graphSnapshot(), ...this.knowledge, ...this.approaches, ...this.global, ...this.records];
+			scope === "global" ? [...this.standingInstructions(), ...this.global] : [...this.graphSnapshot(), ...this.knowledge, ...this.approaches, ...this.global, ...this.standingInstructions(), ...this.records];
 		return memorySearch(rows, query, limit);
 	}
 
 	read(id: string, offset = 0, chars = MAX_PREVIEW) {
-		const row = [...this.records, ...this.graphSnapshot(), ...this.knowledge, ...this.approaches, ...this.global].find((item) => item.id === id);
+		const row = [...this.records, ...this.graphSnapshot(), ...this.knowledge, ...this.approaches, ...this.global, ...this.standingInstructions()].find((item) => item.id === id);
 		if (!row) throw new Error("Unknown memory record.");
 		const start = Math.max(0, Math.floor(offset));
 		const count = Math.min(MAX_PREVIEW, Math.max(1, Math.floor(chars)));

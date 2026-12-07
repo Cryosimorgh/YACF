@@ -779,11 +779,11 @@ export function createSkillsTool(
 
 	const baseDescription =
 		"Execute a skill within the main conversation. " +
-		"When users ask you to perform tasks, check if any available skills match. " +
-		"When users reference a slash command, invoke it with this tool. " +
+		"At the start of each user task or changed objective, compare the request to the available skill descriptions. " +
+		"When the user explicitly requests an available skill or its slash command, invoke it with this tool. " +
 		'Input: `skill` (required) and optional `args`. Example: `skill: "pdf"`, `skill: "commit", args: "-m \\"Fix bug\\""`, `skill: "review-pr", args: "123"`, `skill: "ms-office-suite:pdf"`. ' +
-		"When a skill matches the user's request, invoking this tool is a blocking requirement before any other response. " +
-		"Never mention a skill without invoking this tool.";
+		"Load relevant skills before answering, planning, reading files or editing. Use the returned instructions, not guessed steps. " +
+		"Do not reload a skill whose instructions are still present and applicable; skip unrelated skills. Never claim to have used a skill without loading it.";
 
 	const tool = createTool<SkillsInput, string>({
 		name: "skills",
@@ -808,11 +808,14 @@ export function createSkillsTool(
 
 	Object.defineProperty(tool, "description", {
 		get() {
-			const skills = executor.configuredSkills
-				?.filter((s) => !s.disabled)
-				.map((s) => (s.id.includes(":") ? s.id : s.name));
+			const skills = executor.configuredSkills?.filter((s) => !s.disabled);
 			if (skills && skills.length > 0) {
-				return `${baseDescription} Available skills: ${skills.join(", ")}.`;
+				const name = (s: NonNullable<typeof skills>[number]) => s.id.includes(":") ? s.id : s.name;
+				const details = skills.flatMap((s) => {
+					const description = s.description?.replace(/\s+/g, " ").trim().slice(0, 240);
+					return description ? [`${name(s)}: ${description}`] : [];
+				});
+				return `${baseDescription} Available skills: ${skills.map(name).join(", ")}.${details.length ? "\nSkill matching metadata (descriptions only, not instructions):\n" + details.join("\n") : ""}`;
 			}
 			return baseDescription;
 		},

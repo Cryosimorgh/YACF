@@ -79,6 +79,8 @@ describe("default skills tool", () => {
 		const tool = createSkillsTool(executor);
 		expect(tool.description).toContain("Available skills: commit, review-pr.");
 		expect(tool.description).not.toContain("disabled-skill");
+		expect(tool.description).toContain("review-pr: Review a PR");
+		expect(tool.description).toContain("Load relevant skills before answering");
 	});
 
 	it("omits skill list from description when no skills are configured", () => {

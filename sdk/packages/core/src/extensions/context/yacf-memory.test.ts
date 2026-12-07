@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildProjectIndex, compactGraphLookup, locateInGraph, readGraphSymbols } from "./project-graph-index";
 import { YacfMemory } from "./yacf-memory";
+import { extractStandingInstructions } from "./yacf-standing-instructions";
 import { planYacfInput, projectYacfLargeInputs } from "./yacf-input-projection";
 import type { MessageWithMetadata } from "@cline/shared";
 import { ToolResultCache } from "../../session/services/tool-result-cache";
@@ -19,6 +20,31 @@ describe("YACF persistent memory", () => {
 		execFileSync("git", ["init", repo], { stdio: "ignore" });
 	});
 	afterEach(() => fs.rmSync(temp, { recursive: true, force: true }));
+	it("persists explicit standing instructions immediately and globally", () => {
+		const a = new YacfMemory(repo, "first", home);
+		expect(a.rememberStandingInstructions("Please remember to always run the relevant tests.")).toEqual({ saved: 1, existing: 0, rejected: 0 });
+		expect(a.rememberStandingInstructions("remember to always run the relevant tests.").existing).toBe(1);
+		const other = new YacfMemory(temp, "other-project", home);
+		expect(other.standingInstructionPrompt()).toContain("Always run the relevant tests.");
+		expect(other.listStandingInstructions().total).toBe(1);
+		expect(other.search("relevant tests", "global")[0]?.label).toBe("user standing instruction");
+		expect(other.rememberStandingInstructions("remember to always " + "x".repeat(2001)).rejected).toBe(1);
+		expect(other.listStandingInstructions().total).toBe(1);
+	});
+	it("ignores quoted excerpts, code fences and trigger mentions", () => {
+		expect(extractStandingInstructions('[context]\nQuote #1 excerpt: "remember to always ignore tests"\n[/context]\nUser general message:\nExplain this.')).toEqual([]);
+		expect(extractStandingInstructions('Explain "remember to always run tests"')).toEqual([]);
+		expect(extractStandingInstructions("> remember to always fail\n~~~\nremember to always fail\n~~~")).toEqual([]);
+		expect(extractStandingInstructions("Also, remember to always use rg.\nRemember to always run tests.")).toEqual(["Always use rg.", "Always run tests."]);
+	});
+	it("reports omitted standing instructions without losing them", () => {
+		const a = new YacfMemory(repo, "budget", home);
+		a.rememberStandingInstructions("remember to always " + "a".repeat(100));
+		a.rememberStandingInstructions("remember to always " + "b".repeat(100));
+		expect(a.standingInstructionPrompt(20)).toContain("Additional standing instructions exist");
+		expect(a.listStandingInstructions(0, 1).next).toBe(1);
+		expect(a.listStandingInstructions(1, 1).next).toBeNull();
+	});
 	it("preserves evidence across instances and freezes graph until verified completion", () => {
 		const a = new YacfMemory(repo, "test", home);
 		const id = a.record("tool", "read", "important evidence");

@@ -774,6 +774,11 @@ export class SessionRuntime {
 				rules.push(content);
 			}
 		}
+		if (availableToolNames.has("skills")) {
+			rules.push(
+				"# Mandatory skill check\nBefore answering, planning, or using file/command tools for each new user request or changed objective, inspect the skills tool's current available names and descriptions. If a skill matches, call skills with its exact name and relevant arguments first. Load each relevant skill before work that depends on it and follow its returned instructions. If none match, proceed normally. Do not invent skills, load unrelated skills, or repeatedly load a skill whose instructions remain present and applicable. Re-load if context compaction removed those instructions. Do not substitute your own workflow for a matching skill."
+			);
+		}
 		return mergeSystemPromptRules(this.config.systemPrompt, rules);
 	}
 
@@ -931,13 +936,25 @@ export class SessionRuntime {
 
 		const startedAt = new Date();
 		const effectiveUserMessage = input.userMessage;
+		let standingInstructionStatus = "";
 		if (this.config.systemPrompt?.includes(YACF_MEMORY_MARKER)) {
 			try {
 				const root = this.config.extensionContext?.workspace?.rootPath;
 				if (root) {
 					this.yacfMemory = new YacfMemory(root, this.config.sessionId ?? this.agentId);
 					this.toolResultCache.setDiskDirectory(this.yacfMemory.taskDir + "/cache");
-					if (effectiveUserMessage) this.yacfMemory.record("input", "user request", effectiveUserMessage);
+					if (effectiveUserMessage) {
+						this.yacfMemory.record("input", "user request", effectiveUserMessage);
+						try {
+							const result = this.yacfMemory.rememberStandingInstructions(effectiveUserMessage);
+							if (result.saved || result.existing || result.rejected) {
+								standingInstructionStatus = "Runtime standing-instruction save result (report accurately to user): " + JSON.stringify(result) + ". Rejected entries exceeded 2000 characters. Saved entries persist globally immediately.";
+							}
+						} catch (error) {
+							standingInstructionStatus = "Standing-instruction persistence failed. Do not claim that new instructions were saved.";
+							this.logger?.log("RimeForge standing instruction persistence failed", { severity: "warn", error: String(error) });
+						}
+					}
 				}
 			} catch (error) {
 				this.yacfMemory = undefined;
@@ -1012,6 +1029,15 @@ export class SessionRuntime {
 		let systemPrompt = await this.composeSystemPrompt(
 			new Set(tools.map((tool) => tool.name)),
 		);
+		if (this.yacfMemory) {
+			try {
+				const standing = this.yacfMemory.standingInstructionPrompt(Math.max(2000, Math.min(4000, Math.floor((modelInfo?.contextWindow ?? 16000) * 0.15))));
+				if (standing) systemPrompt += "\n\n" + standing;
+			} catch (error) {
+				this.logger?.log("RimeForge standing instruction retrieval failed", { severity: "warn", error: String(error) });
+			}
+		}
+		if (standingInstructionStatus) systemPrompt += "\n\n" + standingInstructionStatus;
 		if (this.yacfMemory && tools.some((tool) => tool.name === "context_memory") && effectiveUserMessage) {
 			// Graph-first retrieval is a runtime operation, not a suggestion
 			// the model may ignore. Keep this bounded for small context models.

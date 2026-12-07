@@ -403,6 +403,19 @@ describe("SessionRuntime.getExtensionRegistry", () => {
 		);
 	});
 
+	it("requires skill selection in the system prompt only when skills are available", async () => {
+		const skillTool: AgentTool = {
+			name: "skills", description: "Available skills: test.", inputSchema: { type: "object", properties: {} },
+			execute: async () => "instructions",
+		};
+		const enabled = withCapturingFakeRuntime();
+		await new SessionRuntime(makeAgentConfig({ tools: [skillTool] }), enabled.deps).run("go");
+		expect(enabled.configs[0]?.systemPrompt).toContain("# Mandatory skill check");
+		const disabled = withCapturingFakeRuntime();
+		await new SessionRuntime(makeAgentConfig({ tools: [skillTool], toolPolicies: { skills: { enabled: false } } }), disabled.deps).run("go");
+		expect(disabled.configs[0]?.systemPrompt).not.toContain("# Mandatory skill check");
+	});
+
 	it("composes tool-conditional rules only when the tool is enabled", async () => {
 		const conditionalRuleExtension: AgentExtension = {
 			name: "conditional-tool-rule",
