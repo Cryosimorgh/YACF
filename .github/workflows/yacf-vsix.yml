@@ -49,7 +49,7 @@ jobs:
         working-directory: apps/vscode
         run: |
           bun run protos
-          bun run test:vitest src/sdk/sdk-session-event-coordinator.test.ts
+          bun run test:vitest src/sdk/sdk-session-event-coordinator.test.ts src/hosts/vscode/rimeforge-desktop-notifications.test.ts
       - name: Stamp numbered extension version
         working-directory: apps/vscode
         run: node -e "const fs=require('node:fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.RIMEFORGE_VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
