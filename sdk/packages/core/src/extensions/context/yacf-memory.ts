@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
-import { buildGraphTaskContext, buildProjectIndex, INDEX_LABEL, isIndexedFile, locateInGraph, readGraphSource, type IndexedFile } from "./project-graph-index";
+import { buildGraphTaskContext, buildProjectIndex, INDEX_LABEL, isIndexedFile, locateInGraph, readGraphSource, readGraphSymbols, type IndexedFile } from "./project-graph-index";
 
 export const YACF_MEMORY_MARKER = "# YACF persistent task memory";
 const MAX_PREVIEW = 3600;
@@ -177,6 +177,11 @@ export class YacfMemory {
 	readSource(filePath: string, startLine: number, maxLines = 80) {
 		if (!this.repoDir) throw new Error("Project graph requires a Git repository.");
 		return readGraphSource(path.dirname(this.repoDir), this.graphSnapshot(), filePath, startLine, maxLines);
+	}
+
+	readSymbols(queries: readonly string[]) {
+		if (!this.repoDir) throw Error("Project graph requires a Git repository.");
+		return readGraphSymbols(path.dirname(this.repoDir), this.graphSnapshot(), queries);
 	}
 
 	search(query: string, scope = "all", limit = 8) {

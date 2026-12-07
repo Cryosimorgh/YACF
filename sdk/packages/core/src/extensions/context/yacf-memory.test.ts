@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { buildProjectIndex, locateInGraph } from "./project-graph-index";
+import { buildProjectIndex, compactGraphLookup, locateInGraph, readGraphSymbols } from "./project-graph-index";
 import { YacfMemory } from "./yacf-memory";
 import { planYacfInput, projectYacfLargeInputs } from "./yacf-input-projection";
 import type { MessageWithMetadata } from "@cline/shared";
@@ -122,6 +122,11 @@ describe("YACF persistent memory", () => {
 		const clamp = locateInGraph(repo, rows, "MathUtil.Clamp").matches[0]!;
 		expect(clamp.path).toBe("MathUtil.cs");
 		expect(clamp.callers).toContain("Worker.cs:3 Worker.Run");
+		const batch = readGraphSymbols(repo, rows, ["Worker.Run", "MathUtil.Clamp"]);
+		expect(batch.results).toHaveLength(2);
+		expect(batch.results[0]).toMatchObject({ path: "Worker.cs", start: 3, end: 6 });
+		expect(JSON.stringify(batch)).toContain("return MathUtil.Clamp(x);");
+		expect(JSON.stringify(compactGraphLookup(locateInGraph(repo, rows, "Worker.Run"))).length).toBeLessThan(8000);
 	});
 	it("performs zero warm source reads, refreshes one changed file, and removes deleted files", () => {
 		for (let i = 0; i < 50; i++) fs.writeFileSync(path.join(repo, "Module" + i + ".cs"), "public class Module" + i + " { }\n");

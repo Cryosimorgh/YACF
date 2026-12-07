@@ -156,10 +156,10 @@ function extract(file: string, source: string, hash: string, stamp: string, byte
 		if (!line.trim()) continue;
 		const type = TYPE.exec(line);
 		let endHeader = i;
-		let header = line.replace(/<[^<>]*>/g, s => s.replace(/\s+/g, ""));
+		let header = line.slice(0, 2048).replace(/<[^<>]*>/g, s => s.replace(/\s+/g, ""));
 		if (!type && header.includes("(") && !/[;{}]|=>/.test(header) && !header.includes(")")) {
 			for (let k = i + 1; k < Math.min(lines.length, i + 8); k++) {
-				header += " " + masked[k]!.trim();
+				header = (header + " " + masked[k]!.trim()).slice(0, 2048);
 				endHeader = k;
 				if (masked[k]!.includes(")")) break;
 			}
@@ -184,7 +184,8 @@ function extract(file: string, source: string, hash: string, stamp: string, byte
 		const refs = referenceNames(body).filter(ref => ref.split(".").at(-1) !== name);
 		const interesting = kind === "function" ? lines.slice(i + 1, end + 1).filter((value, k) =>
 			!!masked[i + 1 + k]?.trim() && /\b(?:return|throw|if|else|switch|await|yield|foreach|for|while)\b|(?:\w\s*=)|\w\(/.test(value)) : [];
-		const outline = compact(interesting.slice(0, 6).join(" | "), 260);
+		const sample = interesting.length > 6 ? [...interesting.slice(0, 3), ...interesting.slice(-3)] : interesting;
+		const outline = compact(sample.join(" | "), 260);
 		symbols.push({ name, qualified, id: digest(file + ":" + key + ":" + ordinal).slice(0, 16), line: i + 1, end: end + 1,
 			kind, declaration, refs, outline });
 		if (kind === "type" && end > i) owners.push({ name, end });
@@ -366,7 +367,60 @@ export function buildGraphTaskContext(root:string|undefined,rows:readonly Memory
 	for(const hit of result.matches){
 		const entry={path:hit.path,stale:hit.stale,symbols:hit.symbols.slice(0,4).map(s=>[symbolKey(s),s.line,s.end??s.line,s.kind,s.declaration,hit.stale?"":s.outline??"",hit.stale?[]:(s.refs??[]).slice(0,6)]),
 			dependencies:hit.dependencies.slice(0,4),usedBy:hit.usedBy.slice(0,4),callers:hit.callers.slice(0,4),notes:hit.notes,snippets:[]};
-		if(JSON.stringify([...entries,entry]).length<=maxChars)entries.push(entry);
+		// Shrink the top match before dropping it on smaller model budgets.
+		if(JSON.stringify([...entries,entry]).length<=maxChars) { entries.push(entry); continue; }
+		const small={path:hit.path,stale:hit.stale,symbols:entry.symbols.slice(0,2).map(s=>s.slice(0,5)),dependencies:[],usedBy:[],callers:[],notes:[],snippets:[]};
+		if(JSON.stringify([...entries,small]).length<=maxChars) entries.push(small);
 	}
 	return entries.length?JSON.stringify(entries):undefined;
+}
+
+
+/** Exact graph navigation; no guessing when overloaded or name-colliding. */
+export function readGraphSymbols(root:string,rows:readonly MemoryRecord[],queries:readonly string[]){
+	const ix=indexFor(rows);
+	const result:unknown[]=[];
+	let remaining=10000;
+	for(const query of queries.slice(0,3)){
+		const hits=ix.byName.get(normalizedQuery(query))??[];
+		if(hits.length!==1){
+			result.push({query,status:hits.length?"ambiguous":"not found",candidates:hits.slice(0,6).map(e=>[e.file.path,e.symbol.qualified,e.symbol.line,e.symbol.id])});
+			continue;
+		}
+		const {file,symbol}=hits[0]!;
+		if(liveStatus(root,file)){
+			result.push({query,path:file.path,status:"stale; locate live declaration before reading"});
+			continue;
+		}
+		const start=symbol.line,end=symbol.end??start;
+		const chunk=readGraphSource(root,rows,file.path,start,Math.min(120,end-start+1));
+		if(chunk.stale){result.push({query,path:file.path,status:"source changed during retrieval"});continue;}
+		const item={query,path:file.path,start,end:chunk.end,symbolEnd:end,text:chunk.text};
+		const size=JSON.stringify(item).length;
+		if(size>remaining){
+			result.push({query,path:file.path,start,symbolEnd:end,status:"source exceeds remaining batch budget; use read_source for a narrower range"});
+			continue;
+		}
+		remaining-=size;result.push(item);
+	}
+	return {results:result,note:"Exact live source. A symbolEnd beyond end requires a targeted read of the remaining range."};
+}
+
+/** Model-facing locate response has one path per file and a hard size budget. */
+export function compactGraphLookup(result:ReturnType<typeof locateInGraph>,maxChars=6000){
+	const matches:unknown[]=[];
+	for(const hit of result.matches){
+		const symbols=hit.symbols.map(s=>[s.id,s.qualified??s.name,s.line,s.end??s.line,s.declaration,s.outline??"",s.refs??[]]);
+		const entry={p:hit.path,stale:hit.stale,s:symbols.slice(0,4),d:hit.dependencies.slice(0,4),r:hit.callers.slice(0,4),
+			c:hit.references.slice(0,6).map(x=>[x.from,x.ref,x.candidates,x.ambiguous])};
+		if(JSON.stringify([...matches,entry]).length<=maxChars)matches.push(entry);
+		else{
+			const small={p:hit.path,stale:hit.stale,s:symbols.slice(0,2).map(s=>s.slice(0,5))};
+			if(JSON.stringify([...matches,small]).length<=maxChars)matches.push(small);
+		}
+	}
+	return {matches,legend:"p=path;s=[id,name,start,end,signature,outline,calls];d=dependency paths;r=candidate callers;c=[from,ref,candidate locations,ambiguous]",
+		total:result.totalMatches,indexed:result.indexedFiles,
+		ambiguity:result.ambiguity?{count:result.ambiguity.count,candidates:result.ambiguity.candidates.slice(0,6).map(s=>[s.path,s.qualified,s.line,s.id])}:undefined,
+		note:result.note};
 }
