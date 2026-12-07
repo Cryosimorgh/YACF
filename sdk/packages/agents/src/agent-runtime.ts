@@ -966,6 +966,9 @@ export class AgentRuntime {
 						iteration: this.state.iteration,
 						toolCallCount: 0,
 					});
+					// A cooperative steer arriving during the final response belongs
+					// to this run. Consume it before declaring completion.
+					if (await this.consumePendingUserMessage()) continue;
 					const completionReminderMessages =
 						this.getCompletionReminderMessages();
 					if (completionReminderMessages.length > 0) {
@@ -2037,7 +2040,20 @@ export class AgentRuntime {
 		}
 		this.throwIfAborted();
 		const interrupted = steerController.signal.aborted;
-		if (interrupted) finishReason = "stop";
+		if (interrupted) {
+			finishReason = "stop";
+			// Preserve provider-exposed, non-redacted partial reasoning as a
+			// bounded plain-text continuation checkpoint. Never replay signed
+			// reasoning blocks, encrypted metadata or incomplete tool calls.
+			const handoff = sequence.flatMap(item =>
+				item.type === "part" && item.part.type === "reasoning" && !item.part.redacted
+					? [item.part.text] : [],
+			).join("\n").slice(-4000);
+			if (handoff.trim()) content.push({
+				type: "text",
+				text: "[Interrupted response: incomplete provider reasoning, not verified evidence]\n" + handoff,
+			});
+		}
 
 		for (const item of sequence) {
 			// A cancelled stream may contain incomplete tool JSON or unsigned

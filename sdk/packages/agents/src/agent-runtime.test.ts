@@ -183,6 +183,11 @@ describe("AgentRuntime", () => {
 		const result = await resultPromise;
 		expect(result.status).toBe("completed");
 		expect(result.outputText).toBe("Steered response");
+		if (content === "partial-tool") {
+			expect(model.requests[1]?.messages.flatMap(message => message.content).some(
+				part => part.type === "text" && part.text.includes("unfinished reasoning"),
+			)).toBe(true);
+		}
 		expect(model.requests).toHaveLength(2);
 		expect(model.requests[0]?.signal?.aborted).toBe(true);
 		expect(execute).not.toHaveBeenCalled();
@@ -2280,6 +2285,42 @@ describe("AgentRuntime", () => {
 			result.messages.filter((message) => message.role === "tool"),
 		).toHaveLength(1);
 		expect(result.outputText).toBe("done");
+	});
+
+	it("consumes cooperative steering submitted during the final response before finishing the run", async () => {
+		let pending: string | undefined;
+		const model = new ScriptedModel([
+			() => [
+				{ type: "text-delta", text: "Original answer" },
+				{ type: "finish", reason: "stop" },
+			],
+			request => {
+				expect(request.messages.at(-1)).toMatchObject({
+					role: "user",
+					content: [{ type: "text", text: "Revise the answer" }],
+				});
+				return [
+					{ type: "text-delta", text: "Revised answer" },
+					{ type: "finish", reason: "stop" },
+				];
+			},
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			consumePendingUserMessage: () => {
+				const value = pending;
+				pending = undefined;
+				return value;
+			},
+		});
+		runtime.subscribe(event => {
+			if (event.type === "assistant-text-delta" && event.text === "Original answer") {
+				pending = "Revise the answer";
+			}
+		});
+		const result = await runtime.run("Start");
+		expect(result.outputText).toBe("Revised answer");
+		expect(model.requests).toHaveLength(2);
 	});
 
 	it("injects a pending user message after tool results and before the next model request", async () => {
