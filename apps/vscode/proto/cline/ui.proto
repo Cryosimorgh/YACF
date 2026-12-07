@@ -253,6 +253,8 @@ message IntentEvent {
 
 // UiService provides methods for managing UI interactions
 service UiService {
+  rpc manageYacfUpdates(StringRequest) returns (String);
+
   // Scrolls to a specific settings section in the settings view
   rpc scrollToSettings(StringRequest) returns (KeyValuePair);
 

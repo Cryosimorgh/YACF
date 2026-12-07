@@ -1,0 +1,22 @@
+import { String as StringResponse, type StringRequest } from "@shared/proto/cline/common"
+import type { Controller } from ".."
+
+export async function manageYacfUpdates(_controller: Controller, request: StringRequest): Promise<StringResponse> {
+	const vscode = await import("vscode")
+	const config = vscode.workspace.getConfiguration("rimeforge")
+	const action = request.value
+	if (action === "check") {
+		await vscode.commands.executeCommand("rimeforge.checkForUpdates")
+	} else if (action === "check:on" || action === "check:off") {
+		await config.update("updates.checkAutomatically", action === "check:on", vscode.ConfigurationTarget.Global)
+	} else if (action === "download:on" || action === "download:off") {
+		await config.update("updates.autoDownload", action === "download:on", vscode.ConfigurationTarget.Global)
+	} else if (action !== "get") {
+		throw new Error("Unknown update action.")
+	}
+	return StringResponse.create({ value: JSON.stringify({
+		checkAutomatically: config.get<boolean>("updates.checkAutomatically", true),
+		autoDownload: config.get<boolean>("updates.autoDownload", false),
+		version: vscode.extensions.getExtension("cryosimorgh.rimeforge")?.packageJSON.version ?? "",
+	}) })
+}
