@@ -18,7 +18,23 @@ code --install-extension .\rimeforge.vsix --force
 3. In VS Code, run **Developer: Reload Window** from the Command Palette.
 4. Open RimeForge → Settings → API Configuration. Add a profile, enter the server base URL and API key, choose a discovered model (or enter its ID manually), set its context limits, and select **Save and use**.
 
-The `--force` flag replaces the existing extension even when the package version matches.
+RimeForge installs as `Cryosimorgh.rimeforge`, with separate VS Code commands and view IDs. The `--force` flag updates this package only, not the original Cline extension. If you installed an earlier RimeForge build under `Cryosimorgh.claude-dev`, uninstall that older fork manually after preserving any needed settings. Do not uninstall the original Cline (`saoudrizwan.claude-dev`). The default RimeForge data directory is `~/.rimeforge/data`; old shared Cline settings are not automatically copied. Re-enter your API profiles or migrate only data you own. Existing project `.yacf` graphs remain compatible.
+
+## Composer and Git integration
+
+The compact toolbar below the prompt contains individual auto-approval toggles, Skills, reasoning effort/style, Graphize and Git completion controls. Click an icon to open its settings or toggle the corresponding permission.
+
+<img src="docs/rimeforge/composer-git.png" alt="RimeForge toolbar and Git completion branch selector" width="426" />
+
+*Actual RimeForge UI: enable Push to Git when done and choose the destination branch. The agent generates a commit message and attempts to commit task changes and push after successful verification, using existing command permissions. No force push or branch switching is requested.*
+
+## Switch models without closing the chat
+
+Select another API profile in Settings → API Configuration. Changes apply at the idle session boundary, preserving chat history. If a turn or queued prompts are running, the new profile takes effect when they finish. Selecting a different endpoint permits the same conversation context to be sent to that endpoint on subsequent requests.
+
+<img src="docs/rimeforge/profile-switch.svg" alt="Illustration of switching API profiles while retaining chat history" width="540" />
+
+*Illustration with example model names and no real credentials or server addresses.*
 
 ## Persistent task memory (experimental)
 
@@ -26,13 +42,13 @@ RimeForge exposes an internal `context_memory` tool to the active model. Click *
 
 ## Skills
 
-Click **Skills** in the dedicated controls directly below the prompt box. Use Global or Workspace to create a new skill, edit its SKILL.md, enable/disable, or delete it. Import a downloaded or cloned skill by entering the absolute path to its folder or SKILL.md and choosing the installation scope. Bundled references and scripts are copied, not executed. Imported skills start disabled; review their instructions before enabling.
+Click the **Skills** icon in the compact toolbar below the prompt box. Use Global or Workspace to create a new skill, edit its SKILL.md, enable/disable, or delete it. Import a downloaded or cloned skill by entering the absolute path to its folder or SKILL.md and choosing the installation scope. Bundled references and scripts are copied, not executed. Imported skills start disabled; review their instructions before enabling.
 
 Click **Use /name** to insert the skill command into your draft, or type /name yourself and add your request. The inherited SDK also discovers enabled skills and loads relevant instructions on demand. Existing shared .agents/skills and legacy skill locations remain supported. New skills are stored in .agents/skills in the workspace or home directory. No account or hosted marketplace is needed. Restart the task if the running agent has cached its skill list.
 
 ## Experimental reasoning styles
 
-Use the Reasoning effort and Reasoning style dropdowns directly below the prompt box (also available in API Configuration). Changes are saved to the active profile; a running task is not interrupted and settings apply after the task and its queued prompts become idle. Choose Native (unchanged), Compact (short draft notes), Symbolic (equations and invariants), or Adaptive (short routine reasoning, deeper verification for difficult work). This is a system-prompt preference, not latent reasoning or raw token compression. Native remains the default. Reasoning effort is independent.
+Use the Reasoning effort and Reasoning style icon menus below the prompt box (also available in API Configuration). Changes are saved to the active profile; a running task is not interrupted and settings apply after the task and its queued prompts become idle. Choose Native (unchanged), Compact (short draft notes), Symbolic (equations and invariants), or Adaptive (short routine reasoning, deeper verification for difficult work). This is a system-prompt preference, not latent reasoning or raw token compression. Native remains the default. Reasoning effort is independent.
 
 ### Compare your local models
 
@@ -53,4 +69,4 @@ Optional: set `YACF_REASONING_EFFORT` and `YACF_MAX_TOKENS` to fix the effort an
 
 ## Chat navigation
 
-Reasoning and consecutive background tool activity are collapsed by default. Approvals, errors and final responses remain visible. The dot rail navigates between prompts. Existing extension identity, stored data paths and SDK/protocol identifiers are retained for compatibility. This project derives from [Cline](https://github.com/cline/cline), licensed under Apache-2.0; original license and notices remain applicable.
+Reasoning and consecutive background tool activity are collapsed by default. Approvals, errors and final responses remain visible. The dot rail navigates between prompts. Internal SDK/protocol identifiers and existing repository graph format are retained for compatibility; the VS Code extension identity and default global storage are separate. This project derives from [Cline](https://github.com/cline/cline), licensed under Apache-2.0; original license and notices remain applicable.
