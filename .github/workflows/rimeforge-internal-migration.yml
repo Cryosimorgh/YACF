@@ -36,6 +36,29 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.4.2'
+      - name: Install pre-commit secret scanner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '8.24.3'
+          $asset = "gitleaks_${version}_windows_x64.zip"
+          $base = "https://github.com/gitleaks/gitleaks/releases/download/v$version"
+          $directory = Join-Path $env:RUNNER_TEMP "gitleaks-$version"
+          New-Item -ItemType Directory -Path $directory -Force | Out-Null
+          $zip = Join-Path $directory $asset
+          $checksums = Join-Path $directory 'checksums.txt'
+          Invoke-WebRequest "$base/$asset" -OutFile $zip
+          Invoke-WebRequest "$base/gitleaks_${version}_checksums.txt" -OutFile $checksums
+          $expected = Get-Content $checksums | Where-Object { $_ -match ('^[a-fA-F0-9]{64}\s+\*?' + [regex]::Escape($asset) + '$') } | Select-Object -First 1
+          if (-not $expected) { throw 'Gitleaks release checksum missing' }
+          $hash = ($expected -split '\s+')[0]
+          if ((Get-FileHash -Path $zip -Algorithm SHA256).Hash -ine $hash) { throw 'Gitleaks checksum mismatch' }
+          Expand-Archive -Path $zip -DestinationPath $directory -Force
+          $exe = Get-ChildItem $directory -Filter gitleaks.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw 'Gitleaks executable missing' }
+          & $exe.FullName version
+          if ($LASTEXITCODE -ne 0) { throw 'Gitleaks failed to start' }
+          $exe.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
       - name: Apply internal migration in isolated branch
         shell: bash
         run: |
@@ -43,6 +66,7 @@ jobs:
           node scripts/migrate-rimeforge-internals.mjs
           git add -u
           git diff --cached --check
+          gitleaks git --pre-commit --redact --staged --verbose
           git diff --cached --binary > rimeforge-namespace.patch
           if ! git diff --cached --quiet -- ':(glob)**/LICENSE' ':(glob)**/NOTICE' LICENSE NOTICE; then
             echo "Protected legal files changed unexpectedly"
@@ -83,6 +107,12 @@ jobs:
         working-directory: apps/vscode
         shell: bash
         run: npm exec --yes --package=@vscode/vsce@3.6.0 -- vsce package --no-dependencies --skip-license --no-yarn --allow-package-secrets sendgrid --out rimeforge-migration-validation.vsix
+      - name: Preserve validated VSIX for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: rimeforge-migration-validation-vsix
+          path: apps/vscode/rimeforge-migration-validation.vsix
+          if-no-files-found: error
       - name: Commit verified migration to its own branch
         shell: bash
         run: |
