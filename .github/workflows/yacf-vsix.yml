@@ -87,6 +87,9 @@ jobs:
           try {
             $entry = $archive.Entries | Where-Object { $_.FullName -ieq 'extension/readme.md' } | Select-Object -First 1
             if (-not $entry) { throw 'Marketplace README missing from VSIX' }
+            $notice = $archive.Entries | Where-Object { $_.FullName -ieq 'extension/NOTICE' -or $_.FullName -ieq 'extension/NOTICE.txt' } | Select-Object -First 1
+            $license = $archive.Entries | Where-Object { $_.FullName -match '^extension/LICENSE(?:\.txt|\.md)?$' } | Select-Object -First 1
+            if (-not $notice -or -not $license) { throw 'Required license or attribution notice missing from VSIX' }
             $reader = [System.IO.StreamReader]::new($entry.Open())
             try { $overview = $reader.ReadToEnd() } finally { $reader.Dispose() }
             if ($overview.Length -lt 2000 -or -not $overview.StartsWith('# RimeForge') -or -not $overview.Contains('## Getting started') -or -not $overview.Contains('composer-git.png')) {

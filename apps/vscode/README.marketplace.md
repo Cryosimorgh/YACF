@@ -81,3 +81,7 @@ The extension has a separate identity (`Cryosimorgh.rimeforge`) and storage dire
 RimeForge is a fork of [Cline](https://github.com/cline/cline), distributed under Apache-2.0. The original license and notices remain applicable.
 
 [Source code](https://github.com/Cryosimorgh/YACF) · [License](https://github.com/Cryosimorgh/YACF/blob/main/LICENSE) · [Issues](https://github.com/Cryosimorgh/YACF/issues)
+
+### Development and compliance
+
+RimeForge's development and release preparation are substantially AI-assisted using ChatGPT; the VSIX is built by GitHub Actions. Original license and attribution obligations remain applicable. If you identify a potential licensing or attribution oversight, please [report the affected file or release](https://github.com/Cryosimorgh/YACF/issues) so the maintainer can review the notice and make appropriate corrections. See [NOTICE](https://github.com/Cryosimorgh/YACF/blob/main/NOTICE) and [modification records](https://github.com/Cryosimorgh/YACF/blob/main/MODIFIED_FILES.md). This disclosure does not waive licensing obligations.

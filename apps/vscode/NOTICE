@@ -1,0 +1,26 @@
+RimeForge
+=========
+RimeForge is an independently maintained derivative of Cline.
+Original upstream work: Copyright 2026 Cline Bot Inc.
+Upstream source: https://github.com/cline/cline
+Upstream fork revision: fa6a3452b84b64cf6b04c59aebdb42f1386c540a
+
+The upstream work is licensed under the Apache License, Version 2.0.
+The original license and applicable copyright, patent, trademark and attribution
+notices remain in force. This product is not affiliated with or endorsed by
+the upstream project.
+
+RimeForge modifications include independent branding, custom API profiles,
+repository indexing, context management, persistent memory, skill handling,
+chat controls, attachment support and release automation. See the repository
+history and MODIFIED_FILES.md for a record of changed files.
+
+RimeForge development and release preparation are substantially AI-assisted
+using ChatGPT. VSIX packages are built by the repository's GitHub Actions
+pipeline. AI assistance does not remove the project's licensing obligations.
+
+If you identify a possible copyright, attribution or license compliance issue,
+please report the affected file or release and supporting details at
+https://github.com/Cryosimorgh/YACF/issues. The maintainer intends to review
+substantiated notices and make appropriate corrections. This statement does
+not limit any rights or obligations under the applicable licenses.
