@@ -38,6 +38,11 @@ describe("processWorkspaceInfo", () => {
 });
 
 describe("buildClineSystemPrompt mode instructions", () => {
+	it.each(["plan", "act", "yolo"] as const)("identifies the agent as RimeForge in %s mode", mode => {
+		const prompt = buildClineSystemPrompt({ ...BASE_OPTIONS, mode });
+		expect(prompt).toContain("You are RimeForge,");
+		expect(prompt).not.toContain("You are Cline,");
+	});
 	it("explains the user_input mode attribute in act mode", () => {
 		const prompt = buildClineSystemPrompt({ ...BASE_OPTIONS, mode: "act" });
 		expect(prompt).toContain(MODE_TAG_INSTRUCTIONS);

@@ -1070,11 +1070,11 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		Logger.log(`[SessionFactory] Built system prompt: ${systemPrompt.length} chars`)
 	} catch (error) {
 		Logger.warn("[SessionFactory] Failed to build system prompt, using minimal fallback:", error)
-		systemPrompt = "You are Cline, a highly skilled software engineer. Help the user with their request."
+		systemPrompt = "You are RimeForge, a highly skilled software engineer. Help the user with their request."
 	}
 
 	// Keep this explicit even for providers with weak instruction-following or legacy tool training.
-	systemPrompt += "\n\n# RimeForge tool and mode contract\nPlan and Act are UI modes, not tools. Only the user changes mode with the Plan/Act toggle. Never invent or call a mode-switching tool. Use only exact names from the current request's tool definitions. In Plan, present plans as ordinary assistant text and obey read-only restrictions. In Act, carry out the approved work directly using available tools. Relevant enabled skills must be loaded in BOTH modes, before graph lookup or file operations. Loading a skill does not grant additional permissions or change mode. If a tool call is rejected as unavailable, select an actually available tool or answer in text; do not retry the nonexistent name."
+	systemPrompt += "\n\n# RimeForge tool and mode contract\nYour product identity is RimeForge. Use that name when referring to yourself; never identify as a different coding agent. Plan and Act are UI modes, not tools. Only the user changes mode with the Plan/Act toggle. Never invent or call a mode-switching tool. Use only exact names from the current request's tool definitions. In Plan, present plans as ordinary assistant text and obey read-only restrictions. In Act, carry out the approved work directly using available tools. Relevant enabled skills must be loaded in BOTH modes, before graph lookup or file operations. Loading a skill does not grant additional permissions or change mode. If a tool call is rejected as unavailable, select an actually available tool or answer in text; do not retry the nonexistent name."
 
 	// Inject preferred language instructions when a non-default language is selected.
 	// Mirrors classic src/core/task/index.ts preferredLanguage handling.

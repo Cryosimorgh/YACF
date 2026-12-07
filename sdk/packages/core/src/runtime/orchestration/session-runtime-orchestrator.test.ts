@@ -941,7 +941,7 @@ describe("SessionRuntime message preparation", () => {
 	it("passes the resolved model context limit to auto compaction", async () => {
 		const modelId = "local-model";
 		const contextWindow = 65_536;
-		const compact = vi.fn((_context: CoreCompactionContext) => undefined);
+		const compact = vi.fn((context: CoreCompactionContext) => ({ messages: context.messages.slice(-1) }));
 		const prepareTurn = createContextCompactionPrepareTurn({
 			providerId: "anthropic",
 			modelId,

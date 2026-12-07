@@ -37,8 +37,19 @@ jobs:
           bun-version: '1.4.2'
       - name: Verify RimeForge asset identity and path casing
         run: node apps/vscode/scripts/check-rimeforge-assets.mjs
+      - name: Audit repository branding and reject migrated identity regressions
+        run: node apps/vscode/scripts/audit-rimeforge-branding.mjs rimeforge-branding-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rimeforge-branding-audit
+          path: rimeforge-branding-audit.json
+          if-no-files-found: error
       - run: bun install --frozen-lockfile
       - run: bun run build:sdk
+      - name: Verify agent identity in all modes
+        working-directory: sdk/packages/shared
+        run: bun run test:unit src/prompt/cline.test.ts
       - name: Verify YACF interruption and steering
         working-directory: sdk/packages/agents
         run: bun run test src/agent-runtime.test.ts
@@ -49,7 +60,7 @@ jobs:
         working-directory: apps/vscode
         run: |
           bun run protos
-          bun run test:vitest src/sdk/sdk-session-event-coordinator.test.ts src/hosts/vscode/rimeforge-desktop-notifications.test.ts
+          bun run test:vitest src/sdk/sdk-session-event-coordinator.test.ts src/sdk/sdk-interaction-coordinator.test.ts src/hosts/vscode/rimeforge-desktop-notifications.test.ts
       - name: Verify attachment import
         working-directory: apps/vscode
         run: bun run test:vitest src/core/controller/file/attachDroppedFile.test.ts
