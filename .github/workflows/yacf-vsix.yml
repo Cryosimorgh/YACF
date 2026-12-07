@@ -50,6 +50,12 @@ jobs:
         run: |
           bun run protos
           bun run test:vitest src/sdk/sdk-session-event-coordinator.test.ts src/hosts/vscode/rimeforge-desktop-notifications.test.ts
+      - name: Verify attachment import
+        working-directory: apps/vscode
+        run: bun run test:vitest src/core/controller/file/attachDroppedFile.test.ts
+      - name: Verify composer drag and drop
+        working-directory: apps/vscode/webview-ui
+        run: bun run test src/components/chat/ChatTextArea.test.tsx -t "RimeForge drag and drop"
       - name: Stamp numbered extension version
         working-directory: apps/vscode
         run: node -e "const fs=require('node:fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.RIMEFORGE_VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"

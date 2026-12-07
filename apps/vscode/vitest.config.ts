@@ -10,6 +10,7 @@ export default defineConfig({
 			"src/sdk/**/*.test.ts",
 			"src/hosts/vscode/VscodeEditPreview.test.ts",
 			"src/hosts/vscode/rimeforge-desktop-notifications.test.ts",
+			"src/core/controller/file/attachDroppedFile.test.ts",
 			"src/shared/vsCodeSelectorUtils.test.ts",
 			"src/shared/net.test.ts",
 			"src/shared/proto-conversions/models/**/*.test.ts",

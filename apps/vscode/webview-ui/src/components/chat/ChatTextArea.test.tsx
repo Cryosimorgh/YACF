@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import ChatTextArea from "./ChatTextArea"
+import { FileServiceClient } from "@/services/grpc-client"
 
 const mocks = vi.hoisted(() => ({
 	supportsImages: true as boolean | undefined,
@@ -41,6 +42,7 @@ vi.mock("@/services/grpc-client", () => ({
 		searchCommits: vi.fn(async () => ({ commits: [] })),
 		searchFiles: vi.fn(async () => ({ results: [] })),
 		getRelativePaths: vi.fn(async () => ({ paths: [] })),
+		attachDroppedFile: vi.fn(),
 		openImage: vi.fn(async () => ({})),
 		openFile: vi.fn(async () => ({})),
 	},
@@ -57,6 +59,7 @@ const PNG_DATA_URL = "data:image/png;base64,iVBORw0KGgo="
 
 function renderTextArea(selectedImages: string[] = []) {
 	const setSelectedImages = vi.fn()
+	const setSelectedFiles = vi.fn()
 	render(
 		<ChatTextArea
 			activeQuote={null}
@@ -68,12 +71,12 @@ function renderTextArea(selectedImages: string[] = []) {
 			selectedImages={selectedImages}
 			sendingDisabled={false}
 			setInputValue={vi.fn()}
-			setSelectedFiles={vi.fn()}
+			setSelectedFiles={setSelectedFiles}
 			setSelectedImages={setSelectedImages}
 			shouldDisableFilesAndImages={false}
 		/>,
 	)
-	return { textarea: screen.getByPlaceholderText("Type a message"), setSelectedImages }
+	return { textarea: screen.getByPlaceholderText("Type a message"), setSelectedImages, setSelectedFiles }
 }
 
 function pasteImage(target: HTMLElement) {
@@ -190,5 +193,51 @@ describe("ChatTextArea image attachments vs. model capability", () => {
 		renderTextArea()
 
 		expect(screen.queryByTestId("images-unsupported-notice")).not.toBeInTheDocument()
+	})
+})
+
+
+describe("RimeForge drag and drop", () => {
+	beforeEach(() => {
+		mocks.cloudState = {}
+		mocks.supportsImages = true
+		vi.mocked(FileServiceClient.attachDroppedFile).mockReset()
+	})
+
+	it("attaches mixed document and image files instead of inserting dropped text", async () => {
+		const { textarea, setSelectedFiles, setSelectedImages } = renderTextArea()
+		vi.mocked(FileServiceClient.attachDroppedFile)
+			.mockResolvedValueOnce({ file: "/attachments/report.PDF", image: "", error: "", directory: false })
+			.mockResolvedValueOnce({ file: "", image: PNG_DATA_URL, error: "", directory: false })
+		fireEvent.drop(textarea, { dataTransfer: {
+			files: [new File(["pdf"], "report.PDF"), new File(["png"], "photo.png", { type: "image/png" })],
+			getData: (kind: string) => kind === "text" ? "ignored path text" : "",
+		} })
+		await waitFor(() => expect(setSelectedFiles).toHaveBeenCalled())
+		expect(setSelectedFiles.mock.calls[0][0]([])).toEqual(["/attachments/report.PDF"])
+		expect(setSelectedImages.mock.calls[0][0]([])).toEqual([PNG_DATA_URL])
+		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(expect.objectContaining({ name: "report.PDF", base64: "cGRm" }))
+	})
+
+	it("attaches files dragged from VS Code Explorer by URI", async () => {
+		const { textarea, setSelectedFiles } = renderTextArea()
+		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({ file: "/workspace/data.csv", image: "", error: "", directory: false })
+		fireEvent.drop(textarea, { dataTransfer: { files: [], getData: (kind: string) => kind === "resourceurls" ? JSON.stringify(["file:///workspace/data.csv"]) : "" } })
+		await waitFor(() => expect(setSelectedFiles).toHaveBeenCalled())
+		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(expect.objectContaining({ uri: "file:///workspace/data.csv" }))
+	})
+
+	it("reports unsupported files without uploading them", async () => {
+		const { textarea } = renderTextArea()
+		fireEvent.drop(textarea, { dataTransfer: { files: [new File(["exe"], "program.exe")], getData: () => "" } })
+		await waitFor(() => expect(screen.getByText(/Unsupported or oversized: program.exe/)).toBeInTheDocument())
+		expect(FileServiceClient.attachDroppedFile).not.toHaveBeenCalled()
+	})
+
+	it("enforces the shared 20-attachment limit", async () => {
+		const { textarea } = renderTextArea(Array.from({ length: 20 }, () => PNG_DATA_URL))
+		fireEvent.drop(textarea, { dataTransfer: { files: [new File(["txt"], "note.txt")], getData: () => "" } })
+		await waitFor(() => expect(screen.getByText(/20-file limit/)).toBeInTheDocument())
+		expect(FileServiceClient.attachDroppedFile).not.toHaveBeenCalled()
 	})
 })
