@@ -159,15 +159,15 @@ export function resolveClineDir(): string {
 	if (CLINE_DIR) {
 		return CLINE_DIR;
 	}
-	const envDir = process.env.CLINE_DIR?.trim();
+	const envDir = process.env.RIMEFORGE_DIR?.trim();
 	if (envDir) {
 		return envDir;
 	}
-	return join(HOME_DIR, ".cline");
+	return join(HOME_DIR, ".rimeforge");
 }
 
 export function resolveDocumentsClineDirectoryPath(): string {
-	return join(HOME_DIR, "Documents", "Cline");
+	return join(HOME_DIR, "Documents", "RimeForge");
 }
 
 type DocumentsExtensionName =
@@ -184,7 +184,7 @@ export function resolveDocumentsExtensionPath(
 }
 
 export function resolveClineDataDir(): string {
-	const explicitDir = process.env.CLINE_DATA_DIR?.trim();
+	const explicitDir = process.env.RIMEFORGE_DATA_DIR?.trim();
 	if (explicitDir) {
 		return explicitDir;
 	}
@@ -575,10 +575,10 @@ export function resolveGlobalRulesConfigPaths(): string[] {
 		// which prints bare $HOME when unconfigured (WSL/headless), putting
 		// global rules at ~/Cline/Rules instead of ~/Documents/Cline/Rules
 		// (cline/cline#13542).
-		join(HOME_DIR, "Cline", "Rules"),
+		join(HOME_DIR, "RimeForge", "Rules"),
 		resolveDocumentsExtensionPath("Rules"),
 		...resolveRedirectedDocumentsPaths().map((documentsPath) =>
-			join(documentsPath, "Cline", "Rules"),
+			join(documentsPath, "RimeForge", "Rules"),
 		),
 	]);
 }

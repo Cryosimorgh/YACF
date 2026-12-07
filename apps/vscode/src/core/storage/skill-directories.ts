@@ -14,7 +14,7 @@ export type SkillsScanDirectory = {
 }
 
 function getClineHomePath(): string {
-	return path.join(os.homedir(), ".cline")
+	return path.join(os.homedir(), ".rimeforge")
 }
 
 function getClineSkillsDirectoryPath(): string {
