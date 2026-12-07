@@ -1,4 +1,4 @@
-import RimeforgeMark from "@/assets/RimeforgeMark"
+import RimeForgeMark from "@/assets/RimeForgeMark"
 import { BooleanRequest } from "@shared/proto/cline/common"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import { memo } from "react"
@@ -12,8 +12,8 @@ const WelcomeView = memo(() => {
 	const error = validateApiConfiguration(mode, apiConfiguration)
 	return (
 		<div className="fixed inset-0 overflow-auto p-5 flex flex-col gap-3">
-			<RimeforgeMark />
-			<h2 className="text-lg font-semibold">Rimeforge</h2>
+			<RimeForgeMark />
+			<h2 className="text-lg font-semibold">RimeForge</h2>
 			<p>Configure your own API endpoint, key, model and context window. No account required.</p>
 			<ApiOptions currentMode={mode} showModelOptions={true} />
 			{error && <p role="alert">{error}</p>}
