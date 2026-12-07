@@ -1,142 +1,83 @@
-# Cline
-<div align="center">
-<table>
-<tbody>
-<td align="center">
-<a href="https://marketplace.visualstudio.com/items?itemName=saoudrizwan.claude-dev" target="_blank"><strong>Download on VS Marketplace</strong></a>
-</td>
-<td align="center">
-<a href="https://discord.gg/cline" target="_blank"><strong>Discord</strong></a>
-</td>
-<td align="center">
-<a href="https://www.reddit.com/r/cline/" target="_blank"><strong>r/cline</strong></a>
-</td>
-<td align="center">
-<a href="https://github.com/cline/cline/discussions/categories/feature-requests?discussions_q=is%3Aopen+category%3A%22Feature+Requests%22+sort%3Atop" target="_blank"><strong>Feature Requests</strong></a>
-</td>
-<td align="center">
-<a href="https://docs.cline.bot/getting-started/installing-cline" target="_blank"><strong>Getting Started</strong></a>
-</td>
-</tbody>
-</table>
-</div>
+# RimeForge
 
-Meet Cline, an AI assistant that can use your **CLI** a**N**d **E**ditor.
+**Your models. Your tools. Your workflow.**
 
-Thanks to [Claude Sonnet's agentic coding capabilities](https://www.anthropic.com/claude/sonnet), Cline can handle complex software development tasks step-by-step. With tools that let him create & edit files, explore large projects, use the browser, and execute terminal commands (after you grant permission), he can assist you in ways that go beyond code completion or tech support. Cline can even use the Model Context Protocol (MCP) to create new tools and extend his own capabilities. While autonomous AI scripts traditionally run in sandboxed environments, this extension provides a human-in-the-loop GUI to approve every file change and terminal command, providing a safe and accessible way to explore the potential of agentic AI.
+RimeForge is a local-first AI coding agent for VS Code, built around your own OpenAI-compatible API endpoints, persistent repository knowledge, and automatic context management.
 
-1. Enter your task and add images to convert mockups into functional apps or fix bugs with screenshots.
-2. Cline starts by analyzing your file structure & source code ASTs, running regex searches, and reading relevant files to get up to speed in existing projects. By carefully managing what information is added to context, Cline can provide valuable assistance even for large, complex projects without overwhelming the context window.
-3. Once Cline has the information he needs, he can:
-    - Create and edit files + monitor linter/compiler errors along the way, letting him proactively fix issues like missing imports and syntax errors on his own.
-    - Execute commands directly in your terminal and monitor their output as he works, letting him e.g., react to dev server issues after editing a file.
-    - For web development tasks, Cline can launch the site in a headless browser, click, type, scroll, and capture screenshots + console logs, allowing him to fix runtime errors and visual bugs.
-4. When a task is completed, Cline will present the result to you with a terminal command like `open -a "Google Chrome" index.html`, which you run with a click of a button.
+Use a local model server or your own remote endpoint. RimeForge provides the agent interface; inference runs on the server you configure. No RimeForge subscription is required.
 
-> [!TIP]
-> Follow [this guide](https://docs.cline.bot/usage/ide#move-cline-to-the-right-sidebar) to open Cline on the right side of your editor. This lets you use Cline side-by-side with your file explorer, and see how he changes your workspace more clearly.
+[GitHub repository](https://github.com/Cryosimorgh/YACF) · [Report an issue](https://github.com/Cryosimorgh/YACF/issues) · [Download releases](https://github.com/Cryosimorgh/YACF/releases)
 
----
+## What RimeForge offers
 
-<img align="right" width="340" src="https://github.com/user-attachments/assets/3cf21e04-7ce9-4d22-a7b9-ba2c595e88a4">
+### Bring your own model
 
-### Use any API and Model
+- Configure multiple named API profiles, each with its own endpoint, API key, model and context limits.
+- Switch profiles within the same chat at an idle task boundary.
+- Adjust reasoning effort and experimental reasoning styles where supported by your model.
 
-Cline supports API providers like OpenRouter, Anthropic, OpenAI, Google Gemini, AWS Bedrock, Azure, GCP Vertex, Cerebras and Groq. You can also configure any OpenAI compatible API, or use a local model through LM Studio/Ollama. If you're using OpenRouter, the extension fetches their latest model list, allowing you to use the newest models as soon as they're available.
+### Repository intelligence and context management
 
-The extension also keeps track of total tokens and API usage cost for the entire task loop and individual requests, keeping you informed of spend every step of the way.
+- **Graphize your project:** build a persistent, Git-trackable repository index containing symbols, source locations and candidate dependency relationships.
+- Reuse indexed context to narrow file reads and searches rather than repeatedly exploring the entire repository.
+- Automatically compact conversation context and preserve oversized inputs as retrievable references.
+- Record findings, previous approaches and verification evidence for future tasks.
 
-<!-- Transparent pixel to create line break after floating image -->
+Graph and memory features are experimental. Static relationships are candidates, not compiler-verified call graphs. Review generated project memory before committing it.
 
-<img width="2000" height="0" src="https://github.com/user-attachments/assets/ee14e6f7-20b8-4391-9091-8e8e25561929"><br>
+### Skills and standing instructions
 
-<img align="left" width="370" src="https://github.com/user-attachments/assets/81be79a8-1fdb-4028-9129-5fe055e01e76">
+- Install, create, edit and enable workspace or global skills.
+- Relevant enabled skills can be loaded on demand in both Plan and Act modes.
+- Type **Remember to always ...** to save an explicit standing instruction across sessions. These instructions are stored locally and included in future requests within the context budget.
 
-### Run Commands in Terminal
+### Work with the agent
 
-Cline can execute commands and receive their output to install packages, run build scripts, deploy applications, manage databases, and run tests, all while adapting to your dev environment & toolchain to get the job done right.
+- **Plan:** investigate the codebase and prepare a read-only plan.
+- **Act:** implement changes, use tools and run verification commands, subject to your approval settings.
+- Quote multiple excerpts from a response and reference them by index or reply to each separately.
+- Queue follow-up instructions or use **Shove** to redirect ongoing work at a safe request boundary.
+- Attach supported images and documents to your prompt.
+- Collapse background activity and navigate between previous prompts.
 
-By default, commands run in a visible VS Code terminal, using the [shell integration API introduced in VSCode v1.93](https://code.visualstudio.com/updates/v1_93#_terminal-shell-integration-api) to stream output as commands run and let you watch or interact with them directly. You can switch to running commands in a background process instead (Settings → Terminal → Terminal Execution Mode).
+### Integrated Git workflow
 
-<!-- Transparent pixel to create line break after floating image -->
+![RimeForge composer toolbar and Git branch selector](https://raw.githubusercontent.com/Cryosimorgh/YACF/5dfaaf3857df914086f0895e440d7f07c12bf1b6/docs/rimeforge/composer-git.png)
 
-<img width="2000" height="0" src="https://github.com/user-attachments/assets/ee14e6f7-20b8-4391-9091-8e8e25561929"><br>
+*RimeForge composer with its Git completion controls.*
 
-<img align="right" width="400" src="https://github.com/user-attachments/assets/c5977833-d9b8-491e-90f9-05f9cd38c588">
+Use the compact toolbar for auto-approval settings, skills, reasoning controls, project indexing and Git completion. Optionally enable **Push to Git when done** and select a destination branch. The agent attempts a commit and push after successful verification using your existing command permissions; review changes before enabling this option.
 
-### Create and Edit Files
+## Getting started
 
-Cline can create and edit files directly in your editor, presenting you a diff view of the changes. You can edit or revert Cline's changes directly in the diff view editor, or provide feedback in chat until you're satisfied with the result. Cline also monitors linter/compiler errors (missing imports, syntax errors, etc.) so he can fix issues that come up along the way on his own.
+1. Install RimeForge from the VS Code Extensions view.
+2. Open the RimeForge sidebar and go to **Settings → API Configuration**.
+3. Add your OpenAI-compatible API base URL and API key, select or enter a model ID, and configure its context limits.
+4. Select **Save and use**.
+5. Open a project and submit a task. Optionally use **Graphize this project** to index the repository first.
 
-All changes made by Cline are recorded in your file's Timeline, providing an easy way to track and revert modifications if needed.
+For example, ask the agent to explain an unfamiliar module, investigate a failing test, or plan a refactor. Switch to Act mode when you are ready for implementation.
 
-<!-- Transparent pixel to create line break after floating image -->
+## Supported attachments
 
-<img width="2000" height="0" src="https://github.com/user-attachments/assets/ee14e6f7-20b8-4391-9091-8e8e25561929"><br>
+| Category | Formats |
+| --- | --- |
+| Images | PNG, JPG, JPEG, WebP |
+| Documents | PDF, DOCX |
+| Data | JSON, XML, CSV, XLSX |
+| Text | TXT, LOG, Markdown |
+| Notebooks | IPYNB |
 
-<img align="left" width="370" src="https://github.com/user-attachments/assets/bc2e85ba-dfeb-4fe6-9942-7cfc4703cbe5">
+Up to 20 attachments per prompt, approximately 20 MB per file. Images require model image-input support. VS Code may intercept Explorer drag events; use the attachment picker or **Attach to RimeForge** from the Explorer context menu if necessary.
 
-### Use the Browser
+## Privacy and compatibility
 
-With Claude Sonnet's new [Computer Use](https://www.anthropic.com/news/3-5-models-and-computer-use) capability, Cline can launch a browser, click elements, type text, and scroll, capturing screenshots and console logs at each step. This allows for interactive debugging, end-to-end testing, and even general web use! This gives him autonomy to fixing visual bugs and runtime issues without you needing to handhold and copy-pasting error logs yourself.
+RimeForge runs its extension and project memory locally, but sends the conversation, relevant code and tool outputs to the API endpoint you choose. Only use endpoints you trust. Tool approvals and file access settings remain important; agent-generated code and commands require review.
 
-Try asking Cline to "test the app", and watch as he runs a command like `npm run dev`, launches your locally running dev server in a browser, and performs a series of tests to confirm that everything works. [See a demo here.](https://x.com/sdrzn/status/1850880547825823989)
+The extension has a separate identity (`Cryosimorgh.rimeforge`) and storage directory from Cline. Windows desktop VS Code is the currently tested target. Other platforms are not currently validated.
 
-<!-- Transparent pixel to create line break after floating image -->
+## Open source
 
-<img width="2000" height="0" src="https://github.com/user-attachments/assets/ee14e6f7-20b8-4391-9091-8e8e25561929"><br>
+RimeForge is a fork of [Cline](https://github.com/cline/cline), distributed under Apache-2.0. The original license and notices remain applicable.
 
-<img align="right" width="350" src="https://github.com/user-attachments/assets/ac0efa14-5c1f-4c26-a42d-9d7c56f5fadd">
-
-### "add a tool that..."
-
-Thanks to the [Model Context Protocol](https://github.com/modelcontextprotocol), Cline can extend his capabilities through custom tools. While you can use [community-made servers](https://github.com/modelcontextprotocol/servers), Cline can instead create and install tools tailored to your specific workflow. Just ask Cline to "add a tool" and he will handle everything, from creating a new MCP server to installing it into the extension. These custom tools then become part of Cline's toolkit, ready to use in future tasks.
-
--   "add a tool that fetches Jira tickets": Retrieve ticket ACs and put Cline to work
--   "add a tool that manages AWS EC2s": Check server metrics and scale instances up or down
--   "add a tool that pulls the latest PagerDuty incidents": Fetch details and ask Cline to fix bugs
-
-<!-- Transparent pixel to create line break after floating image -->
-
-<img width="2000" height="0" src="https://github.com/user-attachments/assets/ee14e6f7-20b8-4391-9091-8e8e25561929"><br>
-
-<img align="left" width="360" src="https://github.com/user-attachments/assets/7fdf41e6-281a-4b4b-ac19-020b838b6970">
-
-### Add Context
-
-**`@url`:** Paste in a URL for the extension to fetch and convert to markdown, useful when you want to give Cline the latest docs
-
-**`@problems`:** Add workspace errors and warnings ('Problems' panel) for Cline to fix
-
-**`@file`:** Adds a file's contents so you don't have to waste API requests approving read file (+ type to search files)
-
-**`@folder`:** Adds folder's files all at once to speed up your workflow even more
-
-<!-- Transparent pixel to create line break after floating image -->
-
-<img width="2000" height="0" src="https://github.com/user-attachments/assets/ee14e6f7-20b8-4391-9091-8e8e25561929"><br>
-
-<img align="right" width="350" src="https://github.com/user-attachments/assets/140c8606-d3bf-41b9-9a1f-4dbf0d4c90cb">
-
-### Checkpoints: Compare and Restore
-
-As Cline works through a task, the extension takes a snapshot of your workspace at each step. You can use the 'Compare' button to see a diff between the snapshot and your current workspace, and the 'Restore' button to roll back to that point.
-
-For example, when working with a local web server, you can use 'Restore Workspace Only' to quickly test different versions of your app, then use 'Restore Task and Workspace' when you find the version you want to continue building from. This lets you safely explore different approaches without losing progress.
-
-<!-- Transparent pixel to create line break after floating image -->
-
-<img width="2000" height="0" src="https://github.com/user-attachments/assets/ee14e6f7-20b8-4391-9091-8e8e25561929"><br>
-
-## Contributing
-
-To contribute to the project, start with our [Contributing Guide](../../CONTRIBUTING.md) to learn the basics. You can also join our [Discord](https://discord.gg/cline) to chat with other contributors in the `#contributors` channel. If you're looking for full-time work, check out our open positions on our [careers page](https://cline.bot/join-us)!
-
-## Enterprise
-
-Get the same Cline experience with enterprise-grade controls: SSO (SAML/OIDC), global policies and configuration, observability with audit trails, private networking (VPC/private link), and self-hosted or on-prem deployments, and enterprise support. Learn more at our [enterprise page](https://cline.bot/enterprise) or [talk to us](https://cline.bot/contact-sales).
-
-
-## License
-
-[Apache 2.0 © 2026 Cline Bot Inc.](./LICENSE)
+[Source code](https://github.com/Cryosimorgh/YACF) · [License](https://github.com/Cryosimorgh/YACF/blob/main/LICENSE) · [Issues](https://github.com/Cryosimorgh/YACF/issues)

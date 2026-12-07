@@ -971,7 +971,13 @@ describe("SessionRuntime message preparation", () => {
 			conversationId: "conv-1",
 			parentAgentId: null,
 			iteration: 1,
-			messages: [makeAgentMessage("m1", "user", "x".repeat(300_000))],
+			// Use compactable history rather than a single oversized newest prompt.
+			// Preflight correctly rejects a latest prompt that cannot fit by itself.
+			messages: [
+				makeAgentMessage("m1", "user", "x".repeat(300_000)),
+				makeAgentMessage("m2", "assistant", "Previous task completed."),
+				makeAgentMessage("m3", "user", "Continue with the next task."),
+			],
 			systemPrompt: "system",
 			tools: [],
 			model: {},
