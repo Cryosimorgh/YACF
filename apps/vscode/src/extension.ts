@@ -130,6 +130,18 @@ export async function activate(context: vscode.ExtensionContext) {
 	// NOTE: Commands must be added to the internal registry before registering them with VSCode
 	const { commands } = ExtensionRegistryInfo
 
+	context.subscriptions.push(vscode.commands.registerCommand(commands.AttachFiles, async (uri?: vscode.Uri, selection?: vscode.Uri[]) => {
+		const uris = (selection?.length ? selection : uri ? [uri] : []).filter(item => item && typeof item.toString === "function" && (item.scheme === "file" || item.scheme === "vscode-remote"))
+		if (!uris.length) {
+			void vscode.window.showInformationMessage("Select files in Explorer, then choose Attach to RimeForge.")
+			return
+		}
+		await showWebview(false)
+		const view = webview.getWebview()
+		const sent = await view?.webview.postMessage({ type: "rimeforge.attach-uris", uris: [...new Set(uris.map(item => item.toString()))] })
+		if (!sent) void vscode.window.showErrorMessage("RimeForge chat is not ready. Open the chat and try attaching again.")
+	}))
+
 	context.subscriptions.push(
 		vscode.commands.registerCommand(commands.PlusButton, async () => {
 			const sidebarInstance = WebviewProvider.getInstance()

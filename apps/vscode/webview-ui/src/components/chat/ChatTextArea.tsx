@@ -1,4 +1,5 @@
 import { attachmentKind, MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
+import { ATTACH_URIS_EVENT, collectDrop } from "./chat-view/utils/dropAttachments"
 import { mentionRegex, mentionRegexGlobal } from "@shared/context-mentions"
 import { StringRequest } from "@shared/proto/cline/common"
 import { DroppedFileRequest, FileSearchRequest, FileSearchType, RelativePathsRequest } from "@shared/proto/cline/file"
@@ -1260,26 +1261,13 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 		 *
 		 * @param {React.DragEvent} e - The drop event.
 		 */
-		const onDrop = async (e: React.DragEvent) => {
-			e.preventDefault()
-			e.stopPropagation()
+		const importDrop = async (files: File[], uris: string[]) => {
 			setIsDraggingOver(false)
-			if (dropInFlight.current) return
-			setDropError("")
-			// Copy DataTransfer values synchronously: browsers protect them after the event.
-			const files = Array.from(e.dataTransfer.files)
-			let uris: string[] = []
-			try {
-				const value = JSON.parse(e.dataTransfer.getData("resourceurls") || "[]")
-				if (Array.isArray(value)) uris = value.filter((uri): uri is string => typeof uri === "string")
-			} catch { /* Fall back to URI list or File objects. */ }
-			if (!uris.length) uris = (e.dataTransfer.getData("application/vnd.code.uri-list") || e.dataTransfer.getData("text/uri-list"))
-				.split(/\r?\n/).map(uri => uri.trim()).filter(uri => /^(?:file|vscode-file|vscode-remote):/.test(uri))
-			if (!files.length && !uris.length) {
-				const text = e.dataTransfer.getData("text")
-				if (text) handleTextDrop(text)
+			if (dropInFlight.current) {
+				setDropError("An attachment import is already in progress. Drop again when it finishes.")
 				return
 			}
+			setDropError("")
 			const available = MAX_IMAGES_AND_FILES_PER_MESSAGE - selectedImages.length - selectedFiles.length
 			if (shouldDisableFilesAndImages || available <= 0) {
 				setDropError("Attachments are unavailable or the 20-file limit has been reached.")
@@ -1295,8 +1283,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 			try {
 				// VS Code Explorer exposes local URIs. Desktop applications expose
 				// File objects without trusted paths; upload bytes to local extension storage.
-				const candidates = uris.length ? [...new Set(uris)].map(uri => ({ uri, file: undefined as File | undefined })) :
-					files.map(file => ({ file, uri: "" }))
+				// Preserve OS byte payloads when present; URI-only drops use the host.
+				const candidates = files.length ? files.map(file => ({ file, uri: "" })) :
+					[...new Set(uris)].map(uri => ({ uri, file: undefined as File | undefined }))
 				for (const { file, uri } of candidates) {
 					if (images.length + attachments.length >= available) {
 						errors.push("Attachment limit reached; remaining files were not attached.")
@@ -1344,6 +1333,51 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 				setDropBusy(false)
 				onAttachmentProcessingChange?.(false)
 			}
+		}
+
+		// Capture file drops anywhere in this chat webview, including the textarea,
+		// quote bubbles and toolbar. This also prevents Chromium's default file navigation.
+		useEffect(() => {
+			const onFileDrop = (event: DragEvent) => {
+				if (!event.dataTransfer) return
+				const payload = collectDrop(event.dataTransfer)
+				if (!payload.fileIntent) return
+				event.preventDefault()
+				event.stopPropagation()
+				setIsDraggingOver(false)
+				if (payload.files.length || payload.uris.length) void importDrop(payload.files, payload.uris)
+				else setDropError("VS Code did not provide file contents or paths. Try Shift-drag, or right-click the file in Explorer and choose Attach to RimeForge.")
+			}
+			const onFileDragOver = (event: DragEvent) => {
+				const types = Array.from(event.dataTransfer?.types ?? []).map(type => type.toLowerCase())
+				if (!types.some(type => ["files", "resourceurls", "codeeditors", "codefiles", "application/vnd.code.uri-list", "text/uri-list"].includes(type))) return
+				event.preventDefault()
+				if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
+				setIsDraggingOver(true)
+			}
+			const onNativeAttach = (event: MessageEvent) => {
+				if (event.data?.type !== ATTACH_URIS_EVENT || !Array.isArray(event.data.uris)) return
+				const uris = event.data.uris.filter((uri: unknown): uri is string => typeof uri === "string" && /^(?:file|vscode-file|vscode-remote):\/\//.test(uri))
+				if (uris.length) void importDrop([], uris)
+			}
+			document.addEventListener("drop", onFileDrop, true)
+			document.addEventListener("dragover", onFileDragOver, true)
+			window.addEventListener("message", onNativeAttach)
+			return () => {
+				document.removeEventListener("drop", onFileDrop, true)
+				document.removeEventListener("dragover", onFileDragOver, true)
+				window.removeEventListener("message", onNativeAttach)
+			}
+		})
+
+		const onDrop = (event: React.DragEvent) => {
+			event.preventDefault()
+			event.stopPropagation()
+			setIsDraggingOver(false)
+			const payload = collectDrop(event.dataTransfer)
+			if (payload.files.length || payload.uris.length) void importDrop(payload.files, payload.uris)
+			else if (payload.text) handleTextDrop(payload.text)
+			else if (payload.fileIntent) setDropError("No file data received. Try Shift-drag or Attach to RimeForge in Explorer.")
 		}
 
 		/**
@@ -1514,7 +1548,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						<div className="text-xs absolute bottom-5 left-6.5 right-16 text-(--vscode-input-placeholderForeground)/50 whitespace-nowrap overflow-hidden text-ellipsis pointer-events-none z-1">
 							{cloudActOnly
 								? "Type / for slash commands & workflows, drop images to attach"
-								: "Type @ for context, / for slash commands & workflows, drop files/images to attach"}
+								: "Type @ for context, / for commands, Shift-drag files to attach"}
 						</div>
 					)}
 					{(selectedImages.length > 0 || selectedFiles.length > 0) && (
@@ -1552,6 +1586,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 					</div>
 				</div>
 				{dropError && <p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">{dropError}</p>}
+				<p className="mx-3 my-0 text-[10px] text-description">Drop files here (hold Shift if needed), or right-click files in VS Code Explorer → Attach to RimeForge.</p>
 				{unsupportedImagesAttached && (
 					<div
 						className="flex items-center gap-1.5 px-3.5 pb-1.5 text-xs"

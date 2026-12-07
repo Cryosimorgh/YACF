@@ -125,6 +125,11 @@
 		},
 		"commands": [
 			{
+				"command": "rimeforge.attachFiles",
+				"title": "Attach to RimeForge",
+				"category": "RimeForge"
+			},
+			{
 				"command": "rimeforge.plusButtonClicked",
 				"title": "New Task",
 				"icon": "$(add)"
@@ -255,6 +260,12 @@
 			}
 		],
 		"menus": {
+			"explorer/context": [
+				{
+					"command": "rimeforge.attachFiles",
+					"group": "navigation@90"
+				}
+			],
 			"view/title": [
 				{
 					"command": "rimeforge.plusButtonClicked",

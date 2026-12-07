@@ -227,6 +227,26 @@ describe("RimeForge drag and drop", () => {
 		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(expect.objectContaining({ uri: "file:///workspace/data.csv" }))
 	})
 
+	it("attaches Windows path-only Explorer drops", async () => {
+		const { textarea, setSelectedFiles } = renderTextArea()
+		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({ file: "C:/work/report.csv", image: "", error: "", directory: false })
+		fireEvent.drop(textarea, { dataTransfer: { files: [], getData: (kind: string) => kind === "text/plain" ? "C:\\work\\report.csv" : "" } })
+		await waitFor(() => expect(setSelectedFiles).toHaveBeenCalled())
+		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(expect.objectContaining({ uri: "file:///C:/work/report.csv" }))
+	})
+	it("imports Explorer codeeditors resource records", async () => {
+		const { textarea, setSelectedFiles } = renderTextArea()
+		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({ file: "/work/a.csv", image: "", error: "", directory: false })
+		fireEvent.drop(textarea, { dataTransfer: { files: [], getData: (kind: string) => kind === "codeeditors" ? JSON.stringify([{ resource: { scheme: "file", path: "/work/a.csv" } }]) : "" } })
+		await waitFor(() => expect(setSelectedFiles).toHaveBeenCalled())
+		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(expect.objectContaining({ uri: "file:///work/a.csv" }))
+	})
+	it("imports native Explorer attachment events without a DOM drag", async () => {
+		const { setSelectedFiles } = renderTextArea()
+		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({ file: "/work/a.csv", image: "", error: "", directory: false })
+		fireEvent(window, new MessageEvent("message", { data: { type: "rimeforge.attach-uris", uris: ["file:///work/a.csv"] } }))
+		await waitFor(() => expect(setSelectedFiles).toHaveBeenCalled())
+	})
 	it("reports unsupported files without uploading them", async () => {
 		const { textarea } = renderTextArea()
 		fireEvent.drop(textarea, { dataTransfer: { files: [new File(["exe"], "program.exe")], getData: () => "" } })
