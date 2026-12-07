@@ -56,6 +56,9 @@ jobs:
       - name: Verify composer drag and drop
         working-directory: apps/vscode/webview-ui
         run: bun run test src/components/chat/ChatTextArea.test.tsx -t "RimeForge drag and drop"
+      - name: Verify selection quoting
+        working-directory: apps/vscode/webview-ui
+        run: bun run test src/components/chat/SelectionQuote.test.tsx src/components/chat/CompletionOutputRow.test.tsx
       - name: Stamp numbered extension version
         working-directory: apps/vscode
         run: node -e "const fs=require('node:fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.RIMEFORGE_VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
