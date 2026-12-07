@@ -4,7 +4,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { YacfMemory } from "./yacf-memory";
-import { projectYacfLargeInputs } from "./yacf-input-projection";
+import { planYacfInput, projectYacfLargeInputs } from "./yacf-input-projection";
 import type { MessageWithMetadata } from "@cline/shared";
 import { ToolResultCache } from "../../session/services/tool-result-cache";
 
@@ -45,6 +45,13 @@ describe("YACF persistent memory", () => {
 		expect(b.uriFor("call")).toBe(uri);
 		expect(b.read(uri)).toBe("output");
 		expect(() => b.read(uri.replace("session", "other"))).toThrow();
+	});
+	it("partitions oversized input losslessly with bounded chunks", () => {
+		const input = "first\n" + "middle ".repeat(2000) + "\nlast";
+		const chunks = planYacfInput(input);
+		expect(chunks.length).toBeGreaterThan(1);
+		expect(chunks.map(chunk => input.slice(chunk.offset, chunk.end)).join("")).toBe(input);
+		expect(chunks.every(chunk => chunk.end - chunk.offset <= 3200)).toBe(true);
 	});
 	it("offloads oversized text without mutating canonical messages or tool results", () => {
 		const memory = new YacfMemory(repo, "oversize", home);

@@ -3,6 +3,24 @@ import { createTokenEstimator, resolveEffectiveMaxInputTokens } from "./compacti
 import { reserveOutput } from "./yacf-compaction-policy";
 import type { YacfMemory } from "./yacf-memory";
 
+/** Bounded structural prepass. Partition by newline where practical without
+ * a separate model call containing the oversized prompt. */
+export function planYacfInput(text: string, maxChars = 3200) {
+	const chunks: { offset: number; end: number; heading: string }[] = [];
+	maxChars = Math.max(1, Math.min(3600, Math.floor(maxChars) || 3200));
+	for (let offset = 0; offset < text.length;) {
+		let end = Math.min(text.length, offset + maxChars);
+		if (end < text.length) {
+			const newline = text.lastIndexOf("\n", end - 1);
+			if (newline >= offset + Math.floor(maxChars / 2)) end = newline + 1;
+		}
+		const heading = text.slice(offset, Math.min(end, offset + 160)).split(/\r?\n/).find(line => line.trim())?.trim().slice(0, 100) || "(continued)";
+		chunks.push({ offset, end, heading });
+		offset = end;
+	}
+	return chunks;
+}
+
 /** Preserve exact oversized text in the task journal. Replace only the request
  * projection, never canonical messages, and never alter tool-call/result pairs. */
 export function projectYacfLargeInputs(input: {
@@ -28,11 +46,13 @@ export function projectYacfLargeInputs(input: {
 		const replace = (text: string, cap: number): string => {
 			if (estimate({ role: "user", content: text }) <= cap) return text;
 			const id = input.memory.record("input", "oversized original user text", text);
+			const chunks = planYacfInput(text);
+			const planId = input.memory.record("input", "oversized input chunk plan " + id, JSON.stringify(chunks));
 			changed = true;
 			return "The following user input was offloaded verbatim before inference because it exceeds the working budget. " +
-				"Record ID: " + id + "; characters: " + text.length +
+				"Record ID: " + id + "; characters: " + text.length + "; chunk plan record: " + planId + "; chunks: " + chunks.length +
 				". Use context_memory read with id, offset and chars (follow next until null). " +
-				"Read every part, record a requirement checklist and partition work before implementing; do not treat this preview as the full request. " +
+				"Read the chunk plan and original pages incrementally. Build a deduplicated requirement checklist, then execute bounded subtasks and verify all requirements. Do not treat this preview as the full request. " +
 				"Preview:\n" + text.slice(0, Math.min(800, Math.floor(cap / 2)));
 		};
 		if (typeof message.content === "string") {

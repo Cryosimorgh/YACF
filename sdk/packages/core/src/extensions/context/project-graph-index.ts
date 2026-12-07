@@ -8,7 +8,7 @@ const FILE_LIMIT = 256 * 1024;
 const TOTAL_LIMIT = 128 * 1024 * 1024;
 const MAX_FILES = 20000;
 const MAX_SNIPPETS = 24;
-const INDEX_VERSION = 1;
+const INDEX_VERSION = 2;
 const SOURCE = /\.(?:tsx?|jsx?|mjs|cjs|mts|cts|py|pyi|go|rs|cs|fs|fsx|java|kt|kts|c|h|cc|cpp|hpp|cxx|hh|swift|rb|php|lua|zig|sh|ps1|bat|sql|proto|graphql|vue|svelte|html|css|scss|md|rst|toml|ya?ml|json|xml|cmake|gradle|gd|glsl|hlsl|wgsl|shader|uss|uxml)$/i;
 const EXCLUDED = /(?:^|\/)(?:node_modules|vendor|third_party|third-party|\.git|\.yacf|\.rimeforge|dist|build|out|coverage|target|bin|obj|\.next|\.venv|venv|__pycache__|generated|\.cache|Library|Temp|packages-lock|test-results)(?:\/|$)|(?:^|\/)(?:\.env(?:\..*)?|\.npmrc|\.pypirc|credentials[^/]*|secrets?[^/]*|id_(?:rsa|ed25519)|[^/]*\.lock|[^/]*\.min\.[^/]+|[^/]*\.generated\.[^/]+|[^/]*\.g\.cs|package-lock\.json|composer\.lock)$/i;
 const SENSITIVE = /-----BEGIN [^-]*PRIVATE KEY-----|(?:gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{24,}|AKIA[A-Z0-9]{16})|(?:api[_-]?key|password|secret|access[_-]?token)\s*[:=]\s*["'][^"'\r\n]{12,}["']/i;
@@ -20,7 +20,7 @@ export interface IndexedFile {
 	path: string;
 	hash: string;
 	lines: number;
-	symbols: { name: string; line: number; declaration: string }[];
+	symbols: { name: string; line: number; declaration: string; qualified?: string; id?: string }[];
 	imports: string[];
 	edges: string[];
 	snippets: SourceSnippet[];
@@ -49,6 +49,7 @@ function extract(file: string, text: string, hash: string): IndexedFile {
 	const lines = text.split(/\r?\n/);
 	const symbols: IndexedFile["symbols"] = [];
 	const imports = new Set<string>();
+	let owner = path.posix.basename(file).replace(/\.[^.]+$/, "");
 	const snippets: SourceSnippet[] = [];
 	const declarations = /^\s*(?:(?:export|default|public|private|protected|internal|static|abstract|async|declare|final|sealed|partial|pub|unsafe|virtual|override|inline|extern|constexpr|readonly)\s+)*(?:class|interface|struct|enum|trait|type|namespace|module|function|def|fn|func|record|const|let|var)\s+(?:\([^)]*\)\s*)?([A-Za-z_$][\w$]*)/;
 	const method = /^\s*(?:(?:public|private|protected|internal|static|async|virtual|override|readonly|final|inline|export)\s+)*(?:[\w<>,.\[\]?*&]+\s+)?([A-Za-z_$][\w$]*)\s*\([^;]*\)\s*(?::\s*[^=]+)?(?:\{|=>|:)\s*$/;
@@ -67,9 +68,13 @@ function extract(file: string, text: string, hash: string): IndexedFile {
 	for (let i = 0; i < lines.length; i++) {
 		const line = lines[i]!;
 		for (const pattern of importPatterns) for (const match of line.matchAll(pattern)) if (match[1] && imports.size < 96) imports.add(match[1]);
+		const type = /^\s*(?:(?:export|public|private|protected|internal|static|abstract|sealed|partial|readonly|unsafe)\s+)*(?:class|struct|interface|trait|record)\s+([A-Za-z_$][\w$]*)/.exec(line);
+		if (type) owner = type[1]!;
 		const name = (declarations.exec(line) || method.exec(line))?.[1];
 		if (name && !/^(?:if|else|for|while|switch|catch|return|match|with|try|await|throw|new)$/.test(name) && symbols.length < 160) {
-			symbols.push({ name, line: i + 1, declaration: line.trim().slice(0, 180) });
+			const declaration = line.trim().slice(0, 180);
+			const qualified = owner === name ? name : owner + "." + name;
+			symbols.push({ name, line: i + 1, declaration, qualified, id: digest(file + ":" + qualified + ":" + declaration + ":" + (i + 1)) });
 			addSnippet(i, name);
 		}
 	}
@@ -149,24 +154,28 @@ export function buildProjectIndex(root: string, previous: readonly MemoryRecord[
 	return { rows, coverage };
 }
 function terms(query: string) {
-	return [...new Set(query.toLowerCase().split(/[^a-z0-9_$./-]+/).filter(t => t.length > 1 && !/^(the|and|for|with|how|what|where|from|this|that|does|file|code|function|find)$/.test(t)))].slice(0, 12);
+	return [...new Set(query.toLowerCase().split(/[^a-z0-9_$./-]+/).filter(t => t.length > 1 && !/^(the|and|for|with|how|what|where|from|this|that|does|file|code|function)$/.test(t)))].slice(0, 12);
 }
 export function locateInGraph(root: string | undefined, rows: readonly MemoryRecord[], query: string, limit = 6) {
-	const tokens = terms(query);
+	const normalized = query.trim().replace(/<[^<>]*>/g, "").replace(/::/g, ".").toLowerCase();
+	const tokens = [...new Set([...terms(query), ...terms(normalized.replace(/\./g, " "))])].slice(0, 16);
 	if (!tokens.length) return { matches: [], note: "Provide a file path, symbol or feature keyword." };
 	const indexed = rows.flatMap(row => row.source ? [row.source] : []);
 	const ranked = indexed.map(file => {
 		const p = file.path.toLowerCase();
 		const names = file.symbols.map(s => s.name.toLowerCase());
+		const exactQualified = file.symbols.some(s => s.qualified?.toLowerCase() === normalized || s.id === normalized);
 		const hits = file.snippets.map(s => ({ s, score: tokens.reduce((n, t) => n + (s.symbol?.toLowerCase() === t ? 8 : 0) + (s.text.toLowerCase().includes(t) ? 2 : 0), 0) }));
-		const score = tokens.reduce((n, t) => n + (p === t || p === t.replace(/^file:/, "") ? 60 : p.includes(t) ? 12 : 0) + (names.includes(t) ? 30 : names.some(name => name.includes(t)) ? 6 : 0) + (file.imports.some(name => name.toLowerCase().includes(t)) ? 2 : 0), 0) + Math.max(0, ...hits.map(h => h.score));
+		const score = (exactQualified ? 200 : 0) + tokens.reduce((n, t) => n + (p === t || p === t.replace(/^file:/, "") ? 60 : p.includes(t) ? 12 : 0) + (names.includes(t) ? 30 : names.some(name => name.includes(t)) ? 6 : 0) + (file.imports.some(name => name.toLowerCase().includes(t)) ? 2 : 0), 0) + Math.max(0, ...hits.map(h => h.score));
 		return { file, score, hits };
 	}).filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.file.path.localeCompare(b.file.path));
 	const matches = ranked.slice(0, Math.min(8, Math.max(1, limit))).map(({ file, score, hits }) => {
 		const relevant = hits.sort((a, b) => b.score - a.score || a.s.start - b.s.start).slice(0, 2).map(({s}) => ({ ...s, text: s.text.slice(0, 900) }));
 		const live = root ? safeSource(root, file.path) : undefined;
 		const stale = !live || digest(live) !== file.hash;
-		return { path: file.path, score, stale, lines: file.lines, symbols: file.symbols.filter(s => tokens.some(t => s.name.toLowerCase().includes(t))).slice(0, 12), dependencies: file.edges.slice(0, 10), usedBy: indexed.filter(x => x.edges.includes(file.path)).map(x => x.path).slice(0, 10), snippets: stale ? [] : relevant, notes: rows.filter(r => !r.source && (r.label === "summary:" + file.path || r.label === file.path)).slice(0, 1).map(r => r.text.slice(0, 600)) };
+		return { path: file.path, score, stale, lines: file.lines, symbols: file.symbols.filter(s => s.id === normalized || s.qualified?.toLowerCase() === normalized || tokens.some(t => s.name.toLowerCase().includes(t))).sort((a,b) => Number(b.qualified?.toLowerCase() === normalized || b.id === normalized) - Number(a.qualified?.toLowerCase() === normalized || a.id === normalized)).slice(0, 12), dependencies: file.edges.slice(0, 10), usedBy: indexed.filter(x => x.edges.includes(file.path)).map(x => x.path).slice(0, 10), snippets: stale ? [] : relevant, notes: rows.filter(r => !r.source && (r.label === "summary:" + file.path || r.label === file.path)).slice(0, 1).map(r => r.text.slice(0, 600)) };
 	});
-	return { matches, totalMatches: ranked.length, indexedFiles: indexed.length, note: indexed.length ? "Dependency edges are static best-effort; stale matches require a targeted source read. Verify live code before edits." : "No file index exists. Run index_project first." };
+	const exact = indexed.flatMap(file => file.symbols.filter(s => s.name.toLowerCase() === normalized || s.qualified?.toLowerCase() === normalized || s.id === normalized).map(s => ({ path: file.path, ...s })));
+	const ambiguity = exact.length > 1 ? { count: exact.length, candidates: exact.slice(0, 12), note: "Ambiguous symbol. Supply qualified name, path or symbol ID; do not assume the first result." } : undefined;
+	return { matches, ambiguity, totalMatches: ranked.length, indexedFiles: indexed.length, note: indexed.length ? "Dependency edges are static best-effort; stale matches require a targeted source read. Verify live code before edits." : "No file index exists. Run index_project first." };
 }
