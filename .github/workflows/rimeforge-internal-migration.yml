@@ -1,0 +1,93 @@
+name: RimeForge internal namespace migration
+on:
+  push:
+    branches: [rebrand/internal-names]
+    paths:
+      - 'scripts/migrate-rimeforge-internals.mjs'
+      - '.github/workflows/rimeforge-internal-migration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rimeforge-internal-migration
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/rebrand/internal-names'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      CLINE_ENVIRONMENT: production
+      OTEL_TELEMETRY_ENABLED: 'false'
+      OTEL_LOGS_EXPORTER: none
+      OTEL_METRICS_EXPORTER: none
+      OTEL_TRACES_EXPORTER: none
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.2'
+      - name: Apply internal migration in isolated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/migrate-rimeforge-internals.mjs
+          git add -u
+          git diff --cached --check
+          git diff --cached --binary > rimeforge-namespace.patch
+          if ! git diff --cached --quiet -- ':(glob)**/LICENSE' ':(glob)**/NOTICE' LICENSE NOTICE; then
+            echo "Protected legal files changed unexpectedly"
+            exit 1
+          fi
+      - name: Upload migration inventory and patch
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: internal-namespace-migration
+          path: |
+            rimeforge-namespace-migration.json
+            rimeforge-namespace.patch
+          if-no-files-found: warn
+      - run: node apps/vscode/scripts/check-rimeforge-assets.mjs
+      - run: bun install --frozen-lockfile
+      - run: bun run build:sdk
+      - name: Verify agent identity
+        working-directory: sdk/packages/shared
+        run: bun run test:unit src/prompt/cline.test.ts
+      - name: Verify agent runtime
+        working-directory: sdk/packages/agents
+        run: bun run test src/agent-runtime.test.ts
+      - name: Verify SDK core regressions
+        working-directory: sdk/packages/core
+        run: bun run test:unit src/extensions/context/yacf-memory.test.ts src/extensions/context/yacf-compaction-policy.test.ts src/runtime/turn-queue/pending-prompt-service.test.ts src/extensions/tools/presets.test.ts src/extensions/tools/definitions.test.ts src/runtime/orchestration/session-runtime-orchestrator.test.ts
+      - name: Verify extension integration
+        working-directory: apps/vscode
+        run: |
+          bun run protos
+          bun run test:vitest src/sdk/sdk-interaction-coordinator.test.ts src/sdk/sdk-session-event-coordinator.test.ts src/hosts/vscode/rimeforge-desktop-notifications.test.ts src/core/controller/file/attachDroppedFile.test.ts
+      - name: Verify composer
+        working-directory: apps/vscode/webview-ui
+        run: |
+          bun run test src/components/chat/ChatTextArea.test.tsx -t "RimeForge drag and drop"
+          bun run test src/components/chat/SelectionQuote.test.tsx src/components/chat/CompletionOutputRow.test.tsx
+      - name: Build validation VSIX without publishing
+        working-directory: apps/vscode
+        shell: bash
+        run: npm exec --yes --package=@vscode/vsce@3.6.0 -- vsce package --no-dependencies --skip-license --no-yarn --allow-package-secrets sendgrid --out rimeforge-migration-validation.vsix
+      - name: Commit verified migration to its own branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Rename internal workspace namespaces and record modified sources"
+          git push origin HEAD:refs/heads/rebrand/internal-names
