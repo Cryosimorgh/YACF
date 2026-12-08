@@ -20,6 +20,10 @@ Checks GitHub on launch and every 30 minutes during monitoring, downloads new An
 
 ### One-time release signing setup
 
+On Windows, with JDK 17+ and GitHub CLI authenticated as a repository administrator, run `powershell -ExecutionPolicy Bypass -File apps/remote-android/setup-signing.ps1` from the checkout. It generates the key outside the repo, stores its password with Windows DPAPI, configures all four GitHub secrets and dispatches the release workflow. Re-running reuses the existing key. Securely back up the key and its password; the DPAPI file alone is not a portable backup.
+
+Alternatively, configure signing manually:
+
 Create a persistent Android release key on a trusted machine (do not commit it):
 
 ```sh

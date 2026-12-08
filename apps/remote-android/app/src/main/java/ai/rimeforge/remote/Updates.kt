@@ -55,10 +55,16 @@ internal object Updates {
         val conn=open("https://api.github.com/repos/"+repo+"/releases?per_page=100")
         val releases=try { JSONArray(conn.inputStream.bufferedReader().use{it.readText()}) } finally {conn.disconnect()}
         var newest=0L; var asset: org.json.JSONObject?=null
+        var latestPreview=0L; var latestSigned=0L
+        val previewTag = Regex("remote-dev-v1\\.0\\.(\\d+)")
         for(i in 0 until releases.length()){
             val r=releases.getJSONObject(i)
             if(r.optBoolean("draft")) continue
-            val n=tag.matchEntire(r.optString("tag_name"))?.groupValues?.get(1)?.toLongOrNull() ?: continue
+            val name=r.optString("tag_name")
+            val preview=previewTag.matchEntire(name)?.groupValues?.get(1)?.toLongOrNull()
+            if(preview!=null && (r.optJSONArray("assets")?.let { a -> (0 until a.length()).any { a.getJSONObject(it).optString("name")=="rimeforge-remote-dev-1.0."+preview+".apk" } } == true)) latestPreview=maxOf(latestPreview,preview)
+            val n=tag.matchEntire(name)?.groupValues?.get(1)?.toLongOrNull() ?: continue
+            latestSigned=maxOf(latestSigned,n)
             if(n<=newest || n<=current) continue
             val assets=r.optJSONArray("assets") ?: continue
             for(j in 0 until assets.length()){
@@ -68,7 +74,16 @@ internal object Updates {
                 }
             }
         }
-        val selected=asset ?: run {status="Up to date (installed "+current+")";return}
+        val selected=asset ?: run {
+            status=when {
+                latestSigned==0L && latestPreview>current -> "New preview 1.0.$latestPreview available. Permanent signing required for in-place updates."
+                latestSigned==0L -> "Development preview · no signed update channel configured"
+                latestSigned>current -> "Signed release 1.0.$latestSigned exists, but its verified APK is unavailable"
+                latestPreview>current -> "Newer development preview 1.0.$latestPreview; signed channel unchanged"
+                else -> "Up to date on signed channel (1.0.$current)"
+            }
+            return
+        }
         val file=apk(c)
         if(verified(c,file)) {
             val cached=c.packageManager.getPackageArchiveInfo(file.absolutePath,0)
@@ -88,7 +103,7 @@ internal object Updates {
                 while(true){ val n=input.read(buf);if(n<0)break;count+=n;require(count<=size){"APK exceeds expected size"};digest.update(buf,0,n);out.write(buf,0,n) }
                 require(count==size && hex(digest.digest())==expected){"APK integrity check failed"}
             }}
-            require(verified(c,temp)){"APK package, version or signing certificate mismatch"}
+            require(verified(c,temp)){"New signed APK cannot replace this installation. Install the first production APK once (uninstall debug preview if required)."}
             val candidate=c.packageManager.getPackageArchiveInfo(temp.absolutePath,0) ?: error("Invalid APK")
             require(version(candidate)==newest){"APK version mismatch"}
             if(file.exists())file.delete()
