@@ -1,0 +1,108 @@
+package ai.rimeforge.remote
+
+import android.app.*
+import android.content.Context
+import android.content.Intent
+import android.os.IBinder
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+
+internal object Live {
+    @Volatile var projects = JSONArray()
+    @Volatile var error = "Not connected"
+    @Volatile var selected = ""
+    @Volatile var visible = false
+    @Volatile var changed = 0L
+    val requests = Executors.newSingleThreadExecutor()
+    fun command(c: Context, body: JSONObject, done: (String) -> Unit) {
+        requests.execute {
+            val result = runCatching { RemoteApi(Settings.load(c) ?: error("Pair gateway first")).call("/commands", body); "Command submitted" }
+            done(result.getOrElse { it.message ?: "Command outcome unknown; refresh before retrying" })
+        }
+    }
+    fun ack(c: Context, project: String, alert: String) {
+        if (alert.isEmpty()) return
+        requests.execute { runCatching {
+            RemoteApi(Settings.load(c) ?: error("Not paired")).call("/ack", JSONObject().put("projectId",project).put("alertId",alert))
+        } }
+    }
+}
+class MonitorService : Service() {
+    private val executor = Executors.newSingleThreadScheduledExecutor()
+    private lateinit var nm: NotificationManager
+    private var lastUpdateCheck = 0L
+    private val seen = LinkedHashSet<String>()
+    private var started = false
+    override fun onBind(intent: Intent?): IBinder? = null
+    override fun onCreate() {
+        super.onCreate()
+        nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("monitor","Gateway connection",NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("alerts","Task alerts",NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel("updates","Application updates",NotificationManager.IMPORTANCE_DEFAULT))
+        seen.addAll(Settings.prefs(this).getStringSet("seen-alerts", emptySet()) ?: emptySet())
+    }
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startForeground(1, Notification.Builder(this,"monitor").setSmallIcon(ai.rimeforge.remote.R.drawable.ic_remote)
+            .setContentTitle("RimeForge Remote").setContentText("Monitoring paired workstation").setOngoing(true)
+            .setContentIntent(openApp(this,"",1)).build())
+        if (!started) {
+            started = true
+            executor.scheduleWithFixedDelay({ poll() },0,5,TimeUnit.SECONDS)
+        }
+        return START_NOT_STICKY
+    }
+    private fun poll() {
+        try {
+            val pairing = Settings.load(this) ?: throw IllegalStateException("Pair gateway first")
+            val raw = RemoteApi(pairing).call("/projects")
+            val list = JSONArray(raw)
+            Live.projects = list
+            Live.error = ""
+            Live.changed = System.currentTimeMillis()
+            for (i in 0 until list.length()) {
+                val project = list.getJSONObject(i)
+                val id = project.getString("id")
+                val alerts = project.optJSONArray("alerts") ?: continue
+                for (j in 0 until alerts.length()) {
+                    val a = alerts.getJSONObject(j)
+                    val aid = a.getString("id")
+                    if (Live.visible && Live.selected == id && a.optString("kind") in listOf("completed","awaiting_followup")) {
+                        Live.ack(this,id,aid); continue
+                    }
+                    if (aid in seen) continue
+                    if (!nm.areNotificationsEnabled()) continue
+                    nm.notify(aid.hashCode(), Notification.Builder(this,"alerts").setSmallIcon(ai.rimeforge.remote.R.drawable.ic_remote)
+                        .setContentTitle(project.optString("project","RimeForge"))
+                        .setContentText(a.optString("text")).setAutoCancel(true)
+                        .setContentIntent(openApp(this,id,aid.hashCode())).build())
+                    seen.add(aid)
+                }
+            }
+            while (seen.size > 500) seen.remove(seen.first())
+            Settings.prefs(this).edit().putStringSet("seen-alerts",seen.toSet()).apply()
+        } catch (e: Exception) {
+            Live.error = e.message ?: "Gateway unreachable"
+            Live.changed = System.currentTimeMillis()
+        }
+        val now = System.currentTimeMillis()
+        if (now - lastUpdateCheck >= 30 * 60 * 1000L) {
+            lastUpdateCheck = now
+            Updates.schedule(this)
+        }
+    }
+    override fun onTimeout(startId: Int, fgsType: Int) { stopSelf() }
+    override fun onDestroy() {
+        executor.shutdownNow()
+        Live.error = "Monitoring stopped"
+        Live.changed = System.currentTimeMillis()
+        super.onDestroy()
+    }
+    companion object {
+        fun openApp(c: Context,id: String,request: Int): PendingIntent = PendingIntent.getActivity(c,request,
+            Intent(c,MainActivity::class.java).putExtra("project",id).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+}

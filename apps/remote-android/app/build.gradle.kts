@@ -1,0 +1,24 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+android {
+    namespace = "ai.rimeforge.remote"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "ai.rimeforge.remote"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = providers.gradleProperty("remoteVersionCode").orElse("1").get().toInt()
+        versionName = "1.0." + versionCode
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+    buildTypes {
+        release { isMinifyEnabled = false }
+    }
+}
+dependencies { implementation("androidx.core:core:1.15.0") }
