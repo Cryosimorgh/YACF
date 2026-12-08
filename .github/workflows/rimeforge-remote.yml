@@ -107,7 +107,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$KEYSTORE_BASE64" || -z "$STORE_PASS" || -z "$KEY_ALIAS" || -z "$KEY_PASS" ]]; then
-            echo "::warning::Persistent Android release signing secrets are missing; development artifact only."
+            echo "::warning::Persistent Android release signing secrets are missing; publishing a development preview without update continuity."
             echo "signed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -121,6 +121,24 @@ jobs:
           "$tools/apksigner" verify --verbose --print-certs "$apk"
           sha256sum "$apk" > "$apk.sha256"
           echo "signed=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: steps.sign.outputs.signed == 'false'
+        with:
+          name: remote-development-build
+          path: remote-preview
+      - name: Publish installable development preview
+        if: steps.sign.outputs.signed == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="remote-dist/rimeforge-remote-dev-1.0.$GITHUB_RUN_NUMBER.apk"
+          cp remote-preview/app-debug.apk "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          tag="remote-dev-v1.0.$GITHUB_RUN_NUMBER"
+          gh release create "$tag" remote-dist/* --target "$GITHUB_SHA" --prerelease --latest=false --title "RimeForge Remote development preview 1.0.$GITHUB_RUN_NUMBER" --notes "Installable debug APK and tested gateway binaries. This preview uses an ephemeral debug signing key, is excluded from automatic updates, and may require uninstalling before another build or a production-signed APK can be installed. Configure persistent Android release signing secrets for automatic updates."
       - name: Publish versioned signed APK and gateway
         if: steps.sign.outputs.signed == 'true'
         env:

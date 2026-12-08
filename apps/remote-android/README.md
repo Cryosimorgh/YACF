@@ -32,7 +32,7 @@ Store these **repository Actions secrets**:
 - `REMOTE_ANDROID_KEY_ALIAS` (e.g. remote)
 - `REMOTE_ANDROID_KEY_PASSWORD`
 
-Keep a separate secure backup of the key. Never rotate it casually: installed APKs accept only updates signed with the same identity. CI produces a debug development APK without secrets but deliberately does not publish it as an auto-updatable release. Uninstall a debug build before installing the first production-signed APK if signatures differ.
+Keep a separate secure backup of the key. Never rotate it casually: installed APKs accept only updates signed with the same identity. CI publishes an installable debug development APK and gateway binaries under a separate `remote-dev-v1.0.N` prerelease tag when secrets are missing. These previews are deliberately excluded from the updater; their ephemeral signing keys do not guarantee update continuity. Uninstall a debug build before installing the first production-signed APK if signatures differ.
 
 ## Milestone boundaries
 
