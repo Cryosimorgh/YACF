@@ -21,4 +21,8 @@ android {
         release { isMinifyEnabled = false }
     }
 }
-dependencies { implementation("androidx.core:core:1.15.0") }
+dependencies {
+    implementation("androidx.core:core:1.15.0")
+    implementation("com.alphacephei:vosk-android:0.3.47")
+    implementation("net.java.dev.jna:jna:5.13.0@aar")
+}

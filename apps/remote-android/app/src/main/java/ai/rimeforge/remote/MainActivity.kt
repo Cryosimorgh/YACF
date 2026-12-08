@@ -24,11 +24,11 @@ import java.util.UUID
 
 class MainActivity : Activity() {
     private val handler=Handler(Looper.getMainLooper())
-    private val bg=Color.rgb(12,19,30)
-    private val surface=Color.rgb(23,34,49)
-    private val accent=Color.rgb(91,180,241)
-    private val fg=Color.rgb(224,236,246)
-    private val muted=Color.rgb(150,169,190)
+    private val bg=Color.rgb(17,19,23)
+    private val surface=Color.rgb(29,32,38)
+    private val accent=Color.rgb(156,184,213)
+    private val fg=Color.rgb(228,230,233)
+    private val muted=Color.rgb(154,161,171)
     private lateinit var root:LinearLayout
     private lateinit var body:LinearLayout
     private lateinit var title:TextView
@@ -59,6 +59,10 @@ class MainActivity : Activity() {
     private var lastOfferedUpdate=""
     private var lastAcknowledged=""
     private val collapsed=HashSet<String>()
+    private lateinit var voice: OfflineVoice
+    private lateinit var speech: LocalSpeech
+    private var dictationEpoch=0L
+    private lateinit var mic:TextView
     private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
     private fun col()=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
     private fun row()=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
@@ -66,12 +70,12 @@ class MainActivity : Activity() {
         setColor(color);cornerRadius=dp(radius).toFloat();if(stroke!=null)setStroke(dp(1),stroke)
     }
     private fun text(s:String,size:Float=14f,color:Int=fg,bold:Boolean=false)=TextView(this).apply{
-        text=s;textSize=size;setTextColor(color);typeface=Typeface.create("sans-serif",if(bold)Typeface.BOLD else Typeface.NORMAL)
-        setLineSpacing(dp(2).toFloat(),1f)
+        text=s;textSize=size;setTextColor(color);typeface=Typeface.create(if(bold)"sans-serif-medium" else "sans-serif",Typeface.NORMAL)
+        setLineSpacing(dp(1).toFloat(),1.08f)
     }
     private fun button(s:String,primary:Boolean=false,run:()->Unit)=text(s,13f,if(primary)bg else accent,true).apply{
         gravity=Gravity.CENTER;minHeight=dp(44);setPadding(dp(12),dp(8),dp(12),dp(8))
-        background=shape(if(primary)accent else surface,10);isClickable=true;setOnClickListener{run()}
+        background=shape(if(primary)accent else surface,8,if(primary)null else Color.rgb(56,61,70));isClickable=true;setOnClickListener{run()}
     }
     private fun space(parent:LinearLayout,n:Int=8){parent.addView(View(this),LinearLayout.LayoutParams(-1,dp(n)))}
     private fun pad(v:View,n:Int=12){v.setPadding(dp(n),dp(n),dp(n),dp(n))}
@@ -83,6 +87,9 @@ class MainActivity : Activity() {
     private fun statusColor(s:String)=when(s){"disconnected","error"->Color.rgb(247,126,126);"possibly_stalled","awaiting_approval"->Color.rgb(246,190,100);"completed","awaiting_followup"->Color.rgb(111,212,167);"streaming"->accent;else->muted}
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
+        voice=OfflineVoice(applicationContext)
+        speech=LocalSpeech(applicationContext)
+        window.statusBarColor=bg;window.navigationBarColor=bg
         root=col().apply{
             setBackgroundColor(bg);pad(this,14)
             setOnApplyWindowInsetsListener{v,insets->
@@ -100,7 +107,7 @@ class MainActivity : Activity() {
         body=col();root.addView(body,LinearLayout.LayoutParams(-1,0,1f));setContentView(root)
         if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),12)
-        if(Settings.load(this)!=null)startMonitor()
+        if(Settings.load(this)!=null){Live.restore(this);startMonitor()}
         val initial=intent.getStringExtra("project") ?: ""
         if(initial.isNotEmpty()){projectId=initial;showChats()}else showProjects()
         Updates.schedule(this)
@@ -114,7 +121,9 @@ class MainActivity : Activity() {
     private lateinit var list:LinearLayout
     private fun showProjects(){
         screen="projects";Live.visible=false;projectId="";chatId="";draft=false;Live.selected="";Live.selectedChat=""
-        historyEpoch++;resetBody();title.text="RimeForge";list=listScroll();render()
+        historyEpoch++;resetBody();title.text="RimeForge"
+        val tools=row();tools.addView(button("Open / create project"){projectPicker()},LinearLayout.LayoutParams(0,-2,1f));tools.addView(View(this),LinearLayout.LayoutParams(dp(8),1));tools.addView(button("Connections"){connections()});body.addView(tools);space(body,12)
+        list=listScroll();render()
     }
     private fun showChats(){
         screen="chats";Live.visible=false;chatId="";draft=false;Live.selected=projectId;Live.selectedChat=""
@@ -130,7 +139,7 @@ class MainActivity : Activity() {
         list=listScroll();render()
     }
     private fun card(parent:LinearLayout,heading:String,caption:String,state:String,run:()->Unit){
-        val v=col().apply{background=shape(surface);pad(this,14);isClickable=true;setOnClickListener{run()}}
+        val v=col().apply{background=shape(surface,8,Color.rgb(50,54,62));pad(this,12);isClickable=true;setOnClickListener{run()}}
         val top=row();top.addView(text(heading,16f,fg,true),LinearLayout.LayoutParams(0,-2,1f))
         top.addView(text(statusName(state),12f,statusColor(state),true));v.addView(top)
         if(caption.isNotBlank()){space(v,5);v.addView(text(caption,13f,muted))}
@@ -144,7 +153,7 @@ class MainActivity : Activity() {
         if(p.isEmpty()){list.addView(text("No projects registered. Pair the relay and open RimeForge on a workstation.",15f,muted));return}
         for(item in p.sortedBy{it.optString("workstation")+it.optString("project")}){
             val id=item.optString("id")
-            val summary=listOf(item.optString("workstation"),item.optString("title"),"${item.optJSONArray("chats")?.length() ?: 0} saved chats").filter{it.isNotBlank()}.joinToString(" · ")
+            val summary=listOf(item.optString("workstation")+" · "+item.optString("workstationId").take(8),item.optString("title"),"${item.optJSONArray("chats")?.length() ?: 0} saved chats").filter{it.isNotBlank()}.joinToString(" · ")
             card(list,item.optString("project"),summary,item.optString("state")){projectId=id;showChats()}
         }
     }
@@ -174,7 +183,7 @@ class MainActivity : Activity() {
     private fun openChat(id:String,isDraft:Boolean){
         screen="chat";Live.visible=resumed;chatId=id;draft=isDraft;pendingNew=false;oldActive="";Live.selected=projectId;Live.selectedChat=chatId
         historyEpoch++;history=JSONArray();historyOffset=0;historyTotal=0;historyLoading=false;historyError="";collapsed.clear();resetBody()
-        chatStatus=text("",12f,muted);body.addView(chatStatus);space(body,6)
+        val info=row();chatStatus=text("",12f,muted);info.addView(chatStatus,LinearLayout.LayoutParams(0,-2,1f));info.addView(button("Controls"){desktopControls()});body.addView(info);space(body,6)
         older=button("Load earlier messages"){loadHistory()};body.addView(older);older.visibility=View.GONE
         messages=col();scroll=ScrollView(this).apply{addView(messages)};body.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         space(body,8)
@@ -183,6 +192,7 @@ class MainActivity : Activity() {
             inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE;background=shape(surface);pad(this,12)
         };body.addView(composer);space(body,8)
         val actions=row()
+        mic=button("Dictate"){dictate()};actions.addView(mic);actions.addView(View(this),LinearLayout.LayoutParams(dp(6),1))
         actions.addView(button("Send",true){send("send")},LinearLayout.LayoutParams(0,-2,1f))
         for((label,action) in listOf("Shove" to "shove","Stop" to "stop")){
             actions.addView(View(this),LinearLayout.LayoutParams(dp(8),1))
@@ -230,7 +240,7 @@ class MainActivity : Activity() {
         val data=if(live)p!!.optJSONArray("messages") ?: JSONArray() else history
         older.visibility=if(!draft&&!historyLoading&&(historyError.isNotBlank()||(!live&&historyOffset<historyTotal)))View.VISIBLE else View.GONE
         older.text=if(historyError.isNotBlank())"Retry history" else "Load earlier messages (${historyOffset}/${historyTotal})"
-        val key=data.toString()+":"+draft
+        val key=data.toString()+":"+draft+":"+p?.optString("pendingKind")+":"+p?.optLong("pendingTs")
         if(key!=transcriptKey){
             val nearBottom=messages.height-scroll.height-scroll.scrollY<dp(100)
             transcriptKey=key;messages.removeAllViews()
@@ -242,10 +252,43 @@ class MainActivity : Activity() {
                 if(raw.isBlank())continue
                 val isUser=kind in listOf("task","user_feedback","user_feedback_diff")
                 val isText=kind in listOf("text","completion_result","task","user_feedback","user_feedback_diff")
-                val box=col().apply{background=shape(if(isUser)Color.rgb(29,52,72) else surface,12);pad(this,12)}
+                val box=col().apply{background=shape(if(isUser)Color.rgb(35,44,55) else if(isText)bg else surface,8);pad(this,10)}
                 val id=m.optString("ts")+":"+kind
                 val head=text(if(isUser)"YOU" else if(isText)"RIMEFORGE" else statusName(kind),11f,if(isUser)accent else muted,true)
-                box.addView(head);space(box,5)
+                val pending=live&&p?.optLong("pendingTs")==m.optLong("ts")&&p.optString("pendingKind").isNotBlank()
+                if(kind=="followup"){
+                    val q=runCatching{JSONObject(raw)}.getOrNull()
+                    if(q!=null){
+                        box.addView(text(if(pending)"AWAITING YOUR ANSWER" else "QUESTION",11f,accent,true));space(box,6)
+                        box.addView(text(q.optString("question",raw),15f,fg,true))
+                        val opts=q.optJSONArray("options")
+                        if(opts!=null)for(j in 0 until opts.length()){
+                            val option=opts.optString(j);space(box,7)
+                            if(pending)box.addView(button(option){answer(p!!,m.optLong("ts"),"question",option)})
+                            else box.addView(text(option,13f,muted))
+                        }
+                        if(pending){space(box,5);box.addView(text("Or type a custom answer below.",12f,muted))}
+                        messages.addView(box);space(messages);continue
+                    }
+                }
+                if(pending&&p?.optString("pendingKind")=="approval"){
+                    box.addView(text("APPROVAL REQUIRED",11f,accent,true));space(box,5)
+                    box.addView(text(raw,13f,fg).apply{setTextIsSelectable(true)})
+                    val controls=row()
+                    controls.addView(button("Approve",true){confirmAnswer(p!!,m.optLong("ts"),"approve")},LinearLayout.LayoutParams(0,-2,1f))
+                    controls.addView(button("Reject"){answer(p!!,m.optLong("ts"),"approval","reject")},LinearLayout.LayoutParams(0,-2,1f))
+                    box.addView(controls);messages.addView(box);space(messages);continue
+                }
+                if(kind=="api_req_started"){
+                    val usage=runCatching{JSONObject(raw)}.getOrNull()
+                    if(usage!=null){
+                        box.addView(text("API · "+usage.optLong("tokensIn")+" in / "+usage.optLong("tokensOut")+" out",11f,muted))
+                        messages.addView(box);space(messages,4);continue
+                    }
+                }
+                val heading=row();heading.addView(head,LinearLayout.LayoutParams(0,-2,1f))
+                if(!isUser&&isText&&Settings.prefs(this).getBoolean("tts-enabled",false))heading.addView(button("Listen"){speech.speak(raw){toast(it)}})
+                box.addView(heading);space(box,5)
                 val message=text(raw,14f,fg).apply{setTextIsSelectable(true)}
                 if(!isText){
                     message.visibility=if(id in collapsed)View.VISIBLE else View.GONE
@@ -264,12 +307,13 @@ class MainActivity : Activity() {
         if(Live.error.isNotBlank()||p.optString("state")=="disconnected"){toast("Workstation disconnected");return}
         if(pendingNew){toast("New chat request pending");return}
         val live=!draft&&chatId==active(p)&&chatId.isNotBlank()
-        val action=when(requested){"send"->if(draft)"new" else if(live)"queue" else "resume";else->requested}
+        val action=when(requested){"send"->if(draft)"new" else if(live&&p.optString("pendingKind")=="question")"answer" else if(live)"queue" else "resume";else->requested}
         if(action in listOf("stop","shove")&&!live){toast("Select the live chat first");return}
         val prompt=composer.text.toString().trim()
         if(action!="stop"&&prompt.isBlank()){toast("Enter a message");return}
         val body=JSONObject().put("id",UUID.randomUUID().toString()).put("projectId",projectId).put("taskId",active(p)).put("action",action)
             .put("prompt",if(action=="stop")"" else prompt).put("targetTaskId",if(action=="resume")chatId else "")
+        if(action=="answer")body.put("interactionTs",p.optLong("pendingTs")).put("interactionKind","question")
         val pid=projectId;val cid=chatId;val epoch=historyEpoch
         val submit={
             if(action=="new"){pendingNew=true;oldActive=active(p)}
@@ -286,10 +330,128 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancel",null).setPositiveButton("Confirm"){_,_->submit()}.show()
         else submit()
     }
-    private fun navigateBack(){when(screen){"chat"->showChats();"chats"->showProjects();else->finish()}}
+    private fun answer(p:JSONObject,ts:Long,kind:String,value:String){
+        if(projectId!=p.optString("id")||chatId!=p.optString("taskId")){toast("Chat changed");return}
+        val b=JSONObject().put("id",UUID.randomUUID().toString()).put("projectId",projectId).put("taskId",chatId)
+            .put("action","answer").put("interactionTs",ts).put("interactionKind",kind).put("prompt",value)
+        Live.command(applicationContext,b){result->runOnUiThread{toast(result)}}
+    }
+    private fun confirmAnswer(p:JSONObject,ts:Long,value:String){
+        AlertDialog.Builder(this).setTitle("Approve this tool operation?").setMessage("The operation will execute on the selected workstation.")
+            .setNegativeButton("Cancel",null).setPositiveButton("Approve"){_,_->answer(p,ts,"approval",value)}.show()
+    }
+    private fun control(p:JSONObject,id:String,value:Any){
+        val b=JSONObject().put("id",UUID.randomUUID().toString()).put("projectId",p.optString("id")).put("taskId",p.optString("taskId"))
+            .put("action","control").put("controlId",id).put("value",value)
+        Live.command(applicationContext,b){result->runOnUiThread{toast(result)}}
+    }
+    private fun desktopControls(){
+        val p=project() ?: run{toast("Select a project");return}
+        val descriptors=p.optJSONArray("capabilities") ?: JSONArray()
+        val pane=col();pad(pane,14)
+        if(descriptors.length()==0)pane.addView(text("No capabilities reported yet. Update the desktop extension and relay.",14f,muted))
+        var group=""
+        val items=(0 until descriptors.length()).map{descriptors.getJSONObject(it)}.sortedBy{it.optString("group")}
+        for(c in items){
+            if(c.optString("group")!=group){group=c.optString("group");space(pane,12);pane.addView(text(group.uppercase(),11f,muted,true));space(pane,6)}
+            val id=c.optString("id");val label=c.optString("label")
+            when(c.optString("type")){
+                "toggle"->{
+                    val toggle=Switch(this).apply{text=label;isChecked=c.optBoolean("value");setTextColor(fg)}
+                    toggle.setOnCheckedChangeListener{_,v->control(p,id,v)}
+                    pane.addView(toggle)
+                }
+                "select"->{
+                    val opts=c.optJSONArray("options") ?: JSONArray()
+                    val values=(0 until opts.length()).map{opts.getJSONObject(it)}
+                    val current=values.firstOrNull{it.optString("value")==c.optString("value")}?.optString("label") ?: c.optString("value")
+                    pane.addView(button("$label · $current"){
+                        AlertDialog.Builder(this).setTitle(label).setItems(values.map{it.optString("label")}.toTypedArray()){_,i->control(p,id,values[i].optString("value"))}.show()
+                    })
+                }
+                "action"->pane.addView(button(label){AlertDialog.Builder(this).setTitle(label).setMessage(c.optString("note","Run on desktop?")).setNegativeButton("Cancel",null).setPositiveButton("Run"){_,_->control(p,id,true)}.show()})
+            }
+            if(c.optString("note").isNotBlank())pane.addView(text(c.optString("note"),11f,muted))
+            space(pane,5)
+        }
+        AlertDialog.Builder(this).setTitle("Desktop controls").setView(ScrollView(this).apply{addView(pane)}).setPositiveButton("Close",null).show()
+    }
+    private fun connections(){
+        val items=projects()
+        val pane=col();pad(pane,14)
+        val machines=items.groupBy{it.optString("workstationId").ifBlank{it.optString("workstation")}}
+        for((id,windows) in machines){
+            pane.addView(text(windows.first().optString("workstation")+" · "+id.take(8),15f,fg,true))
+            for(w in windows)pane.addView(text(w.optString("project")+" — "+statusName(w.optString("state"))+" · "+w.optString("id").take(8),12f,muted))
+            space(pane,12)
+        }
+        pane.addView(text("Each workstation has its own persistent ID; windows register separately. The relay certificate authenticates the server, not the workstation.",12f,muted))
+        AlertDialog.Builder(this).setTitle("Connected workstations").setView(ScrollView(this).apply{addView(pane)}).setNeutralButton("Pair relay"){_,_->pair()}.setPositiveButton("Close",null).show()
+    }
+    private fun projectPicker(){
+        val machines=projects().filter{it.optString("state")!="disconnected"}.distinctBy{it.optString("workstationId").ifBlank{it.optString("workstation")}}
+        if(machines.isEmpty()){toast("No connected workstation");return}
+        AlertDialog.Builder(this).setTitle("Choose workstation").setItems(machines.map{it.optString("workstation")+" · "+it.optString("workstationId").take(8)}.toTypedArray()){_,i->
+            val p=machines[i];val catalog=p.optJSONArray("catalog") ?: JSONArray()
+            val entries=(0 until catalog.length()).map{catalog.getJSONObject(it)}
+            val names=entries.map{it.optString("name")+" · "+it.optString("path")}+listOf("Open another folder…","Create a new project folder…")
+            AlertDialog.Builder(this).setTitle("Projects on "+p.optString("workstation")).setItems(names.toTypedArray()){_,j->
+                if(j<entries.size)projectCommand(p,"open_project",entries[j].optString("id"),"")
+                else{
+                    val field=EditText(this).apply{hint="Absolute path on workstation";setSingleLine()}
+                    AlertDialog.Builder(this).setTitle(if(j==entries.size)"Open folder" else "Create project").setMessage("New paths must be under locally approved project roots. Existing tasks stay in their own windows.").setView(field).setNegativeButton("Cancel",null).setPositiveButton("Confirm"){_,_->projectCommand(p,if(j==entries.size)"open_project" else "create_project","",field.text.toString().trim())}.show()
+                }
+            }.show()
+        }.show()
+    }
+    private fun projectCommand(p:JSONObject,action:String,id:String,path:String){
+        val b=JSONObject().put("id",UUID.randomUUID().toString()).put("projectId",p.optString("id")).put("taskId",p.optString("taskId"))
+            .put("action",action).put("targetTaskId",id).put("prompt",path)
+        Live.command(applicationContext,b){result->runOnUiThread{toast(result)}}
+    }
+    private fun dictate(){
+        if(!Settings.prefs(this).getBoolean("stt-enabled",false)){voiceSettings();return}
+        if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),24);return}
+        if(voice.recording){voice.stop();return}
+        val model=Settings.prefs(this).getString("stt-model","en") ?: "en"
+        if(!voice.installed(model)){voiceSettings();return}
+        val epoch=historyEpoch;val original=composer.text.toString()
+        dictationEpoch++
+        val attempt=dictationEpoch
+        speech.stop()
+        mic.text="Stop mic"
+        voice.start(model,{result->runOnUiThread{
+            if(screen=="chat"&&historyEpoch==epoch&&attempt==dictationEpoch){
+                composer.setText(listOf(original,result).filter{it.isNotBlank()}.joinToString(" "));composer.setSelection(composer.text.length)
+            }
+        }},{status->runOnUiThread{if(screen=="chat"&&attempt==dictationEpoch)mic.text="Dictate";toast(status)}})
+    }
+    private fun voiceSettings(){
+        val pane=col();pad(pane,14)
+        val prefs=Settings.prefs(this)
+        val stt=Switch(this).apply{text="Offline dictation";isChecked=prefs.getBoolean("stt-enabled",false);setOnCheckedChangeListener{_,v->prefs.edit().putBoolean("stt-enabled",v).apply();if(!v)voice.cancel()}}
+        val tts=Switch(this).apply{text="Read responses aloud";isChecked=prefs.getBoolean("tts-enabled",false);setOnCheckedChangeListener{_,v->prefs.edit().putBoolean("tts-enabled",v).apply();if(!v)speech.stop();transcriptKey=""}}
+        pane.addView(stt);pane.addView(tts);space(pane,8)
+        val status=text("",12f,muted);pane.addView(status)
+        for(model in OfflineVoice.models){
+            space(pane,6)
+            pane.addView(button(model.label+if(voice.installed(model.id))" · Installed" else " · Download"){
+                prefs.edit().putString("stt-model",model.id).putBoolean("stt-enabled",true).apply()
+                if(voice.installed(model.id)){status.text="Selected "+model.label;stt.isChecked=true}
+                else voice.download(model.id){msg->runOnUiThread{status.text=msg;if(voice.installed(model.id))stt.isChecked=true}}
+            })
+        }
+        space(pane,8);pane.addView(button("Test local voice"){speech.speak("RimeForge voice playback is ready."){toast(it)}})
+        pane.addView(button("Stop speech"){speech.stop()})
+        pane.addView(button("Android voice settings"){runCatching{startActivity(Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))}.onFailure{toast("Open your device text-to-speech settings")}})
+        AlertDialog.Builder(this).setTitle("Voice & speech").setView(ScrollView(this).apply{addView(pane)}).setPositiveButton("Close",null).show()
+    }
+    private fun navigateBack(){voice.cancel();speech.stop();when(screen){"chat"->showChats();"chats"->showProjects();else->finish()}}
     @Deprecated("Back navigation") override fun onBackPressed(){navigateBack()}
     private fun settings(){
         val pane=col();pad(pane,14)
+        pane.addView(button("Voice & speech"){voiceSettings()});space(pane)
+        if(project()!=null){pane.addView(button("Desktop controls"){desktopControls()});space(pane)}
         pane.addView(text(Updates.status,13f,muted));space(pane)
         pane.addView(button("Check for updates"){Updates.schedule(this,true);toast("Checking…")})
         space(pane);pane.addView(button("Install verified update"){runCatching{Updates.install(this)}.onFailure{toast(it.message ?: "No update")}})
@@ -330,6 +492,7 @@ class MainActivity : Activity() {
     }
     private val tick=object:Runnable{override fun run(){if(resumed){render();handler.postDelayed(this,1000)}}}
     override fun onResume(){super.onResume();resumed=true;Live.visible=screen=="chat";handler.removeCallbacks(tick);handler.post(tick)}
-    override fun onPause(){resumed=false;Live.visible=false;handler.removeCallbacks(tick);super.onPause()}
+    override fun onPause(){voice.cancel();speech.stop();resumed=false;Live.visible=false;handler.removeCallbacks(tick);super.onPause()}
+    override fun onDestroy(){voice.close();speech.close();super.onDestroy()}
     override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent);intent.getStringExtra("project")?.takeIf{it.isNotBlank()}?.let{projectId=it;showChats()}}
 }

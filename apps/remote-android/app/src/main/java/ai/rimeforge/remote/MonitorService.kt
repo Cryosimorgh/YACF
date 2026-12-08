@@ -11,6 +11,11 @@ import java.util.concurrent.TimeUnit
 
 internal object Live {
     @Volatile var projects = JSONArray()
+    fun cacheKey(p: Pairing)= "project-cache-"+sha256((p.address+":"+p.fingerprint+":"+p.token).toByteArray())
+    fun restore(c: Context){
+        val p=Settings.load(c) ?: return
+        projects=runCatching{JSONArray(Settings.prefs(c).getString(cacheKey(p),"[]"))}.getOrDefault(JSONArray())
+    }
     @Volatile var error = "Not connected"
     @Volatile var selected = ""
     @Volatile var selectedChat = ""
@@ -83,6 +88,11 @@ class MonitorService : Service() {
             val raw = RemoteApi(pairing).call("/projects")
             val list = JSONArray(raw)
             Live.projects = list
+            val cached=JSONArray()
+            for(i in 0 until list.length()){
+                val p=JSONObject(list.getJSONObject(i).toString());p.remove("messages");p.remove("command");p.remove("capabilities");p.remove("alerts");p.remove("completionId");p.put("state","disconnected");cached.put(p)
+            }
+            Settings.prefs(this).edit().putString(Live.cacheKey(pairing),cached.toString()).apply()
             Live.error = ""
             Live.changed = System.currentTimeMillis()
             for (i in 0 until list.length()) {
