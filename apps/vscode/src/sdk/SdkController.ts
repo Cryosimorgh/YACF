@@ -850,6 +850,27 @@ export class Controller {
 		this.sessionConfigChanges.handleTerminalExecutionModeChanged(previous, next)
 	}
 
+	// A deliberately small, credential-free snapshot of the live desktop task.
+	getRemoteTaskSnapshot() {
+		const task = this.task
+		const session = this.sessions.getActiveSession()
+		const messages = task?.messageStateHandler.getClineMessages() ?? []
+		return {
+			taskId: task?.taskId ?? "",
+			title: messages.find(message => message.type === "say" && message.say === "task")?.text?.slice(0, 180) ?? "",
+			phase: this.turnStateTracker.currentPhase,
+			running: !!session?.isRunning,
+			queued: session?.queuedPromptCount ?? 0,
+			terminalRunning: this.foregroundCommands.isRunning,
+			messages: messages.slice(-80).map(message => ({
+				ts: message.ts,
+				kind: message.type === "say" ? message.say : message.ask,
+				text: (message.text ?? "").slice(-6000),
+				partial: !!message.partial,
+			})),
+		}
+	}
+
 	canApplyExtensionUpdate(): boolean {
 		const session = this.sessions.getActiveSession()
 		return !session?.isRunning && (session?.queuedPromptCount ?? 0) === 0 && !this.foregroundCommands.isRunning &&
