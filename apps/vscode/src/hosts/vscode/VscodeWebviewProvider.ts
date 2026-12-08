@@ -8,6 +8,7 @@ import { telemetryService } from "@/services/telemetry"
 import type { ExtensionMessage } from "@/shared/ExtensionMessage"
 import { Logger } from "@/shared/services/Logger"
 import { WebviewMessage } from "@/shared/WebviewMessage"
+import { DesktopSpeech } from "./rimeforge-desktop-speech"
 
 /*
 https://github.com/microsoft/vscode-webview-ui-toolkit-samples/blob/main/default/weather-webview/src/providers/WeatherViewProvider.ts
@@ -20,6 +21,7 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 	public static readonly SIDEBAR_ID = ExtensionRegistryInfo.views.Sidebar
 
 	private webview?: vscode.WebviewView
+	private readonly speech = new DesktopSpeech()
 	private disposables: vscode.Disposable[] = []
 	private hasResolvedView = false
 
@@ -172,6 +174,14 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 		const postMessageToWebview = (response: ExtensionMessage) => this.postMessageToWebview(response)
 
 		switch (message.type) {
+			case "rimeforge_speech": {
+				const speech = message.rimeforge_speech
+				if (speech?.action === "stop") this.speech.stop()
+				else if (speech?.action === "speak" && typeof speech.text === "string") {
+					try { this.speech.speak(speech.text) } catch { void vscode.window.showWarningMessage("RimeForge: local speech synthesis unavailable.") }
+				}
+				break
+			}
 			case "grpc_request": {
 				if (message.grpc_request) {
 					await handleGrpcRequest(this.controller, postMessageToWebview, message.grpc_request)
@@ -206,6 +216,7 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 	 * when the user moves the view to the other sidebar).
 	 */
 	private disposeView() {
+		this.speech.stop()
 		// WebviewView doesn't have a dispose method, it's managed by VSCode
 		// We just need to clean up our disposables
 		while (this.disposables.length) {

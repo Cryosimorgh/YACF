@@ -57,6 +57,7 @@ import ErrorRow from "./ErrorRow"
 import { FeatureTip } from "./FeatureTip"
 import HookMessage from "./HookMessage"
 import { MarkdownRow } from "./MarkdownRow"
+import { SpeechControls } from "./SpeechControls"
 import NewTaskPreview from "./NewTaskPreview"
 import PlanCompletionOutputRow from "./PlanCompletionOutputRow"
 import ReportBugPreview from "./ReportBugPreview"
@@ -782,6 +783,7 @@ export const ChatRowContent = memo(
 									<div className="flex items-center">
 										<div className={cn("flex-1 min-w-0 pl-1")}>
 											<MarkdownRow markdown={message.text} showCursor={false} />
+											{!message.partial && message.text && <SpeechControls text={message.text} />}
 										</div>
 									</div>
 								)}

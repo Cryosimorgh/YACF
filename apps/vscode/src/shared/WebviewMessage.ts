@@ -1,5 +1,6 @@
 export interface WebviewMessage {
-	type: "grpc_request" | "grpc_request_cancel"
+	type: "grpc_request" | "grpc_request_cancel" | "rimeforge_speech"
+	rimeforge_speech?: { action: "speak" | "stop"; text?: string }
 	grpc_request?: GrpcRequest
 	grpc_request_cancel?: GrpcCancel
 }
