@@ -151,8 +151,7 @@ func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
  if p.finishedAt>0&&!p.Focused&&s.Focused{p.acknowledged=true}
  p.snapshot=s;p.LastSeen=t
  if c:=p.Command;c!=nil && c.Status=="queued" {
-  if t-c.Created>30_000{c.Status="expired";c.Error="Desktop did not claim command"}
-  else if !s.Busy {c.Status="claimed";write(w,200,map[string]any{"command":c});return}
+  if t-c.Created>30_000{c.Status="expired";c.Error="Desktop did not claim command"} else if !s.Busy {c.Status="claimed";write(w,200,map[string]any{"command":c});return}
  }
  write(w,200,map[string]any{})
 }
