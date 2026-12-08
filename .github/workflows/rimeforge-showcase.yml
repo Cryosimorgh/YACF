@@ -1,0 +1,55 @@
+name: Render RimeForge documentation showcase
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/render-rimeforge-showcase.mjs'
+      - '.github/workflows/rimeforge-showcase.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: rimeforge-showcase
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          deps="$RUNNER_TEMP/rimeforge-capture"
+          mkdir -p "$deps"
+          npm install --prefix "$deps" --no-save --package-lock=false playwright@1.51.1
+          "$deps/node_modules/.bin/playwright" install --with-deps chromium
+          echo "RIMEFORGE_CAPTURE_DEPS=$deps" >> "$GITHUB_ENV"
+      - name: Render and validate seven 2x screenshots
+        run: node scripts/render-rimeforge-showcase.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rimeforge-hq-showcase
+          path: docs/rimeforge/showcase/*.png
+          if-no-files-found: error
+      - name: Commit screenshots and synchronized README files
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add README.md apps/vscode/README.md apps/vscode/README.marketplace.md docs/rimeforge/showcase/*.png
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Add high-resolution RimeForge feature showcase to GitHub and Marketplace"
+          git push origin HEAD:main
+          gh workflow run yacf-vsix.yml --ref main
