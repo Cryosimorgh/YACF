@@ -38,6 +38,12 @@ type message struct {
  Text string `json:"text"`
  Partial bool `json:"partial"`
 }
+type chatSummary struct {
+ ID string `json:"id"`
+ Title string `json:"title"`
+ Status string `json:"status"`
+ UpdatedAt int64 `json:"updatedAt"`
+}
 type snapshot struct {
  ID string `json:"id"`
  Project string `json:"project"`
@@ -51,6 +57,8 @@ type snapshot struct {
  Queued int `json:"queued"`
  TerminalRunning bool `json:"terminalRunning"`
  Messages []message `json:"messages"`
+ Chats []chatSummary `json:"chats,omitempty"`
+ Workstation string `json:"workstation,omitempty"`
 }
 type command struct {
  ID string `json:"id"`
@@ -61,6 +69,10 @@ type command struct {
  Created int64 `json:"created"`
  Status string `json:"status"`
  Error string `json:"error,omitempty"`
+ TargetTaskID string `json:"targetTaskId,omitempty"`
+ Offset int `json:"offset,omitempty"`
+ History []message `json:"history,omitempty"`
+ Total int `json:"total,omitempty"`
 }
 type alert struct { ID string `json:"id"`; Kind string `json:"kind"`; Text string `json:"text"` }
 type project struct {
@@ -126,12 +138,13 @@ func (g *gateway) mobile() http.Handler {
  mux.HandleFunc("GET /projects",g.list)
  mux.HandleFunc("POST /commands",g.enqueue)
  mux.HandleFunc("POST /ack",g.ack)
+ mux.HandleFunc("GET /command",g.commandResult)
  return auth(g.mobileToken,mux)
 }
 func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
  var s snapshot
  if !decode(w,r,&s){return}
- if !uuid.MatchString(s.ID)||len(s.Project)>200||len(s.TaskID)>200||len(s.Messages)>80{problem(w,400,"Invalid project snapshot");return}
+ if !uuid.MatchString(s.ID)||len(s.Project)>200||len(s.TaskID)>200||len(s.Messages)>80||len(s.Chats)>2000||len(s.Workstation)>180{problem(w,400,"Invalid project snapshot");return}
  g.mu.Lock();defer g.mu.Unlock()
  t:=now()
  p:=g.projects[s.ID]
@@ -151,6 +164,7 @@ func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
  // Focus can acknowledge only an already existing completion for the same task.
  // A focus transition concurrent with completion does not prove the new result was read.
  if previousCompletion!=""&&previousCompletion==p.CompletionID&&p.TaskID==s.TaskID&&!p.Focused&&s.Focused{p.acknowledged=true}
+ if s.Chats==nil{s.Chats=p.Chats}
  p.snapshot=s;p.LastSeen=t
  if c:=p.Command;c!=nil && c.Status=="queued" {
   if t-c.Created>30_000{c.Status="expired";c.Error="Desktop did not claim command"} else if !s.Busy {c.Status="claimed";write(w,200,map[string]any{"command":c});return}
@@ -158,12 +172,12 @@ func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
  write(w,200,map[string]any{})
 }
 func (g *gateway) result(w http.ResponseWriter,r *http.Request){
- var v struct{ID string `json:"id"`;CommandID string `json:"commandId"`;Error string `json:"error"`}
+ var v struct{ID string `json:"id"`;CommandID string `json:"commandId"`;Error string `json:"error"`;History []message `json:"history"`;Total int `json:"total"`}
  if !decode(w,r,&v){return}
  g.mu.Lock();defer g.mu.Unlock()
  c:=g.commands[v.CommandID]
  if c==nil||c.ProjectID!=v.ID||c.Status!="claimed"{problem(w,409,"Unknown command result");return}
- if v.Error!=""{c.Status="failed";c.Error=v.Error}else{c.Status="accepted"}
+ if v.Error!=""{c.Status="failed";c.Error=v.Error}else{c.Status="accepted";if c.Action=="inspect"&&len(v.History)<=80{c.History=v.History;c.Total=v.Total}}
  write(w,200,map[string]bool{"ok":true})
 }
 func (g *gateway) list(w http.ResponseWriter,r *http.Request){
@@ -191,7 +205,9 @@ func (g *gateway) list(w http.ResponseWriter,r *http.Request){
    if c.Status=="queued"&&t-c.Created>30_000 {c.Status="expired";c.Error="Desktop did not claim command"}
    if c.Status=="claimed"&&t-c.Created>60_000 {c.Status="unknown";c.Error="Outcome unknown; inspect desktop before repeating"}
   }
-  out=append(out,*p)
+  copy:=*p
+  if p.Command!=nil{summary:=*p.Command;summary.History=nil;copy.Command=&summary}
+  out=append(out,copy)
  }
  write(w,200,out)
 }
@@ -199,23 +215,35 @@ func (g *gateway) enqueue(w http.ResponseWriter,r *http.Request){
  var c command
  if !decode(w,r,&c){return}
  if !uuid.MatchString(c.ID)||len(c.Prompt)>32000 {problem(w,400,"Invalid command");return}
- if c.Action!="new"&&c.Action!="queue"&&c.Action!="shove"&&c.Action!="stop"{problem(w,400,"Unsupported action");return}
- if c.Action!="stop"&&strings.TrimSpace(c.Prompt)==""{problem(w,400,"Prompt required");return}
+ if c.Action!="new"&&c.Action!="queue"&&c.Action!="shove"&&c.Action!="stop"&&c.Action!="inspect"&&c.Action!="resume"{problem(w,400,"Unsupported action");return}
+ if c.Action!="stop"&&c.Action!="inspect"&&strings.TrimSpace(c.Prompt)==""{problem(w,400,"Prompt required");return}
  g.mu.Lock();defer g.mu.Unlock()
  if old:=g.commands[c.ID];old!=nil {
-  if old.ProjectID!=c.ProjectID||old.TaskID!=c.TaskID||old.Action!=c.Action||old.Prompt!=c.Prompt{problem(w,409,"Command ID already used");return}
+  if old.ProjectID!=c.ProjectID||old.TaskID!=c.TaskID||old.Action!=c.Action||old.Prompt!=c.Prompt||old.TargetTaskID!=c.TargetTaskID||old.Offset!=c.Offset{problem(w,409,"Command ID already used");return}
   write(w,200,old);return
  }
  p:=g.projects[c.ProjectID]
  if p==nil||now()-p.LastSeen>15000{problem(w,409,"Desktop disconnected");return}
- if p.TaskID!=c.TaskID {problem(w,409,"Chat changed; refresh first");return}
+ if c.Action!="inspect"&&p.TaskID!=c.TaskID {problem(w,409,"Chat changed; refresh first");return}
+ if c.Action=="inspect"||c.Action=="resume"{
+  found:=false
+  for _,chat:=range p.Chats{if chat.ID==c.TargetTaskID{found=true;break}}
+  if !found||c.Offset<0{problem(w,404,"Chat not found in this project");return}
+ }
  if p.Command!=nil&&(p.Command.Status=="queued"||p.Command.Status=="claimed"){problem(w,409,"A command is outstanding");return}
- if c.Action=="new"&&(!p.Ready||isWorking(p.snapshot)||p.Queued>0||p.Phase=="awaiting_approval"){problem(w,409,"Desktop not ready or busy");return}
- if c.Action!="new"&&p.TaskID==""{problem(w,409,"No active chat");return}
+ if (c.Action=="new"||c.Action=="resume")&&(!p.Ready||isWorking(p.snapshot)||p.Queued>0||p.Phase=="awaiting_approval"){problem(w,409,"Desktop not ready or busy");return}
+ if c.Action!="new"&&c.Action!="inspect"&&c.Action!="resume"&&p.TaskID==""{problem(w,409,"No active chat");return}
  if len(g.commands)>=10000{problem(w,429,"Command registry full; restart gateway");return}
- c.Created=now();c.Status="queued";c.Error=""
+ if c.Action=="inspect"{for _,old:=range g.commands{if old.ProjectID==c.ProjectID&&old.Action=="inspect"{old.History=nil}}}
+ c.Created=now();c.Status="queued";c.Error="";c.History=nil;c.Total=0
  g.commands[c.ID]=&c;p.Command=&c
  write(w,202,&c)
+}
+func (g *gateway) commandResult(w http.ResponseWriter,r *http.Request){
+ g.mu.Lock();defer g.mu.Unlock()
+ c:=g.commands[r.URL.Query().Get("id")]
+ if c==nil{problem(w,404,"Command not found");return}
+ write(w,200,c)
 }
 func (g *gateway) ack(w http.ResponseWriter,r *http.Request){
  var v struct{ProjectID string `json:"projectId"`;AlertID string `json:"alertId"`}
@@ -289,28 +317,71 @@ func displayEndpoints(addr net.Addr, advertised string, discover bool) {
   }else{fmt.Println("Public IP unavailable. Enter your WAN IP or DNS name manually, with port "+port+".")}
  }
 }
+// Each account gets its own registry and two distinct random bearer tokens.
+// Desktop credentials cannot read or control mobile endpoints.
+func accountRouter(accounts []*gateway, desktopOnly bool) http.Handler {
+ type route struct{token string; handler http.Handler}
+ routes:=[]route{}
+ for _,g:=range accounts{
+  routes=append(routes,route{g.desktopToken,g.desktop()})
+  if !desktopOnly{routes=append(routes,route{g.mobileToken,g.mobile()})}
+ }
+ return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+  for _,entry:=range routes{
+   if authorized(r,entry.token){
+    if strings.HasPrefix(r.URL.Path,"/desktop/") && !desktopOnly{
+     // mobile handlers do not expose desktop endpoints, even with valid mobile credentials.
+    }
+    entry.handler.ServeHTTP(w,r);return
+   }
+  }
+  problem(w,401,"Unauthorized")
+ })
+}
+func loadAccount(dir string,stall,grace int64)(*gateway,error){
+ desktop,e:=token(filepath.Join(dir,"desktop-token"));if e!=nil{return nil,e}
+ mobile,e:=token(filepath.Join(dir,"mobile-token"));if e!=nil{return nil,e}
+ return newGateway(desktop,mobile,stall,grace),nil
+}
 func main(){
  listen:=flag.String("listen","0.0.0.0:8789","Mobile listener; all IPv4 interfaces by default. Use 127.0.0.1 for local-only.")
  advertised:=flag.String("advertise","","Optional public hostname/IP and external port, e.g. example.net:8789")
  discover:=flag.Bool("discover-public-ip",true,"Look up the public IP via api.ipify.org at startup")
  stall:=flag.Int("stall",120,"seconds without meaningful progress")
  grace:=flag.Int("grace",90,"seconds before foreground completion alert")
+ createAccount:=flag.String("create-account","","Create or show a named relay account, then exit. Restart relay to load new accounts.")
  flag.Parse()
  if *stall<30||*grace<0{log.Fatal("Invalid alert thresholds")}
  home,err:=os.UserHomeDir();if err!=nil{log.Fatal(err)}
  dir:=filepath.Join(home,".rimeforge","remote");if err=os.MkdirAll(dir,0700);err!=nil{log.Fatal(err)}
+ if *createAccount!=""{
+  if !regexp.MustCompile("^[a-zA-Z0-9_-]{1,48}$").MatchString(*createAccount)||*createAccount=="default"{log.Fatal("Invalid or reserved account name")}
+  accountDir:=filepath.Join(dir,"accounts",*createAccount)
+  if err=os.MkdirAll(accountDir,0700);err!=nil{log.Fatal(err)}
+  account,err:=loadAccount(accountDir,int64(*stall)*1000,int64(*grace)*1000);if err!=nil{log.Fatal(err)}
+  _,_,fp,err:=certificate(dir);if err!=nil{log.Fatal(err)}
+  fmt.Printf("Account: %s\nDesktop token: %s\nMobile token: %s\nRelay certificate fingerprint: %s\nPublic certificate: %s\n",*createAccount,account.desktopToken,account.mobileToken,fp,filepath.Join(dir,"remote.crt"))
+  return
+ }
  // Reserve both listeners before enabling desktop registration.
  dl,err:=net.Listen("tcp",desktopAddress);if err!=nil{log.Fatal(err)}
  ml,err:=net.Listen("tcp",*listen);if err!=nil{log.Fatal(err)}
- desktop,err:=token(filepath.Join(dir,"desktop-token"));if err!=nil{log.Fatal(err)}
- mobile,err:=token(filepath.Join(dir,"mobile-token"));if err!=nil{log.Fatal(err)}
+ g,err:=loadAccount(dir,int64(*stall)*1000,int64(*grace)*1000);if err!=nil{log.Fatal(err)}
  cert,key,fp,err:=certificate(dir);if err!=nil{log.Fatal(err)}
- g:=newGateway(desktop,mobile,int64(*stall)*1000,int64(*grace)*1000)
+ accounts:=[]*gateway{g}
+ entries,err:=os.ReadDir(filepath.Join(dir,"accounts"))
+ if err!=nil&&!os.IsNotExist(err){log.Fatal(err)}
+ for _,entry:=range entries{
+  if !entry.IsDir()||!regexp.MustCompile("^[a-zA-Z0-9_-]{1,48}$").MatchString(entry.Name()){continue}
+  a,e:=loadAccount(filepath.Join(dir,"accounts",entry.Name()),int64(*stall)*1000,int64(*grace)*1000);if e!=nil{log.Fatal(e)}
+  accounts=append(accounts,a)
+ }
+ fmt.Printf("Loaded %d isolated relay accounts\n",len(accounts))
  server:=func(handler http.Handler)*http.Server{return &http.Server{Handler:handler,ReadHeaderTimeout:5*time.Second,ReadTimeout:10*time.Second,WriteTimeout:15*time.Second,IdleTimeout:30*time.Second,MaxHeaderBytes:8192}}
  go func(){log.Fatal(server(g.desktop()).Serve(dl))}()
  fmt.Printf("RimeForge Remote listening on %s (encryption automatic)\n",ml.Addr())
- fmt.Printf("Pairing token: %s\nCertificate fingerprint: %s\nKeep these private.\n",mobile,fp)
+ fmt.Printf("Pairing token: %s\nCertificate fingerprint: %s\nKeep these private.\n",g.mobileToken,fp)
  fmt.Println("Allow inbound TCP on the mobile port only. Port 8790 is desktop-internal; never forward it.")
  go displayEndpoints(ml.Addr(),*advertised,*discover)
- log.Fatal(server(g.mobile()).ServeTLS(ml,cert,key))
+ log.Fatal(server(accountRouter(accounts,false)).ServeTLS(ml,cert,key))
 }

@@ -1,14 +1,16 @@
 // RimeForge Remote: local-only workstation bridge. Never export API credentials.
-import { randomUUID } from "node:crypto"
+import { randomUUID, createHash } from "node:crypto"
+import { request as httpsRequest } from "node:https"
 import { readFile } from "node:fs/promises"
-import { homedir } from "node:os"
+import { homedir, hostname } from "node:os"
 import path from "node:path"
 import * as vscode from "vscode"
 import { Logger } from "@/shared/services/Logger"
 import { VscodeWebviewProvider } from "./VscodeWebviewProvider"
 
 const origin = "http://127.0.0.1:8790"
-type RemoteCommand = { id: string; action: string; taskId: string; prompt?: string }
+type RemoteCommand = { id: string; action: string; taskId: string; prompt?: string; targetTaskId?: string; offset?: number }
+type Relay = { address: string; token: string; fingerprint: string; certificate: string }
 
 export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposable {
 	const id = randomUUID()
@@ -17,7 +19,37 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 	let activeCommand = false
 	let lastErrorAt = 0
 	const tokenPath = path.join(homedir(), ".rimeforge", "remote", "desktop-token")
-	const request = async (token: string, route: string, data: unknown) => {
+	const relayPath = path.join(homedir(), ".rimeforge", "remote", "relay.json")
+	let history: Awaited<ReturnType<typeof view.controller.getRemoteChatList>> = []
+	let historyAt = 0
+	let refreshingHistory = false
+	let historyPublished = false
+	const request = async (token: string, route: string, data: unknown, relay?: Relay) => {
+		if (relay) {
+			const url = new URL(relay.address)
+			if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) throw new Error("Invalid relay endpoint")
+			const payload = JSON.stringify(data)
+			return new Promise<unknown>((resolve, reject) => {
+				const req = httpsRequest(new URL(route, url), {
+					method: "POST", ca: relay.certificate, rejectUnauthorized: true,
+					checkServerIdentity: (_host, cert) => createHash("sha256").update(cert.raw).digest("hex") === relay.fingerprint
+						? undefined : new Error("Relay certificate fingerprint mismatch"),
+					headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload) },
+					signal: AbortSignal.timeout(4000),
+				}, res => {
+					let body = ""
+					res.setEncoding("utf8")
+					res.on("data", chunk => { body += chunk; if (body.length > 2_000_000) req.destroy(new Error("Relay response too large")) })
+					res.on("error", reject)
+					res.on("end", () => {
+						if (!res.statusCode || res.statusCode < 200 || res.statusCode >= 300) { reject(new Error("Relay HTTP " + res.statusCode)); return }
+						try { resolve(JSON.parse(body)) } catch (error) { reject(error) }
+					})
+				})
+				req.on("error", reject)
+				req.end(payload)
+			})
+		}
 		const res = await fetch(origin + route, {
 			method: "POST",
 			headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
@@ -28,13 +60,24 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 		if (!res.ok) throw new Error("Remote gateway HTTP " + res.status)
 		return res.json()
 	}
-	const perform = async (token: string, command: RemoteCommand) => {
+	const perform = async (token: string, command: RemoteCommand, relay?: Relay) => {
 		let error = ""
+		let extra: { history?: unknown; total?: number } = {}
 		try {
 			const controller = view.controller
 			const state = controller.getRemoteTaskSnapshot()
-			if (command.taskId !== state.taskId) throw new Error("Chat changed since command was submitted.")
-			if (command.action === "stop") {
+			if (command.action !== "inspect" && command.taskId !== state.taskId) throw new Error("Chat changed since command was submitted.")
+			if (command.action === "inspect") {
+				extra = await controller.getRemoteChatPage(command.targetTaskId ?? "", command.offset ?? 0)
+			} else if (command.action === "resume") {
+				if (!controller.canApplyExtensionUpdate()) throw new Error("Current task is running; browse read-only or wait.")
+				const target = command.targetTaskId ?? ""
+				if (!(await controller.getRemoteChatList()).some(chat => chat.id === target)) throw new Error("Chat not found in this workspace.")
+				if (controller.getRemoteTaskSnapshot().taskId !== command.taskId || !controller.canApplyExtensionUpdate()) throw new Error("Desktop task changed.")
+				await controller.showTaskWithId(target)
+				if (controller.getRemoteTaskSnapshot().taskId !== target) throw new Error("Chat changed during selection.")
+				await controller.submitYacfFollowup("queue", command.prompt ?? "", [], [])
+			} else if (command.action === "stop") {
 				if (!state.taskId) throw new Error("No active chat.")
 				await controller.cancelTask()
 			} else if (command.action === "new") {
@@ -51,28 +94,40 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 			error = cause instanceof Error ? cause.message.slice(0, 500) : "Command failed."
 		} finally {
 			activeCommand = false
-			if (!disposed) await request(token, "/desktop/result", { id, commandId: command.id, error }).catch(() => {})
+			if (!disposed) await request(token, "/desktop/result", { id, commandId: command.id, error, ...extra }, relay).catch(() => {})
 		}
 	}
 	const tick = async () => {
 		if (disposed || inFlight) return
 		inFlight = true
 		try {
-			const token = (await readFile(tokenPath, "utf8")).trim()
+			let relay: Relay | undefined
+			try { relay = JSON.parse(await readFile(relayPath, "utf8")) as Relay } catch (error) { if ((error as { code?: string }).code !== "ENOENT") throw error }
+			const token = relay ? relay.token : (await readFile(tokenPath, "utf8")).trim()
 			if (!/^[a-f0-9]{64}$/.test(token)) return
 			const folders = vscode.workspace.workspaceFolders ?? []
 			if (!folders.length) return
 			const state = view.controller.getRemoteTaskSnapshot()
+			// Never block the heartbeat on history I/O.
+			if (!refreshingHistory && Date.now() - historyAt > 30_000) {
+				refreshingHistory = true
+				historyAt = Date.now()
+				void view.controller.getRemoteChatList().then(items => { history = items; historyPublished = false }).catch(() => {}).finally(() => { refreshingHistory = false })
+			}
+			const includeHistory = !historyPublished
 			const result = await request(token, "/desktop/poll", {
 				id, project: folders.map(folder => folder.name).join(" + ").slice(0, 180),
+				workstation: hostname().slice(0, 180),
+				...(includeHistory ? { chats: history } : {}),
 				focused: vscode.window.state.focused && view.isVisible(),
 				ready: !!view.getWebview(),
 				busy: activeCommand,
 				...state,
-			}) as { command?: RemoteCommand }
+			}, relay) as { command?: RemoteCommand }
+			if (includeHistory) historyPublished = true
 			if (!disposed && result.command && !activeCommand) {
 				activeCommand = true
-				void perform(token, result.command)
+				void perform(token, result.command, relay)
 			}
 		} catch (error) {
 			// Gateway is opt-in: absent token or stopped gateway must not affect desktop work.

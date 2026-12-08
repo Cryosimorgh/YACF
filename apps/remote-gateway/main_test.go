@@ -48,3 +48,18 @@ func TestCompletionAcknowledgement(t *testing.T) {
  req(t,g.mobile(),"POST","/ack","phone",string(ack),200)
  clock+=91000;poll("completed",true);if p=get();len(p.Alerts)!=0{t.Fatal("explicit acknowledgement must suppress delayed alert")}
 }
+
+func TestRelayTenantIsolation(t *testing.T){
+ a:=newGateway("desktopA","mobileA",120000,90000)
+ b:=newGateway("desktopB","mobileB",120000,90000)
+ router:=accountRouter([]*gateway{a,b},false)
+ id:="11111111-1111-1111-1111-111111111111"
+ req(t,router,"POST","/desktop/poll","desktopA",`{"id":"`+id+`","project":"Private A","taskId":"task","chats":[{"id":"old","title":"Private chat"}]}`,200)
+ w:=req(t,router,"GET","/projects","mobileB","",200)
+ if strings.Contains(w.Body.String(),"Private"){t.Fatal("tenant data leaked")}
+ w=req(t,router,"GET","/projects","mobileA","",200)
+ if !strings.Contains(w.Body.String(),"Private chat"){t.Fatal("history missing")}
+ req(t,router,"GET","/projects","desktopA","",404)
+ req(t,router,"POST","/desktop/poll","mobileA",`{}`,404)
+ req(t,router,"POST","/commands","mobileB",`{"id":"22222222-2222-2222-2222-222222222222","projectId":"`+id+`","taskId":"task","action":"inspect","targetTaskId":"old"}`,409)
+}

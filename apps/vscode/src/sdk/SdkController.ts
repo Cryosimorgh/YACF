@@ -871,6 +871,40 @@ export class Controller {
 		}
 	}
 
+	// Read history independently of the active task. Browsing must not call showTaskWithId.
+	async getRemoteChatList() {
+		const roots = await this.getWorkspaceRoot()
+		const records = await this.taskHistory.listHistory({ hydrate: false, limit: 10_000 })
+		return records.filter(item => {
+			const cwd = item.cwd ?? item.workspaceRoot
+			return !isCloudSessionId(item.sessionId) && !!cwd && arePathsEqual(cwd, roots)
+		}).slice(0, 2000).map(item => ({
+			id: item.sessionId,
+			title: (metadataString(item.metadata, "title") ?? item.prompt ?? "Untitled chat").slice(0, 160),
+			status: item.status ?? "saved",
+			updatedAt: dateStringToTimestamp(item.updatedAt ?? item.endedAt ?? item.startedAt),
+		}))
+	}
+
+	async getRemoteChatPage(taskId: string, offset: number) {
+		if (!(await this.getRemoteChatList()).some(item => item.id === taskId)) {
+			throw new Error("Chat not found in this workspace")
+		}
+		const messages = this.task?.taskId === taskId
+			? this.task.messageStateHandler.getClineMessages()
+			: await this.taskHistory.getClineMessages(taskId)
+		const end = Math.max(0, messages.length - offset)
+		return {
+			total: messages.length,
+			history: messages.slice(Math.max(0, end - 80), end).map(message => ({
+				ts: message.ts,
+				kind: message.type === "say" ? message.say : message.ask,
+				text: (message.text ?? "").slice(-6000),
+				partial: !!message.partial,
+			})),
+		}
+	}
+
 	canApplyExtensionUpdate(): boolean {
 		const session = this.sessions.getActiveSession()
 		return !session?.isRunning && (session?.queuedPromptCount ?? 0) === 0 && !this.foregroundCommands.isRunning &&
