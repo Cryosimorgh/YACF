@@ -8,6 +8,11 @@ Use a local model server or your own remote endpoint. RimeForge provides the age
 
 [GitHub repository](https://github.com/Cryosimorgh/YACF) · [Report an issue](https://github.com/Cryosimorgh/YACF/issues) · [Download releases](https://github.com/Cryosimorgh/YACF/releases)
 
+
+![A coding task, tool execution and illustrative test results.](https://raw.githubusercontent.com/Cryosimorgh/YACF/main/docs/rimeforge/showcase/overview.png)
+
+*Illustrative UI mockup — A coding task, tool execution and illustrative test results.*
+
 ## What RimeForge offers
 
 ### Bring your own model
@@ -15,6 +20,11 @@ Use a local model server or your own remote endpoint. RimeForge provides the age
 - Configure multiple named API profiles, each with its own endpoint, API key, model and context limits.
 - Switch profiles within the same chat at an idle task boundary.
 - Adjust reasoning effort and experimental reasoning styles where supported by your model.
+
+
+![Named API profiles, context limits and reasoning preferences.](https://raw.githubusercontent.com/Cryosimorgh/YACF/main/docs/rimeforge/showcase/api-profiles.png)
+
+*Illustrative UI mockup — Named API profiles, context limits and reasoning preferences.*
 
 ### Repository intelligence and context management
 
@@ -25,11 +35,26 @@ Use a local model server or your own remote endpoint. RimeForge provides the age
 
 Graph and memory features are experimental. Static relationships are candidates, not compiler-verified call graphs. Review generated project memory before committing it.
 
+
+![Example graph-backed symbol lookup and candidate source references. This does not depict an interactive node editor.](https://raw.githubusercontent.com/Cryosimorgh/YACF/main/docs/rimeforge/showcase/repository-index.png)
+
+*Illustrative UI mockup — Example graph-backed symbol lookup and candidate source references. This does not depict an interactive node editor.*
+
+
+![Synthetic before/after context counts and a saved standing instruction; not a measured benchmark.](https://raw.githubusercontent.com/Cryosimorgh/YACF/main/docs/rimeforge/showcase/context-memory.png)
+
+*Illustrative UI mockup — Synthetic before/after context counts and a saved standing instruction; not a measured benchmark.*
+
 ### Skills and standing instructions
 
 - Install, create, edit and enable workspace or global skills.
 - Relevant enabled skills can be loaded on demand in both Plan and Act modes.
 - Type **Remember to always ...** to save an explicit standing instruction across sessions. These instructions are stored locally and included in future requests within the context budget.
+
+
+![Workspace and global skills, including example selection in Plan mode.](https://raw.githubusercontent.com/Cryosimorgh/YACF/main/docs/rimeforge/showcase/skills.png)
+
+*Illustrative UI mockup — Workspace and global skills, including example selection in Plan mode.*
 
 ### Work with the agent
 
@@ -40,11 +65,17 @@ Graph and memory features are experimental. Static relationships are candidates,
 - Attach supported images and documents to your prompt.
 - Collapse background activity and navigate between previous prompts.
 
+
+![Indexed quotes, attachments, queued follow-ups and Shove.](https://raw.githubusercontent.com/Cryosimorgh/YACF/main/docs/rimeforge/showcase/conversation-controls.png)
+
+*Illustrative UI mockup — Indexed quotes, attachments, queued follow-ups and Shove.*
+
 ### Integrated Git workflow
 
-![RimeForge composer toolbar and Git branch selector](https://raw.githubusercontent.com/Cryosimorgh/YACF/5dfaaf3857df914086f0895e440d7f07c12bf1b6/docs/rimeforge/composer-git.png)
 
-*RimeForge composer with its Git completion controls.*
+![Approval controls, optional Git completion and branch selection.](https://raw.githubusercontent.com/Cryosimorgh/YACF/main/docs/rimeforge/showcase/composer-git.png)
+
+*Illustrative UI mockup — Approval controls, optional Git completion and branch selection.*
 
 Use the compact toolbar for auto-approval settings, skills, reasoning controls, project indexing and Git completion. Optionally enable **Push to Git when done** and select a destination branch. The agent attempts a commit and push after successful verification using your existing command permissions; review changes before enabling this option.
 

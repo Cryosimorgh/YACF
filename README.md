@@ -6,6 +6,13 @@ A local-first coding agent.
 
 RimeForge is a fork of Cline focused on user-supplied OpenAI-compatible API endpoints, named local/server model profiles and automatic context compression.
 
+
+![A coding task, tool execution and illustrative test results.](docs/rimeforge/showcase/overview.png)
+
+*Illustrative UI mockup — A coding task, tool execution and illustrative test results.*
+
+[Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Cryosimorgh.rimeforge)
+
 ## Install or update the VS Code extension (Windows)
 
 1. Download the latest numbered `rimeforge-5.0.N.vsix` from the [RimeForge GitHub releases](https://github.com/Cryosimorgh/YACF/releases).
@@ -30,27 +37,46 @@ RimeForge checks GitHub at startup and every 30 minutes. Enable **RimeForge › 
 
 The compact toolbar below the prompt contains individual auto-approval toggles, Skills, reasoning effort/style, Graphize and Git completion controls. Click an icon to open its settings or toggle the corresponding permission.
 
-<img src="docs/rimeforge/composer-git.png" alt="RimeForge toolbar and Git completion branch selector" width="426" />
 
-*Actual RimeForge UI: enable Push to Git when done and choose the destination branch. The agent generates a commit message and attempts to commit task changes and push after successful verification, using existing command permissions. No force push or branch switching is requested.*
+![Approval controls, optional Git completion and branch selection.](docs/rimeforge/showcase/composer-git.png)
+
+*Illustrative UI mockup — Approval controls, optional Git completion and branch selection.*
+
 
 ## Switch models without closing the chat
 
 Select another API profile in Settings → API Configuration. Changes apply at the idle session boundary, preserving chat history. If a turn or queued prompts are running, the new profile takes effect when they finish. Selecting a different endpoint permits the same conversation context to be sent to that endpoint on subsequent requests.
 
-<img src="docs/rimeforge/profile-switch.svg" alt="Illustration of switching API profiles while retaining chat history" width="540" />
 
-*Illustration with example model names and no real credentials or server addresses.*
+![Named API profiles, context limits and reasoning preferences.](docs/rimeforge/showcase/api-profiles.png)
+
+*Illustrative UI mockup — Named API profiles, context limits and reasoning preferences.*
+
 
 ## Persistent task memory (experimental)
 
 RimeForge exposes an internal `context_memory` tool to the active model. Click **Graphize this project** below the prompt box or in Settings → General, or type `/ingest-project`, to build a Git-trackable `.yacf/graph.jsonl` repository map. The deterministic index covers eligible tracked and non-ignored source files, recording declarations, bounded line-numbered snippets, import references, resolved dependencies and reverse dependencies. Use `context_memory` operation `locate` for ranked graph-first retrieval; stale matches are flagged and require targeted live reads. Verified task completion refreshes the same graph, reusing unchanged content hashes and removing deleted files. Large, generated, ignored, binary and likely secret-bearing files are skipped; review the graph before committing. Static dependency extraction is best effort, not a complete language parser. The model can search prior notes, read evidence by record ID, log approaches and stage graph updates. Raw task evidence resides in `~/.yacf/tasks/`; verified completion reported by the model triggers consolidation of notes and graph updates and removal of temporary dumps. Existing Git history is not changed. Do not commit confidential memory files without reviewing them. Oversized textual user inputs are projected into retrievable journal references before inference without changing canonical history. Closely repeated model-based compactions use the existing deterministic fallback. Automatic request forking, objective verification, global promotion and autonomous skill evolution are not yet implemented.
+
+
+![Example graph-backed symbol lookup and candidate source references. This does not depict an interactive node editor.](docs/rimeforge/showcase/repository-index.png)
+
+*Illustrative UI mockup — Example graph-backed symbol lookup and candidate source references. This does not depict an interactive node editor.*
+
+
+![Synthetic before/after context counts and a saved standing instruction; not a measured benchmark.](docs/rimeforge/showcase/context-memory.png)
+
+*Illustrative UI mockup — Synthetic before/after context counts and a saved standing instruction; not a measured benchmark.*
 
 ## Skills
 
 Click the **Skills** icon in the compact toolbar below the prompt box. Use Global or Workspace to create a new skill, edit its SKILL.md, enable/disable, or delete it. Import a downloaded or cloned skill by entering the absolute path to its folder or SKILL.md and choosing the installation scope. Bundled references and scripts are copied, not executed. Imported skills start disabled; review their instructions before enabling.
 
 Click **Use /name** to insert the skill command into your draft, or type /name yourself and add your request. The inherited SDK also discovers enabled skills and loads relevant instructions on demand. Existing shared .agents/skills and legacy skill locations remain supported. New skills are stored in .agents/skills in the workspace or home directory. No account or hosted marketplace is needed. Restart the task if the running agent has cached its skill list.
+
+
+![Workspace and global skills, including example selection in Plan mode.](docs/rimeforge/showcase/skills.png)
+
+*Illustrative UI mockup — Workspace and global skills, including example selection in Plan mode.*
 
 ## Experimental reasoning styles
 
@@ -76,6 +102,11 @@ Optional: set `YACF_REASONING_EFFORT` and `YACF_MAX_TOKENS` to fix the effort an
 ## Chat navigation
 
 Reasoning and consecutive background tool activity are collapsed by default. Approvals, errors and final responses remain visible. The dot rail navigates between prompts. Internal SDK/protocol identifiers and existing repository graph format are retained for compatibility; the VS Code extension identity and default global storage are separate. This project derives from [Cline](https://github.com/cline/cline), licensed under Apache-2.0; original license and notices remain applicable.
+
+
+![Indexed quotes, attachments, queued follow-ups and Shove.](docs/rimeforge/showcase/conversation-controls.png)
+
+*Illustrative UI mockup — Indexed quotes, attachments, queued follow-ups and Shove.*
 
 ### Development and compliance
 
