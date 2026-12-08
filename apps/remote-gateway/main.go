@@ -139,6 +139,7 @@ func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
   if len(g.projects)>=128{problem(w,429,"Too many desktop instances");return}
   p=&project{LastActivity:t};g.projects[s.ID]=p
  }
+ previousCompletion:=p.CompletionID
  d:=meaningful(s)
  if d!=p.digest {p.LastActivity=t;p.digest=d}
  if p.TaskID!=s.TaskID || (isWorking(s)&&!isWorking(p.snapshot)) {
@@ -147,8 +148,9 @@ func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
  if isFinished(s.Phase)&&p.Phase!=""&&s.TaskID!=""&&(p.TaskID!=s.TaskID||!isFinished(p.Phase)) {
   p.finishedAt=t;p.CompletionID=s.ID+":"+s.TaskID+":"+fmt.Sprint(t);p.acknowledged=false
  }
- // Returning to a visible chat is an acknowledgement proxy, not read telemetry.
- if p.finishedAt>0&&!p.Focused&&s.Focused{p.acknowledged=true}
+ // Focus can acknowledge only an already existing completion for the same task.
+ // A focus transition concurrent with completion does not prove the new result was read.
+ if previousCompletion!=""&&previousCompletion==p.CompletionID&&p.TaskID==s.TaskID&&!p.Focused&&s.Focused{p.acknowledged=true}
  p.snapshot=s;p.LastSeen=t
  if c:=p.Command;c!=nil && c.Status=="queued" {
   if t-c.Created>30_000{c.Status="expired";c.Error="Desktop did not claim command"} else if !s.Busy {c.Status="claimed";write(w,200,map[string]any{"command":c});return}

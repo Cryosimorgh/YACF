@@ -25,3 +25,26 @@ func TestRoutingAndStall(t *testing.T){
  clock+=91000;req(t,g.desktop(),"POST","/desktop/poll","desk",s,200)
  w=req(t,g.mobile(),"GET","/projects","phone","",200);if err:=json.Unmarshal(w.Body.Bytes(),&p);err!=nil||len(p[0].Alerts)!=1{t.Fatal(w.Body.String())}
 }
+
+func TestCompletionAcknowledgement(t *testing.T) {
+ old:=now;defer func(){now=old}();var clock int64=100000;now=func()int64{return clock}
+ g:=newGateway("desk","phone",120000,90000)
+ id:="11111111-1111-1111-1111-111111111111"
+ poll:=func(phase string,focused bool){
+  s:=snapshot{ID:id,Project:"Demo",TaskID:"task",Phase:phase,Focused:focused,Running:phase=="streaming"}
+  body,err:=json.Marshal(s);if err!=nil{t.Fatal(err)}
+  req(t,g.desktop(),"POST","/desktop/poll","desk",string(body),200)
+ }
+ get:=func()project{
+  w:=req(t,g.mobile(),"GET","/projects","phone","",200)
+  var p []project;if err:=json.Unmarshal(w.Body.Bytes(),&p);err!=nil||len(p)!=1{t.Fatal(w.Body.String())};return p[0]
+ }
+ poll("streaming",false);clock+=1000;poll("completed",false)
+ p:=get();if len(p.Alerts)!=1||p.CompletionID==""{t.Fatalf("background completion should alert immediately: %+v",p)}
+ clock+=1000;poll("completed",true);if p=get();len(p.Alerts)!=0{t.Fatal("returning to an existing result should acknowledge it")}
+ clock+=1000;poll("streaming",true);clock+=1000;poll("completed",true)
+ p=get();if len(p.Alerts)!=0||p.CompletionID==""{t.Fatal("new foreground completion should have a grace period")}
+ ack,_:=json.Marshal(map[string]string{"projectId":id,"alertId":p.CompletionID})
+ req(t,g.mobile(),"POST","/ack","phone",string(ack),200)
+ clock+=91000;poll("completed",true);if p=get();len(p.Alerts)!=0{t.Fatal("explicit acknowledgement must suppress delayed alert")}
+}
