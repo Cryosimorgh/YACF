@@ -1,0 +1,270 @@
+// RimeForge Remote standalone workstation gateway. No third-party services.
+package main
+
+import (
+ "crypto/rand"
+ "crypto/sha256"
+ "crypto/subtle"
+ "crypto/ecdsa"
+ "crypto/elliptic"
+ "crypto/x509"
+ "crypto/x509/pkix"
+ "encoding/hex"
+ "encoding/json"
+ "encoding/pem"
+ "errors"
+ "flag"
+ "fmt"
+ "io"
+ "log"
+ "math/big"
+ "net"
+ "net/http"
+ "os"
+ "path/filepath"
+ "regexp"
+ "strings"
+ "sync"
+ "time"
+)
+
+const desktopAddress = "127.0.0.1:8790"
+var uuid = regexp.MustCompile("^[a-fA-F0-9-]{36}$")
+var now = func() int64 { return time.Now().UnixMilli() }
+
+type message struct {
+ TS int64 `json:"ts"`
+ Kind string `json:"kind"`
+ Text string `json:"text"`
+ Partial bool `json:"partial"`
+}
+type snapshot struct {
+ ID string `json:"id"`
+ Project string `json:"project"`
+ TaskID string `json:"taskId"`
+ Title string `json:"title"`
+ Phase string `json:"phase"`
+ Focused bool `json:"focused"`
+ Ready bool `json:"ready"`
+ Running bool `json:"running"`
+ Busy bool `json:"busy"`
+ Queued int `json:"queued"`
+ TerminalRunning bool `json:"terminalRunning"`
+ Messages []message `json:"messages"`
+}
+type command struct {
+ ID string `json:"id"`
+ Action string `json:"action"`
+ TaskID string `json:"taskId"`
+ Prompt string `json:"prompt,omitempty"`
+ ProjectID string `json:"projectId"`
+ Created int64 `json:"created"`
+ Status string `json:"status"`
+ Error string `json:"error,omitempty"`
+}
+type alert struct { ID string `json:"id"`; Kind string `json:"kind"`; Text string `json:"text"` }
+type project struct {
+ snapshot
+ LastSeen int64 `json:"lastSeen"`
+ LastActivity int64 `json:"lastActivity"`
+ State string `json:"state"`
+ Alerts []alert `json:"alerts"`
+ Command *command `json:"command,omitempty"`
+ digest [32]byte
+ finishedAt int64
+ completionID string
+ acknowledged bool
+}
+type gateway struct {
+ mu sync.Mutex
+ projects map[string]*project
+ commands map[string]*command
+ desktopToken, mobileToken string
+ stall, grace int64
+}
+func newGateway(desktop, mobile string, stall, grace int64) *gateway {
+ return &gateway{projects:map[string]*project{},commands:map[string]*command{},desktopToken:desktop,mobileToken:mobile,stall:stall,grace:grace}
+}
+func authorized(r *http.Request, token string) bool {
+ return subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+token)) == 1
+}
+func write(w http.ResponseWriter, status int, v any) {
+ w.Header().Set("Content-Type","application/json")
+ w.Header().Set("Cache-Control","no-store")
+ w.WriteHeader(status)
+ _ = json.NewEncoder(w).Encode(v)
+}
+func problem(w http.ResponseWriter,status int,msg string){write(w,status,map[string]string{"error":msg})}
+func decode(w http.ResponseWriter,r *http.Request,v any) bool {
+ r.Body=http.MaxBytesReader(w,r.Body,2*1024*1024)
+ dec:=json.NewDecoder(r.Body)
+ if err:=dec.Decode(v);err!=nil {problem(w,400,"Invalid request");return false}
+ if err:=dec.Decode(new(any));err!=io.EOF {problem(w,400,"Unexpected trailing data");return false}
+ return true
+}
+func auth(token string, handler http.Handler) http.Handler {
+ return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+  if !authorized(r,token){problem(w,401,"Unauthorized");return}
+  handler.ServeHTTP(w,r)
+ })
+}
+func isFinished(p string) bool {return p=="completed"||p=="awaiting_followup"||p=="error"}
+func isWorking(s snapshot) bool {return s.Running||s.Phase=="streaming"}
+func meaningful(s snapshot) [32]byte {
+ // Heartbeat, focus and polling are deliberately excluded from progress.
+ data,_:=json.Marshal([]any{s.TaskID,s.Phase,s.Running,s.Queued,s.TerminalRunning,s.Messages})
+ return sha256.Sum256(data)
+}
+func (g *gateway) desktop() http.Handler {
+ mux:=http.NewServeMux()
+ mux.HandleFunc("POST /desktop/poll",g.poll)
+ mux.HandleFunc("POST /desktop/result",g.result)
+ return auth(g.desktopToken,mux)
+}
+func (g *gateway) mobile() http.Handler {
+ mux:=http.NewServeMux()
+ mux.HandleFunc("GET /projects",g.list)
+ mux.HandleFunc("POST /commands",g.enqueue)
+ mux.HandleFunc("POST /ack",g.ack)
+ return auth(g.mobileToken,mux)
+}
+func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
+ var s snapshot
+ if !decode(w,r,&s){return}
+ if !uuid.MatchString(s.ID)||len(s.Project)>200||len(s.TaskID)>200||len(s.Messages)>80{problem(w,400,"Invalid project snapshot");return}
+ g.mu.Lock();defer g.mu.Unlock()
+ t:=now()
+ p:=g.projects[s.ID]
+ if p==nil{
+  if len(g.projects)>=128{problem(w,429,"Too many desktop instances");return}
+  p=&project{LastActivity:t};g.projects[s.ID]=p
+ }
+ d:=meaningful(s)
+ if d!=p.digest {p.LastActivity=t;p.digest=d}
+ if p.TaskID!=s.TaskID || (isWorking(s)&&!isWorking(p.snapshot)) {
+  p.finishedAt=0;p.acknowledged=false;p.completionID=""
+ }
+ if isFinished(s.Phase)&&p.TaskID==s.TaskID&&!isFinished(p.Phase)&&p.Phase!=""&&s.TaskID!="" {
+  p.finishedAt=t;p.completionID=s.ID+":"+s.TaskID+":"+fmt.Sprint(t);p.acknowledged=false
+ }
+ // Returning to a visible chat is an acknowledgement proxy, not read telemetry.
+ if p.finishedAt>0&&!p.Focused&&s.Focused{p.acknowledged=true}
+ p.snapshot=s;p.LastSeen=t
+ if c:=p.Command;c!=nil && c.Status=="queued" {
+  if t-c.Created>30_000{c.Status="expired";c.Error="Desktop did not claim command"}
+  else if !s.Busy {c.Status="claimed";write(w,200,map[string]any{"command":c});return}
+ }
+ write(w,200,map[string]any{})
+}
+func (g *gateway) result(w http.ResponseWriter,r *http.Request){
+ var v struct{ID string `json:"id"`;CommandID string `json:"commandId"`;Error string `json:"error"`}
+ if !decode(w,r,&v){return}
+ g.mu.Lock();defer g.mu.Unlock()
+ c:=g.commands[v.CommandID]
+ if c==nil||c.ProjectID!=v.ID||c.Status!="claimed"{problem(w,409,"Unknown command result");return}
+ if v.Error!=""{c.Status="failed";c.Error=v.Error}else{c.Status="accepted"}
+ write(w,200,map[string]bool{"ok":true})
+}
+func (g *gateway) list(w http.ResponseWriter,r *http.Request){
+ g.mu.Lock();defer g.mu.Unlock()
+ t:=now();out:=make([]project,0,len(g.projects))
+ for _,p:=range g.projects {
+  p.Alerts=[]alert{}
+  p.State=p.Phase
+  if t-p.LastSeen>15_000 {
+   p.State="disconnected"
+   p.Alerts=append(p.Alerts,alert{p.ID+":offline:"+fmt.Sprint(p.LastSeen),"disconnected","Desktop heartbeat lost"})
+  } else if p.Phase=="awaiting_approval" {
+   p.Alerts=append(p.Alerts,alert{p.ID+":approval:"+fmt.Sprint(p.LastActivity),"approval","Desktop approval required"})
+  } else if isWorking(p.snapshot)&&t-p.LastActivity>=g.stall {
+   p.State="possibly_stalled"
+   kind:="stall";text:="No meaningful task progress"
+   if p.TerminalRunning{kind="slow_terminal";text="Long-running terminal command; inspect before stopping"}
+   p.Alerts=append(p.Alerts,alert{p.ID+":stall:"+fmt.Sprint(p.LastActivity),kind,text})
+  }
+  if p.finishedAt>0&&!p.acknowledged&&(!p.Focused||t-p.finishedAt>=g.grace||p.Phase=="error"){
+   p.Alerts=append(p.Alerts,alert{p.completionID,p.Phase,"Task "+strings.ReplaceAll(p.Phase,"_"," ")})
+  }
+  if p.Command!=nil {
+   c:=p.Command
+   if c.Status=="queued"&&t-c.Created>30_000 {c.Status="expired";c.Error="Desktop did not claim command"}
+   if c.Status=="claimed"&&t-c.Created>60_000 {c.Status="unknown";c.Error="Outcome unknown; inspect desktop before repeating"}
+  }
+  out=append(out,*p)
+ }
+ write(w,200,out)
+}
+func (g *gateway) enqueue(w http.ResponseWriter,r *http.Request){
+ var c command
+ if !decode(w,r,&c){return}
+ if !uuid.MatchString(c.ID)||len(c.Prompt)>32000 {problem(w,400,"Invalid command");return}
+ if c.Action!="new"&&c.Action!="queue"&&c.Action!="shove"&&c.Action!="stop"{problem(w,400,"Unsupported action");return}
+ if c.Action!="stop"&&strings.TrimSpace(c.Prompt)==""{problem(w,400,"Prompt required");return}
+ g.mu.Lock();defer g.mu.Unlock()
+ if old:=g.commands[c.ID];old!=nil {
+  if old.ProjectID!=c.ProjectID||old.TaskID!=c.TaskID||old.Action!=c.Action||old.Prompt!=c.Prompt{problem(w,409,"Command ID already used");return}
+  write(w,200,old);return
+ }
+ p:=g.projects[c.ProjectID]
+ if p==nil||now()-p.LastSeen>15000{problem(w,409,"Desktop disconnected");return}
+ if p.TaskID!=c.TaskID {problem(w,409,"Chat changed; refresh first");return}
+ if p.Command!=nil&&(p.Command.Status=="queued"||p.Command.Status=="claimed"){problem(w,409,"A command is outstanding");return}
+ if c.Action=="new"&&(!p.Ready||isWorking(p.snapshot)||p.Queued>0||p.Phase=="awaiting_approval"){problem(w,409,"Desktop not ready or busy");return}
+ if c.Action!="new"&&p.TaskID==""{problem(w,409,"No active chat");return}
+ if len(g.commands)>=10000{problem(w,429,"Command registry full; restart gateway");return}
+ c.Created=now();c.Status="queued";c.Error=""
+ g.commands[c.ID]=&c;p.Command=&c
+ write(w,202,&c)
+}
+func (g *gateway) ack(w http.ResponseWriter,r *http.Request){
+ var v struct{ProjectID string `json:"projectId"`;AlertID string `json:"alertId"`}
+ if !decode(w,r,&v){return}
+ g.mu.Lock();defer g.mu.Unlock()
+ p:=g.projects[v.ProjectID];if p==nil||v.AlertID==""||p.completionID!=v.AlertID{problem(w,409,"Alert no longer current");return}
+ p.acknowledged=true;write(w,200,map[string]bool{"ok":true})
+}
+func token(file string)(string,error){
+ b,err:=os.ReadFile(file)
+ if err==nil {s:=strings.TrimSpace(string(b));if len(s)!=64{return "",errors.New("invalid token file")};if _,e:=hex.DecodeString(s);e!=nil{return "",e};return s,nil}
+ if !os.IsNotExist(err){return "",err}
+ b=make([]byte,32);if _,err=rand.Read(b);err!=nil{return "",err};s:=hex.EncodeToString(b)
+ f,err:=os.OpenFile(file,os.O_WRONLY|os.O_CREATE|os.O_EXCL,0600);if err!=nil{return "",err}
+ defer f.Close();_,err=f.WriteString(s);return s,err
+}
+func certificate(dir string)(string,string,string,error){
+ certFile,keyFile:=filepath.Join(dir,"remote.crt"),filepath.Join(dir,"remote.key")
+ cert,err:=os.ReadFile(certFile)
+ if os.IsNotExist(err){
+  key,e:=ecdsa.GenerateKey(elliptic.P256(),rand.Reader);if e!=nil{return "","","",e}
+  serial,e:=rand.Int(rand.Reader,new(big.Int).Lsh(big.NewInt(1),128));if e!=nil{return "","","",e}
+  tmpl:=&x509.Certificate{SerialNumber:serial,Subject:pkix.Name{CommonName:"RimeForge Remote"},NotBefore:time.Now().Add(-time.Hour),NotAfter:time.Now().AddDate(5,0,0),KeyUsage:x509.KeyUsageDigitalSignature,ExtKeyUsage:[]x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
+  der,e:=x509.CreateCertificate(rand.Reader,tmpl,tmpl,&key.PublicKey,key);if e!=nil{return "","","",e}
+  keyDER,e:=x509.MarshalPKCS8PrivateKey(key);if e!=nil{return "","","",e}
+  if e=os.WriteFile(keyFile,pem.EncodeToMemory(&pem.Block{Type:"PRIVATE KEY",Bytes:keyDER}),0600);e!=nil{return "","","",e}
+  cert=pem.EncodeToMemory(&pem.Block{Type:"CERTIFICATE",Bytes:der})
+  if e=os.WriteFile(certFile,cert,0600);e!=nil{return "","","",e}
+ }else if err!=nil{return "","","",err}
+ block,_:=pem.Decode(cert);if block==nil{return "","","",errors.New("invalid certificate")}
+ fp:=sha256.Sum256(block.Bytes)
+ return certFile,keyFile,hex.EncodeToString(fp[:]),nil
+}
+func main(){
+ listen:=flag.String("listen","127.0.0.1:8789","HTTPS mobile listener; use a private VPN/LAN address for phone access")
+ stall:=flag.Int("stall",120,"seconds without meaningful progress")
+ grace:=flag.Int("grace",90,"seconds before foreground completion alert")
+ flag.Parse()
+ if *stall<30||*grace<0{log.Fatal("Invalid alert thresholds")}
+ home,err:=os.UserHomeDir();if err!=nil{log.Fatal(err)}
+ dir:=filepath.Join(home,".rimeforge","remote");if err=os.MkdirAll(dir,0700);err!=nil{log.Fatal(err)}
+ // Reserve both listeners before enabling desktop registration.
+ dl,err:=net.Listen("tcp",desktopAddress);if err!=nil{log.Fatal(err)}
+ ml,err:=net.Listen("tcp",*listen);if err!=nil{log.Fatal(err)}
+ desktop,err:=token(filepath.Join(dir,"desktop-token"));if err!=nil{log.Fatal(err)}
+ mobile,err:=token(filepath.Join(dir,"mobile-token"));if err!=nil{log.Fatal(err)}
+ cert,key,fp,err:=certificate(dir);if err!=nil{log.Fatal(err)}
+ g:=newGateway(desktop,mobile,int64(*stall)*1000,int64(*grace)*1000)
+ server:=func(handler http.Handler)*http.Server{return &http.Server{Handler:handler,ReadHeaderTimeout:5*time.Second,ReadTimeout:10*time.Second,WriteTimeout:15*time.Second,IdleTimeout:30*time.Second,MaxHeaderBytes:8192}}
+ go func(){log.Fatal(server(g.desktop()).Serve(dl))}()
+ fmt.Printf("RimeForge Remote HTTPS listener: %s\nPairing token: %s\nCertificate SHA-256: %s\nKeep these private.\n",*listen,mobile,fp)
+ log.Fatal(server(g.mobile()).ServeTLS(ml,cert,key))
+}
