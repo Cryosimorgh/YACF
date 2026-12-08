@@ -13,6 +13,27 @@ function createClient(overrides?: Partial<McpServerClient>): McpServerClient {
 }
 
 describe("InMemoryMcpManager", () => {
+	it("releases a wedged discovery lock and reconnects using a fresh client", async () => {
+		vi.useFakeTimers();
+		try {
+			const stalled = createClient({ listTools: vi.fn(() => new Promise<never>(() => {})) });
+			const healthy = createClient({ listTools: vi.fn(async () => [{ name: "echo", inputSchema: {} }]) });
+			const factory = vi.fn().mockResolvedValueOnce(stalled).mockResolvedValueOnce(healthy);
+			const manager = new InMemoryMcpManager({ clientFactory: factory });
+			await manager.registerServer({ name: "stalled", transport: { type: "stdio", command: "node" } });
+			const discovery = manager.listTools("stalled");
+			const checked = expect(discovery).rejects.toThrow(/tools\/list timed out/);
+			await vi.advanceTimersByTimeAsync(65_000);
+			await checked;
+			expect(stalled.disconnect).toHaveBeenCalled();
+			expect(manager.listServers()[0]?.status).toBe("disconnected");
+			expect(await manager.listTools("stalled")).toHaveLength(1);
+			expect(factory).toHaveBeenCalledTimes(2);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it("registers servers, connects on demand, and calls tools", async () => {
 		const toolDescriptors: readonly McpToolDescriptor[] = [
 			{

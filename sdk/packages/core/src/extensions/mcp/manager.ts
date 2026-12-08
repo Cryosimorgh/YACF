@@ -18,6 +18,30 @@ import type {
 } from "./types";
 
 const DEFAULT_TOOLS_CACHE_TTL_MS = 5000;
+const CLEANUP_DEADLINE_MS = 5000;
+
+class McpWatchdogError extends Error {
+	constructor(stage: string, timeoutMs: number) {
+		super(stage + " timed out after " + timeoutMs / 1000 + "s; MCP client may be unresponsive.");
+		this.name = "McpWatchdogError";
+	}
+}
+
+// A client can ignore its own protocol timeout (e.g. during transport startup
+// or shutdown). Observe its eventual rejection without keeping the lock held.
+async function bounded<T>(stage: string, timeoutMs: number, work: () => T | Promise<T>): Promise<T> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		return await Promise.race([
+			Promise.resolve().then(work),
+			new Promise<never>((_, reject) => {
+				timer = setTimeout(() => reject(new McpWatchdogError(stage, timeoutMs)), timeoutMs);
+			}),
+		]);
+	} finally {
+		if (timer !== undefined) clearTimeout(timer);
+	}
+}
 
 type ManagedServerState = {
 	registration: McpServerRegistration;
@@ -161,7 +185,7 @@ export class InMemoryMcpManager implements McpManager {
 		return this.runExclusive(serverName, async () => {
 			const state = this.requireServer(serverName);
 			const client = await this.ensureConnectedClient(state);
-			const tools = await client.listTools();
+			const tools = await this.guardClient(state, "tools/list", () => client.listTools());
 			const cloned = cloneTools(tools);
 			state.toolCache = cloned;
 			state.toolCacheUpdatedAt = nowMs();
@@ -172,14 +196,16 @@ export class InMemoryMcpManager implements McpManager {
 
 	async callTool(request: McpToolCallRequest): Promise<McpToolCallResult> {
 		return this.runExclusive(request.serverName, async () => {
+			request.context?.signal?.throwIfAborted();
 			const state = this.requireServer(request.serverName);
 			const client = await this.ensureConnectedClient(state);
 			state.updatedAt = nowMs();
-			return client.callTool({
+			request.context?.signal?.throwIfAborted();
+			return this.guardClient(state, "tools/call", () => client.callTool({
 				name: request.toolName,
 				arguments: request.arguments,
 				context: request.context,
-			});
+			}));
 		});
 	}
 
@@ -201,10 +227,12 @@ export class InMemoryMcpManager implements McpManager {
 				`MCP server "${request.serverName}" client does not support reading resources.`,
 			);
 		}
-		return client.readResource({
+		request.context?.signal?.throwIfAborted();
+		const read = client.readResource.bind(client);
+		return this.guardClient(current, "resources/read", () => read({
 			uri: request.uri,
 			context: request.context,
-		});
+		}), client);
 	}
 
 	async dispose(): Promise<void> {
@@ -249,16 +277,34 @@ export class InMemoryMcpManager implements McpManager {
 		state.updatedAt = nowMs();
 		let client = state.client;
 		try {
-			client ??= await this.clientFactory(state.registration);
+			if (!client) {
+				const creating = Promise.resolve().then(() => this.clientFactory(state.registration));
+				try {
+					client = await bounded("MCP " + state.registration.name + " client creation", 30_000, () => creating);
+				} catch (error) {
+					// If a factory returns after its deadline, dispose that abandoned client.
+					if (error instanceof McpWatchdogError) {
+						void creating.then(late => bounded("MCP late client cleanup", CLEANUP_DEADLINE_MS, () => late.disconnect())).catch(() => {});
+					}
+					throw error;
+				}
+			}
 			// Ownership transfers before connect: a failed initialize must still
 			// be reachable for cleanup, retry, and manager disposal.
 			state.client = client;
-			await client.connect();
+			await bounded("MCP " + state.registration.name + " connect", this.operationDeadline(state), () => client.connect());
 			state.status = "connected";
 			state.lastError = undefined;
 			state.updatedAt = nowMs();
 		} catch (error) {
-			await client?.disconnect().catch(() => {});
+			if (client) {
+				try {
+					await bounded("MCP " + state.registration.name + " cleanup", CLEANUP_DEADLINE_MS, () => client.disconnect());
+				} catch {
+					state.client = undefined;
+				}
+			}
+			if (error instanceof McpWatchdogError) state.client = undefined;
 			state.status = "disconnected";
 			state.lastError = error instanceof Error ? error.message : String(error);
 			state.updatedAt = nowMs();
@@ -274,10 +320,39 @@ export class InMemoryMcpManager implements McpManager {
 		}
 
 		try {
-			await state.client.disconnect();
+			const client = state.client;
+			await bounded("MCP " + state.registration.name + " disconnect", CLEANUP_DEADLINE_MS, () => client.disconnect());
+		} catch (error) {
+			state.client = undefined;
+			state.toolCache = undefined;
+			state.toolCacheUpdatedAt = undefined;
+			state.lastError = error instanceof Error ? error.message : String(error);
+			throw error;
 		} finally {
 			state.status = "disconnected";
 			state.updatedAt = nowMs();
+		}
+	}
+
+	private operationDeadline(state: ManagedServerState): number {
+		// Honour the configured protocol budget plus a little time for transport cleanup.
+		return Math.max(65_000, resolveMcpTimeoutSeconds(state.registration.timeoutSeconds) * 1000 + 5000);
+	}
+
+	private async guardClient<T>(state: ManagedServerState, stage: string, work: () => Promise<T>, client = state.client): Promise<T> {
+		try {
+			return await bounded("MCP " + state.registration.name + " " + stage, this.operationDeadline(state), work);
+		} catch (error) {
+			if (error instanceof McpWatchdogError && state.client === client) {
+				state.client = undefined;
+				state.status = "disconnected";
+				state.toolCache = undefined;
+				state.toolCacheUpdatedAt = undefined;
+				state.lastError = error.message;
+				state.updatedAt = nowMs();
+				if (client) await bounded("MCP timed-out client cleanup", CLEANUP_DEADLINE_MS, () => client.disconnect()).catch(() => {});
+			}
+			throw error;
 		}
 	}
 
