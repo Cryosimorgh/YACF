@@ -362,6 +362,62 @@ export class AgentRuntimeAbortError extends Error {
 	}
 }
 
+// The executor may ignore AbortSignal or never settle. Bound the wait at the
+// runtime boundary as well; a timed-out operation is not assumed to be undone.
+class ToolWatchdogError extends Error {
+	constructor(stage: string, timeoutMs: number) {
+		super(stage + " timed out after " + Math.round(timeoutMs / 1000 * 100) / 100 + "s. Outcome may be unknown; verify side effects before retrying.");
+		this.name = "ToolWatchdogError";
+	}
+}
+
+function guardedToolWait<T>(
+	stage: string,
+	parent: AbortSignal | undefined,
+	timeoutMs: number | undefined,
+	work: (signal: AbortSignal) => T | Promise<T>,
+): Promise<T> {
+	return new Promise<T>((resolve, reject) => {
+		const child = new AbortController();
+		let settled = false;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const cleanup = () => {
+			if (timer !== undefined) clearTimeout(timer);
+			parent?.removeEventListener("abort", abort);
+		};
+		const fail = (error: unknown) => {
+			if (settled) return;
+			settled = true;
+			cleanup();
+			child.abort(error);
+			reject(error);
+		};
+		const abort = () => fail(new AgentRuntimeAbortError(parent?.reason));
+		parent?.addEventListener("abort", abort, { once: true });
+		if (parent?.aborted) { abort(); return; }
+		if (timeoutMs !== undefined) timer = setTimeout(() => fail(new ToolWatchdogError(stage, timeoutMs)), timeoutMs);
+		// Observe late rejection, but do not publish stale completion.
+		Promise.resolve().then(() => {
+			child.signal.throwIfAborted();
+			return work(child.signal);
+		}).then(value => {
+			if (settled) return;
+			settled = true;
+			cleanup();
+			resolve(value);
+		}, fail);
+	});
+}
+
+function toolWatchdogMs(tool: AgentTool): number | undefined {
+	// Human interaction is not a hung operation; Stop must still interrupt it.
+	if (tool.name === "ask_question") return undefined;
+	const declared = tool.timeoutMs;
+	const valid = typeof declared === "number" && Number.isFinite(declared) && declared > 0 ? declared : 300_000;
+	// VS Code foreground terminal commands may legitimately run much longer.
+	return Math.min(3_600_000, tool.name === "run_commands" ? Math.max(valid, 1_800_000) : valid);
+}
+
 const DEFAULT_USAGE: AgentUsage = {
 	inputTokens: 0,
 	outputTokens: 0,
@@ -2390,11 +2446,13 @@ export class AgentRuntime {
 		this.pendingHookContexts = [];
 		const prepared: PreparedToolExecution[] = [];
 		for (const toolCall of toolCalls) {
+			this.throwIfAborted();
 			prepared.push(await this.prepareToolExecution(toolCall));
 		}
 
 		const results: AgentMessage[] = [];
 		for (let index = 0; index < prepared.length; ) {
+			this.throwIfAborted();
 			const execution = prepared[index];
 			const mode = execution.tool?.executionMode ?? this.config.toolExecution;
 			if (mode === "sequential") {
@@ -2484,12 +2542,15 @@ export class AgentRuntime {
 		let policyOverride: ToolPolicy | undefined;
 		if (tool && !skipReason) {
 			for (const hook of this.hooks.beforeTool) {
-				const result = (await hook({
-					snapshot: this.snapshot(),
-					tool,
-					toolCall: { ...toolCall, input },
-					input,
-				})) as AgentBeforeToolResult | undefined;
+				const result = (await guardedToolWait(
+					"Preparing tool " + tool.name, this.abortController?.signal, 60_000,
+					() => hook({
+						snapshot: this.snapshot(),
+						tool,
+						toolCall: { ...toolCall, input },
+						input,
+					}),
+				)) as AgentBeforeToolResult | undefined;
 				if (result?.input !== undefined) {
 					input = result.input;
 				}
@@ -2561,7 +2622,7 @@ export class AgentRuntime {
 			};
 		}
 		try {
-			return await requestApproval({
+			return await guardedToolWait("Tool approval", this.abortController?.signal, undefined, () => requestApproval({
 				sessionId:
 					this.config.sessionId?.trim() ||
 					this.config.conversationId?.trim() ||
@@ -2577,8 +2638,9 @@ export class AgentRuntime {
 				toolName: toolCall.toolName,
 				input,
 				policy,
-			});
+			}));
 		} catch (error) {
+			this.throwIfAborted();
 			return {
 				approved: false,
 				reason: `Tool "${toolCall.toolName}" approval request failed: ${
@@ -2615,17 +2677,19 @@ export class AgentRuntime {
 			};
 		} else {
 			try {
-				const output = await prepared.tool.execute(prepared.input, {
+				const tool = prepared.tool;
+				const output = await guardedToolWait("Tool " + tool.name, this.abortController?.signal, toolWatchdogMs(tool), (signal) => tool.execute(prepared.input, {
 					sessionId: this.config.sessionId,
 					agentId: this.state.agentId,
 					conversationId: this.config.conversationId,
 					runId: this.state.runId ?? createUID("run"),
 					iteration: this.state.iteration,
 					toolCallId: prepared.toolCall.toolCallId,
-					signal: this.abortController?.signal,
+					signal,
 					metadata: this.config.toolContextMetadata,
 					snapshot: this.snapshot(),
 					emitUpdate: (update: unknown) => {
+						if (signal.aborted) return;
 						void this.emit({
 							type: "tool-updated",
 							snapshot: this.snapshot(),
@@ -2634,9 +2698,14 @@ export class AgentRuntime {
 							update,
 						});
 					},
-				});
+				}));
 				result = { output };
 			} catch (error) {
+				this.throwIfAborted();
+				if (error instanceof ToolWatchdogError) {
+					// Do not automatically repeat a possibly side-effecting operation.
+					throw error;
+				}
 				result = {
 					output: {
 						error: error instanceof Error ? error.message : String(error),
@@ -2651,16 +2720,20 @@ export class AgentRuntime {
 
 		if (prepared.tool) {
 			for (const hook of this.hooks.afterTool) {
-				const after = (await hook({
-					snapshot: this.snapshot(),
-					tool: prepared.tool,
-					toolCall: prepared.toolCall,
-					input: prepared.input,
-					result,
-					startedAt,
-					endedAt,
-					durationMs,
-				})) as AgentAfterToolResult | undefined;
+				const tool = prepared.tool;
+				const after = (await guardedToolWait(
+					"Finalizing tool " + tool.name, this.abortController?.signal, 60_000,
+					() => hook({
+						snapshot: this.snapshot(),
+						tool,
+						toolCall: prepared.toolCall,
+						input: prepared.input,
+						result,
+						startedAt,
+						endedAt,
+						durationMs,
+					}),
+				)) as AgentAfterToolResult | undefined;
 				if (after?.appendContext?.trim()) {
 					hookContexts.push(
 						formatHookContextBlock(

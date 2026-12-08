@@ -94,6 +94,48 @@ function createTelemetryMock(): {
 }
 
 describe("AgentRuntime", () => {
+	it("fails a never-settling tool at its deadline instead of repeating it", async () => {
+		const started = Promise.withResolvers<void>();
+		let signal: AbortSignal | undefined;
+		const tool: AgentTool = {
+			name: "stalled", description: "stalled tool", inputSchema: { type: "object" }, timeoutMs: 25,
+			execute: async (_input, context) => {
+				signal = context.signal;
+				started.resolve();
+				return new Promise<never>(() => {});
+			},
+		};
+		const model = new ScriptedModel([() => [
+			{ type: "tool-call-delta", toolName: "stalled", toolCallId: "stall-1", inputText: "{}" },
+			{ type: "finish", reason: "tool-calls" },
+		]]);
+		const runtime = new AgentRuntime({ model, tools: [tool] });
+		const run = runtime.run("test watchdog");
+		await started.promise;
+		const result = await run;
+		expect(result.status).toBe("failed");
+		expect(result.error?.message).toContain("Tool stalled timed out");
+		expect(signal?.aborted).toBe(true);
+		expect(model.requests).toHaveLength(1);
+	});
+
+	it("stops a tool that ignores cancellation without waiting for its promise", async () => {
+		const started = Promise.withResolvers<void>();
+		const tool: AgentTool = {
+			name: "stalled", description: "stalled tool", inputSchema: { type: "object" },
+			execute: async () => { started.resolve(); return new Promise<never>(() => {}); },
+		};
+		const model = new ScriptedModel([() => [
+			{ type: "tool-call-delta", toolName: "stalled", toolCallId: "stall-2", inputText: "{}" },
+			{ type: "finish", reason: "tool-calls" },
+		]]);
+		const runtime = new AgentRuntime({ model, tools: [tool] });
+		const run = runtime.run("test cancellation");
+		await started.promise;
+		runtime.abort("Stopped by user");
+		expect((await run).status).toBe("aborted");
+	});
+
 	it("completes a simple turn without tools", async () => {
 		const model = new ScriptedModel([
 			() => [
