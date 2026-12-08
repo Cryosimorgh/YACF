@@ -59,6 +59,11 @@ type snapshot struct {
  Messages []message `json:"messages"`
  Chats []chatSummary `json:"chats,omitempty"`
  Workstation string `json:"workstation,omitempty"`
+ WorkstationID string `json:"workstationId,omitempty"`
+ PendingKind string `json:"pendingKind,omitempty"`
+ PendingTs int64 `json:"pendingTs,omitempty"`
+ Capabilities json.RawMessage `json:"capabilities,omitempty"`
+ Catalog json.RawMessage `json:"catalog,omitempty"`
 }
 type command struct {
  ID string `json:"id"`
@@ -73,6 +78,10 @@ type command struct {
  Offset int `json:"offset,omitempty"`
  History []message `json:"history,omitempty"`
  Total int `json:"total,omitempty"`
+ ControlID string `json:"controlId,omitempty"`
+ Value json.RawMessage `json:"value,omitempty"`
+ InteractionTs int64 `json:"interactionTs,omitempty"`
+ InteractionKind string `json:"interactionKind,omitempty"`
 }
 type alert struct { ID string `json:"id"`; Kind string `json:"kind"`; Text string `json:"text"` }
 type project struct {
@@ -189,6 +198,7 @@ func (g *gateway) list(w http.ResponseWriter,r *http.Request){
   if t-p.LastSeen>15_000 {
    p.State="disconnected"
    p.Alerts=append(p.Alerts,alert{p.ID+":offline:"+fmt.Sprint(p.LastSeen),"disconnected","Desktop heartbeat lost"})
+  } else if p.PendingKind=="question" {p.Alerts=append(p.Alerts,alert{p.ID+":question:"+fmt.Sprint(p.PendingTs),"question","Model is waiting for your answer"})
   } else if p.Phase=="awaiting_approval" {
    p.Alerts=append(p.Alerts,alert{p.ID+":approval:"+fmt.Sprint(p.LastActivity),"approval","Desktop approval required"})
   } else if isWorking(p.snapshot)&&t-p.LastActivity>=g.stall {
@@ -215,16 +225,18 @@ func (g *gateway) enqueue(w http.ResponseWriter,r *http.Request){
  var c command
  if !decode(w,r,&c){return}
  if !uuid.MatchString(c.ID)||len(c.Prompt)>32000 {problem(w,400,"Invalid command");return}
- if c.Action!="new"&&c.Action!="queue"&&c.Action!="shove"&&c.Action!="stop"&&c.Action!="inspect"&&c.Action!="resume"{problem(w,400,"Unsupported action");return}
- if c.Action!="stop"&&c.Action!="inspect"&&strings.TrimSpace(c.Prompt)==""{problem(w,400,"Prompt required");return}
+ if c.Action!="new"&&c.Action!="queue"&&c.Action!="shove"&&c.Action!="stop"&&c.Action!="inspect"&&c.Action!="resume"&&c.Action!="answer"&&c.Action!="control"&&c.Action!="open_project"&&c.Action!="create_project"{problem(w,400,"Unsupported action");return}
+ if c.Action!="stop"&&c.Action!="inspect"&&c.Action!="control"&&!(c.Action=="open_project"&&c.TargetTaskID!="")&&strings.TrimSpace(c.Prompt)==""{problem(w,400,"Prompt required");return}
  g.mu.Lock();defer g.mu.Unlock()
  if old:=g.commands[c.ID];old!=nil {
-  if old.ProjectID!=c.ProjectID||old.TaskID!=c.TaskID||old.Action!=c.Action||old.Prompt!=c.Prompt||old.TargetTaskID!=c.TargetTaskID||old.Offset!=c.Offset{problem(w,409,"Command ID already used");return}
+  if old.ProjectID!=c.ProjectID||old.TaskID!=c.TaskID||old.Action!=c.Action||old.Prompt!=c.Prompt||old.TargetTaskID!=c.TargetTaskID||old.Offset!=c.Offset||old.ControlID!=c.ControlID||string(old.Value)!=string(c.Value)||old.InteractionTs!=c.InteractionTs||old.InteractionKind!=c.InteractionKind{problem(w,409,"Command ID already used");return}
   write(w,200,old);return
  }
  p:=g.projects[c.ProjectID]
  if p==nil||now()-p.LastSeen>15000{problem(w,409,"Desktop disconnected");return}
- if c.Action!="inspect"&&p.TaskID!=c.TaskID {problem(w,409,"Chat changed; refresh first");return}
+ if c.Action!="inspect"&&c.Action!="open_project"&&c.Action!="create_project"&&p.TaskID!=c.TaskID {problem(w,409,"Chat changed; refresh first");return}
+ if c.Action=="answer"&&(c.InteractionTs==0||c.InteractionTs!=p.PendingTs||c.InteractionKind!=p.PendingKind){problem(w,409,"Interaction no longer pending");return}
+ if c.Action=="control"&&(c.ControlID==""||len(c.ControlID)>128||len(c.Value)>4096){problem(w,400,"Invalid capability request");return}
  if c.Action=="inspect"||c.Action=="resume"{
   found:=false
   for _,chat:=range p.Chats{if chat.ID==c.TargetTaskID{found=true;break}}
@@ -232,7 +244,7 @@ func (g *gateway) enqueue(w http.ResponseWriter,r *http.Request){
  }
  if p.Command!=nil&&(p.Command.Status=="queued"||p.Command.Status=="claimed"){problem(w,409,"A command is outstanding");return}
  if (c.Action=="new"||c.Action=="resume")&&(!p.Ready||isWorking(p.snapshot)||p.Queued>0||p.Phase=="awaiting_approval"){problem(w,409,"Desktop not ready or busy");return}
- if c.Action!="new"&&c.Action!="inspect"&&c.Action!="resume"&&p.TaskID==""{problem(w,409,"No active chat");return}
+ if c.Action!="new"&&c.Action!="inspect"&&c.Action!="resume"&&c.Action!="control"&&c.Action!="open_project"&&c.Action!="create_project"&&p.TaskID==""{problem(w,409,"No active chat");return}
  if len(g.commands)>=10000{problem(w,429,"Command registry full; restart gateway");return}
  if c.Action=="inspect"{for _,old:=range g.commands{if old.ProjectID==c.ProjectID&&old.Action=="inspect"{old.History=nil}}}
  c.Created=now();c.Status="queued";c.Error="";c.History=nil;c.Total=0

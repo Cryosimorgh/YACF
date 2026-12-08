@@ -850,6 +850,21 @@ export class Controller {
 		this.sessionConfigChanges.handleTerminalExecutionModeChanged(previous, next)
 	}
 
+	// Resolve only the interaction actually shown to the remote user, never a later one.
+	async answerRemoteInteraction(taskId: string, ts: number, kind: string, answer: string) {
+		const phase = this.turnStateTracker.get()
+		if (this.task?.taskId !== taskId || phase.anchorTs !== ts || this.interactions.getRemotePendingKind() !== kind) {
+			throw new Error("This question or approval is no longer pending. Refresh the chat.")
+		}
+		if (kind === "question") {
+			if (!answer.trim() || !this.interactions.resolvePendingAskQuestion(answer)) throw new Error("Question no longer pending")
+		} else if (kind === "approval") {
+			if (answer !== "approve" && answer !== "reject") throw new Error("Invalid approval response")
+			if (!this.interactions.resolvePendingToolApproval(undefined, answer === "approve" ? "yesButtonClicked" : "noButtonClicked")) throw new Error("Approval no longer pending")
+		} else throw new Error("Unknown interaction")
+		await this.postStateToWebview()
+	}
+
 	// A deliberately small, credential-free snapshot of the live desktop task.
 	getRemoteTaskSnapshot() {
 		const task = this.task
@@ -859,6 +874,8 @@ export class Controller {
 			taskId: task?.taskId ?? "",
 			title: messages.find(message => message.type === "say" && message.say === "task")?.text?.slice(0, 180) ?? "",
 			phase: this.turnStateTracker.currentPhase,
+			pendingKind: this.interactions.getRemotePendingKind() ?? "",
+			pendingTs: this.interactions.getRemotePendingKind() ? this.turnStateTracker.get().anchorTs ?? 0 : 0,
 			running: !!session?.isRunning,
 			queued: session?.queuedPromptCount ?? 0,
 			terminalRunning: this.foregroundCommands.isRunning,

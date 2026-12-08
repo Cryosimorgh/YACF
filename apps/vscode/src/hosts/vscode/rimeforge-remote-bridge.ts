@@ -7,9 +7,12 @@ import path from "node:path"
 import * as vscode from "vscode"
 import { Logger } from "@/shared/services/Logger"
 import { VscodeWebviewProvider } from "./VscodeWebviewProvider"
+import { RemoteControls } from "./rimeforge-remote-controls"
+import { openRemoteProject, projectCatalog, workstationId } from "./rimeforge-remote-projects"
+import { withGitCompletion } from "@shared/rimeforge-git-completion"
 
 const origin = "http://127.0.0.1:8790"
-type RemoteCommand = { id: string; action: string; taskId: string; prompt?: string; targetTaskId?: string; offset?: number }
+type RemoteCommand = { id: string; action: string; taskId: string; prompt?: string; targetTaskId?: string; offset?: number; controlId?: string; value?: unknown; interactionTs?: number; interactionKind?: string }
 type Relay = { address: string; token: string; fingerprint: string; certificate: string }
 
 export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposable {
@@ -24,6 +27,12 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 	let historyAt = 0
 	let refreshingHistory = false
 	let historyPublished = false
+	const controls = new RemoteControls()
+	let capabilities: Awaited<ReturnType<RemoteControls["describe"]>> = []
+	let catalog: Awaited<ReturnType<typeof projectCatalog>> = []
+	let machineId = ""
+	let refreshingControls = false
+	let controlsAt = 0
 	const request = async (token: string, route: string, data: unknown, relay?: Relay) => {
 		if (relay) {
 			const url = new URL(relay.address)
@@ -66,8 +75,15 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 		try {
 			const controller = view.controller
 			const state = controller.getRemoteTaskSnapshot()
-			if (command.action !== "inspect" && command.taskId !== state.taskId) throw new Error("Chat changed since command was submitted.")
-			if (command.action === "inspect") {
+			if (!["inspect","open_project","create_project"].includes(command.action) && command.taskId !== state.taskId) throw new Error("Chat changed since command was submitted.")
+			if (command.action === "answer") {
+				await controller.answerRemoteInteraction(command.taskId, command.interactionTs ?? 0, command.interactionKind ?? "", command.prompt ?? "")
+			} else if (command.action === "control") {
+				await controls.apply(controller, command.controlId ?? "", command.value)
+				controlsAt = 0
+			} else if (command.action === "open_project" || command.action === "create_project") {
+				await openRemoteProject(command.targetTaskId ?? "", command.prompt ?? "", command.action === "create_project")
+			} else if (command.action === "inspect") {
 				extra = await controller.getRemoteChatPage(command.targetTaskId ?? "", command.offset ?? 0)
 			} else if (command.action === "resume") {
 				if (!controller.canApplyExtensionUpdate()) throw new Error("Current task is running; browse read-only or wait.")
@@ -76,20 +92,20 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 				if (controller.getRemoteTaskSnapshot().taskId !== command.taskId || !controller.canApplyExtensionUpdate()) throw new Error("Desktop task changed.")
 				await controller.showTaskWithId(target)
 				if (controller.getRemoteTaskSnapshot().taskId !== target) throw new Error("Chat changed during selection.")
-				await controller.task.handleWebviewAskResponse("messageResponse", command.prompt ?? "", [], [])
+				await controller.task.handleWebviewAskResponse("messageResponse", withGitCompletion(command.prompt ?? "", controls.pushBranch), [], [])
 			} else if (command.action === "stop") {
 				if (!state.taskId) throw new Error("No active chat.")
 				await controller.cancelTask()
 			} else if (command.action === "new") {
 				if (!controller.canApplyExtensionUpdate()) throw new Error("A task is running; stop or queue instead.")
 				if (!view.getWebview()) throw new Error("Open the RimeForge sidebar once on the desktop first.")
-				await controller.handleTaskCreation(command.prompt ?? "")
+				await controller.handleTaskCreation(withGitCompletion(command.prompt ?? "", controls.pushBranch))
 			} else if (command.action === "queue" || command.action === "shove") {
 				if (!state.taskId) throw new Error("No active chat. Start a new chat.")
 				if (command.action === "queue" && controller.canApplyExtensionUpdate()) {
-					await controller.task.handleWebviewAskResponse("messageResponse", command.prompt ?? "", [], [])
+					await controller.task.handleWebviewAskResponse("messageResponse", withGitCompletion(command.prompt ?? "", controls.pushBranch), [], [])
 				} else {
-					await controller.submitYacfFollowup(command.action, command.prompt ?? "", [], [])
+					await controller.submitYacfFollowup(command.action, withGitCompletion(command.prompt ?? "", controls.pushBranch), [], [])
 				}
 			} else {
 				throw new Error("Unsupported remote command.")
@@ -110,7 +126,7 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 			const token = relay ? relay.token : (await readFile(tokenPath, "utf8")).trim()
 			if (!/^[a-f0-9]{64}$/.test(token)) return
 			const folders = vscode.workspace.workspaceFolders ?? []
-			if (!folders.length) return
+			if (!machineId) machineId = await workstationId()
 			const state = view.controller.getRemoteTaskSnapshot()
 			// Never block the heartbeat on history I/O.
 			if (!refreshingHistory && Date.now() - historyAt > 30_000) {
@@ -118,9 +134,14 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 				historyAt = Date.now()
 				void view.controller.getRemoteChatList().then(items => { history = items; historyPublished = false }).catch(() => {}).finally(() => { refreshingHistory = false })
 			}
+			if (!refreshingControls && Date.now() - controlsAt > 15_000) {
+				refreshingControls = true; controlsAt = Date.now()
+				void Promise.allSettled([controls.describe(view.controller).then(v => { capabilities = v }), projectCatalog().then(v => { catalog = v })]).finally(() => { refreshingControls = false })
+			}
 			const includeHistory = !historyPublished
 			const result = await request(token, "/desktop/poll", {
-				id, project: folders.map(folder => folder.name).join(" + ").slice(0, 180),
+				id, project: folders.map(folder => folder.name).join(" + ").slice(0, 180) || "Workspace launcher",
+				workstationId: machineId, capabilities, catalog,
 				workstation: hostname().slice(0, 180),
 				...(includeHistory ? { chats: history } : {}),
 				focused: vscode.window.state.focused && view.isVisible(),

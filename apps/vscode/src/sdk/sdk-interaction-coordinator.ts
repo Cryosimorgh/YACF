@@ -87,6 +87,12 @@ export class SdkInteractionCoordinator {
 
 	constructor(private readonly options: SdkInteractionCoordinatorOptions) {}
 
+	getRemotePendingKind(): "question" | "approval" | undefined {
+		if (this.pendingToolApprovalResolve) return "approval"
+		if (this.pendingAskResolve) return "question"
+		return undefined
+	}
+
 	/**
 	 * CLI-parity mistake-limit handling: show an error row and stop the run
 	 * immediately. The session stays resumable, so the user continues
