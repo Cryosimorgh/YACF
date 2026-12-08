@@ -388,3 +388,7 @@ The following are candidates for independent upstream submissions, subject to Cl
 | 12 | Experimental reasoning styles, subject to benchmarking |
 
 RimeForge remains derived from Cline under Apache-2.0. This changelog describes the fork's work and is not an exhaustive line-by-line source audit or a claim that every feature is exclusive to the fork.
+
+## RimeForge Remote — Android companion
+
+Native Android companion and standalone workstation gateway are under development in this repository. The first milestone supports paired remote project monitoring, recent live chat output, New/Queue/Shove/Stop commands, inactivity alerts and automatic signed APK updates. See [setup, pairing and release signing](apps/remote-android/README.md). Telegram is not included. Signed public Android releases require one-time persistent signing-key configuration.

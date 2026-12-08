@@ -26,7 +26,7 @@ internal object Updates {
     private fun dir(c: Context) = File(c.filesDir,"updates").apply { mkdirs() }
     private fun apk(c: Context) = File(dir(c),"remote.apk")
     private fun installed(c: Context) = c.packageManager.getPackageInfo(c.packageName,PackageManager.GET_SIGNING_CERTIFICATES)
-    private fun version(info: android.content.pm.PackageInfo): Long = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()
+    private fun version(info: android.content.pm.PackageInfo): Long = info.longVersionCode
     private fun verified(c: Context,file: File): Boolean {
         if (!file.isFile || android.os.Build.VERSION.SDK_INT < 28) return false
         val pm = c.packageManager
