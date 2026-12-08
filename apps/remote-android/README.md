@@ -41,3 +41,24 @@ Keep a separate secure backup of the key. Never rotate it casually: installed AP
 ## Milestone boundaries
 
 Current gateway state is in memory, the phone connects to one paired gateway at a time, and recent active chat output is polled (last 80 messages, truncated to 6,000 characters each). No remote history restoration, file uploads, diff viewer, model/skill controls, approval execution, automatic recovery/retry, persistent command journal, relay or FCM is implemented yet. Desktop approval remains local. The gateway does not expose arbitrary command execution or model keys. Mobile transcript may include sensitive code and tool output; pair only devices and workstations you trust. This is a development milestone, not a production security audit.
+
+
+## Shared relay mode
+
+Run **one** gateway on a reachable server, rather than a gateway on every development workstation. On the server, provision each isolated user account with:
+
+```sh
+./rimeforge-remote-gateway-linux-amd64 -create-account alice
+./rimeforge-remote-gateway-linux-amd64 -create-account bob
+./rimeforge-remote-gateway-linux-amd64 -listen 0.0.0.0:8789
+```
+
+Restart the relay after adding accounts. Allow inbound TCP 8789 on the relay only. Each account gets separate desktop and mobile bearer tokens, and its own in-memory session/command registry. Distribute only the correct account's credentials to its owner. Copy the relay's **public** certificate (`~/.rimeforge/remote/remote.crt`, never `remote.key`) to each workstation.
+
+Configure each workstation once with `apps/remote-android/setup-relay.ps1` on Windows. Supply the relay's reachable address, that user's desktop token, the relay fingerprint, and path to the public certificate. Every VS Code window uses that same per-user config automatically. No inbound port forwarding or separate gateway is needed on a workstation in relay mode. Android pairs to the relay address using the corresponding **mobile** token and the same fingerprint. To switch back to local mode remove `~/.rimeforge/remote/relay.json`.
+
+The relay is a trusted intermediary: it receives and processes chat text, and separate tokens isolate users, not the relay administrator. TLS is pinned in both clients. There is no anonymous registration, per-device revocation, persistent database or end-to-end encryption from desktop to phone yet. Keep credential files private. A gateway restart loses ephemeral state; clients republish their snapshots.
+
+## Chat management
+
+The new project and chat screens show active sessions across connected windows and workstations. Saved workspace chats are browsable without changing the active desktop chat. History metadata is refreshed every 30 seconds, up to 2,000 matching saved chats per workspace from the most recent 10,000 history entries. Historical messages are read in pages of 80, with individual text rows limited to 6,000 characters. New chat is a draft until the user sends its first prompt. Resuming a saved chat or starting a new one requires the selected controller to be idle; it never cancels an ongoing task to switch chats. Existing RimeForge controllers still run one live chat per window; simultaneous independent chats in the same window require further SDK lifecycle work. Separate windows/workstations can run simultaneously on the same relay.

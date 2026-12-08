@@ -13,6 +13,7 @@ internal object Live {
     @Volatile var projects = JSONArray()
     @Volatile var error = "Not connected"
     @Volatile var selected = ""
+    @Volatile var selectedChat = ""
     @Volatile var visible = false
     @Volatile var changed = 0L
     val requests = Executors.newSingleThreadExecutor()
@@ -20,6 +21,28 @@ internal object Live {
         requests.execute {
             val result = runCatching { RemoteApi(Settings.load(c) ?: kotlin.error("Pair gateway first")).call("/commands", body); "Command submitted" }
             done(result.getOrElse { it.message ?: "Command outcome unknown; refresh before retrying" })
+        }
+    }
+    private val historyRequests = Executors.newSingleThreadExecutor()
+    fun readChat(c: Context, project: String, active: String, chat: String, offset: Int, done: (Result<JSONObject>) -> Unit) {
+        historyRequests.execute {
+            val result = runCatching {
+                val api=RemoteApi(Settings.load(c) ?: kotlin.error("Pair relay first"))
+                val id=java.util.UUID.randomUUID().toString()
+                api.call("/commands",JSONObject().put("id",id).put("projectId",project).put("taskId",active)
+                    .put("targetTaskId",chat).put("action","inspect").put("offset",offset))
+                val until=android.os.SystemClock.elapsedRealtime()+40_000
+                while(android.os.SystemClock.elapsedRealtime()<until){
+                    val response=JSONObject(api.call("/command?id="+id))
+                    when(response.optString("status")){
+                        "accepted" -> return@runCatching response
+                        "failed","expired","unknown" -> kotlin.error(response.optString("error","History request failed"))
+                    }
+                    Thread.sleep(1000)
+                }
+                kotlin.error("History read timed out; try again")
+            }
+            done(result)
         }
     }
     fun ack(c: Context, project: String, alert: String) {
@@ -69,7 +92,7 @@ class MonitorService : Service() {
                 for (j in 0 until alerts.length()) {
                     val a = alerts.getJSONObject(j)
                     val aid = a.getString("id")
-                    if (Live.visible && Live.selected == id && a.optString("kind") in listOf("completed","awaiting_followup")) {
+                    if (Live.visible && Live.selected == id && Live.selectedChat == project.optString("taskId") && a.optString("kind") in listOf("completed","awaiting_followup")) {
                         Live.ack(this,id,aid); continue
                     }
                     if (aid in seen) continue

@@ -76,7 +76,7 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 				if (controller.getRemoteTaskSnapshot().taskId !== command.taskId || !controller.canApplyExtensionUpdate()) throw new Error("Desktop task changed.")
 				await controller.showTaskWithId(target)
 				if (controller.getRemoteTaskSnapshot().taskId !== target) throw new Error("Chat changed during selection.")
-				await controller.submitYacfFollowup("queue", command.prompt ?? "", [], [])
+				await controller.task.handleWebviewAskResponse("messageResponse", command.prompt ?? "", [], [])
 			} else if (command.action === "stop") {
 				if (!state.taskId) throw new Error("No active chat.")
 				await controller.cancelTask()
@@ -86,7 +86,11 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 				await controller.handleTaskCreation(command.prompt ?? "")
 			} else if (command.action === "queue" || command.action === "shove") {
 				if (!state.taskId) throw new Error("No active chat. Start a new chat.")
-				await controller.submitYacfFollowup(command.action, command.prompt ?? "", [], [])
+				if (command.action === "queue" && controller.canApplyExtensionUpdate()) {
+					await controller.task.handleWebviewAskResponse("messageResponse", command.prompt ?? "", [], [])
+				} else {
+					await controller.submitYacfFollowup(command.action, command.prompt ?? "", [], [])
+				}
 			} else {
 				throw new Error("Unsupported remote command.")
 			}

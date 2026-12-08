@@ -329,9 +329,6 @@ func accountRouter(accounts []*gateway, desktopOnly bool) http.Handler {
  return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
   for _,entry:=range routes{
    if authorized(r,entry.token){
-    if strings.HasPrefix(r.URL.Path,"/desktop/") && !desktopOnly{
-     // mobile handlers do not expose desktop endpoints, even with valid mobile credentials.
-    }
     entry.handler.ServeHTTP(w,r);return
    }
   }

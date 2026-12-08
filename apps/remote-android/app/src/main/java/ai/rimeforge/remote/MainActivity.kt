@@ -6,190 +6,330 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
+import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.widget.*
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
 class MainActivity : Activity() {
-    private val handler = Handler(Looper.getMainLooper())
-    private lateinit var status: TextView
-    private lateinit var projectList: LinearLayout
-    private lateinit var detail: TextView
-    private lateinit var transcript: TextView
-    private lateinit var transcriptScroll: ScrollView
-    private lateinit var prompt: EditText
-    private lateinit var updateStatus: TextView
-    private lateinit var installButton: Button
-    private var lastProjects = ""
-    private var lastDetail = ""
-    private var selected = ""
-    private var selectedProject: JSONObject? = null
-    private var acked = ""
-    private var lastOfferedUpdate = ""
-    private var resumed = false
-    private val bg = Color.rgb(15,23,35)
-    private val fg = Color.rgb(224,236,246)
-    private val muted = Color.rgb(156,181,204)
-    private fun dp(n:Int) = (n * resources.displayMetrics.density).toInt()
-    private fun label(s:String,size:Float=14f):TextView = TextView(this).apply { text=s;textSize=size;setTextColor(fg);setPadding(dp(6),dp(4),dp(6),dp(4)) }
-    private fun button(s:String, action:()->Unit):Button = Button(this).apply { text=s;isAllCaps=false;setOnClickListener{action()} }
-    private fun row():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-    private fun col():LinearLayout=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
-    private fun toast(s:String) { Toast.makeText(this,s,Toast.LENGTH_LONG).show() }
+    private val handler=Handler(Looper.getMainLooper())
+    private val bg=Color.rgb(12,19,30)
+    private val surface=Color.rgb(23,34,49)
+    private val accent=Color.rgb(91,180,241)
+    private val fg=Color.rgb(224,236,246)
+    private val muted=Color.rgb(150,169,190)
+    private lateinit var root:LinearLayout
+    private lateinit var body:LinearLayout
+    private lateinit var title:TextView
+    private lateinit var subtitle:TextView
+    private lateinit var settingsBtn:TextView
+    private lateinit var back:TextView
+    private lateinit var messages:LinearLayout
+    private lateinit var scroll:ScrollView
+    private lateinit var composer:EditText
+    private lateinit var chatStatus:TextView
+    private lateinit var older:TextView
+    private var screen="projects"
+    private var projectId=""
+    private var chatId=""
+    private var draft=false
+    private var resumed=false
+    private var listKey=""
+    private var transcriptKey=""
+    private var query=""
+    private var history=JSONArray()
+    private var historyOffset=0
+    private var historyTotal=0
+    private var historyLoading=false
+    private var historyError=""
+    private var historyEpoch=0L
+    private var pendingNew=false
+    private var oldActive=""
+    private var lastOfferedUpdate=""
+    private var lastAcknowledged=""
+    private val collapsed=HashSet<String>()
+    private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
+    private fun col()=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
+    private fun row()=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
+    private fun shape(color:Int,radius:Int=12,stroke:Int?=null)=GradientDrawable().apply{
+        setColor(color);cornerRadius=dp(radius).toFloat();if(stroke!=null)setStroke(dp(1),stroke)
+    }
+    private fun text(s:String,size:Float=14f,color:Int=fg,bold:Boolean=false)=TextView(this).apply{
+        text=s;textSize=size;setTextColor(color);typeface=Typeface.create("sans-serif",if(bold)Typeface.BOLD else Typeface.NORMAL)
+        setLineSpacing(dp(2).toFloat(),1f)
+    }
+    private fun button(s:String,primary:Boolean=false,run:()->Unit)=text(s,13f,if(primary)bg else accent,true).apply{
+        gravity=Gravity.CENTER;minHeight=dp(44);setPadding(dp(12),dp(8),dp(12),dp(8))
+        background=shape(if(primary)accent else surface,10);isClickable=true;setOnClickListener{run()}
+    }
+    private fun space(parent:LinearLayout,n:Int=8){parent.addView(View(this),LinearLayout.LayoutParams(-1,dp(n)))}
+    private fun pad(v:View,n:Int=12){v.setPadding(dp(n),dp(n),dp(n),dp(n))}
+    private fun toast(s:String){Toast.makeText(this,s,Toast.LENGTH_LONG).show()}
+    private fun projects():List<JSONObject> = Live.projects.let{a->(0 until a.length()).map{a.getJSONObject(it)}}
+    private fun project()=projects().firstOrNull{it.optString("id")==projectId}
+    private fun active(p:JSONObject?)=p?.optString("taskId") ?: ""
+    private fun statusName(s:String)=s.replace('_',' ').replaceFirstChar{it.uppercase()}
+    private fun statusColor(s:String)=when(s){"disconnected","error"->Color.rgb(247,126,126);"possibly_stalled","awaiting_approval"->Color.rgb(246,190,100);"completed","awaiting_followup"->Color.rgb(111,212,167);"streaming"->accent;else->muted}
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
-        selected=savedInstanceState?.getString("selected") ?: intent.getStringExtra("project") ?: ""
-        val root=col().apply{
-            setBackgroundColor(bg)
-            setPadding(dp(12),dp(8),dp(12),dp(8))
-            setOnApplyWindowInsetsListener { view,insets ->
+        root=col().apply{
+            setBackgroundColor(bg);pad(this,14)
+            setOnApplyWindowInsetsListener{v,insets->
                 if(android.os.Build.VERSION.SDK_INT>=30){
                     val bars=insets.getInsets(WindowInsets.Type.systemBars())
-                    view.setPadding(dp(12)+bars.left,dp(8)+bars.top,dp(12)+bars.right,dp(8)+bars.bottom)
-                }
-                insets
+                    v.setPadding(dp(14)+bars.left,dp(10)+bars.top,dp(14)+bars.right,dp(10)+bars.bottom)
+                };insets
             }
         }
-        val header=row()
-        header.addView(label("RIMEFORGE / REMOTE",21f),LinearLayout.LayoutParams(0,-2,1f))
-        header.addView(button("Pair"){pair()})
-        root.addView(header)
-        status=label("Not connected").apply{setTextColor(muted)}
-        root.addView(status)
-        val horizontal=HorizontalScrollView(this)
-        projectList=row();horizontal.addView(projectList);root.addView(horizontal,LinearLayout.LayoutParams(-1,-2))
-        detail=label("Select a project",16f);root.addView(detail)
-        transcript=label("",13f).apply{setTextIsSelectable(true)}
-        transcriptScroll=ScrollView(this).apply{addView(transcript)}
-        root.addView(transcriptScroll,LinearLayout.LayoutParams(-1,0,1f))
-        prompt=EditText(this).apply{
-            hint="Send instructions to the selected project"
-            setTextColor(fg);setHintTextColor(muted);minLines=2;maxLines=4
-            inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-        }
-        root.addView(prompt)
-        val actions=row()
-        for((title,action) in listOf("New" to "new","Queue" to "queue","Shove" to "shove","Stop" to "stop")){
-            actions.addView(button(title){submit(action)},LinearLayout.LayoutParams(0,-2,1f))
-        }
-        root.addView(actions)
-        val updates=row()
-        updateStatus=label(Updates.status,12f)
-        updates.addView(updateStatus,LinearLayout.LayoutParams(0,-2,1f))
-        updates.addView(button("Check"){Updates.schedule(this,true)})
-        installButton=button("Install"){installUpdate()}
-        updates.addView(installButton)
-        root.addView(updates)
-        val options=row()
-        val auto=Switch(this).apply {
-            text="Auto-update";setTextColor(fg);isChecked=Settings.prefs(this@MainActivity).getBoolean("auto-update",true)
-            setOnCheckedChangeListener{_,enabled->Settings.prefs(this@MainActivity).edit().putBoolean("auto-update",enabled).apply();if(enabled)Updates.schedule(this@MainActivity)}
-        }
-        options.addView(auto,LinearLayout.LayoutParams(0,-2,1f))
-        options.addView(button("Disconnect"){stopService(Intent(this,MonitorService::class.java));Live.projects=org.json.JSONArray();selected="";selectedProject=null;Live.selected="";lastProjects="";render()})
-        root.addView(options)
-        setContentView(root)
-        if(android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
+        val top=row()
+        back=button("‹"){navigateBack()};top.addView(back);top.addView(View(this),LinearLayout.LayoutParams(dp(10),1))
+        val headings=col();title=text("RimeForge",21f,fg,true);subtitle=text("",12f,muted)
+        headings.addView(title);headings.addView(subtitle);top.addView(headings,LinearLayout.LayoutParams(0,-2,1f))
+        settingsBtn=button("Settings"){settings()};top.addView(settingsBtn);root.addView(top);space(root,14)
+        body=col();root.addView(body,LinearLayout.LayoutParams(-1,0,1f));setContentView(root)
+        if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),12)
         if(Settings.load(this)!=null)startMonitor()
+        val initial=intent.getStringExtra("project") ?: ""
+        if(initial.isNotEmpty()){projectId=initial;showChats()}else showProjects()
         Updates.schedule(this)
     }
     private fun startMonitor(){startForegroundService(Intent(this,MonitorService::class.java))}
+    private fun resetBody(){body.removeAllViews();listKey="";transcriptKey="";back.visibility=if(screen=="projects")View.GONE else View.VISIBLE}
+    private fun listScroll():LinearLayout {
+        val list=col();val sv=ScrollView(this).apply{isFillViewport=true;addView(list)}
+        body.addView(sv,LinearLayout.LayoutParams(-1,0,1f));return list
+    }
+    private lateinit var list:LinearLayout
+    private fun showProjects(){
+        screen="projects";Live.visible=false;projectId="";chatId="";draft=false;Live.selected="";Live.selectedChat=""
+        historyEpoch++;resetBody();title.text="RimeForge";list=listScroll();render()
+    }
+    private fun showChats(){
+        screen="chats";Live.visible=false;chatId="";draft=false;Live.selected=projectId;Live.selectedChat=""
+        historyEpoch++;resetBody();query=""
+        val tools=row();val filter=EditText(this).apply{hint="Search chats";setSingleLine();textSize=14f;setTextColor(fg);setHintTextColor(muted);background=shape(surface);pad(this,10)}
+        tools.addView(filter,LinearLayout.LayoutParams(0,-2,1f));tools.addView(View(this),LinearLayout.LayoutParams(dp(8),1))
+        tools.addView(button("+ New chat",true){openChat("",true)});body.addView(tools);space(body)
+        filter.addTextChangedListener(object:TextWatcher{
+            override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){}
+            override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){query=s?.toString().orEmpty();listKey="";render()}
+            override fun afterTextChanged(s:Editable?){}
+        })
+        list=listScroll();render()
+    }
+    private fun card(parent:LinearLayout,heading:String,caption:String,state:String,run:()->Unit){
+        val v=col().apply{background=shape(surface);pad(this,14);isClickable=true;setOnClickListener{run()}}
+        val top=row();top.addView(text(heading,16f,fg,true),LinearLayout.LayoutParams(0,-2,1f))
+        top.addView(text(statusName(state),12f,statusColor(state),true));v.addView(top)
+        if(caption.isNotBlank()){space(v,5);v.addView(text(caption,13f,muted))}
+        parent.addView(v);space(parent)
+    }
+    private fun renderProjects(){
+        title.text="Projects";subtitle.text=if(Live.error.isBlank())"${projects().size} connected projects" else Live.error
+        val p=projects()
+        val key=p.joinToString("|"){it.optString("id")+it.optString("state")+it.optString("title")+it.optString("workstation")+it.optString("chats").hashCode()}
+        if(key==listKey&&list.childCount>0)return;listKey=key;list.removeAllViews()
+        if(p.isEmpty()){list.addView(text("No projects registered. Pair the relay and open RimeForge on a workstation.",15f,muted));return}
+        for(item in p.sortedBy{it.optString("workstation")+it.optString("project")}){
+            val id=item.optString("id")
+            val summary=listOf(item.optString("workstation"),item.optString("title"),"${item.optJSONArray("chats")?.length() ?: 0} saved chats").filter{it.isNotBlank()}.joinToString(" · ")
+            card(list,item.optString("project"),summary,item.optString("state")){projectId=id;showChats()}
+        }
+    }
+    private fun chatItems(p:JSONObject):List<JSONObject>{
+        val saved=p.optJSONArray("chats") ?: JSONArray()
+        val out=(0 until saved.length()).map{saved.getJSONObject(it)}.toMutableList()
+        val id=active(p)
+        if(id.isNotBlank()){
+            out.removeAll{it.optString("id")==id}
+            out.add(0,JSONObject().put("id",id).put("title",p.optString("title","Current chat")).put("status",p.optString("state")).put("active",true))
+        }
+        return out
+    }
+    private fun renderChats(){
+        val p=project();title.text=p?.optString("project") ?: "Chats"
+        subtitle.text=if(p==null)"Project offline" else p.optString("workstation")+" · "+statusName(p.optString("state"))
+        val chats=if(p==null)emptyList() else chatItems(p).filter{it.optString("title").contains(query,true)}
+        val key=chats.joinToString("|"){it.toString()}
+        if(key==listKey&&list.childCount>0)return;listKey=key;list.removeAllViews()
+        if(chats.isEmpty())list.addView(text("No matching saved chats. History may still be synchronizing.",14f,muted))
+        for(c in chats){
+            val id=c.optString("id");val isActive=c.optBoolean("active")
+            val desc=if(isActive)"Live desktop chat" else c.optLong("updatedAt").takeIf{it>0}?.let{java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it))} ?: "Saved chat"
+            card(list,c.optString("title").ifBlank{"Untitled chat"},desc,c.optString("status","saved")){openChat(id,false)}
+        }
+    }
+    private fun openChat(id:String,isDraft:Boolean){
+        screen="chat";Live.visible=resumed;chatId=id;draft=isDraft;pendingNew=false;oldActive="";Live.selected=projectId;Live.selectedChat=chatId
+        historyEpoch++;history=JSONArray();historyOffset=0;historyTotal=0;historyLoading=false;historyError="";collapsed.clear();resetBody()
+        chatStatus=text("",12f,muted);body.addView(chatStatus);space(body,6)
+        older=button("Load earlier messages"){loadHistory()};body.addView(older);older.visibility=View.GONE
+        messages=col();scroll=ScrollView(this).apply{addView(messages)};body.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        space(body,8)
+        composer=EditText(this).apply{
+            hint="Message RimeForge";setTextColor(fg);setHintTextColor(muted);textSize=15f;minLines=2;maxLines=5
+            inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE;background=shape(surface);pad(this,12)
+        };body.addView(composer);space(body,8)
+        val actions=row()
+        actions.addView(button("Send",true){send("send")},LinearLayout.LayoutParams(0,-2,1f))
+        for((label,action) in listOf("Shove" to "shove","Stop" to "stop")){
+            actions.addView(View(this),LinearLayout.LayoutParams(dp(8),1))
+            actions.addView(button(label){send(action)},LinearLayout.LayoutParams(0,-2,1f))
+        }
+        body.addView(actions)
+        if(!draft&&chatId!=active(project()))loadHistory()
+        render()
+    }
+    private fun loadHistory(){
+        val p=project() ?: return
+        if(draft||chatId.isBlank()||historyLoading)return
+        historyLoading=true;historyError="";val epoch=historyEpoch;val offset=historyOffset;val pid=projectId;val cid=chatId
+        Live.readChat(applicationContext,pid,active(p),cid,offset){result->runOnUiThread{
+            if(epoch!=historyEpoch||screen!="chat"||chatId!=cid||projectId!=pid)return@runOnUiThread
+            historyLoading=false
+            result.onSuccess{response->
+                val page=response.optJSONArray("history") ?: JSONArray()
+                val merged=JSONArray()
+                for(i in 0 until page.length())merged.put(page.getJSONObject(i))
+                for(i in 0 until history.length())merged.put(history.getJSONObject(i))
+                history=merged;historyOffset+=page.length();historyTotal=response.optInt("total")
+            }.onFailure{historyError=it.message ?: "History unavailable"}
+            transcriptKey="";render()
+        }}
+    }
+    private fun renderChat(){
+        val p=project()
+        if(pendingNew&&p!=null&&active(p).isNotBlank()&&active(p)!=oldActive){
+            chatId=active(p);Live.selectedChat=chatId;draft=false;pendingNew=false
+        }
+        val live=p!=null&&chatId.isNotBlank()&&chatId==active(p)&&!draft
+        title.text=if(draft)"New chat" else if(live)p?.optString("title")?.take(60).orEmpty().ifBlank{"Current chat"} else p?.let{chatItems(it).firstOrNull{c->c.optString("id")==chatId}?.optString("title")}?.take(60) ?: "Saved chat"
+        subtitle.text=p?.optString("project") ?: "Project offline"
+        val cmd=p?.optJSONObject("command")
+        if(pendingNew&&cmd?.optString("status") in listOf("failed","expired","unknown"))pendingNew=false
+        chatStatus.text=when{
+            pendingNew->"Starting new chat…"
+            draft->"Draft · send your first prompt"
+            live->statusName(p!!.optString("state"))+" · last activity "+((System.currentTimeMillis()-p.optLong("lastActivity")).coerceAtLeast(0)/1000)+"s · queue "+p.optInt("queued")
+            historyLoading->"Loading saved chat…"
+            historyError.isNotBlank()->historyError
+            else->"Saved chat · read-only until resumed"
+        }+(if(cmd!=null&&cmd.optString("status") in listOf("queued","claimed","failed","unknown","expired"))" · "+cmd.optString("status")+" "+cmd.optString("error") else "")
+        val data=if(live)p!!.optJSONArray("messages") ?: JSONArray() else history
+        older.visibility=if(!draft&&!historyLoading&&(historyError.isNotBlank()||(!live&&historyOffset<historyTotal)))View.VISIBLE else View.GONE
+        older.text=if(historyError.isNotBlank())"Retry history" else "Load earlier messages (${historyOffset}/${historyTotal})"
+        val key=data.toString()+":"+draft
+        if(key!=transcriptKey){
+            val nearBottom=messages.height-scroll.height-scroll.scrollY<dp(100)
+            transcriptKey=key;messages.removeAllViews()
+            if(data.length()==0)messages.addView(text(if(draft)"Start a new conversation in this project." else if(historyLoading)"Loading…" else "No messages yet.",15f,muted))
+            for(i in 0 until data.length()){
+                val m=data.getJSONObject(i)
+                val kind=m.optString("kind")
+                val raw=m.optString("text")
+                if(raw.isBlank())continue
+                val isUser=kind in listOf("task","user_feedback","user_feedback_diff")
+                val isText=kind in listOf("text","completion_result","task","user_feedback","user_feedback_diff")
+                val box=col().apply{background=shape(if(isUser)Color.rgb(29,52,72) else surface,12);pad(this,12)}
+                val id=m.optString("ts")+":"+kind
+                val head=text(if(isUser)"YOU" else if(isText)"RIMEFORGE" else statusName(kind),11f,if(isUser)accent else muted,true)
+                box.addView(head);space(box,5)
+                val message=text(raw,14f,fg).apply{setTextIsSelectable(true)}
+                if(!isText){
+                    message.visibility=if(id in collapsed)View.VISIBLE else View.GONE
+                    head.text=statusName(kind)+(if(id in collapsed)"  ▴" else "  ▾")
+                    head.setOnClickListener{if(id in collapsed){collapsed.remove(id);message.visibility=View.GONE;head.text=statusName(kind)+"  ▾"}else{collapsed.add(id);message.visibility=View.VISIBLE;head.text=statusName(kind)+"  ▴"}}
+                }
+                box.addView(message);messages.addView(box);space(messages)
+            }
+            if(nearBottom&&historyOffset<=80)scroll.post{scroll.fullScroll(View.FOCUS_DOWN)}
+        }
+        val completion=if(live)p?.optString("completionId").orEmpty() else ""
+        if(resumed&&completion.isNotBlank()&&completion!=lastAcknowledged){lastAcknowledged=completion;Live.ack(applicationContext,projectId,completion)}
+    }
+    private fun send(requested:String){
+        val p=project() ?: run{toast("Project offline");return}
+        if(Live.error.isNotBlank()||p.optString("state")=="disconnected"){toast("Workstation disconnected");return}
+        if(pendingNew){toast("New chat request pending");return}
+        val live=!draft&&chatId==active(p)&&chatId.isNotBlank()
+        val action=when(requested){"send"->if(draft)"new" else if(live)"queue" else "resume";else->requested}
+        if(action in listOf("stop","shove")&&!live){toast("Select the live chat first");return}
+        val prompt=composer.text.toString().trim()
+        if(action!="stop"&&prompt.isBlank()){toast("Enter a message");return}
+        val body=JSONObject().put("id",UUID.randomUUID().toString()).put("projectId",projectId).put("taskId",active(p)).put("action",action)
+            .put("prompt",if(action=="stop")"" else prompt).put("targetTaskId",if(action=="resume")chatId else "")
+        val pid=projectId;val cid=chatId;val epoch=historyEpoch
+        val submit={
+            if(action=="new"){pendingNew=true;oldActive=active(p)}
+            Live.command(applicationContext,body){result->runOnUiThread{
+                toast(result)
+                if(historyEpoch==epoch&&projectId==pid&&chatId==cid&&screen=="chat"){
+                    if(result=="Command submitted"){if(action!="stop"&&composer.text.toString().trim()==prompt)composer.setText("")}
+                    else if(action=="new")pendingNew=false
+                }
+            }}
+        }
+        if(action in listOf("stop","shove","resume"))AlertDialog.Builder(this).setTitle(statusName(action))
+            .setMessage(if(action=="resume")"Resume this saved chat on the idle desktop?" else "Apply to this exact active chat?")
+            .setNegativeButton("Cancel",null).setPositiveButton("Confirm"){_,_->submit()}.show()
+        else submit()
+    }
+    private fun navigateBack(){when(screen){"chat"->showChats();"chats"->showProjects();else->finish()}}
+    @Deprecated("Back navigation") override fun onBackPressed(){navigateBack()}
+    private fun settings(){
+        val pane=col();pad(pane,14)
+        pane.addView(text(Updates.status,13f,muted));space(pane)
+        pane.addView(button("Check for updates"){Updates.schedule(this,true);toast("Checking…")})
+        space(pane);pane.addView(button("Install verified update"){runCatching{Updates.install(this)}.onFailure{toast(it.message ?: "No update")}})
+        space(pane)
+        val auto=Switch(this).apply{text="Automatic updates";isChecked=Settings.prefs(this@MainActivity).getBoolean("auto-update",true);setOnCheckedChangeListener{_,v->Settings.prefs(this@MainActivity).edit().putBoolean("auto-update",v).apply();if(v)Updates.schedule(this@MainActivity)}}
+        pane.addView(auto)
+        val d=AlertDialog.Builder(this).setTitle("Settings").setView(pane).setNegativeButton("Close",null).create()
+        space(pane);pane.addView(button("Pair relay"){d.dismiss();pair()});space(pane)
+        pane.addView(button("Disconnect"){stopService(Intent(this,MonitorService::class.java));Live.projects=JSONArray();d.dismiss();showProjects()});d.show()
+    }
     private fun pair(){
         val previous=Settings.load(this)
-        val body=col().apply{setPadding(dp(12),0,dp(12),0)}
-        fun field(h:String,v:String="",secret:Boolean=false):EditText=EditText(this).apply{
+        val pane=col();pad(pane,12)
+        fun field(h:String,v:String="",secret:Boolean=false)=EditText(this).apply{
             hint=h;setText(v);isSingleLine=true
             if(secret)inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            body.addView(this)
+            pane.addView(this)
         }
-        val address=field("Public IP or hostname[:port]",previous?.address?.removePrefix("https://") ?: "")
-        val fingerprint=field("Certificate SHA-256",previous?.fingerprint ?: "")
-        val token=field("Pairing token",previous?.token ?: "",true)
-        val dialog=AlertDialog.Builder(this).setTitle("Pair workstation").setMessage("Enter the public or LAN IP shown by the gateway, plus its token and fingerprint. Port 8789 is the default. Encryption is automatic; no domain or HTTPS setup is needed. Verify the fingerprint on your workstation.")
-            .setView(body).setNegativeButton("Cancel",null).setPositiveButton("Connect",null).create()
-        dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
+        val address=field("Relay IP or hostname[:port]",previous?.address?.removePrefix("https://") ?: "")
+        val fp=field("Relay certificate fingerprint",previous?.fingerprint ?: "")
+        val token=field("Your mobile account token",previous?.token ?: "",true)
+        val d=AlertDialog.Builder(this).setTitle("Connect to relay").setMessage("Use the relay's reachable address. Encryption is automatic. Verify its fingerprint with your administrator.")
+            .setView(pane).setNegativeButton("Cancel",null).setPositiveButton("Connect",null).create()
+        d.setOnShowListener{d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
             runCatching{
-                Settings.save(this,Pairing(address.text.toString().trim().trimEnd('/'),fingerprint.text.toString().trim().lowercase(),token.text.toString().trim().lowercase()))
-                selected="";Live.selected="";selectedProject=null;Live.projects=org.json.JSONArray()
-                stopService(Intent(this,MonitorService::class.java));startMonitor();dialog.dismiss()
+                Settings.save(this,Pairing(address.text.toString().trim(),fp.text.toString().trim().lowercase(),token.text.toString().trim().lowercase()))
+                stopService(Intent(this,MonitorService::class.java));Live.projects=JSONArray();showProjects();startMonitor();d.dismiss()
             }.onFailure{toast(it.message ?: "Invalid pairing")}
-        }}
-        dialog.show()
-        // show() invokes onShow; positive button retains the dialog on invalid input.
+        }};d.show()
     }
-    private fun installUpdate(){runCatching{Updates.install(this)}.onFailure{toast(it.message ?: "Update unavailable")}}
-    private fun submit(action:String){
-        val p=selectedProject ?: run{toast("Select a project");return}
-        if(Live.error.isNotBlank() || p.optString("state")=="disconnected"){toast("Desktop disconnected");return}
-        val text=prompt.text.toString().trim()
-        if(action!="stop" && text.isEmpty()){toast("Enter instructions");return}
-        val send={
-            val body=JSONObject().put("id",UUID.randomUUID().toString()).put("projectId",p.getString("id"))
-                .put("taskId",p.optString("taskId")).put("action",action).put("prompt",if(action=="stop")"" else text)
-            Live.command(this,body){result->runOnUiThread{
-                toast(result)
-                if(result=="Command submitted" && prompt.text.toString().trim()==text && action!="stop")prompt.setText("")
-            }}
-        }
-        if(action=="stop" || action=="shove" || action=="new"){
-            AlertDialog.Builder(this).setTitle(action.replaceFirstChar{it.uppercase() }+" · "+p.optString("project"))
-                .setMessage(if(action=="stop")"Request cancellation of this chat?" else "Send these instructions to this exact desktop chat?")
-                .setNegativeButton("Cancel",null).setPositiveButton("Confirm"){_,_->send()}.show()
-        } else send()
-    }
-    private val tick=object:Runnable{
-        override fun run(){if(!resumed)return;render();handler.postDelayed(this,1000)}
-    }
-    override fun onResume(){super.onResume();resumed=true;Live.visible=true;Live.selected=selected;handler.removeCallbacks(tick);handler.post(tick)}
-    override fun onPause(){resumed=false;Live.visible=false;handler.removeCallbacks(tick);super.onPause()}
-    override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent);intent.getStringExtra("project")?.takeIf{it.isNotBlank()}?.let{select(it)}}
-    override fun onSaveInstanceState(out:Bundle){out.putString("selected",selected);super.onSaveInstanceState(out)}
-    private fun select(id:String){selected=id;Live.selected=id;lastDetail="";lastProjects="";acked="";render()}
     private fun render(){
-        status.text=if(Live.error.isBlank())"Connected · "+Live.projects.length()+" projects" else Live.error
-        val list=Live.projects
-        val items=(0 until list.length()).map{list.getJSONObject(it)}
-        if(selected.isEmpty()&&items.isNotEmpty()){selected=items.first().getString("id");Live.selected=selected}
-        val key=items.joinToString("|"){it.optString("id")+":"+it.optString("project")+":"+it.optString("state")+":"+(it.optString("id")==selected)}
-        if(key!=lastProjects){
-            lastProjects=key;projectList.removeAllViews()
-            for(p in items){
-                val id=p.getString("id")
-                projectList.addView(button((if(id==selected)"● " else "")+p.optString("project")+" · "+p.optString("state").replace('_',' ')){select(id)})
-            }
-        }
-        selectedProject=items.firstOrNull{it.optString("id")==selected}
-        val p=selectedProject
-        if(p==null){detail.text="Select a project";transcript.text="";lastDetail=""}
-        else{
-            val age=(System.currentTimeMillis()-p.optLong("lastActivity",System.currentTimeMillis())).coerceAtLeast(0)/1000
-            val cmd=p.optJSONObject("command")
-            detail.text=p.optString("project")+" · "+p.optString("state").replace('_',' ')+"\n"+p.optString("title")+"\nLast activity: "+age+"s · Queue: "+p.optInt("queued")+(if(cmd!=null)"\nCommand: "+cmd.optString("status")+" "+cmd.optString("error") else "")
-            val messages=p.optJSONArray("messages")
-            val content=buildString{if(messages!=null)for(i in 0 until messages.length()){
-                val m=messages.getJSONObject(i);append(m.optString("kind").uppercase());append("\n");append(m.optString("text"));append("\n\n")
-            }}
-            if(content!=lastDetail){
-                val nearBottom=transcriptScroll.getChildAt(0).height-transcriptScroll.height-transcriptScroll.scrollY<dp(100)
-                lastDetail=content;transcript.text=content
-                if(nearBottom)transcriptScroll.post{transcriptScroll.fullScroll(View.FOCUS_DOWN)}
-            }
-            val completion=p.optString("completionId")
-            if(resumed&&completion.isNotBlank()&&completion!=acked){acked=completion;Live.ack(this,p.getString("id"),completion)}
-        }
-        updateStatus.text=Updates.status
-        installButton.visibility=if(Updates.status.contains("downloaded"))View.VISIBLE else View.GONE
+        when(screen){"projects"->renderProjects();"chats"->renderChats();"chat"->renderChat()}
         if(resumed&&Settings.prefs(this).getBoolean("auto-update",true)&&Updates.status.contains("downloaded")&&Updates.status!=lastOfferedUpdate){
             lastOfferedUpdate=Updates.status
-            AlertDialog.Builder(this).setTitle("Update ready").setMessage(Updates.status+"\nAndroid will ask you to confirm installation.")
-                .setNegativeButton("Later",null).setPositiveButton("Update"){_,_->installUpdate()}.show()
+            AlertDialog.Builder(this).setTitle("Update ready").setMessage(Updates.status).setNegativeButton("Later",null)
+                .setPositiveButton("Install"){_,_->runCatching{Updates.install(this)}.onFailure{toast(it.message ?: "Install failed")}}.show()
         }
     }
+    private val tick=object:Runnable{override fun run(){if(resumed){render();handler.postDelayed(this,1000)}}}
+    override fun onResume(){super.onResume();resumed=true;Live.visible=screen=="chat";handler.removeCallbacks(tick);handler.post(tick)}
+    override fun onPause(){resumed=false;Live.visible=false;handler.removeCallbacks(tick);super.onPause()}
+    override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent);intent.getStringExtra("project")?.takeIf{it.isNotBlank()}?.let{projectId=it;showChats()}}
 }
