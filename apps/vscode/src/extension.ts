@@ -55,6 +55,7 @@ import { exportVSCodeStorageToSharedFiles } from "./hosts/vscode/vscode-to-file-
 import { ExtensionRegistryInfo } from "./registry"
 import { registerRimeForgeUpdater } from "./hosts/vscode/rimeforge-updater"
 import { startRemoteBridge } from "./hosts/vscode/rimeforge-remote-bridge"
+import { registerRemoteSetup } from "./hosts/vscode/rimeforge-remote-setup"
 import { telemetryService } from "./services/telemetry"
 import type { RolloutBundleActivation } from "./services/telemetry/rollout-metadata"
 import { LG_TASK_URI_PATH, SharedUriHandler, TASK_URI_PATH } from "./services/uri/SharedUriHandler"
@@ -130,7 +131,7 @@ export async function activate(context: vscode.ExtensionContext) {
 		}),
 	)
 
-	context.subscriptions.push(startRemoteBridge(webview))
+	context.subscriptions.push(startRemoteBridge(webview), ...registerRemoteSetup())
 
 	// NOTE: Commands must be added to the internal registry before registering them with VSCode
 	const { commands } = ExtensionRegistryInfo

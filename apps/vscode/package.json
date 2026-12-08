@@ -125,6 +125,16 @@
 		},
 		"commands": [
 			{
+				"command": "rimeforge.remote.connect",
+				"title": "Remote: Connect to Relay",
+				"category": "RimeForge"
+			},
+			{
+				"command": "rimeforge.remote.approveProjectRoot",
+				"title": "Remote: Approve Project Root",
+				"category": "RimeForge"
+			},
+			{
 				"command": "rimeforge.attachFiles",
 				"title": "Attach to RimeForge",
 				"category": "RimeForge"

@@ -167,7 +167,7 @@ func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
  if p.TaskID!=s.TaskID || (isWorking(s)&&!isWorking(p.snapshot)) {
   p.finishedAt=0;p.acknowledged=false;p.CompletionID=""
  }
- if isFinished(s.Phase)&&p.Phase!=""&&s.TaskID!=""&&(p.TaskID!=s.TaskID||!isFinished(p.Phase)) {
+ if s.PendingKind==""&&isFinished(s.Phase)&&p.Phase!=""&&s.TaskID!=""&&(p.TaskID!=s.TaskID||p.PendingKind!=""||!isFinished(p.Phase)) {
   p.finishedAt=t;p.CompletionID=s.ID+":"+s.TaskID+":"+fmt.Sprint(t);p.acknowledged=false
  }
  // Focus can acknowledge only an already existing completion for the same task.

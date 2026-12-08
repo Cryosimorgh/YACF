@@ -73,6 +73,7 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 		let error = ""
 		let extra: { history?: unknown; total?: number } = {}
 		try {
+			if (!vscode.workspace.isTrusted && !["open_project","create_project"].includes(command.action)) throw new Error("Trust this workspace locally before using remote execution.")
 			const controller = view.controller
 			const state = controller.getRemoteTaskSnapshot()
 			if (!["inspect","open_project","create_project"].includes(command.action) && command.taskId !== state.taskId) throw new Error("Chat changed since command was submitted.")
@@ -98,7 +99,7 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 				await controller.cancelTask()
 			} else if (command.action === "new") {
 				if (!controller.canApplyExtensionUpdate()) throw new Error("A task is running; stop or queue instead.")
-				if (!view.getWebview()) throw new Error("Open the RimeForge sidebar once on the desktop first.")
+				if (!view.getWebview()) await vscode.commands.executeCommand(VscodeWebviewProvider.SIDEBAR_ID + ".focus")
 				await controller.handleTaskCreation(withGitCompletion(command.prompt ?? "", controls.pushBranch))
 			} else if (command.action === "queue" || command.action === "shove") {
 				if (!state.taskId) throw new Error("No active chat. Start a new chat.")
@@ -141,11 +142,11 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 			const includeHistory = !historyPublished
 			const result = await request(token, "/desktop/poll", {
 				id, project: folders.map(folder => folder.name).join(" + ").slice(0, 180) || "Workspace launcher",
-				workstationId: machineId, capabilities, catalog,
+				workstationId: machineId, capabilities: vscode.workspace.isTrusted ? capabilities : [], catalog,
 				workstation: hostname().slice(0, 180),
 				...(includeHistory ? { chats: history } : {}),
 				focused: vscode.window.state.focused && view.isVisible(),
-				ready: !!view.getWebview(),
+				ready: folders.length > 0 && vscode.workspace.isTrusted,
 				busy: activeCommand,
 				...state,
 			}, relay) as { command?: RemoteCommand }

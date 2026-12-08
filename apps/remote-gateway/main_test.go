@@ -63,3 +63,16 @@ func TestRelayTenantIsolation(t *testing.T){
  req(t,router,"POST","/desktop/poll","mobileA",`{}`,404)
  req(t,router,"POST","/commands","mobileB",`{"id":"22222222-2222-2222-2222-222222222222","projectId":"`+id+`","taskId":"task","action":"inspect","targetTaskId":"old"}`,409)
 }
+
+func TestQuestionAnswerIsBoundToPendingInteraction(t *testing.T){
+ g:=newGateway("desk","phone",120000,90000)
+ id:="11111111-1111-1111-1111-111111111111"
+ cid:="22222222-2222-2222-2222-222222222222"
+ req(t,g.desktop(),"POST","/desktop/poll","desk",`{"id":"`+id+`","project":"Demo","taskId":"task","phase":"streaming","running":true}`,200)
+ req(t,g.desktop(),"POST","/desktop/poll","desk",`{"id":"`+id+`","project":"Demo","taskId":"task","phase":"awaiting_followup","running":true,"pendingKind":"question","pendingTs":123}`,200)
+ w:=req(t,g.mobile(),"GET","/projects","phone","",200)
+ if strings.Contains(w.Body.String(),"completionId")||!strings.Contains(w.Body.String(),"Model is waiting"){t.Fatal(w.Body.String())}
+ base:=`{"id":"`+cid+`","projectId":"`+id+`","taskId":"task","action":"answer","interactionKind":"question","prompt":"Option","interactionTs":`
+ req(t,g.mobile(),"POST","/commands","phone",base+"122}",409)
+ req(t,g.mobile(),"POST","/commands","phone",base+"123}",202)
+}

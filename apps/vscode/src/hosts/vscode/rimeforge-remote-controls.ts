@@ -10,6 +10,10 @@ import { EmptyRequest } from "@shared/proto/cline/common"
 import { YACF_REASONING_EFFORTS } from "../../sdk/yacf-profile-policy"
 import { YACF_REASONING_STYLES } from "../../sdk/yacf-reasoning-style"
 import { isModelToolEnabledGlobally } from "@rimeforge/core"
+import { createHash } from "node:crypto"
+import { refreshSkills } from "../../core/controller/file/refreshSkills"
+import { toggleSkill } from "../../core/controller/file/toggleSkill"
+import { ToggleSkillRequest } from "@shared/proto/cline/file"
 
 type Value = boolean | string
 type Option = { value: string; label: string }
@@ -23,6 +27,7 @@ const labels: Record<string,string> = {
 const choices=(values: readonly string[])=>values.map(value=>({value,label:value}))
 export class RemoteControls {
  private gitBranch = ""
+ private skills = new Map<string, { path:string; isGlobal:boolean }>()
  get pushBranch(){return this.gitBranch}
  async describe(c: Controller): Promise<Control[]> {
   const state=c.stateManager
@@ -39,6 +44,16 @@ export class RemoteControls {
   if(active){
    out.push({id:"effort",label:"Reasoning effort",group:"Model",type:"select",value:active.reasoningEffort||"default",options:choices(YACF_REASONING_EFFORTS)})
    out.push({id:"style",label:"Reasoning style",group:"Model",type:"select",value:active.reasoningStyle||"native",options:choices(YACF_REASONING_STYLES)})
+  }
+  const skills=await refreshSkills(c).catch(()=>undefined)
+  this.skills.clear()
+  if(skills)for(const [items,isGlobal] of [[skills.globalSkills,true],[skills.localSkills,false]] as const){
+   for(const skill of items){
+    if(skill.alwaysEnabled)continue
+    const id="skill."+createHash("sha256").update(skill.path).digest("hex")
+    this.skills.set(id,{path:skill.path,isGlobal})
+    out.push({id,label:skill.name,group:isGlobal?"Global skills":"Project skills",type:"toggle",value:skill.enabled,note:skill.description.slice(0,240)})
+   }
   }
   const branches=await getAvailableBranches(c,EmptyRequest.create({})).catch(()=>undefined)
   const names=branches?[...new Set([branches.currentBranch,...branches.localBranches,...branches.remoteBranches.filter(n=>n.startsWith("origin/")&&n!=="origin/HEAD").map(n=>n.slice(7))])].filter(Boolean):[]
@@ -65,6 +80,11 @@ export class RemoteControls {
   if(id==="effort"||id==="style"){
    const data=await manageYacfProfiles(c,YacfProfileRequest.create({action:"list"}))
    await manageYacfProfiles(c,YacfProfileRequest.create({action:id==="effort"?"setReasoningEffort":"setReasoningStyle",id:data.activeId,profile:{[id==="effort"?"reasoningEffort":"reasoningStyle"]:String(value)}}));return
+  }
+  if(id.startsWith("skill.")){
+   const skill=this.skills.get(id)
+   if(!skill||typeof value!=="boolean")throw new Error("Skill unavailable")
+   await toggleSkill(c,ToggleSkillRequest.create({skillPath:skill.path,isGlobal:skill.isGlobal,enabled:value}));return
   }
   if(id==="git"){this.gitBranch=String(value);return}
   if(!c.canApplyExtensionUpdate())throw new Error("Wait for current turn to finish")
