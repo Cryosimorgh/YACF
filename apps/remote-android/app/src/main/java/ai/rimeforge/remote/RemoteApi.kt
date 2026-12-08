@@ -21,6 +21,22 @@ internal fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it.t
 internal fun sha256(bytes: ByteArray) = hex(MessageDigest.getInstance("SHA-256").digest(bytes))
 internal data class Pairing(val address: String, val fingerprint: String, val token: String)
 
+// Accept an IP, hostname or host:port. TLS is an implementation detail, not
+// a certificate or web-server configuration requirement for the user.
+internal fun normalizeGatewayAddress(input: String): String {
+    val raw = input.trim()
+    require(raw.isNotEmpty()) { "Enter your workstation IP or hostname" }
+    val hostPort = if (raw.startsWith("https://", ignoreCase = true)) raw.substring(8)
+        else if (raw.startsWith("http://", ignoreCase = true)) raw.substring(7) else raw
+    val authority = if (hostPort.count { it == ':' } > 1 && !hostPort.startsWith("[") && !hostPort.contains('/')) "[$hostPort]" else hostPort
+    val u = URL("https://$authority")
+    require(u.host.isNotBlank() && u.userInfo == null && u.query == null && u.ref == null &&
+        (u.path.isEmpty() || u.path == "/") && (u.port == -1 || u.port in 1..65535)) {
+        "Enter an IP or hostname, optionally followed by :port"
+    }
+    return URL("https", u.host, if (u.port == -1) 8789 else u.port, "").toString()
+}
+
 internal object Settings {
     fun prefs(c: Context) = c.getSharedPreferences("remote", Context.MODE_PRIVATE)
     private fun key(): SecretKey {
@@ -33,12 +49,11 @@ internal object Settings {
         }.generateKey()
     }
     fun save(c: Context, p: Pairing) {
-        val u = URL(p.address)
-        require(u.protocol == "https" && u.host.isNotBlank() && u.userInfo == null && u.query == null && u.ref == null && (u.path.isEmpty() || u.path == "/")) { "Enter an HTTPS gateway address only" }
+        val address = normalizeGatewayAddress(p.address)
         require(p.fingerprint.matches(Regex("[a-f0-9]{64}")) && p.token.matches(Regex("[a-f0-9]{64}"))) { "Token and certificate fingerprint must be 64 hex characters" }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key()) }
         val encrypted = cipher.doFinal(p.token.toByteArray(Charsets.UTF_8))
-        prefs(c).edit().putString("address", p.address.trimEnd('/')).putString("fingerprint", p.fingerprint)
+        prefs(c).edit().putString("address", address).putString("fingerprint", p.fingerprint)
             .putString("token", Base64.encodeToString(cipher.iv + encrypted, Base64.NO_WRAP)).apply()
     }
     fun load(c: Context): Pairing? = runCatching {

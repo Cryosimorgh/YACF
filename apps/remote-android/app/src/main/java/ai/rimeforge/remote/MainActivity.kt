@@ -109,10 +109,10 @@ class MainActivity : Activity() {
             if(secret)inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             body.addView(this)
         }
-        val address=field("https://192.168.1.10:8789",previous?.address ?: "")
+        val address=field("Public IP or hostname[:port]",previous?.address?.removePrefix("https://") ?: "")
         val fingerprint=field("Certificate SHA-256",previous?.fingerprint ?: "")
         val token=field("Pairing token",previous?.token ?: "",true)
-        val dialog=AlertDialog.Builder(this).setTitle("Pair workstation").setMessage("Enter the address, token and fingerprint shown by your own RimeForge gateway. Verify the fingerprint directly on that computer.")
+        val dialog=AlertDialog.Builder(this).setTitle("Pair workstation").setMessage("Enter the public or LAN IP shown by the gateway, plus its token and fingerprint. Port 8789 is the default. Encryption is automatic; no domain or HTTPS setup is needed. Verify the fingerprint on your workstation.")
             .setView(body).setNegativeButton("Cancel",null).setPositiveButton("Connect",null).create()
         dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
             runCatching{

@@ -249,8 +249,50 @@ func certificate(dir string)(string,string,string,error){
  fp:=sha256.Sum256(block.Bytes)
  return certFile,keyFile,hex.EncodeToString(fp[:]),nil
 }
+// The lookup sends no pairing credentials; an unavailable lookup must never stop the gateway.
+func publicIP() (string,error) {
+ client:=&http.Client{
+  Timeout:4*time.Second,
+  CheckRedirect:func(_ *http.Request,_ []*http.Request)error{return http.ErrUseLastResponse},
+ }
+ res,err:=client.Get("https://api.ipify.org")
+ if err!=nil{return "",err}
+ defer res.Body.Close()
+ if res.StatusCode!=http.StatusOK{return "",fmt.Errorf("IP lookup returned HTTP %d",res.StatusCode)}
+ data,err:=io.ReadAll(io.LimitReader(res.Body,128));if err!=nil{return "",err}
+ ip:=net.ParseIP(strings.TrimSpace(string(data)))
+ if ip==nil||!ip.IsGlobalUnicast()||ip.IsPrivate(){return "",errors.New("IP lookup returned no public address")}
+ return ip.String(),nil
+}
+
+func displayEndpoints(addr net.Addr, advertised string, discover bool) {
+ host,port,err:=net.SplitHostPort(addr.String());if err!=nil{return}
+ ip:=net.ParseIP(host)
+ if ip!=nil&&ip.IsLoopback(){
+  fmt.Println("Mobile listener is loopback-only. Restart with -listen 0.0.0.0:"+port+" for remote access.")
+  return
+ }
+ if ip!=nil&&ip.IsUnspecified(){
+  addresses,_:=net.InterfaceAddrs()
+  for _,a:=range addresses{
+   local,_,e:=net.ParseCIDR(a.String())
+   if e==nil&&!local.IsLoopback()&&local.To4()!=nil&&local.IsGlobalUnicast(){
+    fmt.Println("LAN/VPN endpoint:",net.JoinHostPort(local.String(),port))
+   }
+  }
+ }else{fmt.Println("Local endpoint:",net.JoinHostPort(host,port))}
+ if advertised!=""{fmt.Println("Public/advertised endpoint:",advertised);return}
+ if discover{
+  if external,e:=publicIP();e==nil{
+   fmt.Println("Detected public endpoint:",net.JoinHostPort(external,port))
+   fmt.Println("Public IP discovery does not prove reachability. If behind a router, forward TCP "+port+" to this workstation; CGNAT may require a VPN or relay.")
+  }else{fmt.Println("Public IP unavailable. Enter your WAN IP or DNS name manually, with port "+port+".")}
+ }
+}
 func main(){
- listen:=flag.String("listen","127.0.0.1:8789","HTTPS mobile listener; use a private VPN/LAN address for phone access")
+ listen:=flag.String("listen","0.0.0.0:8789","Mobile listener; all IPv4 interfaces by default. Use 127.0.0.1 for local-only.")
+ advertised:=flag.String("advertise","","Optional public hostname/IP and external port, e.g. example.net:8789")
+ discover:=flag.Bool("discover-public-ip",true,"Look up the public IP via api.ipify.org at startup")
  stall:=flag.Int("stall",120,"seconds without meaningful progress")
  grace:=flag.Int("grace",90,"seconds before foreground completion alert")
  flag.Parse()
@@ -266,6 +308,9 @@ func main(){
  g:=newGateway(desktop,mobile,int64(*stall)*1000,int64(*grace)*1000)
  server:=func(handler http.Handler)*http.Server{return &http.Server{Handler:handler,ReadHeaderTimeout:5*time.Second,ReadTimeout:10*time.Second,WriteTimeout:15*time.Second,IdleTimeout:30*time.Second,MaxHeaderBytes:8192}}
  go func(){log.Fatal(server(g.desktop()).Serve(dl))}()
- fmt.Printf("RimeForge Remote HTTPS listener: %s\nPairing token: %s\nCertificate SHA-256: %s\nKeep these private.\n",*listen,mobile,fp)
+ fmt.Printf("RimeForge Remote listening on %s (encryption automatic)\n",ml.Addr())
+ fmt.Printf("Pairing token: %s\nCertificate fingerprint: %s\nKeep these private.\n",mobile,fp)
+ fmt.Println("Allow inbound TCP on the mobile port only. Port 8790 is desktop-internal; never forward it.")
+ go displayEndpoints(ml.Addr(),*advertised,*discover)
  log.Fatal(server(g.mobile()).ServeTLS(ml,cert,key))
 }
