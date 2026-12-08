@@ -18,14 +18,14 @@ internal object Live {
     val requests = Executors.newSingleThreadExecutor()
     fun command(c: Context, body: JSONObject, done: (String) -> Unit) {
         requests.execute {
-            val result = runCatching { RemoteApi(Settings.load(c) ?: error("Pair gateway first")).call("/commands", body); "Command submitted" }
+            val result = runCatching { RemoteApi(Settings.load(c) ?: kotlin.error("Pair gateway first")).call("/commands", body); "Command submitted" }
             done(result.getOrElse { it.message ?: "Command outcome unknown; refresh before retrying" })
         }
     }
     fun ack(c: Context, project: String, alert: String) {
         if (alert.isEmpty()) return
         requests.execute { runCatching {
-            RemoteApi(Settings.load(c) ?: error("Not paired")).call("/ack", JSONObject().put("projectId",project).put("alertId",alert))
+            RemoteApi(Settings.load(c) ?: kotlin.error("Not paired")).call("/ack", JSONObject().put("projectId",project).put("alertId",alert))
         } }
     }
 }

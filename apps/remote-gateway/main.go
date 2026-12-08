@@ -72,7 +72,7 @@ type project struct {
  Command *command `json:"command,omitempty"`
  digest [32]byte
  finishedAt int64
- completionID string
+ CompletionID string `json:"completionId,omitempty"`
  acknowledged bool
 }
 type gateway struct {
@@ -142,10 +142,10 @@ func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
  d:=meaningful(s)
  if d!=p.digest {p.LastActivity=t;p.digest=d}
  if p.TaskID!=s.TaskID || (isWorking(s)&&!isWorking(p.snapshot)) {
-  p.finishedAt=0;p.acknowledged=false;p.completionID=""
+  p.finishedAt=0;p.acknowledged=false;p.CompletionID=""
  }
- if isFinished(s.Phase)&&p.TaskID==s.TaskID&&!isFinished(p.Phase)&&p.Phase!=""&&s.TaskID!="" {
-  p.finishedAt=t;p.completionID=s.ID+":"+s.TaskID+":"+fmt.Sprint(t);p.acknowledged=false
+ if isFinished(s.Phase)&&p.Phase!=""&&s.TaskID!=""&&(p.TaskID!=s.TaskID||!isFinished(p.Phase)) {
+  p.finishedAt=t;p.CompletionID=s.ID+":"+s.TaskID+":"+fmt.Sprint(t);p.acknowledged=false
  }
  // Returning to a visible chat is an acknowledgement proxy, not read telemetry.
  if p.finishedAt>0&&!p.Focused&&s.Focused{p.acknowledged=true}
@@ -183,7 +183,7 @@ func (g *gateway) list(w http.ResponseWriter,r *http.Request){
    p.Alerts=append(p.Alerts,alert{p.ID+":stall:"+fmt.Sprint(p.LastActivity),kind,text})
   }
   if p.finishedAt>0&&!p.acknowledged&&(!p.Focused||t-p.finishedAt>=g.grace||p.Phase=="error"){
-   p.Alerts=append(p.Alerts,alert{p.completionID,p.Phase,"Task "+strings.ReplaceAll(p.Phase,"_"," ")})
+   p.Alerts=append(p.Alerts,alert{p.CompletionID,p.Phase,"Task "+strings.ReplaceAll(p.Phase,"_"," ")})
   }
   if p.Command!=nil {
    c:=p.Command
@@ -220,7 +220,7 @@ func (g *gateway) ack(w http.ResponseWriter,r *http.Request){
  var v struct{ProjectID string `json:"projectId"`;AlertID string `json:"alertId"`}
  if !decode(w,r,&v){return}
  g.mu.Lock();defer g.mu.Unlock()
- p:=g.projects[v.ProjectID];if p==nil||v.AlertID==""||p.completionID!=v.AlertID{problem(w,409,"Alert no longer current");return}
+ p:=g.projects[v.ProjectID];if p==nil||v.AlertID==""||p.CompletionID!=v.AlertID{problem(w,409,"Alert no longer current");return}
  p.acknowledged=true;write(w,200,map[string]bool{"ok":true})
 }
 func token(file string)(string,error){

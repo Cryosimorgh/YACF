@@ -7,7 +7,7 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "ai.rimeforge.remote"
-        minSdk = 26
+        minSdk = 28
         targetSdk = 35
         versionCode = providers.gradleProperty("remoteVersionCode").orElse("1").get().toInt()
         versionName = "1.0." + versionCode

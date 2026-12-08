@@ -79,7 +79,7 @@ internal object Updates {
         val size=selected.getLong("size")
         require(size in 1..150_000_000) { "Invalid APK size" }
         val expected=selected.getString("digest").removePrefix("sha256:")
-        val temp=File(dir(c),"remote.part")
+        val temp=File(dir(c),"remote-download.apk")
         status="Downloading version 1.0."+newest
         val download=open(url); val digest=MessageDigest.getInstance("SHA-256")
         try {
