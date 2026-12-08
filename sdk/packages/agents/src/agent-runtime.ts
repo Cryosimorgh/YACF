@@ -2471,13 +2471,20 @@ export class AgentRuntime {
 			) {
 				index += 1;
 			}
-			results.push(
-				...(await Promise.all(
-					prepared
-						.slice(start, index)
-						.map((call) => this.executePreparedTool(call)),
-				)),
-			);
+			const batch = new AbortController();
+			try {
+				results.push(
+					...(await Promise.all(
+						prepared
+							.slice(start, index)
+							.map((call) => this.executePreparedTool(call, batch.signal)),
+					)),
+				);
+			} catch (error) {
+				// Prevent a timed-out or stopped sibling from publishing into a later run.
+				batch.abort(error);
+				throw error;
+			}
 		}
 		return results;
 	}
@@ -2652,7 +2659,13 @@ export class AgentRuntime {
 
 	private async executePreparedTool(
 		prepared: PreparedToolExecution,
+		batchSignal?: AbortSignal,
 	): Promise<AgentMessage> {
+		const runSignal = this.abortController?.signal;
+		const executionSignal = batchSignal && runSignal
+			? AbortSignal.any([batchSignal, runSignal])
+			: batchSignal ?? runSignal;
+		executionSignal?.throwIfAborted();
 		// A parallel sibling can outlive a stopped run; pushing to the buffer
 		// captured here keeps its context out of whichever run is current then.
 		const hookContexts = this.pendingHookContexts;
@@ -2678,7 +2691,7 @@ export class AgentRuntime {
 		} else {
 			try {
 				const tool = prepared.tool;
-				const output = await guardedToolWait("Tool " + tool.name, this.abortController?.signal, toolWatchdogMs(tool), (signal) => tool.execute(prepared.input, {
+				const output = await guardedToolWait("Tool " + tool.name, executionSignal, toolWatchdogMs(tool), (signal) => tool.execute(prepared.input, {
 					sessionId: this.config.sessionId,
 					agentId: this.state.agentId,
 					conversationId: this.config.conversationId,
@@ -2701,7 +2714,7 @@ export class AgentRuntime {
 				}));
 				result = { output };
 			} catch (error) {
-				this.throwIfAborted();
+				executionSignal?.throwIfAborted();
 				if (error instanceof ToolWatchdogError) {
 					// Do not automatically repeat a possibly side-effecting operation.
 					throw error;
@@ -2715,6 +2728,7 @@ export class AgentRuntime {
 			}
 		}
 
+		executionSignal?.throwIfAborted();
 		const endedAt = new Date();
 		const durationMs = Math.max(0, endedAt.getTime() - startedAt.getTime());
 
@@ -2722,7 +2736,7 @@ export class AgentRuntime {
 			for (const hook of this.hooks.afterTool) {
 				const tool = prepared.tool;
 				const after = (await guardedToolWait(
-					"Finalizing tool " + tool.name, this.abortController?.signal, 60_000,
+					"Finalizing tool " + tool.name, executionSignal, 60_000,
 					() => hook({
 						snapshot: this.snapshot(),
 						tool,
