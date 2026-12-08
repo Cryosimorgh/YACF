@@ -291,15 +291,17 @@ export class InMemoryMcpManager implements McpManager {
 			}
 			// Ownership transfers before connect: a failed initialize must still
 			// be reachable for cleanup, retry, and manager disposal.
-			state.client = client;
-			await bounded("MCP " + state.registration.name + " connect", this.operationDeadline(state), () => client.connect());
+			const connectingClient = client;
+			state.client = connectingClient;
+			await bounded("MCP " + state.registration.name + " connect", this.operationDeadline(state), () => connectingClient.connect());
 			state.status = "connected";
 			state.lastError = undefined;
 			state.updatedAt = nowMs();
 		} catch (error) {
 			if (client) {
+				const failedClient = client;
 				try {
-					await bounded("MCP " + state.registration.name + " cleanup", CLEANUP_DEADLINE_MS, () => client.disconnect());
+					await bounded("MCP " + state.registration.name + " cleanup", CLEANUP_DEADLINE_MS, () => failedClient.disconnect());
 				} catch {
 					state.client = undefined;
 				}
