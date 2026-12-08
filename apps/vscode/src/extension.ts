@@ -41,6 +41,7 @@ import {
 } from "./core/storage/state-migrations"
 import { workspaceResolver } from "./core/workspace"
 import { findMatchingNotebookCell, getContextForCommand, showWebview } from "./hosts/vscode/commandUtils"
+import { NOTIFICATION_CHAT_PATH, notificationWorkspaceKey, parseNotificationTarget } from "./hosts/vscode/rimeforge-desktop-notifications"
 import { abortCommitGeneration, generateCommitMsg } from "./hosts/vscode/commit-message-generator"
 import { registerClineOutputChannel } from "./hosts/vscode/hostbridge/env/debugLog"
 import {
@@ -171,6 +172,36 @@ export async function activate(context: vscode.ExtensionContext) {
 	)
 
 	const handleUri = async (uri: vscode.Uri) => {
+		if (uri.path === NOTIFICATION_CHAT_PATH) {
+			const target = parseNotificationTarget(uri.query)
+			const key = notificationWorkspaceKey(vscode.workspace.workspaceFile?.toString(), vscode.workspace.workspaceFolders?.map(folder => folder.uri.toString()) ?? [])
+			if (!target || target.workspaceKey !== key) {
+				void vscode.window.showWarningMessage("This RimeForge notification belongs to another workspace or is no longer valid. Open the original workspace to review the chat.")
+				return
+			}
+			try {
+				// Older VS Code versions may not expose this command; the protocol itself still activates VS Code.
+				await vscode.commands.executeCommand("workbench.action.focusWindow").then(undefined, () => undefined)
+				await openClineSidebarForTaskUri()
+				const provider = WebviewProvider.getVisibleInstance()
+				if (!provider) throw new Error("RimeForge sidebar did not become ready.")
+				const controller = provider.controller
+				if (controller.task?.taskId !== target.taskId) {
+					// Loading a history item tears down the current session. Never cancel unrelated active work.
+					if (!controller.canApplyExtensionUpdate()) {
+						void vscode.window.showWarningMessage("RimeForge is busy in another chat. Open this notification again after that task finishes.")
+						return
+					}
+					await controller.showTaskWithId(target.taskId)
+				}
+				await sendChatButtonClickedEvent()
+				await controller.postStateToWebview()
+			} catch (error) {
+				Logger.warn("[RimeForge] Notification chat navigation failed:", error)
+				void vscode.window.showWarningMessage("RimeForge could not open the completed chat. It may have been deleted.")
+			}
+			return
+		}
 		const url = decodeURIComponent(uri.toString())
 		const uriPath = getUriPath(url)
 		const isTaskUri = uriPath === TASK_URI_PATH || uriPath === LG_TASK_URI_PATH

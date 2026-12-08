@@ -1,5 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { execFile } from "node:child_process"
+import { createHash } from "node:crypto"
 import path from "node:path"
 import { promisify } from "node:util"
 
@@ -13,10 +14,43 @@ const messages: Record<NotificationKind, string> = {
 
 // Windows PowerShell 5.1 provides the OS WinRT toast API without npm packages,
 // network access, an installed PowerShell module, administrator rights or a shell window.
-// Only fixed application strings are interpolated, never task or user content.
-export function buildWindowsToastCommand(kind: NotificationKind): string {
+// The activation URI carries only an opaque task ID, workspace hash and VS Code routing metadata.
+export const NOTIFICATION_CHAT_PATH = "/notification-chat"
+
+export function notificationWorkspaceKey(workspaceFile: string | undefined, folders: readonly string[]): string {
+	return createHash("sha256").update(JSON.stringify(workspaceFile ? [workspaceFile] : [...folders].sort())).digest("hex")
+}
+
+function validTaskId(value: string | null): value is string {
+	return value !== null && /^[A-Za-z0-9_-]{1,128}$/.test(value)
+}
+
+export function parseNotificationTarget(query: string): { taskId: string; workspaceKey: string } | undefined {
+	const params = new URLSearchParams(query)
+	const taskId = params.get("task")
+	const workspaceKey = params.get("workspace")
+	if (params.getAll("task").length !== 1 || params.getAll("workspace").length !== 1 ||
+		!validTaskId(taskId) || !workspaceKey || !/^[a-f0-9]{64}$/.test(workspaceKey)) return undefined
+	return { taskId, workspaceKey }
+}
+
+export function buildNotificationChatUri(scheme: string, extensionId: string, taskId: string, workspaceKey: string): string {
+	const query = new URLSearchParams({ task: taskId, workspace: workspaceKey }).toString()
+	if (!parseNotificationTarget(query) || !/^[a-z][a-z0-9+.-]*$/i.test(scheme) || !/^[a-z0-9-]+\.[a-z0-9-]+$/i.test(extensionId)) {
+		throw new Error("Invalid notification chat target.")
+	}
+	return scheme + "://" + extensionId + NOTIFICATION_CHAT_PATH + "?" + query
+}
+
+function xmlAttribute(value: string): string {
+	return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;")
+}
+
+export function buildWindowsToastCommand(kind: NotificationKind, activationUri = "vscode:"): string {
 	const message = messages[kind]
 	if (!message) throw new Error("Invalid notification type.")
+	// Escape XML attributes before embedding them in a single-quoted PowerShell string.
+	const launch = xmlAttribute(activationUri)
 	return [
 		"$ErrorActionPreference = 'Stop'",
 		"$ProgressPreference = 'SilentlyContinue'",
@@ -34,7 +68,7 @@ export function buildWindowsToastCommand(kind: NotificationKind): string {
 		"[Windows.UI.Notifications.ToastNotification, Windows.UI.Notifications, ContentType=WindowsRuntime] | Out-Null",
 		"[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType=WindowsRuntime] | Out-Null",
 		"$xml = New-Object Windows.Data.Xml.Dom.XmlDocument",
-		"$xml.LoadXml('<toast activationType=\"protocol\" launch=\"vscode:\"><visual><binding template=\"ToastGeneric\"><text>RimeForge</text><text>" + message + "</text></binding></visual></toast>')",
+		"$xml.LoadXml('<toast activationType=\"protocol\" launch=\"" + launch + "\"><visual><binding template=\"ToastGeneric\"><text>RimeForge</text><text>" + message + "</text></binding></visual></toast>')",
 		"$stage = 'notifier creation'",
 		"$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId)",
 		"if ($null -eq $notifier) { throw 'Windows did not return a toast notifier.' }",
@@ -67,13 +101,13 @@ export function notificationFailure(error: unknown): string {
 	return "Desktop notification failed. Check OS notification settings and the desktop notification service."
 }
 
-export async function notifyTaskCompletion(kind: NotificationKind): Promise<void> {
+export async function notifyTaskCompletion(kind: NotificationKind, activationUri?: string): Promise<void> {
 	const message = messages[kind]
 	if (!message) throw new Error("Invalid notification type.")
 	const options = { windowsHide: true, timeout: 15000, maxBuffer: 64 * 1024 }
 	if (process.platform === "win32") {
 		const powershell = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
-		const encoded = Buffer.from(buildWindowsToastCommand(kind), "utf16le").toString("base64")
+		const encoded = Buffer.from(buildWindowsToastCommand(kind, activationUri), "utf16le").toString("base64")
 		try {
 			const result = await run(powershell, ["-NoLogo", "-NoProfile", "-NonInteractive", "-STA", "-OutputFormat", "Text", "-EncodedCommand", encoded], options)
 			if (!result.stdout.split(/\r?\n/).some(line => line.trim() === "RIMEFORGE_TOAST_SUBMITTED")) {

@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { buildWindowsToastCommand, notificationFailure, type NotificationKind } from "./rimeforge-desktop-notifications"
+import { buildNotificationChatUri, buildWindowsToastCommand, notificationFailure, notificationWorkspaceKey, parseNotificationTarget, type NotificationKind } from "./rimeforge-desktop-notifications"
 
 describe("RimeForge native desktop notifications", () => {
 	it.each([
@@ -22,6 +22,26 @@ describe("RimeForge native desktop notifications", () => {
 		expect(command).toContain("$null -ne $setting")
 		expect(command).not.toContain(".Setting.ToString()")
 		expect(command).toContain("RIMEFORGE_TOAST_SUBMITTED")
+	})
+	it("encodes the exact chat and workspace in the protocol activation XML", () => {
+		const workspace = notificationWorkspaceKey(undefined, ["file:///repo"])
+		const uri = buildNotificationChatUri("vscode-insiders", "Cryosimorgh.rimeforge", "task-123", workspace)
+		expect(uri).toBe("vscode-insiders://Cryosimorgh.rimeforge/notification-chat?task=task-123&workspace=" + workspace)
+		expect(parseNotificationTarget(new URL(uri).search + "&windowId=14")).toEqual({ taskId: "task-123", workspaceKey: workspace })
+		const command = buildWindowsToastCommand("task", uri + "&windowId=14")
+		expect(command).toContain('launch="' + uri.replace("&", "&amp;") + '&amp;windowId=14"')
+	})
+	it("rejects malformed targets and keeps distinct workspaces separate", () => {
+		const key = notificationWorkspaceKey(undefined, ["file:///a", "file:///b"])
+		expect(key).toBe(notificationWorkspaceKey(undefined, ["file:///b", "file:///a"]))
+		expect(key).not.toBe(notificationWorkspaceKey(undefined, ["file:///a"]))
+		expect(parseNotificationTarget("task=../secret&workspace=" + key)).toBeUndefined()
+		expect(parseNotificationTarget("task=a&task=b&workspace=" + key)).toBeUndefined()
+		expect(() => buildNotificationChatUri("vscode", "Cryosimorgh.rimeforge", "a'&b", key)).toThrow()
+	})
+	it("escapes XML and PowerShell metacharacters in activation attributes", () => {
+		const command = buildWindowsToastCommand("task", "vscode://Cryosimorgh.rimeforge/notification-chat?x='&y=\"<")
+		expect(command).toContain("x=&apos;&amp;y=&quot;&lt;")
 	})
 	it("reports concise notification failures without encoded commands or CLIXML", () => {
 		expect(notificationFailure({ stdout: "RIMEFORGE_TOAST_ERROR: toast submission: Access denied\r\n", message: "EncodedCommand SECRET", stderr: "CLIXML" }))

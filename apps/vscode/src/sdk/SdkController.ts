@@ -44,7 +44,7 @@ import { clearSdkRemoteConfig, refreshSdkRemoteConfig } from "@/core/storage/rem
 import { StateManager } from "@/core/storage/StateManager"
 import { WorkspaceRootManager } from "@/core/workspace/WorkspaceRootManager"
 import { HostProvider } from "@/hosts/host-provider"
-import { notifyTaskCompletion } from "@/hosts/vscode/rimeforge-desktop-notifications"
+import { buildNotificationChatUri, notificationWorkspaceKey, notifyTaskCompletion } from "@/hosts/vscode/rimeforge-desktop-notifications"
 import { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import { ExtensionRegistryInfo } from "@/registry"
 import { OcaAuthService } from "@/services/auth/oca/OcaAuthService"
@@ -771,9 +771,26 @@ export class Controller {
 			setTurnPhase: (phase, anchorTs) => this.turnStateTracker.set(phase, anchorTs),
 			getTurnPhase: () => this.turnStateTracker.currentPhase,
 			onSuccessfulTurnFinished: (completed) => {
+				// Snapshot the completed task before asynchronous work can switch sessions.
+				const taskId = this.task?.taskId ?? this.sessions.getActiveSession()?.sessionId
 				void import("vscode").then(async vscode => {
 					if (!vscode.workspace.getConfiguration("rimeforge").get<boolean>("notifications.taskCompletion", true)) return
-					await notifyTaskCompletion(completed ? "task" : "response")
+					let activationUri: string | undefined
+					if (process.platform === "win32" && taskId) {
+						const key = notificationWorkspaceKey(vscode.workspace.workspaceFile?.toString(), vscode.workspace.workspaceFolders?.map(folder => folder.uri.toString()) ?? [])
+						const target = vscode.Uri.parse(buildNotificationChatUri(vscode.env.uriScheme, ExtensionRegistryInfo.id, taskId, key))
+						activationUri = target.toString()
+						try {
+							// VS Code supplies window routing metadata for external callbacks.
+							const external = await vscode.env.asExternalUri(target)
+							if (external.scheme === target.scheme && external.authority.toLowerCase() === target.authority.toLowerCase()) {
+								activationUri = external.toString()
+							}
+						} catch (error) {
+							Logger.warn("[RimeForge] Notification window routing unavailable:", error)
+						}
+					}
+					await notifyTaskCompletion(completed ? "task" : "response", activationUri)
 				}).catch(error => Logger.error("[RimeForge] Desktop notification failed:", error))
 			},
 			captureProviderApiError: (event) => this.captureProviderFailure(event),
