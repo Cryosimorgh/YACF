@@ -5,6 +5,7 @@ on:
     paths:
       - 'apps/remote-android/**'
       - 'apps/remote-gateway/**'
+      - 'apps/vscode/src/hosts/vscode/rimeforge-relay-tls.ts'
       - '.github/workflows/rimeforge-remote.yml'
   workflow_dispatch:
 permissions:
@@ -28,6 +29,11 @@ jobs:
           mkdir -p ../../remote-dist
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o ../../remote-dist/rimeforge-remote-gateway-windows-amd64.exe .
           GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o ../../remote-dist/rimeforge-remote-gateway-linux-amd64 .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Test desktop TLS transport against real relay with proxy interception
+        run: node --experimental-strip-types apps/remote-gateway/test-desktop-transport.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: remote-gateway
