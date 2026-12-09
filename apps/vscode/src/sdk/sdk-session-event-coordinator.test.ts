@@ -304,6 +304,26 @@ describe("SdkSessionEventCoordinator", () => {
 		expect(options.sessions.setRunning).not.toHaveBeenCalled()
 	})
 
+	it("suppresses cancelled-turn errors even before abort finishes", async () => {
+		const { coordinator, options } = makeCoordinator({
+			activeSession: makeActiveSession({ isRunning: true }),
+			turnPhase: "resumable",
+			translation: {
+				messages: [{ ts: 42, type: "say", say: "error", text: "request cancelled" }],
+				sessionEnded: false,
+				turnComplete: true,
+			},
+		})
+		const event = {
+			type: "agent_event",
+			payload: { sessionId: "session-123", event: { type: "error", error: new Error("request cancelled"), recoverable: false } },
+		} as unknown as CoreSessionEvent
+		await coordinator.handleSessionEvent(event)
+		expect(options.messages.appendAndEmit).not.toHaveBeenCalled()
+		expect(options.captureProviderApiError).not.toHaveBeenCalled()
+		expect(options.setTurnPhase).not.toHaveBeenCalled()
+	})
+
 	it("captures provider failure telemetry for SDK agent errors", async () => {
 		const error = new Error("provider failed")
 		const { coordinator, options } = makeCoordinator()
