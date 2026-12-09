@@ -10,6 +10,8 @@ import pdf from "pdf-parse/lib/pdf-parse"
 import { truncateContent } from "@/shared/content-limits"
 import { Logger } from "@/shared/services/Logger"
 import { sanitizeNotebookForLLM } from "./notebook-utils"
+import { isArchiveAttachment } from "@shared/attachment-types"
+import { archiveAttachmentPreview } from "./archive-attachment"
 
 export async function detectEncoding(fileBuffer: Buffer, fileExtension?: string): Promise<string> {
 	const detected = chardet.detect(fileBuffer)
@@ -44,6 +46,7 @@ export async function extractTextFromFile(filePath: string): Promise<string> {
  */
 async function callTextExtractionFunctions(filePath: string): Promise<string> {
 	const fileExtension = path.extname(filePath).toLowerCase()
+	if (isArchiveAttachment(filePath)) return archiveAttachmentPreview(filePath)
 
 	let content: string
 
