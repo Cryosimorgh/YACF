@@ -130,6 +130,11 @@
 				"category": "RimeForge"
 			},
 			{
+				"command": "rimeforge.remote.copyPairingCode",
+				"title": "Remote: Copy This PC's Pairing Code",
+				"category": "RimeForge"
+			},
+			{
 				"command": "rimeforge.remote.approveProjectRoot",
 				"title": "Remote: Approve Project Root",
 				"category": "RimeForge"

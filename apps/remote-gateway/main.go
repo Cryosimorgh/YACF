@@ -150,10 +150,16 @@ func (g *gateway) mobile() http.Handler {
  mux.HandleFunc("GET /command",g.commandResult)
  return auth(g.mobileToken,mux)
 }
+func validSnapshot(s snapshot) bool {
+ return uuid.MatchString(s.ID)&&len(s.Project)<=200&&len(s.TaskID)<=200&&len(s.Messages)<=80&&len(s.Chats)<=2000&&len(s.Workstation)<=180
+}
 func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
  var s snapshot
  if !decode(w,r,&s){return}
- if !uuid.MatchString(s.ID)||len(s.Project)>200||len(s.TaskID)>200||len(s.Messages)>80||len(s.Chats)>2000||len(s.Workstation)>180{problem(w,400,"Invalid project snapshot");return}
+ if !validSnapshot(s){problem(w,400,"Invalid project snapshot");return}
+ g.pollSnapshot(w,s)
+}
+func (g *gateway) pollSnapshot(w http.ResponseWriter,s snapshot){
  g.mu.Lock();defer g.mu.Unlock()
  t:=now()
  p:=g.projects[s.ID]
@@ -325,7 +331,7 @@ func displayEndpoints(addr net.Addr, advertised string, discover bool) {
  if discover{
   if external,e:=publicIP();e==nil{
    fmt.Println("Detected public endpoint:",net.JoinHostPort(external,port))
-   fmt.Println("Public IP discovery does not prove reachability. If behind a router, forward TCP "+port+" to this workstation; CGNAT may require a VPN or relay.")
+   fmt.Println("Public IP discovery does not prove reachability. If behind a router, forward TCP "+port+" to this relay host; CGNAT may require a VPN or relay.")
   }else{fmt.Println("Public IP unavailable. Enter your WAN IP or DNS name manually, with port "+port+".")}
  }
 }
@@ -353,44 +359,33 @@ func loadAccount(dir string,stall,grace int64)(*gateway,error){
  return newGateway(desktop,mobile,stall,grace),nil
 }
 func main(){
- listen:=flag.String("listen","0.0.0.0:8789","Mobile listener; all IPv4 interfaces by default. Use 127.0.0.1 for local-only.")
+ listen:=flag.String("listen","0.0.0.0:8789","Relay listener; all IPv4 interfaces by default")
  advertised:=flag.String("advertise","","Optional public hostname/IP and external port, e.g. example.net:8789")
  discover:=flag.Bool("discover-public-ip",true,"Look up the public IP via api.ipify.org at startup")
  stall:=flag.Int("stall",120,"seconds without meaningful progress")
  grace:=flag.Int("grace",90,"seconds before foreground completion alert")
- createAccount:=flag.String("create-account","","Create or show a named relay account, then exit. Restart relay to load new accounts.")
+ maxWorkstations:=flag.Int("max-workstations",128,"Maximum concurrently registered workstation identities")
+ local:=flag.Bool("local",false,"Legacy direct single-PC mode (not needed for a shared relay)")
  flag.Parse()
- if *stall<30||*grace<0{log.Fatal("Invalid alert thresholds")}
+ if *stall<30||*grace<0||*maxWorkstations<1||*maxWorkstations>1024{log.Fatal("Invalid relay limits")}
  home,err:=os.UserHomeDir();if err!=nil{log.Fatal(err)}
  dir:=filepath.Join(home,".rimeforge","remote");if err=os.MkdirAll(dir,0700);err!=nil{log.Fatal(err)}
- if *createAccount!=""{
-  if !regexp.MustCompile("^[a-zA-Z0-9_-]{1,48}$").MatchString(*createAccount)||*createAccount=="default"{log.Fatal("Invalid or reserved account name")}
-  accountDir:=filepath.Join(dir,"accounts",*createAccount)
-  if err=os.MkdirAll(accountDir,0700);err!=nil{log.Fatal(err)}
-  account,err:=loadAccount(accountDir,int64(*stall)*1000,int64(*grace)*1000);if err!=nil{log.Fatal(err)}
-  _,_,fp,err:=certificate(dir);if err!=nil{log.Fatal(err)}
-  fmt.Printf("Account: %s\nDesktop token: %s\nMobile token: %s\nRelay certificate fingerprint: %s\nPublic certificate: %s\n",*createAccount,account.desktopToken,account.mobileToken,fp,filepath.Join(dir,"remote.crt"))
-  return
- }
- // Reserve both listeners before enabling desktop registration.
- dl,err:=net.Listen("tcp",desktopAddress);if err!=nil{log.Fatal(err)}
  ml,err:=net.Listen("tcp",*listen);if err!=nil{log.Fatal(err)}
- g,err:=loadAccount(dir,int64(*stall)*1000,int64(*grace)*1000);if err!=nil{log.Fatal(err)}
  cert,key,fp,err:=certificate(dir);if err!=nil{log.Fatal(err)}
- accounts:=[]*gateway{g}
- entries,err:=os.ReadDir(filepath.Join(dir,"accounts"))
- if err!=nil&&!os.IsNotExist(err){log.Fatal(err)}
- for _,entry:=range entries{
-  if !entry.IsDir()||!regexp.MustCompile("^[a-zA-Z0-9_-]{1,48}$").MatchString(entry.Name()){continue}
-  a,e:=loadAccount(filepath.Join(dir,"accounts",entry.Name()),int64(*stall)*1000,int64(*grace)*1000);if e!=nil{log.Fatal(e)}
-  accounts=append(accounts,a)
- }
- fmt.Printf("Loaded %d isolated relay accounts\n",len(accounts))
  server:=func(handler http.Handler)*http.Server{return &http.Server{Handler:handler,ReadHeaderTimeout:5*time.Second,ReadTimeout:10*time.Second,WriteTimeout:15*time.Second,IdleTimeout:30*time.Second,MaxHeaderBytes:8192}}
- go func(){log.Fatal(server(g.desktop()).Serve(dl))}()
  fmt.Printf("RimeForge Remote listening on %s (encryption automatic)\n",ml.Addr())
- fmt.Printf("Pairing token: %s\nCertificate fingerprint: %s\nKeep these private.\n",g.mobileToken,fp)
- fmt.Println("Allow inbound TCP on the mobile port only. Port 8790 is desktop-internal; never forward it.")
+ fmt.Printf("Relay certificate fingerprint: %s\n",fp)
  go displayEndpoints(ml.Addr(),*advertised,*discover)
- log.Fatal(server(accountRouter(accounts,false)).ServeTLS(ml,cert,key))
+ if *local{
+  dl,e:=net.Listen("tcp",desktopAddress);if e!=nil{log.Fatal(e)}
+  g,e:=loadAccount(dir,int64(*stall)*1000,int64(*grace)*1000);if e!=nil{log.Fatal(e)}
+  go func(){log.Fatal(server(g.desktop()).Serve(dl))}()
+  fmt.Printf("Legacy single-PC mode. Pairing token: %s\nKeep it private. Never forward port 8790.\n",g.mobileToken)
+  log.Fatal(server(g.mobile()).ServeTLS(ml,cert,key))
+ }else{
+  fmt.Printf("Shared relay mode: up to %d workstation identities.\n",*maxWorkstations)
+  fmt.Println("No server-generated pairing token or user provisioning. Each workstation generates its own credentials.")
+  fmt.Println("In RimeForge use Remote: Connect to Relay, then copy the PC's pairing code to Android.")
+  log.Fatal(server(newWorkstationRelay(*maxWorkstations,int64(*stall)*1000,int64(*grace)*1000)).ServeTLS(ml,cert,key))
+ }
 }

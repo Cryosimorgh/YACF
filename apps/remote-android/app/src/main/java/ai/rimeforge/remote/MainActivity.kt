@@ -470,15 +470,22 @@ class MainActivity : Activity() {
             if(secret)inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             pane.addView(this)
         }
-        val address=field("Relay IP or hostname[:port]",previous?.address?.removePrefix("https://") ?: "")
+        val code=field("Paste pairing code from your PC",secret=true)
+        val address=field("Relay address (manual pairing)",previous?.address?.removePrefix("https://") ?: "")
         val fp=field("Relay certificate fingerprint",previous?.fingerprint ?: "")
-        val token=field("Your mobile account token",previous?.token ?: "",true)
-        val d=AlertDialog.Builder(this).setTitle("Connect to relay").setMessage("Use the relay's reachable address. Encryption is automatic. Verify its fingerprint with your administrator.")
+        val token=field("PC-generated phone token",previous?.token ?: "",true)
+        val d=AlertDialog.Builder(this).setTitle("Pair a workstation").setMessage("On your own PC, use RimeForge: Remote: Connect to Relay, then Copy This PC’s Pairing Code. Paste that code here. Manual fields are for legacy connections.")
             .setView(pane).setNegativeButton("Cancel",null).setPositiveButton("Connect",null).create()
         d.setOnShowListener{d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
             runCatching{
-                Settings.save(this,Pairing(address.text.toString().trim(),fp.text.toString().trim().lowercase(),token.text.toString().trim().lowercase()))
-                stopService(Intent(this,MonitorService::class.java));Live.projects=JSONArray();showProjects();startMonitor();d.dismiss()
+                val raw=code.text.toString().trim()
+                val pairing=if(raw.isNotBlank()){
+                    val parts=raw.split('|')
+                    require(parts.size==4 && parts[0]=="RF1"){"Invalid pairing code. Copy the code again from your PC."}
+                    Pairing(parts[1],parts[2].lowercase(),parts[3].lowercase())
+                }else Pairing(address.text.toString().trim(),fp.text.toString().trim().lowercase(),token.text.toString().trim().lowercase())
+                Settings.save(this,pairing)
+                stopService(Intent(this,MonitorService::class.java));Live.projects=JSONArray();Live.error="Connecting to workstation…";showProjects();startMonitor();d.dismiss()
             }.onFailure{toast(it.message ?: "Invalid pairing")}
         }};d.show()
     }

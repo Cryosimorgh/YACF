@@ -87,6 +87,7 @@ class MonitorService : Service() {
             val pairing = Settings.load(this) ?: throw IllegalStateException("Pair gateway first")
             val raw = RemoteApi(pairing).call("/projects")
             val list = JSONArray(raw)
+            if(Settings.load(this)!=pairing)return // Do not publish an old account after re-pairing.
             Live.projects = list
             val cached=JSONArray()
             for(i in 0 until list.length()){

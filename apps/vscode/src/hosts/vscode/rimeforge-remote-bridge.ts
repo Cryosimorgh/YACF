@@ -13,7 +13,7 @@ import { withGitCompletion } from "@shared/rimeforge-git-completion"
 
 const origin = "http://127.0.0.1:8790"
 type RemoteCommand = { id: string; action: string; taskId: string; prompt?: string; targetTaskId?: string; offset?: number; controlId?: string; value?: unknown; interactionTs?: number; interactionKind?: string }
-type Relay = { address: string; token: string; fingerprint: string; certificate: string }
+type Relay = { address: string; token: string; fingerprint: string; certificate: string; pairingVersion?: number }
 
 export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposable {
 	const id = randomUUID()
@@ -43,7 +43,7 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 					method: "POST", ca: relay.certificate, rejectUnauthorized: true,
 					checkServerIdentity: (_host, cert) => createHash("sha256").update(cert.raw).digest("hex") === relay.fingerprint
 						? undefined : new Error("Relay certificate fingerprint mismatch"),
-					headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload) },
+					headers: { Authorization: "Bearer rf1d_" + token, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload) },
 					signal: AbortSignal.timeout(4000),
 				}, res => {
 					let body = ""
@@ -124,6 +124,7 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 		try {
 			let relay: Relay | undefined
 			try { relay = JSON.parse(await readFile(relayPath, "utf8")) as Relay } catch (error) { if ((error as { code?: string }).code !== "ENOENT") throw error }
+			if (relay && relay.pairingVersion !== 1) throw new Error("Reconnect using RimeForge: Remote: Connect to Relay to generate PC-owned credentials.")
 			const token = relay ? relay.token : (await readFile(tokenPath, "utf8")).trim()
 			if (!/^[a-f0-9]{64}$/.test(token)) return
 			const folders = vscode.workspace.workspaceFolders ?? []
