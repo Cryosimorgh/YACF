@@ -104,6 +104,9 @@ export class SdkTaskControlCoordinator {
 			}
 		}
 
+		// An edit or task switch may have installed a successor while abort was in flight.
+		// Never mark the new session idle or append the old session’s Resume row to it.
+		if (this.options.sessions.getActiveSession() !== activeSession) return
 		this.options.sessions.setRunning(false)
 
 		const resumeMessage: ClineMessage = {
