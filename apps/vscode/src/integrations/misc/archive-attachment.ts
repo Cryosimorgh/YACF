@@ -122,7 +122,21 @@ function run(tool: string, args: string[], limit: number, deadline: number): Pro
 		child.on("close", code => done(code === 0 ? undefined : new Error("Archive reader failed")))
 	})
 }
+async function compressedStream(file: string, deadline: number): Promise<Member[] | undefined> {
+	const match = /\.(bz2|bzip2|xz|zst|zstd|lz|lzma|lz4|z)$/i.exec(file)
+	if (!match) return undefined
+	const inner = path.basename(file).slice(0, -match[0].length)
+	if (/\.tar$/i.test(inner)) return undefined
+	const ext = match[1].toLowerCase()
+	const tool = ext === "bz2" || ext === "bzip2" ? "bzip2" : ext === "zst" || ext === "zstd" ? "zstd" : ext === "lz" ? "lzip" : ext === "z" ? "gzip" : ext
+	try {
+		const data = await run(tool, ["-dc", "--", file], MAX_EXPANDED, deadline)
+		return [{ name: inner, singleStream: true, read: async () => data.subarray(0, MAX_MEMBER) }]
+	} catch { return undefined }
+}
 async function externalMembers(file: string, deadline: number): Promise<Member[]> {
+	const stream = await compressedStream(file, deadline)
+	if (stream) return stream
 	const tools = process.platform === "win32"
 		? [path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe"), path.join(process.env.ProgramFiles || "C:\\Program Files", "7-Zip", "7z.exe"), "7z.exe", "7zz.exe"]
 		: ["bsdtar", "tar", "7zz", "7z", "unzip"]
