@@ -44,7 +44,17 @@ describe("YACF persistent memory", () => {
 		expect(other.search("Go networking", "global")[0]?.id).toBe(lesson.id);
 		expect(new YacfMemory(undefined, "restart", home).read(lesson.id).text).toBe("For Go HTTP requests, set timeouts.");
 		expect(other.permanent.forget(lesson.id)).toBe(true);
-		expect(a.search("Go networking", "global")).toHaveLength(0);
+		// Search deliberately returns partial term matches: the unrelated Go fact survives.
+		const remaining = a.search("Go networking", "global");
+		expect(remaining.map(row => row.id)).not.toContain(lesson.id);
+		expect(remaining).toHaveLength(1);
+		expect(remaining[0]?.preview).toContain("prefer Go for desktop utilities");
+		expect(a.permanent.list().some(row => row.id === lesson.id)).toBe(false);
+		expect(() => a.read(lesson.id)).toThrow("Unknown memory record.");
+		const restarted = new YacfMemory(undefined, "after-forget", home);
+		expect(() => restarted.read(lesson.id)).toThrow("Unknown memory record.");
+		expect(restarted.globalContext("Go HTTP")).not.toContain("set timeouts");
+		expect(restarted.globalContext("Go HTTP")).toContain("prefer Go");
 		expect(a.rememberFacts("> Remember that quoted text is permanent.").saved).toBe(0);
 		expect(a.rememberFacts("Remember I use Windows.").saved).toBe(1);
 		expect(other.globalContext("Windows")).toContain("I use Windows.");
