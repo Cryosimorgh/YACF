@@ -392,3 +392,7 @@ RimeForge remains derived from Cline under Apache-2.0. This changelog describes 
 ## RimeForge Remote — Android companion
 
 Native Android companion and standalone workstation gateway are under development in this repository. The first milestone supports paired remote project monitoring, recent live chat output, New/Queue/Shove/Stop commands, inactivity alerts and automatic signed APK updates. See [setup, pairing and release signing](apps/remote-android/README.md). Telegram is not included. Signed public Android releases require one-time persistent signing-key configuration.
+
+### Permanent local memory
+
+**Settings → Permanent Memory** exposes the same project-independent memory used by the agent, stored under `~/.yacf/permanent-memory` on the local machine. Direct requests such as `Remember that I prefer Go` and `From now on, run relevant tests` persist immediately. The agent can also record concise, reusable lessons with observed outcomes using `context_memory learn`. Relevant facts and lessons and standing instructions are supplied on each turn within a bounded context budget, independent of repository, conversation, or model profile. Legacy global instructions and experience are read for compatibility; project graphs and raw task dumps remain separate. The settings page can list, search, add and remove records. Removing a record excludes it from future retrieval, not old chat transcripts or backups. No memory service or relay storage is required; relevant memory can be included in requests to the selected model provider.

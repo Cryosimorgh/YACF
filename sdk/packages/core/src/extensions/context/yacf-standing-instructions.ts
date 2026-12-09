@@ -30,7 +30,9 @@ export function extractPermanentFacts(prompt:string):string[]{
  for(const line of directLines(prompt)){
   const direct=line.replace(prefix,"");
   const fact=direct.match(/^remember\s+(?:that\s+|this[\s,:-]+|(?:my\s+)?(?:preference|fact)[\s,:-]+)(.+)$/i);
-  if(fact&&fact[1].trim())results.add(fact[1].trim());
+  if(fact&&fact[1].trim()){results.add(fact[1].trim());continue;}
+  const personal=direct.match(/^remember\s+((?:I|my|we|our)\s+.+)$/i);
+  if(personal)results.add(personal[1].trim());
  }
  return [...results];
 }

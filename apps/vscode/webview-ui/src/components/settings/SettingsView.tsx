@@ -5,6 +5,7 @@ import { ResetStateRequest } from "@shared/proto/cline/state"
 import type { UserOrganization } from "@shared/proto/index.cline"
 import {
 	CheckCheck,
+	Brain,
 	FlaskConical,
 	HardDriveDownload,
 	Info,
@@ -33,13 +34,14 @@ import FeatureSettingsSection from "./sections/FeatureSettingsSection"
 import GeneralSettingsSection from "./sections/GeneralSettingsSection"
 import { RemoteConfigSection } from "./sections/RemoteConfigSection"
 import RemoteAccessSection from "./sections/RemoteAccessSection"
+import PermanentMemorySection from "./sections/PermanentMemorySection"
 import TerminalSettingsSection from "./sections/TerminalSettingsSection"
 import { getNextSettingsNavigationRequestId, resolveSettingsTarget, type SettingsNavigationRequest } from "./settingsTargets"
 
 const IS_DEV = process.env.IS_DEV
 
 // Tab definitions
-type SettingsTabID = "api-config" | "features" | "terminal" | "general" | "about" | "debug" | "remote-config" | "remote-access"
+type SettingsTabID = "api-config" | "features" | "terminal" | "general" | "about" | "debug" | "remote-config" | "remote-access" | "permanent-memory"
 interface SettingsTab {
 	id: SettingsTabID
 	name: string
@@ -77,6 +79,13 @@ const SETTINGS_TABS: SettingsTab[] = [
 		tooltipText: "General Settings",
 		headerText: "General Settings",
 		icon: Wrench,
+	},
+	{
+		id: "permanent-memory",
+		name: "Permanent Memory",
+		tooltipText: "Permanent Memory",
+		headerText: "Permanent Memory",
+		icon: Brain,
 	},
 	{
 		id: "remote-access",
@@ -145,6 +154,7 @@ const SettingsView = ({ navigationRequest, onDone }: SettingsViewProps) => {
 			terminal: TerminalSettingsSection,
 			"remote-config": RemoteConfigSection,
 			"remote-access": RemoteAccessSection,
+			"permanent-memory": PermanentMemorySection,
 			about: AboutSection,
 			debug: DebugSection,
 		}),
