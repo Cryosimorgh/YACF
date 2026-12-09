@@ -68,7 +68,7 @@ export class RemoteControls {
   if(control.type==="toggle"&&typeof value!=="boolean")throw new Error("Expected boolean")
   if(control.type==="select"&&(typeof value!=="string"||!control.options?.some(o=>o.value===value)))throw new Error("Invalid selection")
   if(id==="webSearch"){await updateSettings(c,UpdateSettingsRequest.create({webSearchEnabled:!!value}));return}
-  if(id==="mode"){if(!c.canApplyExtensionUpdate())throw new Error("Wait for current turn to finish before switching mode");await c.togglePlanActMode(value==="plan"?"plan":"act");return}
+  if(id==="mode"){if(value!=="plan"&&value!=="act")throw new Error("Execution mode is not supported by this desktop version");if(!c.canApplyExtensionUpdate())throw new Error("Wait for current turn to finish before switching mode");await c.togglePlanActMode(value);return}
   if(id.startsWith("setting.")){await updateSettings(c,UpdateSettingsRequest.create({[id.slice(8)]:value}));return}
   if(id.startsWith("approval.")){
    const key=id.slice(9)
