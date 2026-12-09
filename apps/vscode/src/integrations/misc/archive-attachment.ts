@@ -15,10 +15,10 @@ const MAX_EXPANDED = 8 * 1024 * 1024
 const MAX_LIST_BYTES = 256 * 1024
 const TIME_LIMIT = 15000
 
-type Member = { name: string; read?: () => Promise<Buffer> }
+type Member = { name: string; read?: () => Promise<Buffer>; singleStream?: boolean }
 function safeName(name: string): boolean {
 	return !!name && name.length <= 1024 && !/[\x00-\x1f\x7f\\*?\[\]]/.test(name) &&
-		!name.startsWith("/") && !/^[a-z]:/i.test(name) && !name.split("/").includes("..")
+		!/^[\/@-]/.test(name) && !/^[a-z]:/i.test(name) && !name.split("/").includes("..")
 }
 function textMember(name: string): boolean {
 	return safeName(name) && !name.endsWith("/") && attachmentKind(name) === "file" &&
@@ -80,6 +80,9 @@ function tarMembers(bytes: Buffer): Member[] {
 		const header = bytes.subarray(offset, offset + 512)
 		if (header.every(byte => byte === 0)) break
 		const raw = (start: number, length: number) => header.subarray(start, start + length).toString("utf8").split("\0")[0] ?? ""
+		const checksumText = raw(148, 8).trim()
+		const checksum = header.reduce((sum, byte, index) => sum + (index >= 148 && index < 156 ? 32 : byte), 0)
+		if (!/^[0-7]+$/.test(checksumText) || Number.parseInt(checksumText, 8) !== checksum) throw new Error("Invalid TAR header checksum")
 		const sizeText = raw(124, 12).trim()
 		if (!/^[0-7]+$/.test(sizeText)) throw new Error("Unsupported TAR member size")
 		const size = Number.parseInt(sizeText, 8)
@@ -121,7 +124,7 @@ function run(tool: string, args: string[], limit: number, deadline: number): Pro
 }
 async function externalMembers(file: string, deadline: number): Promise<Member[]> {
 	const tools = process.platform === "win32"
-		? [path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe"), "7z.exe", "7zz.exe"]
+		? [path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe"), path.join(process.env.ProgramFiles || "C:\\Program Files", "7-Zip", "7z.exe"), "7z.exe", "7zz.exe"]
 		: ["bsdtar", "tar", "7zz", "7z", "unzip"]
 	for (const tool of tools) {
 		if (Date.now() >= deadline) break
@@ -164,7 +167,7 @@ export async function archiveAttachmentPreview(filePath: string): Promise<string
 				? brotliDecompressSync(bytes, { maxOutputLength: MAX_EXPANDED })
 				: gunzipSync(bytes, { maxOutputLength: MAX_EXPANDED })
 			const inner = /\.tgz$/i.test(name) ? name.replace(/\.tgz$/i, ".tar") : name.replace(/\.(gz|gzip|br)$/i, "")
-			members = /\.tar$/i.test(inner) ? tarMembers(expanded) : [{ name: inner, read: async () => expanded.subarray(0, MAX_MEMBER) }]
+			members = /\.tar$/i.test(inner) ? tarMembers(expanded) : [{ name: inner, singleStream: true, read: async () => expanded.subarray(0, MAX_MEMBER) }]
 		} else if (/\.tar$/i.test(name)) {
 			members = tarMembers(bytes)
 		} else {
@@ -174,13 +177,13 @@ export async function archiveAttachmentPreview(filePath: string): Promise<string
 		if (!/\.(zip|zipx|jar|war|ear|tar|gz|gzip|tgz|br)$/i.test(name)) throw error
 		members = await externalMembers(file, deadline)
 	}
-	const unique = [...new Map(members.map(member => [member.name, member])).values()]
+	const unique = [...new Map(members.filter(member => safeName(member.name)).map(member => [member.name, member])).values()]
 	let output = "Archive attachment: " + JSON.stringify(name) + "\nRead-only manifest (up to " + MAX_ENTRIES + " safe entries):\n" +
 		unique.map(member => JSON.stringify(member.name)).join("\n") + "\n\n"
 	let attempted = 0, included = 0
 	for (const member of unique) {
 		if (Date.now() >= deadline || attempted >= MAX_READ || Buffer.byteLength(output) >= MAX_OUTPUT) break
-		if (!member.read || !textMember(member.name)) continue
+		if (!member.read || (!member.singleStream && !textMember(member.name))) continue
 		attempted++
 		try {
 			const data = await member.read()
