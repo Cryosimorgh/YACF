@@ -63,6 +63,9 @@ class MainActivity : Activity() {
     private lateinit var speech: LocalSpeech
     private var dictationEpoch=0L
     private lateinit var mic:TextView
+    private lateinit var modeBar:LinearLayout
+    private var modeKey=""
+    private var speechDialog:AlertDialog?=null
     private fun dp(n:Int)=(n*resources.displayMetrics.density).toInt()
     private fun col()=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
     private fun row()=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
@@ -181,6 +184,7 @@ class MainActivity : Activity() {
         }
     }
     private fun openChat(id:String,isDraft:Boolean){
+        speechDialog?.dismiss();speech.stop();modeKey=""
         screen="chat";Live.visible=resumed;chatId=id;draft=isDraft;pendingNew=false;oldActive="";Live.selected=projectId;Live.selectedChat=chatId
         historyEpoch++;history=JSONArray();historyOffset=0;historyTotal=0;historyLoading=false;historyError="";collapsed.clear();resetBody()
         val info=row();chatStatus=text("",12f,muted);info.addView(chatStatus,LinearLayout.LayoutParams(0,-2,1f));info.addView(button("Controls"){desktopControls()});body.addView(info);space(body,6)
@@ -198,6 +202,7 @@ class MainActivity : Activity() {
             actions.addView(View(this),LinearLayout.LayoutParams(dp(8),1))
             actions.addView(button(label){send(action)},LinearLayout.LayoutParams(0,-2,1f))
         }
+        modeBar=row();body.addView(modeBar);space(body,6)
         body.addView(actions)
         if(!draft&&chatId!=active(project()))loadHistory()
         render()
@@ -221,6 +226,7 @@ class MainActivity : Activity() {
     }
     private fun renderChat(){
         val p=project()
+        renderModeBar(p)
         if(pendingNew&&p!=null&&active(p).isNotBlank()&&active(p)!=oldActive){
             chatId=active(p);Live.selectedChat=chatId;draft=false;pendingNew=false
         }
@@ -287,9 +293,10 @@ class MainActivity : Activity() {
                     }
                 }
                 val heading=row();heading.addView(head,LinearLayout.LayoutParams(0,-2,1f))
-                if(!isUser&&isText&&Settings.prefs(this).getBoolean("tts-enabled",false))heading.addView(button("Listen"){speech.speak(raw){toast(it)}})
+                if(!isUser&&isText&&Settings.prefs(this).getBoolean("tts-enabled",false))heading.addView(button("Listen"){readAloud(raw)})
                 box.addView(heading);space(box,5)
                 val message=text(raw,14f,fg).apply{setTextIsSelectable(true)}
+                if(!isUser&&isText&&Settings.prefs(this).getBoolean("tts-enabled",false))attachSpeechSelection(message,raw)
                 if(!isText){
                     message.visibility=if(id in collapsed)View.VISIBLE else View.GONE
                     head.text=statusName(kind)+(if(id in collapsed)"  ▴" else "  ▾")
@@ -301,6 +308,101 @@ class MainActivity : Activity() {
         }
         val completion=if(live)p?.optString("completionId").orEmpty() else ""
         if(resumed&&completion.isNotBlank()&&completion!=lastAcknowledged){lastAcknowledged=completion;Live.ack(applicationContext,projectId,completion)}
+    }
+    private fun modeDescriptor(p:JSONObject?):JSONObject?{
+        val controls=p?.optJSONArray("capabilities")?:return null
+        return (0 until controls.length()).mapNotNull{controls.optJSONObject(it)}.firstOrNull{it.optString("id")=="mode"&&it.optString("type")=="select"}
+    }
+    private fun renderModeBar(p:JSONObject?){
+        val descriptor=modeDescriptor(p)
+        val opts=descriptor?.optJSONArray("options")?:JSONArray()
+        val supported=(0 until opts.length()).mapNotNull{opts.optJSONObject(it)?.optString("value")}.toSet()
+        val current=descriptor?.optString("value")
+        val online=p!=null&&Live.error.isBlank()&&p.optString("state")!="disconnected"
+        val key=projectId+":"+current+":"+supported.sorted().joinToString(",")+":"+online
+        if(key==modeKey)return
+        modeKey=key;modeBar.removeAllViews()
+        for((i,value) in listOf("plan","act","crucible").withIndex()){
+            if(i>0)modeBar.addView(View(this),LinearLayout.LayoutParams(dp(6),1))
+            val available=online&&value in supported
+            val item=button(value.replaceFirstChar{it.uppercase()},available&&current==value){
+                val fresh=project()
+                val d=modeDescriptor(fresh)
+                val choices=d?.optJSONArray("options")?:JSONArray()
+                if(fresh==null||Live.error.isNotBlank()||fresh.optString("state")=="disconnected"||
+                    (0 until choices.length()).none{choices.optJSONObject(it)?.optString("value")==value}){
+                    toast("Mode unavailable on this workstation")
+                }else if(d?.optString("value")!=value)control(fresh,"mode",value)
+            }
+            item.isEnabled=available
+            item.alpha=if(available)1f else 0.45f
+            item.contentDescription=value.replaceFirstChar{it.uppercase()}+if(!available)" unavailable" else if(current==value)" selected" else ""
+            modeBar.addView(item,LinearLayout.LayoutParams(0,-2,1f))
+        }
+    }
+    private fun attachSpeechSelection(view:TextView,raw:String){
+        view.customSelectionActionModeCallback=object:android.view.ActionMode.Callback{
+            override fun onCreateActionMode(mode:android.view.ActionMode,menu:android.view.Menu):Boolean{
+                menu.add(0,701,0,"Read selection")
+                menu.add(0,702,1,"Read from here")
+                return true
+            }
+            override fun onPrepareActionMode(mode:android.view.ActionMode,menu:android.view.Menu)=false
+            override fun onActionItemClicked(mode:android.view.ActionMode,item:android.view.MenuItem):Boolean{
+                if(item.itemId!=701&&item.itemId!=702)return false
+                val a=minOf(view.selectionStart,view.selectionEnd).coerceIn(0,raw.length)
+                val b=maxOf(view.selectionStart,view.selectionEnd).coerceIn(a,raw.length)
+                if(a==b)return false
+                val chosen=if(item.itemId==701)raw.substring(a,b) else raw.substring(a)
+                mode.finish();readAloud(chosen)
+                return true
+            }
+            override fun onDestroyActionMode(mode:android.view.ActionMode){}
+        }
+    }
+    private fun readAloud(raw:String){
+        speechDialog?.dismiss()
+        val parts=speech.sections(raw)
+        if(parts.isEmpty()){toast("No readable text");return}
+        val pane=col();pad(pane,14)
+        val progress=text("",13f,muted,true);pane.addView(progress)
+        val seek=SeekBar(this).apply{max=(parts.size-1).coerceAtLeast(0);isEnabled=parts.size>1}
+        pane.addView(seek)
+        val preview=text("",15f,fg).apply{setTextIsSelectable(true)}
+        pane.addView(ScrollView(this).apply{addView(preview)},LinearLayout.LayoutParams(-1,dp(160)))
+        val controls=row()
+        var current=0;var playing=false;var resumeAfterDrag=false
+        lateinit var playButton:TextView
+        fun refresh(index:Int,active:Boolean){
+            current=index;playing=active;seek.progress=index
+            progress.text="Section "+(index+1)+" / "+parts.size
+            preview.text=parts[index];playButton.text=if(active)"Pause" else "Play"
+        }
+        fun play(index:Int){
+            speech.play(parts,index,{n,active->refresh(n,active)},{message->refresh(current,false);toast(message)})
+        }
+        fun jump(index:Int){
+            val next=index.coerceIn(parts.indices)
+            val active=playing
+            speech.stop();refresh(next,false)
+            if(active)play(next)
+        }
+        controls.addView(button("Previous"){jump(current-1)},LinearLayout.LayoutParams(0,-2,1f))
+        playButton=button("Play",true){if(playing){speech.stop();refresh(current,false)}else play(current)}
+        controls.addView(playButton,LinearLayout.LayoutParams(0,-2,1f))
+        controls.addView(button("Next"){jump(current+1)},LinearLayout.LayoutParams(0,-2,1f))
+        pane.addView(controls)
+        seek.setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{
+            override fun onStartTrackingTouch(bar:SeekBar){resumeAfterDrag=playing;speech.stop();playing=false;playButton.text="Play"}
+            override fun onProgressChanged(bar:SeekBar,value:Int,fromUser:Boolean){
+                if(fromUser){current=value;progress.text="Section "+(value+1)+" / "+parts.size;preview.text=parts[value]}
+            }
+            override fun onStopTrackingTouch(bar:SeekBar){refresh(bar.progress,false);if(resumeAfterDrag)play(current)}
+        })
+        val dialog=AlertDialog.Builder(this).setTitle("Read aloud").setView(pane)
+            .setPositiveButton("Stop",null).create()
+        dialog.setOnDismissListener{speech.stop();if(speechDialog===dialog)speechDialog=null}
+        speechDialog=dialog;dialog.show();refresh(0,false);play(0)
     }
     private fun send(requested:String){
         val p=project() ?: run{toast("Project offline");return}
@@ -441,7 +543,26 @@ class MainActivity : Activity() {
                 else voice.download(model.id){msg->runOnUiThread{status.text=msg;if(voice.installed(model.id))stt.isChecked=true}}
             })
         }
-        space(pane,8);pane.addView(button("Test local voice"){speech.speak("RimeForge voice playback is ready."){toast(it)}})
+        space(pane,8)
+        val voiceLabel=button("Choose offline voice"){
+            val choices=speech.voices()
+            if(choices.isEmpty()){toast("Install an offline voice in Android settings")}
+            else AlertDialog.Builder(this).setTitle("Offline voice").setItems(choices.map{it.locale.displayName+" · "+it.name+" · quality "+it.quality}.toTypedArray()){_,i->
+                prefs.edit().putString("tts-voice",choices[i].name).apply()
+                speech.speak("This is your selected RimeForge voice."){toast(it)}
+            }.show()
+        }
+        pane.addView(voiceLabel)
+        pane.addView(text("Speaking speed",13f,muted))
+        pane.addView(SeekBar(this).apply{
+            max=60;progress=((prefs.getFloat("tts-rate",0.95f)-0.7f)*100).toInt().coerceIn(0,60)
+            setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{
+                override fun onStartTrackingTouch(bar:SeekBar){}
+                override fun onProgressChanged(bar:SeekBar,value:Int,fromUser:Boolean){if(fromUser)prefs.edit().putFloat("tts-rate",0.7f+value/100f).apply()}
+                override fun onStopTrackingTouch(bar:SeekBar){}
+            })
+        })
+        pane.addView(button("Test local voice"){speech.speak("RimeForge voice playback is ready."){toast(it)}})
         pane.addView(button("Stop speech"){speech.stop()})
         pane.addView(button("Android voice settings"){runCatching{startActivity(Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))}.onFailure{toast("Open your device text-to-speech settings")}})
         AlertDialog.Builder(this).setTitle("Voice & speech").setView(ScrollView(this).apply{addView(pane)}).setPositiveButton("Close",null).show()
@@ -504,7 +625,7 @@ class MainActivity : Activity() {
     }
     private val tick=object:Runnable{override fun run(){if(resumed){render();handler.postDelayed(this,1000)}}}
     override fun onResume(){super.onResume();resumed=true;Live.visible=screen=="chat";handler.removeCallbacks(tick);handler.post(tick)}
-    override fun onPause(){voice.cancel();speech.stop();resumed=false;Live.visible=false;handler.removeCallbacks(tick);super.onPause()}
+    override fun onPause(){voice.cancel();speechDialog?.dismiss();speech.stop();resumed=false;Live.visible=false;handler.removeCallbacks(tick);super.onPause()}
     override fun onDestroy(){voice.close();speech.close();super.onDestroy()}
     override fun onNewIntent(intent:Intent){super.onNewIntent(intent);setIntent(intent);intent.getStringExtra("project")?.takeIf{it.isNotBlank()}?.let{projectId=it;showChats()}}
 }
