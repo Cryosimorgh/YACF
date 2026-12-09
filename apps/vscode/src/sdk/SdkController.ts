@@ -649,6 +649,7 @@ export class Controller {
 			// turn carry the old epoch and are dropped by the webview. The resumable phase is set
 			// in SdkController.cancelTask before this runs.
 			raiseCancelFence: () => {
+				this.sessions.invalidateActiveTurn()
 				this.messageTranslatorState.clearApprovedToolMessageTs()
 				this.messageTranslatorState.getMinter().bumpEpoch()
 			},
@@ -1890,6 +1891,12 @@ export class Controller {
 			throw new Error("Editing an earlier message is not available for cloud tasks yet.")
 		}
 
+		// Cancellation can return before Core has persisted the last submitted user prompt.
+		// Wait for that send to settle before mapping the visible message into SDK history.
+		if (activeSession && this.turnStateTracker.currentPhase === "resumable") {
+			await this.sessions.waitForTurnSend(activeSession, 3000)
+			if (this.task !== currentTask || this.sessions.getActiveSession() !== activeSession) return
+		}
 		const clineMessages = currentTask.messageStateHandler.getClineMessages()
 		const targetIndex = clineMessages.findIndex((message) => message.ts === input.messageTs)
 		if (targetIndex === -1) {
@@ -1909,12 +1916,17 @@ export class Controller {
 		try {
 			sdkMessages = (await readCurrentMessages(sessionHost, sourceSessionId)) as SdkUserMessage[]
 			const sdkTargetIndex = findSdkUserMessageIndexByOrdinal(sdkMessages, userOrdinal)
-			if (sdkTargetIndex === -1) {
+			// A first prompt cancelled before Core picked it up has no persisted user row.
+			// An edit of that first prompt is safely equivalent to a fresh conversation.
+			const cancelledBeforeFirstPrompt = sdkTargetIndex === -1 && userOrdinal === 1 &&
+				this.turnStateTracker.currentPhase === "resumable" && !input.restoreWorkspace &&
+				!sdkMessages.some(message => message.role === "user" && !isSyntheticSdkUserMessage(message))
+			if (sdkTargetIndex === -1 && !cancelledBeforeFirstPrompt) {
 				throw new Error("Could not map edited message to the conversation history")
 			}
-			const checkpointRunCount = getSdkCheckpointRunCountForMessageIndex(sdkMessages, sdkTargetIndex)
+			const checkpointRunCount = cancelledBeforeFirstPrompt ? undefined : getSdkCheckpointRunCountForMessageIndex(sdkMessages, sdkTargetIndex)
 
-			const initialMessages = sdkMessages.slice(0, sdkTargetIndex) as Parameters<
+			const initialMessages = (cancelledBeforeFirstPrompt ? [] : sdkMessages.slice(0, sdkTargetIndex)) as Parameters<
 				VscodeSessionHost["start"]
 			>[0]["initialMessages"]
 			const firstUserMessage = sdkMessages.find(
@@ -1984,7 +1996,9 @@ export class Controller {
 			// approval / ask_question exactly like cancelTask does. Without this,
 			// the old run stays suspended forever on a promise nothing can
 			// resolve, and the stale parked resolver intercepts later responses.
+			if (this.task !== currentTask || this.sessions.getActiveSession() !== activeSession) return
 			this.interactions.clearPending("Superseded by an edited message")
+			this.sessions.invalidateActiveTurn()
 
 			const { startResult, sdkHost } = await this.sessions.startNewSession(startInput)
 
