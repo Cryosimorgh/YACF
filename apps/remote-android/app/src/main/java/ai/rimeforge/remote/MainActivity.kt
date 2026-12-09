@@ -110,7 +110,8 @@ class MainActivity : Activity() {
         body=col();root.addView(body,LinearLayout.LayoutParams(-1,0,1f));setContentView(root)
         if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),12)
-        if(Settings.load(this)!=null){Live.restore(this);startMonitor()}
+        Live.restore(this)
+        if(runCatching{Settings.entries(this).any{it.enabled}}.getOrDefault(false))startMonitor()
         val initial=intent.getStringExtra("project") ?: ""
         if(initial.isNotEmpty()){projectId=initial;showChats()}else showProjects()
         Updates.schedule(this)
@@ -149,14 +150,14 @@ class MainActivity : Activity() {
         parent.addView(v);space(parent)
     }
     private fun renderProjects(){
-        title.text="Projects";subtitle.text=if(Live.error.isBlank())"${projects().size} connected projects" else Live.error
+        title.text="Projects";val (online,total)=Live.counts();subtitle.text=if(total>0)"$online/$total connections online · ${projects().size} projects" else Live.error
         val p=projects()
-        val key=p.joinToString("|"){it.optString("id")+it.optString("state")+it.optString("title")+it.optString("workstation")+it.optString("chats").hashCode()}
+        val key=p.joinToString("|"){it.optString("id")+it.optString("state")+it.optString("title")+it.optString("workstation")+it.optString("connectionName")+it.optString("chats").hashCode()}
         if(key==listKey&&list.childCount>0)return;listKey=key;list.removeAllViews()
         if(p.isEmpty()){list.addView(text("No projects registered. Pair the relay and open RimeForge on a workstation.",15f,muted));return}
         for(item in p.sortedBy{it.optString("workstation")+it.optString("project")}){
             val id=item.optString("id")
-            val summary=listOf(item.optString("workstation")+" · "+item.optString("workstationId").take(8),item.optString("title"),"${item.optJSONArray("chats")?.length() ?: 0} saved chats").filter{it.isNotBlank()}.joinToString(" · ")
+            val summary=listOf(item.optString("connectionName"),item.optString("workstation")+" · "+item.optString("workstationId").take(8),item.optString("title"),"${item.optJSONArray("chats")?.length() ?: 0} saved chats").filter{it.isNotBlank()}.joinToString(" · ")
             card(list,item.optString("project"),summary,item.optString("state")){projectId=id;showChats()}
         }
     }
@@ -172,7 +173,7 @@ class MainActivity : Activity() {
     }
     private fun renderChats(){
         val p=project();title.text=p?.optString("project") ?: "Chats"
-        subtitle.text=if(p==null)"Project offline" else p.optString("workstation")+" · "+statusName(p.optString("state"))
+        subtitle.text=if(p==null)"Project offline" else p.optString("connectionName")+" · "+p.optString("workstation")+" · "+statusName(p.optString("state"))
         val chats=if(p==null)emptyList() else chatItems(p).filter{it.optString("title").contains(query,true)}
         val key=chats.joinToString("|"){it.toString()}
         if(key==listKey&&list.childCount>0)return;listKey=key;list.removeAllViews()
@@ -232,7 +233,7 @@ class MainActivity : Activity() {
         }
         val live=p!=null&&chatId.isNotBlank()&&chatId==active(p)&&!draft
         title.text=if(draft)"New chat" else if(live)p?.optString("title")?.take(60).orEmpty().ifBlank{"Current chat"} else p?.let{chatItems(it).firstOrNull{c->c.optString("id")==chatId}?.optString("title")}?.take(60) ?: "Saved chat"
-        subtitle.text=p?.optString("project") ?: "Project offline"
+        subtitle.text=p?.let{it.optString("connectionName")+" · "+it.optString("project")} ?: "Project offline"
         val cmd=p?.optJSONObject("command")
         if(pendingNew&&cmd?.optString("status") in listOf("failed","expired","unknown"))pendingNew=false
         chatStatus.text=when{
@@ -478,22 +479,72 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this).setTitle("Desktop controls").setView(ScrollView(this).apply{addView(pane)}).setPositiveButton("Close",null).show()
     }
+    private fun refreshConnections(){
+        Live.restore(this)
+        if(runCatching{Settings.entries(this).any{it.enabled}}.getOrDefault(false))startMonitor()
+        else stopService(Intent(this,MonitorService::class.java))
+        if(projectId.isNotBlank()&&project()==null)showProjects()
+        else {listKey="";transcriptKey="";render()}
+    }
     private fun connections(){
-        val items=projects()
         val pane=col();pad(pane,14)
-        val machines=items.groupBy{it.optString("workstationId").ifBlank{it.optString("workstation")}}
-        for((id,windows) in machines){
-            pane.addView(text(windows.first().optString("workstation")+" · "+id.take(8),15f,fg,true))
-            for(w in windows)pane.addView(text(w.optString("project")+" — "+statusName(w.optString("state"))+" · "+w.optString("id").take(8),12f,muted))
-            space(pane,12)
+        val entries=runCatching{Settings.entries(this)}.getOrElse{
+            toast(it.message?:"Could not load saved connections");return
         }
-        pane.addView(text("Each workstation has its own persistent ID; windows register separately. The relay certificate authenticates the server, not the workstation.",12f,muted))
-        AlertDialog.Builder(this).setTitle("Connected workstations").setView(ScrollView(this).apply{addView(pane)}).setNeutralButton("Pair relay"){_,_->pair()}.setPositiveButton("Close",null).show()
+        val d=AlertDialog.Builder(this).setTitle("Connections & relays")
+            .setView(ScrollView(this).apply{addView(pane)}).setPositiveButton("Close",null).create()
+        pane.addView(button("+ Add connection",true){d.dismiss();pair()});space(pane,12)
+        if(entries.isEmpty())pane.addView(text("No saved connections. Add a PC pairing code for a relay or direct gateway.",14f,muted))
+        for(e in entries){
+            val box=col().apply{background=shape(surface,8);pad(this,12)}
+            val header=row()
+            header.addView(text(e.name,16f,fg,true),LinearLayout.LayoutParams(0,-2,1f))
+            header.addView(Switch(this).apply{
+                isChecked=e.enabled
+                contentDescription="Enable "+e.name
+                setOnCheckedChangeListener{_,v->
+                    runCatching{Settings.enable(this@MainActivity,e.id,v);refreshConnections()}.onSuccess{d.dismiss();connections()}
+                        .onFailure{toast(it.message?:"Unable to change connection")}
+                }
+            })
+            box.addView(header)
+            box.addView(text(e.kind+" · "+e.pairing.address,12f,muted))
+            box.addView(text(if(e.enabled)Live.status(e.id)else "Disabled",13f,accent,true))
+            val machines=projects().filter{it.optString("connectionId")==e.id}
+                .groupBy{it.optString("workstationId").ifBlank{it.optString("workstation")}}
+            for((id,windows) in machines){
+                space(box,7)
+                box.addView(text(windows.first().optString("workstation")+" · "+id.take(8),13f,fg,true))
+                for(w in windows)box.addView(text(w.optString("project")+" — "+statusName(w.optString("state")),12f,muted))
+            }
+            space(box,8)
+            val actions=row()
+            actions.addView(button("Rename"){
+                val field=EditText(this).apply{setText(e.name);setSingleLine()}
+                AlertDialog.Builder(this).setTitle("Connection name").setView(field).setNegativeButton("Cancel",null)
+                    .setPositiveButton("Save"){_,_->
+                        runCatching{Settings.rename(this,e.id,field.text.toString());refreshConnections()}.onSuccess{d.dismiss();connections()}
+                            .onFailure{toast(it.message?:"Rename failed")}
+                    }.show()
+            },LinearLayout.LayoutParams(0,-2,1f))
+            actions.addView(button("Re-pair"){d.dismiss();pair(e)},LinearLayout.LayoutParams(0,-2,1f))
+            actions.addView(button("Remove"){
+                AlertDialog.Builder(this).setTitle("Remove "+e.name+"?")
+                    .setMessage("Only this saved connection and its local project cache will be removed. Desktop chats are not deleted.")
+                    .setNegativeButton("Cancel",null).setPositiveButton("Remove"){_,_->
+                        runCatching{Settings.remove(this,e.id);refreshConnections()}.onSuccess{d.dismiss();connections()}
+                            .onFailure{toast(it.message?:"Remove failed")}
+                    }.show()
+            },LinearLayout.LayoutParams(0,-2,1f))
+            box.addView(actions);pane.addView(box);space(pane,10)
+        }
+        pane.addView(button("Refresh status"){d.dismiss();connections()})
+        d.show()
     }
     private fun projectPicker(){
-        val machines=projects().filter{it.optString("state")!="disconnected"}.distinctBy{it.optString("workstationId").ifBlank{it.optString("workstation")}}
+        val machines=projects().filter{it.optString("state")!="disconnected"}.distinctBy{it.optString("connectionId")+"/"+it.optString("workstationId").ifBlank{it.optString("workstation")}}
         if(machines.isEmpty()){toast("No connected workstation");return}
-        AlertDialog.Builder(this).setTitle("Choose workstation").setItems(machines.map{it.optString("workstation")+" · "+it.optString("workstationId").take(8)}.toTypedArray()){_,i->
+        AlertDialog.Builder(this).setTitle("Choose workstation").setItems(machines.map{it.optString("connectionName")+" · "+it.optString("workstation")+" · "+it.optString("workstationId").take(8)}.toTypedArray()){_,i->
             val p=machines[i];val catalog=p.optJSONArray("catalog") ?: JSONArray()
             val entries=(0 until catalog.length()).map{catalog.getJSONObject(it)}
             val names=entries.map{it.optString("name")+" · "+it.optString("path")}+listOf("Open another folder…","Create a new project folder…")
@@ -580,11 +631,17 @@ class MainActivity : Activity() {
         val auto=Switch(this).apply{text="Automatic updates";isChecked=Settings.prefs(this@MainActivity).getBoolean("auto-update",true);setOnCheckedChangeListener{_,v->Settings.prefs(this@MainActivity).edit().putBoolean("auto-update",v).apply();if(v)Updates.schedule(this@MainActivity)}}
         pane.addView(auto)
         val d=AlertDialog.Builder(this).setTitle("Settings").setView(pane).setNegativeButton("Close",null).create()
-        space(pane);pane.addView(button("Pair relay"){d.dismiss();pair()});space(pane)
-        pane.addView(button("Disconnect"){stopService(Intent(this,MonitorService::class.java));Live.projects=JSONArray();d.dismiss();showProjects()});d.show()
+        space(pane);pane.addView(button("Connections & relays"){d.dismiss();connections()});d.show()
     }
-    private fun pair(){
+    private fun pair(existing:ConnectionEntry?=null){
         val pane=col();pad(pane,12)
+        val name=EditText(this).apply{hint="Connection name (optional)";setSingleLine();setText(existing?.name.orEmpty())}
+        val kind=Spinner(this).apply{
+            adapter=ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Relay","Direct"))
+            setSelection(if(existing?.kind=="Direct")1 else 0)
+            isEnabled=existing==null
+        }
+        if(existing==null){pane.addView(name);pane.addView(kind);space(pane,8)}
         val code=EditText(this).apply{
             hint="Paste PC pairing code"
             isSingleLine=true
@@ -592,7 +649,7 @@ class MainActivity : Activity() {
             importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO
         }
         pane.addView(code,LinearLayout.LayoutParams(-1,-2))
-        val d=AlertDialog.Builder(this).setTitle("Pair a workstation")
+        val d=AlertDialog.Builder(this).setTitle(if(existing==null)"Add connection" else "Re-pair "+existing.name)
             .setMessage("On your PC, open RimeForge → Settings → Remote Access and copy this PC’s pairing code. Paste it below.")
             .setView(pane).setNegativeButton("Cancel",null).setPositiveButton("Connect",null).create()
         d.setOnShowListener{
@@ -605,11 +662,10 @@ class MainActivity : Activity() {
             })
             connect.setOnClickListener{
                 runCatching{
-                    Settings.save(this,parsePairingCode(code.text.toString()))
-                    stopService(Intent(this,MonitorService::class.java))
-                    Live.projects=JSONArray()
-                    Live.error="Connecting to workstation…"
-                    showProjects();startMonitor();d.dismiss()
+                    val p=parsePairingCode(code.text.toString())
+                    if(existing==null)Settings.add(this,p,name.text.toString(),kind.selectedItem.toString())
+                    else Settings.replace(this,existing.id,p)
+                    refreshConnections();d.dismiss();connections()
                 }.onFailure{code.error=it.message ?: "Invalid pairing code"}
             }
         }
