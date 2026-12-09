@@ -139,6 +139,11 @@ export class SdkSessionLifecycle {
 		return this.activeSession
 	}
 
+	/** Invalidate callbacks from the cancelled send before awaiting the host abort. */
+	invalidateActiveTurn(): void {
+		this.turnGeneration += 1
+	}
+
 	setRunning(isRunning: boolean): void {
 		const activeSession = this.activeSession
 		if (!activeSession || activeSession.isRunning === isRunning) {
@@ -592,7 +597,10 @@ export class SessionStartSupersededError extends Error {
 
 export function isAbortError(error: unknown): boolean {
 	if (error instanceof Error) {
-		return error.name === "AbortError" || error.message.toLowerCase().includes("aborted")
+		return ["AbortError", "CanceledError", "CancelledError"].includes(error.name) ||
+			["ABORT_ERR", "ERR_CANCELED", "ERR_CANCELLED"].includes((error as NodeJS.ErrnoException).code ?? "") ||
+			error.message.toLowerCase().includes("aborted") ||
+			/^(?:(?:the )?(?:request|operation|task|turn|run|stream) (?:was )?)?cancel(?:l)?ed(?: by (?:the )?user)?[.!]?$/i.test(error.message.trim())
 	}
 	return false
 }
