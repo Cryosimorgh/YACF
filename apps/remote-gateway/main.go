@@ -47,6 +47,8 @@ type chatSummary struct {
 type snapshot struct {
  ID string `json:"id"`
  Project string `json:"project"`
+ Kind string `json:"kind,omitempty"`
+ ParentProjectID string `json:"parentProjectId,omitempty"`
  TaskID string `json:"taskId"`
  Title string `json:"title"`
  Phase string `json:"phase"`
@@ -151,7 +153,7 @@ func (g *gateway) mobile() http.Handler {
  return auth(g.mobileToken,mux)
 }
 func validSnapshot(s snapshot) bool {
- return uuid.MatchString(s.ID)&&len(s.Project)<=200&&len(s.TaskID)<=200&&len(s.Messages)<=80&&len(s.Chats)<=2000&&len(s.Workstation)<=180
+ return uuid.MatchString(s.ID)&&(s.Kind==""||s.Kind=="openbot"&&uuid.MatchString(s.ParentProjectID))&&len(s.Project)<=200&&len(s.TaskID)<=200&&len(s.Messages)<=80&&len(s.Chats)<=2000&&len(s.Workstation)<=180
 }
 func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
  var s snapshot
