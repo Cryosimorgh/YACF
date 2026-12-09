@@ -41,6 +41,8 @@ class MainActivity : Activity() {
     private lateinit var chatStatus:TextView
     private lateinit var older:TextView
     private var screen="projects"
+    private var botMode=false
+    private fun isBot(p:JSONObject?)=p?.optString("kind")=="openbot"
     private var projectId=""
     private var chatId=""
     private var draft=false
@@ -126,10 +128,16 @@ class MainActivity : Activity() {
     private fun showProjects(){
         screen="projects";Live.visible=false;projectId="";chatId="";draft=false;Live.selected="";Live.selectedChat=""
         historyEpoch++;resetBody();title.text="RimeForge"
-        val tools=row();tools.addView(button("Open / create project"){projectPicker()},LinearLayout.LayoutParams(0,-2,1f));tools.addView(View(this),LinearLayout.LayoutParams(dp(8),1));tools.addView(button("Connections"){connections()});body.addView(tools);space(body,12)
+        val tabs=row()
+        tabs.addView(button("AI Chats",!botMode){if(botMode){botMode=false;showProjects()}},LinearLayout.LayoutParams(0,-2,1f))
+        tabs.addView(View(this),LinearLayout.LayoutParams(dp(8),1))
+        tabs.addView(button("OpenBot",botMode){if(!botMode){botMode=true;showProjects()}},LinearLayout.LayoutParams(0,-2,1f))
+        body.addView(tabs);space(body,8)
+        val tools=row();if(!botMode){tools.addView(button("Open / create project"){projectPicker()},LinearLayout.LayoutParams(0,-2,1f));tools.addView(View(this),LinearLayout.LayoutParams(dp(8),1))};tools.addView(button("Connections"){connections()},LinearLayout.LayoutParams(0,-2,1f));body.addView(tools);space(body,12)
         list=listScroll();render()
     }
     private fun showChats(){
+        project()?.let{botMode=isBot(it)}
         screen="chats";Live.visible=false;chatId="";draft=false;Live.selected=projectId;Live.selectedChat=""
         historyEpoch++;resetBody();query=""
         val tools=row();val filter=EditText(this).apply{hint="Search chats";setSingleLine();textSize=14f;setTextColor(fg);setHintTextColor(muted);background=shape(surface);pad(this,10)}
@@ -150,11 +158,11 @@ class MainActivity : Activity() {
         parent.addView(v);space(parent)
     }
     private fun renderProjects(){
-        title.text="Projects";val (online,total)=Live.counts();subtitle.text=if(total>0)"$online/$total connections online · ${projects().size} projects" else Live.error
-        val p=projects()
+        val p=projects().filter{isBot(it)==botMode}
+        title.text=if(botMode)"OpenBot" else "Projects";val (online,total)=Live.counts();subtitle.text=if(total>0)"$online/$total connections online · ${p.size} "+if(botMode)"assistants" else "projects" else Live.error
         val key=p.joinToString("|"){it.optString("id")+it.optString("state")+it.optString("title")+it.optString("workstation")+it.optString("connectionName")+it.optString("chats").hashCode()}
         if(key==listKey&&list.childCount>0)return;listKey=key;list.removeAllViews()
-        if(p.isEmpty()){list.addView(text("No projects registered. Pair the relay and open RimeForge on a workstation.",15f,muted));return}
+        if(p.isEmpty()){list.addView(text(if(botMode)"No OpenBot assistant registered. Update the workstation extension and relay, then open RimeForge on the paired PC." else "No projects registered. Pair the relay and open RimeForge on a workstation.",15f,muted));return}
         for(item in p.sortedBy{it.optString("workstation")+it.optString("project")}){
             val id=item.optString("id")
             val summary=listOf(item.optString("connectionName"),item.optString("workstation")+" · "+item.optString("workstationId").take(8),item.optString("title"),"${item.optJSONArray("chats")?.length() ?: 0} saved chats").filter{it.isNotBlank()}.joinToString(" · ")
@@ -188,22 +196,23 @@ class MainActivity : Activity() {
         speechDialog?.dismiss();speech.stop();modeKey=""
         screen="chat";Live.visible=resumed;chatId=id;draft=isDraft;pendingNew=false;oldActive="";Live.selected=projectId;Live.selectedChat=chatId
         historyEpoch++;history=JSONArray();historyOffset=0;historyTotal=0;historyLoading=false;historyError="";collapsed.clear();resetBody()
-        val info=row();chatStatus=text("",12f,muted);info.addView(chatStatus,LinearLayout.LayoutParams(0,-2,1f));info.addView(button("Controls"){desktopControls()});body.addView(info);space(body,6)
+        val info=row();chatStatus=text("",12f,muted);info.addView(chatStatus,LinearLayout.LayoutParams(0,-2,1f));if(!isBot(project()))info.addView(button("Controls"){desktopControls()});body.addView(info);space(body,6)
         older=button("Load earlier messages"){loadHistory()};body.addView(older);older.visibility=View.GONE
         messages=col();scroll=ScrollView(this).apply{addView(messages)};body.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         space(body,8)
         composer=EditText(this).apply{
-            hint="Message RimeForge";setTextColor(fg);setHintTextColor(muted);textSize=15f;minLines=2;maxLines=5
+            hint=if(isBot(project()))"Message OpenBot" else "Message RimeForge";setTextColor(fg);setHintTextColor(muted);textSize=15f;minLines=2;maxLines=5
             inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE;background=shape(surface);pad(this,12)
         };body.addView(composer);space(body,8)
         val actions=row()
         mic=button("Dictate"){dictate()};actions.addView(mic);actions.addView(View(this),LinearLayout.LayoutParams(dp(6),1))
         actions.addView(button("Send",true){send("send")},LinearLayout.LayoutParams(0,-2,1f))
-        for((label,action) in listOf("Shove" to "shove","Stop" to "stop")){
+        for((label,action) in if(isBot(project()))listOf("Stop" to "stop") else listOf("Shove" to "shove","Stop" to "stop")){
             actions.addView(View(this),LinearLayout.LayoutParams(dp(8),1))
             actions.addView(button(label){send(action)},LinearLayout.LayoutParams(0,-2,1f))
         }
         modeBar=row();body.addView(modeBar);space(body,6)
+        body.addView(button(if(isBot(project()))"Reference AI chat" else "Reference OpenBot chat"){referenceChat()});space(body,6)
         body.addView(actions)
         if(!draft&&chatId!=active(project()))loadHistory()
         render()
@@ -227,7 +236,7 @@ class MainActivity : Activity() {
     }
     private fun renderChat(){
         val p=project()
-        renderModeBar(p)
+        if(isBot(p))modeBar.visibility=View.GONE else {modeBar.visibility=View.VISIBLE;renderModeBar(p)}
         if(pendingNew&&p!=null&&active(p).isNotBlank()&&active(p)!=oldActive){
             chatId=active(p);Live.selectedChat=chatId;draft=false;pendingNew=false
         }
@@ -258,10 +267,10 @@ class MainActivity : Activity() {
                 val raw=m.optString("text")
                 if(raw.isBlank())continue
                 val isUser=kind in listOf("task","user_feedback","user_feedback_diff")
-                val isText=kind in listOf("text","completion_result","task","user_feedback","user_feedback_diff")
+                val isText=kind in listOf("text","completion_result","task","user_feedback","user_feedback_diff","error")
                 val box=col().apply{background=shape(if(isUser)Color.rgb(35,44,55) else if(isText)bg else surface,8);pad(this,10)}
                 val id=m.optString("ts")+":"+kind
-                val head=text(if(isUser)"YOU" else if(isText)"RIMEFORGE" else statusName(kind),11f,if(isUser)accent else muted,true)
+                val head=text(if(isUser)"YOU" else if(kind=="error")"ERROR" else if(isText){if(isBot(p))"OPENBOT" else "RIMEFORGE"} else statusName(kind),11f,if(isUser)accent else muted,true)
                 val pending=live&&p?.optLong("pendingTs")==m.optLong("ts")&&p.optString("pendingKind").isNotBlank()
                 if(kind=="followup"){
                     val q=runCatching{JSONObject(raw)}.getOrNull()
@@ -294,7 +303,7 @@ class MainActivity : Activity() {
                     }
                 }
                 val heading=row();heading.addView(head,LinearLayout.LayoutParams(0,-2,1f))
-                if(!isUser&&isText&&Settings.prefs(this).getBoolean("tts-enabled",false))heading.addView(button("Listen"){readAloud(raw)})
+                if(!isUser&&isText&&kind!="error"&&Settings.prefs(this).getBoolean("tts-enabled",false))heading.addView(button("Listen"){readAloud(raw)})
                 box.addView(heading);space(box,5)
                 val message=text(raw,14f,fg).apply{setTextIsSelectable(true)}
                 if(!isUser&&isText&&Settings.prefs(this).getBoolean("tts-enabled",false))attachSpeechSelection(message,raw)
@@ -310,6 +319,31 @@ class MainActivity : Activity() {
         val completion=if(live)p?.optString("completionId").orEmpty() else ""
         val completionKey=projectId+"/"+completion
         if(resumed&&completion.isNotBlank()&&completionKey!=lastAcknowledged){lastAcknowledged=completionKey;Live.ack(applicationContext,projectId,completion)}
+    }
+    private fun referenceChat(){
+        val current=project()?:return
+        val bot=isBot(current)
+        val connection=current.optString("connectionId")
+        val raw=current.optString("id").substringAfter('/',"")
+        val other=projects().firstOrNull{p->
+            p.optString("connectionId")==connection&&isBot(p)!=bot&&
+            if(bot)p.optString("id").substringAfter('/',"")==current.optString("parentProjectId")
+            else p.optString("parentProjectId")==raw&&p.optString("state")!="disconnected"
+        }
+        if(other==null){toast("Linked conversation history unavailable");return}
+        val choices=chatItems(other)
+        if(choices.isEmpty()){toast("No conversations to reference");return}
+        AlertDialog.Builder(this).setTitle(if(bot)"Select AI conversation" else "Select OpenBot conversation")
+            .setItems(choices.map{it.optString("title").ifBlank{"Untitled chat"}}.toTypedArray()){_,i->
+                val id=choices[i].optString("id")
+                if(id.isNotBlank()){
+                    val marker="[[ "+(if(bot)"ai" else "bot")+":"+id+"]]"
+                    val token=marker.replace("[[ ","[[")
+                    val old=composer.text.toString()
+                    composer.setText((old.trimEnd()+"\n"+token).trimStart());composer.setSelection(composer.text.length)
+                    toast("Reference attached. Recent excerpts are included only when you send.")
+                }
+            }.show()
     }
     private fun modeDescriptor(p:JSONObject?):JSONObject?{
         val controls=p?.optJSONArray("capabilities")?:return null
@@ -543,7 +577,7 @@ class MainActivity : Activity() {
         d.show()
     }
     private fun projectPicker(){
-        val machines=projects().filter{it.optString("state")!="disconnected"}.distinctBy{it.optString("connectionId")+"/"+it.optString("workstationId").ifBlank{it.optString("workstation")}}
+        val machines=projects().filter{!isBot(it)&&it.optString("state")!="disconnected"}.distinctBy{it.optString("connectionId")+"/"+it.optString("workstationId").ifBlank{it.optString("workstation")}}
         if(machines.isEmpty()){toast("No connected workstation");return}
         AlertDialog.Builder(this).setTitle("Choose workstation").setItems(machines.map{it.optString("connectionName")+" · "+it.optString("workstation")+" · "+it.optString("workstationId").take(8)}.toTypedArray()){_,i->
             val p=machines[i];val catalog=p.optJSONArray("catalog") ?: JSONArray()
@@ -624,7 +658,7 @@ class MainActivity : Activity() {
     private fun settings(){
         val pane=col();pad(pane,14)
         pane.addView(button("Voice & speech"){voiceSettings()});space(pane)
-        if(project()!=null){pane.addView(button("Desktop controls"){desktopControls()});space(pane)}
+        if(project()!=null&&!isBot(project())){pane.addView(button("Desktop controls"){desktopControls()});space(pane)}
         pane.addView(text(Updates.status,13f,muted));space(pane)
         pane.addView(button("Check for updates"){Updates.schedule(this,true);toast("Checking…")})
         space(pane);pane.addView(button("Install verified update"){runCatching{Updates.install(this)}.onFailure{toast(it.message ?: "No update")}})
