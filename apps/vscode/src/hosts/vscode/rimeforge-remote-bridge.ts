@@ -10,6 +10,7 @@ import { RemoteControls } from "./rimeforge-remote-controls"
 import { recordRemoteHeartbeat, recordRemoteFailure, relayJsonRequest } from "./rimeforge-remote-setup"
 import { openRemoteProject, projectCatalog, workstationId } from "./rimeforge-remote-projects"
 import { withGitCompletion } from "@shared/rimeforge-git-completion"
+import { OpenBot } from "./rimeforge-openbot"
 
 const origin = "http://127.0.0.1:8790"
 type RemoteCommand = { id: string; action: string; taskId: string; prompt?: string; targetTaskId?: string; offset?: number; controlId?: string; value?: unknown; interactionTs?: number; interactionKind?: string }
@@ -20,6 +21,10 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 	let disposed = false
 	let inFlight = false
 	let activeCommand = false
+	let bot: OpenBot | undefined
+	let botInFlight = false
+	let botBusy = false
+	let botHistoryAt = 0
 	let lastErrorAt = 0
 	const tokenPath = path.join(homedir(), ".rimeforge", "remote", "desktop-token")
 	const relayPath = path.join(homedir(), ".rimeforge", "remote", "relay.json")
@@ -45,6 +50,36 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 		if (!res.ok) throw new Error("Remote gateway HTTP " + res.status)
 		return res.json()
 	}
+	const pollBot = async (token: string, relay: Relay | undefined, cwd: string, workspaceName: string) => {
+		if (disposed || botInFlight || !vscode.workspace.isTrusted || !cwd) return
+		botInFlight = true
+		try {
+			if (!bot || bot.cwd !== cwd) {
+				bot?.dispose()
+				bot = new OpenBot(cwd, view.controller)
+				botHistoryAt = 0
+			}
+			const current = bot
+			if (Date.now() - botHistoryAt > 30_000) {
+				botHistoryAt = Date.now()
+				void current.refreshHistory().catch(() => {})
+			}
+			const result = await request(token, "/desktop/poll", {
+				id: current.id, kind: "openbot", parentProjectId: id,
+				project: ("OpenBot · " + workspaceName).slice(0, 180), workstation: hostname().slice(0, 180),
+				workstationId: machineId, ready: true, focused: false, busy: botBusy, ...current.snapshot(),
+			}, relay) as { command?: RemoteCommand }
+			if (!disposed && result.command && !botBusy) {
+				const command = result.command
+				botBusy = true
+				void current.accept(command).then(
+					extra => request(token, "/desktop/result", { id: current.id, commandId: command.id, error: "", ...extra }, relay),
+					cause => request(token, "/desktop/result", { id: current.id, commandId: command.id, error: cause instanceof Error ? cause.message.slice(0, 500) : "OpenBot command failed" }, relay),
+				).catch(() => {}).finally(() => { botBusy = false })
+			}
+		} catch { /* An assistant relay failure must not interrupt coding sessions. */ }
+		finally { botInFlight = false }
+	}
 	const perform = async (token: string, command: RemoteCommand, relay?: Relay) => {
 		let error = ""
 		let extra: { history?: unknown; total?: number } = {}
@@ -52,6 +87,9 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 			if (!vscode.workspace.isTrusted && !["open_project","create_project"].includes(command.action)) throw new Error("Trust this workspace locally before using remote execution.")
 			const controller = view.controller
 			const state = controller.getRemoteTaskSnapshot()
+			const prompt = ["new", "resume", "queue", "shove"].includes(command.action) && command.prompt?.includes("[[bot:")
+				? await (bot ?? (() => { throw new Error("OpenBot is not available in this workspace") })()).expandBotReferences(command.prompt)
+				: command.prompt ?? ""
 			if (!["inspect","open_project","create_project"].includes(command.action) && command.taskId !== state.taskId) throw new Error("Chat changed since command was submitted.")
 			if (command.action === "answer") {
 				await controller.answerRemoteInteraction(command.taskId, command.interactionTs ?? 0, command.interactionKind ?? "", command.prompt ?? "")
@@ -69,20 +107,20 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 				if (controller.getRemoteTaskSnapshot().taskId !== command.taskId || !controller.canApplyExtensionUpdate()) throw new Error("Desktop task changed.")
 				await controller.showTaskWithId(target)
 				if (controller.getRemoteTaskSnapshot().taskId !== target) throw new Error("Chat changed during selection.")
-				await controller.task.handleWebviewAskResponse("messageResponse", withGitCompletion(command.prompt ?? "", controls.pushBranch), [], [])
+				await controller.task.handleWebviewAskResponse("messageResponse", withGitCompletion(prompt, controls.pushBranch), [], [])
 			} else if (command.action === "stop") {
 				if (!state.taskId) throw new Error("No active chat.")
 				await controller.cancelTask()
 			} else if (command.action === "new") {
 				if (!controller.canApplyExtensionUpdate()) throw new Error("A task is running; stop or queue instead.")
 				if (!view.getWebview()) await vscode.commands.executeCommand(VscodeWebviewProvider.SIDEBAR_ID + ".focus")
-				await controller.handleTaskCreation(withGitCompletion(command.prompt ?? "", controls.pushBranch))
+				await controller.handleTaskCreation(withGitCompletion(prompt, controls.pushBranch))
 			} else if (command.action === "queue" || command.action === "shove") {
 				if (!state.taskId) throw new Error("No active chat. Start a new chat.")
 				if (command.action === "queue" && controller.canApplyExtensionUpdate()) {
-					await controller.task.handleWebviewAskResponse("messageResponse", withGitCompletion(command.prompt ?? "", controls.pushBranch), [], [])
+					await controller.task.handleWebviewAskResponse("messageResponse", withGitCompletion(prompt, controls.pushBranch), [], [])
 				} else {
-					await controller.submitYacfFollowup(command.action, withGitCompletion(command.prompt ?? "", controls.pushBranch), [], [])
+					await controller.submitYacfFollowup(command.action, withGitCompletion(prompt, controls.pushBranch), [], [])
 				}
 			} else {
 				throw new Error("Unsupported remote command.")
@@ -106,6 +144,8 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 			if (!/^[a-f0-9]{64}$/.test(token)) throw new Error("Invalid desktop pairing credential. Reconfigure Remote Access.")
 			const folders = vscode.workspace.workspaceFolders ?? []
 			if (!machineId) machineId = await workstationId()
+			const cwd = folders[0]?.uri.fsPath ?? homedir()
+			void pollBot(token, relay, cwd, folders.map(folder => folder.name).join(" + ") || "Personal assistant")
 			const state = view.controller.getRemoteTaskSnapshot()
 			// Never block the heartbeat on history I/O.
 			if (!refreshingHistory && Date.now() - historyAt > 30_000) {
@@ -148,5 +188,5 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 	}
 	const timer = setInterval(() => void tick(), 3000)
 	void tick()
-	return { dispose: () => { disposed = true; clearInterval(timer) } }
+	return { dispose: () => { disposed = true; clearInterval(timer); bot?.dispose() } }
 }
