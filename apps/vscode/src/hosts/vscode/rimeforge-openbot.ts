@@ -1,5 +1,5 @@
 import { randomUUID, createHash } from "node:crypto"
-import { mkdir, readFile, readdir, rename, writeFile, unlink, open } from "node:fs/promises"
+import { mkdir, readFile, readdir, rename, writeFile, unlink, open, type FileHandle } from "node:fs/promises"
 import { homedir } from "node:os"
 import path from "node:path"
 import { createHandlerAsync, type ApiHandler, type Message } from "@rimeforge/llms"
@@ -66,7 +66,7 @@ export class OpenBot {
         }
     }
     async page(id: string, offset: number) {
-        const chat = id === this.chat?.id ? this.chat : await this.read(id)
+        const chat = id === this.chat?.id && this.running ? this.chat : await this.read(id)
         if (!chat) throw new Error("OpenBot conversation not found")
         const end = Math.max(0, chat.rows.length - Math.max(0, offset))
         return { total: chat.rows.length, history: chat.rows.slice(Math.max(0, end - 80), end).map(row => ({ ...row, text: row.text.slice(-6000) })) }
@@ -106,7 +106,7 @@ export class OpenBot {
             : command.action === "resume" ? await this.read(command.targetTaskId ?? "") : this.chat ?? (() => { throw new Error("Start a conversation first") })()
         await mkdir(this.directory, { recursive: true, mode: 0o700 })
         const lockPath = this.file(chat.id) + ".lock"
-        let lock
+        let lock: FileHandle
         try { lock = await open(lockPath, "wx", 0o600) } catch { throw new Error("This OpenBot conversation is already in use by another window (or has a stale lock)") }
         try {
             // Reload after taking the lock to avoid writing stale history from another instance.
@@ -124,7 +124,7 @@ export class OpenBot {
         void this.generate(chat, expanded, this.controller).finally(async () => {
             await lock.close().catch(() => {})
             await unlink(lockPath).catch(() => {})
-        })
+        }).catch(() => {})
         return {}
     }
     private async generate(chat: Chat, expanded: string, abort: AbortController) {
@@ -137,9 +137,12 @@ export class OpenBot {
             if (abort.signal.aborted) throw new Error("Stopped")
             // Bound the supplied history, always retaining the current user prompt.
             const history: Message[] = []
-            let budget = 24000
+            const contextWindow = this.handler.getModel().info.contextWindow
+            const inputBudget = Math.min(120000, Math.max(2000, (contextWindow || 8192) * 2 - 3000))
+            if (expanded.length > inputBudget) throw new Error("Prompt exceeds configured context budget")
+            let budget = Math.max(0, Math.min(24000, inputBudget - expanded.length))
             for (const row of chat.rows.slice(0, -1).reverse()) {
-                if (row.kind !== "task" && row.kind !== "text") continue
+                if ((row.kind !== "task" && row.kind !== "text") || !row.text.trim()) continue
                 if (row.text.length > budget) break
                 budget -= row.text.length
                 history.unshift({ role: row.kind === "task" ? "user" : "assistant", content: [{ type: "text", text: row.text }] })
@@ -148,14 +151,17 @@ export class OpenBot {
             chat.rows.push(response)
             for await (const chunk of this.handler.createMessage(policy, history)) {
                 if (abort.signal.aborted) break
-                if (chunk.type === "text") response.text += chunk.text
+                if (chunk.type === "text") {
+                    response.text += chunk.text
+                    if (response.text.length > 240000) throw new Error("OpenBot response exceeds storage safety limit")
+                }
                 if (chunk.type === "done" && !chunk.success) throw new Error("Model did not complete the response")
             }
             if (!response.text && !abort.signal.aborted) throw new Error("Model returned no text")
             this.phase = abort.signal.aborted ? "idle" : "completed"
-        } catch {
+        } catch (error) {
             this.phase = abort.signal.aborted ? "idle" : "error"
-            if (!abort.signal.aborted) chat.rows.push({ ts: Date.now(), kind: "error", text: "OpenBot model request failed. Check the selected RimeForge API profile and workstation logs." })
+            if (!abort.signal.aborted) chat.rows.push({ ts: Date.now(), kind: "error", text: error instanceof Error && error.message === "Prompt exceeds configured context budget" ? "Prompt and references exceed the configured model context budget. Select fewer references or shorten your message." : "OpenBot model request failed. Check the selected RimeForge API profile." })
         } finally {
             response.partial = false
             if (!response.text) chat.rows = chat.rows.filter(row => row !== response)
