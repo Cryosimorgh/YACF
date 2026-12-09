@@ -11,6 +11,7 @@ import {
 	type LucideIcon,
 	SlidersHorizontal,
 	SquareTerminal,
+	Smartphone,
 	Wrench,
 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -31,13 +32,14 @@ import DebugSection from "./sections/DebugSection"
 import FeatureSettingsSection from "./sections/FeatureSettingsSection"
 import GeneralSettingsSection from "./sections/GeneralSettingsSection"
 import { RemoteConfigSection } from "./sections/RemoteConfigSection"
+import RemoteAccessSection from "./sections/RemoteAccessSection"
 import TerminalSettingsSection from "./sections/TerminalSettingsSection"
 import { getNextSettingsNavigationRequestId, resolveSettingsTarget, type SettingsNavigationRequest } from "./settingsTargets"
 
 const IS_DEV = process.env.IS_DEV
 
 // Tab definitions
-type SettingsTabID = "api-config" | "features" | "terminal" | "general" | "about" | "debug" | "remote-config"
+type SettingsTabID = "api-config" | "features" | "terminal" | "general" | "about" | "debug" | "remote-config" | "remote-access"
 interface SettingsTab {
 	id: SettingsTabID
 	name: string
@@ -75,6 +77,13 @@ const SETTINGS_TABS: SettingsTab[] = [
 		tooltipText: "General Settings",
 		headerText: "General Settings",
 		icon: Wrench,
+	},
+	{
+		id: "remote-access",
+		name: "Remote Access",
+		tooltipText: "Connect and pair RimeForge Remote",
+		headerText: "Remote Access",
+		icon: Smartphone,
 	},
 	{
 		id: "remote-config",
@@ -135,6 +144,7 @@ const SettingsView = ({ navigationRequest, onDone }: SettingsViewProps) => {
 			features: FeatureSettingsSection,
 			terminal: TerminalSettingsSection,
 			"remote-config": RemoteConfigSection,
+			"remote-access": RemoteAccessSection,
 			about: AboutSection,
 			debug: DebugSection,
 		}),

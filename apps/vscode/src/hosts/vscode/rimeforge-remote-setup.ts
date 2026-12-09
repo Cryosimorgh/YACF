@@ -1,14 +1,79 @@
 import { createHash, randomBytes, X509Certificate } from "node:crypto"
 import { connect as tlsConnect } from "node:tls"
 import { isIP } from "node:net"
-import { mkdir, readFile, writeFile, realpath } from "node:fs/promises"
+import { mkdir, readFile, writeFile, realpath, rename, rm } from "node:fs/promises"
 import { homedir } from "node:os"
 import path from "node:path"
 import * as vscode from "vscode"
 
 const dir=path.join(homedir(),".rimeforge","remote")
-type RelayConfig={address:string;token:string;fingerprint:string;certificate:string;pairingVersion:number}
+type RelayConfig={address:string;token:string;fingerprint:string;certificate:string;pairingVersion:number; paused?:boolean}
 const configPath=path.join(dir,"relay.json")
+let heartbeat: { address: string; fingerprint: string; at: number } | undefined
+
+export function recordRemoteHeartbeat(address:string,fingerprint:string){
+ heartbeat={address,fingerprint,at:Date.now()}
+}
+
+async function readConfig():Promise<RelayConfig|undefined>{
+ try{return JSON.parse(await readFile(configPath,"utf8")) as RelayConfig}
+ catch(e){if((e as NodeJS.ErrnoException).code==="ENOENT")return undefined;throw e}
+}
+
+async function saveConfig(config:RelayConfig){
+ await mkdir(dir,{recursive:true})
+ const temporary=configPath+"."+randomBytes(8).toString("hex")+".tmp"
+ try{
+  await writeFile(temporary,JSON.stringify(config),{flag:"wx",mode:0o600})
+  await rename(temporary,configPath)
+ }finally{await rm(temporary,{force:true}).catch(()=>{})}
+}
+
+async function configureRelay(address:string,fingerprint:string){
+ address=address.trim()
+ const url=new URL(address.includes("://")?address:"https://"+address)
+ if(url.protocol!=="https:"||url.username||url.password||url.pathname!=="/"||url.search||url.hash||!url.hostname)throw new Error("Invalid relay address")
+ if(!url.port&&!/:443\/?$/.test(address))url.port="8789"
+ const actual=fingerprint.trim().toLowerCase()
+ if(!/^[a-f0-9]{64}$/.test(actual))throw new Error("Enter the relay's 64-character certificate fingerprint")
+ const certificate=await relayCertificate(url,actual)
+ const token=await localSecret(actual)
+ heartbeat=undefined
+ await saveConfig({address:url.href,token,fingerprint:actual,certificate,pairingVersion:1,paused:false})
+}
+
+async function remoteStatus(){
+ const config=await readConfig()
+ const configured=config?.pairingVersion===1
+ const lastSeen=configured&&heartbeat&&heartbeat.address===config?.address&&heartbeat.fingerprint===config?.fingerprint?heartbeat.at:0
+ return {
+  configured,
+  address:config?.address??"",
+  fingerprint:config?.fingerprint??"",
+  paused:!!config?.paused,
+  connected:!!configured&&!config?.paused&&lastSeen>0&&Date.now()-lastSeen<15000,
+  lastSeen,
+ }
+}
+
+// Local settings only: never return the desktop secret or phone bearer token
+// through the webview RPC. Copying a pairing code uses the desktop clipboard.
+export async function manageRemoteSettings(action:string){
+ if(action==="get")return remoteStatus()
+ if(action==="copy"){await copyPairing()}
+ else if(action==="root"){await vscode.commands.executeCommand("rimeforge.remote.approveProjectRoot")}
+ else if(action==="pause"||action==="resume"){
+  const config=await readConfig()
+  if(config?.pairingVersion!==1)throw new Error("Configure the relay first")
+  heartbeat=undefined
+  await saveConfig({...config,paused:action==="pause"})
+ }else if(action.startsWith("configure:")){
+  const request:unknown=JSON.parse(action.slice("configure:".length))
+  if(!request||typeof request!=="object"||!("address" in request)||!("fingerprint" in request)||typeof request.address!=="string"||typeof request.fingerprint!=="string")throw new Error("Invalid relay settings")
+  await configureRelay(request.address,request.fingerprint)
+ }else throw new Error("Unknown remote settings action")
+ return remoteStatus()
+}
 
 async function localSecret(fingerprint:string){
  await mkdir(dir,{recursive:true})
@@ -55,15 +120,9 @@ export function registerRemoteSetup():vscode.Disposable[]{
    try{
     const address=await vscode.window.showInputBox({title:"Relay IP or hostname",prompt:"IP or hostname:port. Default port 8789."})
     if(!address)return
-    const url=new URL(address.includes("://")?address:"https://"+address)
-    if(url.protocol!=="https:"||url.username||url.password||url.pathname!=="/"||url.search||url.hash)throw new Error("Invalid relay address")
-    if(!url.port&&!/:443\/?$/.test(address))url.port="8789"
     const fingerprint=await vscode.window.showInputBox({title:"Relay certificate SHA-256",prompt:"The one common fingerprint printed by the relay server.",ignoreFocusOut:true,validateInput:v=>/^[a-fA-F0-9]{64}$/.test(v.trim())?undefined:"Enter the relay fingerprint"})
     if(!fingerprint)return
-    const actual=fingerprint.trim().toLowerCase()
-    const certificate=await relayCertificate(url,actual)
-    const token=await localSecret(actual)
-    await writeFile(configPath,JSON.stringify({address:url.href,token,fingerprint:actual,certificate,pairingVersion:1}),{mode:0o600})
+    await configureRelay(address,fingerprint)
     if(await vscode.window.showInformationMessage("This PC is configured. All local VS Code windows will register automatically.","Copy pairing code")==="Copy pairing code")await copyPairing()
    }catch(error){void vscode.window.showErrorMessage("RimeForge Remote: "+(error instanceof Error?error.message:"Configuration failed"))}
   }),

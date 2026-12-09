@@ -7,6 +7,10 @@ export async function manageYacfUpdates(_controller: Controller, request: String
 	const vscode = await import("vscode")
 	const config = vscode.workspace.getConfiguration("rimeforge")
 	const action = request.value
+	if (action.startsWith("remote:")) {
+		const { manageRemoteSettings } = await import("@/hosts/vscode/rimeforge-remote-setup")
+		return StringResponse.create({ value: JSON.stringify(await manageRemoteSettings(action.slice("remote:".length))) })
+	}
 	if (action === "check") {
 		await vscode.commands.executeCommand("rimeforge.checkForUpdates")
 	} else if (action === "check:on" || action === "check:off") {

@@ -8,12 +8,13 @@ import * as vscode from "vscode"
 import { Logger } from "@/shared/services/Logger"
 import { VscodeWebviewProvider } from "./VscodeWebviewProvider"
 import { RemoteControls } from "./rimeforge-remote-controls"
+import { recordRemoteHeartbeat } from "./rimeforge-remote-setup"
 import { openRemoteProject, projectCatalog, workstationId } from "./rimeforge-remote-projects"
 import { withGitCompletion } from "@shared/rimeforge-git-completion"
 
 const origin = "http://127.0.0.1:8790"
 type RemoteCommand = { id: string; action: string; taskId: string; prompt?: string; targetTaskId?: string; offset?: number; controlId?: string; value?: unknown; interactionTs?: number; interactionKind?: string }
-type Relay = { address: string; token: string; fingerprint: string; certificate: string; pairingVersion?: number }
+type Relay = { address: string; token: string; fingerprint: string; certificate: string; pairingVersion?: number; paused?: boolean }
 
 export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposable {
 	const id = randomUUID()
@@ -124,6 +125,7 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 		try {
 			let relay: Relay | undefined
 			try { relay = JSON.parse(await readFile(relayPath, "utf8")) as Relay } catch (error) { if ((error as { code?: string }).code !== "ENOENT") throw error }
+			if (relay?.paused) return
 			if (relay && relay.pairingVersion !== 1) throw new Error("Reconnect using RimeForge: Remote: Connect to Relay to generate PC-owned credentials.")
 			const token = relay ? relay.token : (await readFile(tokenPath, "utf8")).trim()
 			if (!/^[a-f0-9]{64}$/.test(token)) return
@@ -151,6 +153,7 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 				busy: activeCommand,
 				...state,
 			}, relay) as { command?: RemoteCommand }
+			if (relay) recordRemoteHeartbeat(relay.address, relay.fingerprint)
 			if (includeHistory) historyPublished = true
 			if (!disposed && result.command && !activeCommand) {
 				activeCommand = true
