@@ -37,6 +37,18 @@ internal fun normalizeGatewayAddress(input: String): String {
     return URL("https", u.host, if (u.port == -1) 8789 else u.port, "").toString()
 }
 
+// The PC packages endpoint, certificate pin and phone credential into one code.
+// Existing persisted pairings continue to load without a migration.
+internal fun parsePairingCode(input: String): Pairing {
+    val parts=input.trim().split('|')
+    require(parts.size==4 && parts[0]=="RF1") { "Copy the complete pairing code from your PC." }
+    val fingerprint=parts[2].lowercase()
+    val token=parts[3].lowercase()
+    require(fingerprint.matches(Regex("[a-f0-9]{64}")) && token.matches(Regex("[a-f0-9]{64}"))) { "Invalid pairing code. Copy it again from your PC." }
+    val address=normalizeGatewayAddress(parts[1])
+    return Pairing(address,fingerprint,token)
+}
+
 internal object Settings {
     fun prefs(c: Context) = c.getSharedPreferences("remote", Context.MODE_PRIVATE)
     private fun key(): SecretKey {

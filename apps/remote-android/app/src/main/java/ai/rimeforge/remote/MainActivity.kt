@@ -463,31 +463,36 @@ class MainActivity : Activity() {
         pane.addView(button("Disconnect"){stopService(Intent(this,MonitorService::class.java));Live.projects=JSONArray();d.dismiss();showProjects()});d.show()
     }
     private fun pair(){
-        val previous=Settings.load(this)
         val pane=col();pad(pane,12)
-        fun field(h:String,v:String="",secret:Boolean=false)=EditText(this).apply{
-            hint=h;setText(v);isSingleLine=true
-            if(secret)inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            pane.addView(this)
+        val code=EditText(this).apply{
+            hint="Paste PC pairing code"
+            isSingleLine=true
+            inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO
         }
-        val code=field("Paste pairing code from your PC",secret=true)
-        val address=field("Relay address (manual pairing)",previous?.address?.removePrefix("https://") ?: "")
-        val fp=field("Relay certificate fingerprint",previous?.fingerprint ?: "")
-        val token=field("PC-generated phone token",previous?.token ?: "",true)
-        val d=AlertDialog.Builder(this).setTitle("Pair a workstation").setMessage("On your own PC, use RimeForge: Remote: Connect to Relay, then Copy This PC’s Pairing Code. Paste that code here. Manual fields are for legacy connections.")
+        pane.addView(code,LinearLayout.LayoutParams(-1,-2))
+        val d=AlertDialog.Builder(this).setTitle("Pair a workstation")
+            .setMessage("On your PC, open RimeForge → Settings → Remote Access and copy this PC’s pairing code. Paste it below.")
             .setView(pane).setNegativeButton("Cancel",null).setPositiveButton("Connect",null).create()
-        d.setOnShowListener{d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
-            runCatching{
-                val raw=code.text.toString().trim()
-                val pairing=if(raw.isNotBlank()){
-                    val parts=raw.split('|')
-                    require(parts.size==4 && parts[0]=="RF1"){"Invalid pairing code. Copy the code again from your PC."}
-                    Pairing(parts[1],parts[2].lowercase(),parts[3].lowercase())
-                }else Pairing(address.text.toString().trim(),fp.text.toString().trim().lowercase(),token.text.toString().trim().lowercase())
-                Settings.save(this,pairing)
-                stopService(Intent(this,MonitorService::class.java));Live.projects=JSONArray();Live.error="Connecting to workstation…";showProjects();startMonitor();d.dismiss()
-            }.onFailure{toast(it.message ?: "Invalid pairing")}
-        }};d.show()
+        d.setOnShowListener{
+            val connect=d.getButton(AlertDialog.BUTTON_POSITIVE)
+            connect.isEnabled=false
+            code.addTextChangedListener(object:TextWatcher{
+                override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){}
+                override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){connect.isEnabled=!s.isNullOrBlank()}
+                override fun afterTextChanged(s:Editable?){}
+            })
+            connect.setOnClickListener{
+                runCatching{
+                    Settings.save(this,parsePairingCode(code.text.toString()))
+                    stopService(Intent(this,MonitorService::class.java))
+                    Live.projects=JSONArray()
+                    Live.error="Connecting to workstation…"
+                    showProjects();startMonitor();d.dismiss()
+                }.onFailure{code.error=it.message ?: "Invalid pairing code"}
+            }
+        }
+        d.show()
     }
     private fun render(){
         when(screen){"projects"->renderProjects();"chats"->renderChats();"chat"->renderChat()}
