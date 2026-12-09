@@ -25,7 +25,7 @@ internal object Live {
     private val commands=mutableMapOf<String,java.util.concurrent.ExecutorService>()
     private val historyRequests=Executors.newFixedThreadPool(8)
     fun cacheKey(p:Pairing)="project-cache-"+sha256((p.address+":"+p.fingerprint+":"+p.token).toByteArray())
-    fun projectKey(connection:String,raw:String)="$connection/$raw"
+    fun projectKey(connection:String,raw:String)=ConnectionRouting.key(connection,raw)
     private fun cached(c:Context,p:Pairing)=runCatching{JSONArray(Settings.prefs(c).getString(cacheKey(p),"[]"))}.getOrDefault(JSONArray())
     private fun offline(list:JSONArray):JSONArray {
         val out=JSONArray()
@@ -40,14 +40,14 @@ internal object Live {
         val all=Settings.entries(c)
         val enabled=all.filter{it.enabled}
         val ids=enabled.map{it.id}.toSet()
-        snapshots.keys.retainAll(ids)
+        var dirty=snapshots.keys.retainAll(ids)
         for(id in commands.keys.toList())if(id !in ids)commands.remove(id)?.shutdown()
         for(e in enabled){
             val old=snapshots[e.id]
-            if(old==null||old.entry.pairing!=e.pairing)snapshots[e.id]=Snapshot(e,offline(cached(c,e.pairing)),"Connecting…",false)
-            else if(old.entry!=e)snapshots[e.id]=old.copy(entry=e)
+            if(old==null||old.entry.pairing!=e.pairing){snapshots[e.id]=Snapshot(e,offline(cached(c,e.pairing)),"Connecting…",false);dirty=true}
+            else if(old.entry!=e){snapshots[e.id]=old.copy(entry=e);dirty=true}
         }
-        rebuild()
+        if(dirty||snapshots.isEmpty())rebuild()
         return enabled
     }
     fun restore(c:Context){runCatching{sync(c)}.onFailure{registryFailure(it)}}
@@ -98,9 +98,7 @@ internal object Live {
     }
     private data class Route(val entry:ConnectionEntry,val raw:String)
     @Synchronized private fun route(c:Context,project:String):Route{
-        val id=project.substringBefore('/',"")
-        val raw=project.substringAfter('/',"")
-        require(id.isNotBlank()&&raw.isNotBlank()){"Invalid project routing ID"}
+        val (id,raw)=ConnectionRouting.parse(project)
         val entry=Settings.entries(c).firstOrNull{it.id==id&&it.enabled}?:error("Connection disabled or removed")
         val snap=snapshots[id]?:error("Connection unavailable")
         require(snap.online&&snap.entry.pairing==entry.pairing){"Connection offline"}
@@ -202,10 +200,12 @@ class MonitorService:Service(){
     private fun poll(e:ConnectionEntry){
         try{
             val list=JSONArray(RemoteApi(e.pairing).call("/projects"))
-            if(stopped||!Live.publish(this,e,list,""))return
-            alerts(e,list)
+            synchronized(this){
+                if(stopped||!Live.publish(this,e,list,""))return
+                alerts(e,list)
+            }
         }catch(cause:Exception){
-            if(!stopped)runCatching{Live.publish(this,e,null,cause.message?:"Gateway unreachable")}
+            synchronized(this){if(!stopped)runCatching{Live.publish(this,e,null,cause.message?:"Gateway unreachable")}}
         }
     }
     @Synchronized private fun alerts(e:ConnectionEntry,list:JSONArray){
