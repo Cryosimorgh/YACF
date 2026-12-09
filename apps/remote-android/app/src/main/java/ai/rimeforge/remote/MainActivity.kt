@@ -159,7 +159,7 @@ class MainActivity : Activity() {
     }
     private fun renderProjects(){
         val p=projects().filter{isBot(it)==botMode}
-        title.text=if(botMode)"OpenBot" else "Projects";val (online,total)=Live.counts();subtitle.text=if(total>0)"$online/$total connections online · ${p.size} "+if(botMode)"assistants" else "projects" else Live.error
+        title.text=if(botMode)"OpenBot" else "Projects";val (online,total)=Live.counts();subtitle.text=if(total>0)"$online/$total connections online · ${p.size} "+(if(botMode)"assistants" else "projects") else Live.error
         val key=p.joinToString("|"){it.optString("id")+it.optString("state")+it.optString("title")+it.optString("workstation")+it.optString("connectionName")+it.optString("chats").hashCode()}
         if(key==listKey&&list.childCount>0)return;listKey=key;list.removeAllViews()
         if(p.isEmpty()){list.addView(text(if(botMode)"No OpenBot assistant registered. Update the workstation extension and relay, then open RimeForge on the paired PC." else "No projects registered. Pair the relay and open RimeForge on a workstation.",15f,muted));return}
@@ -327,8 +327,8 @@ class MainActivity : Activity() {
         val raw=current.optString("id").substringAfter('/',"")
         val other=projects().firstOrNull{p->
             p.optString("connectionId")==connection&&isBot(p)!=bot&&
-            if(bot)p.optString("id").substringAfter('/',"")==current.optString("parentProjectId")
-            else p.optString("parentProjectId")==raw&&p.optString("state")!="disconnected"
+            (if(bot)p.optString("id").substringAfter('/',"")==current.optString("parentProjectId")
+            else p.optString("parentProjectId")==raw&&p.optString("state")!="disconnected")
         }
         if(other==null){toast("Linked conversation history unavailable");return}
         val choices=chatItems(other)
@@ -337,8 +337,7 @@ class MainActivity : Activity() {
             .setItems(choices.map{it.optString("title").ifBlank{"Untitled chat"}}.toTypedArray()){_,i->
                 val id=choices[i].optString("id")
                 if(id.isNotBlank()){
-                    val marker="[[ "+(if(bot)"ai" else "bot")+":"+id+"]]"
-                    val token=marker.replace("[[ ","[[")
+                    val token="[["+(if(bot)"ai" else "bot")+":"+id+"]]"
                     val old=composer.text.toString()
                     composer.setText((old.trimEnd()+"\n"+token).trimStart());composer.setSelection(composer.text.length)
                     toast("Reference attached. Recent excerpts are included only when you send.")
