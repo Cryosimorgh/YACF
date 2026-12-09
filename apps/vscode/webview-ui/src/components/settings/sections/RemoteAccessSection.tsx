@@ -60,7 +60,7 @@ const RemoteAccessSection=({renderSectionHeader}:{renderSectionHeader:(id:string
   finally{setBusy(false)}
  }
 
- const state=!status?"Loading…":!status.configured?"Not configured":status.paused?"Paused":status.connected?"Connected":"Registered · waiting for project heartbeat"
+ const state=!status?"Loading…":!status.configured?"Not configured":status.paused?"Paused":status.connected?"Connected":status.error?"Connection failed":"Configured · waiting for project heartbeat"
  const valid=address.trim().length>0&&/^[a-fA-F0-9]{64}$/.test(fingerprint.trim())
  return <div>
   {renderSectionHeader("remote-access")}

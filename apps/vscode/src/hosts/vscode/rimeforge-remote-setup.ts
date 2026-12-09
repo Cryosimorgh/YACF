@@ -1,5 +1,5 @@
-import { createHash, randomBytes, X509Certificate } from "node:crypto"
-import { request as httpsRequest } from "node:https"
+import { createHash, randomBytes } from "node:crypto"
+import { pinnedRelayRequest } from "./rimeforge-relay-tls"
 import { workstationId } from "./rimeforge-remote-projects"
 import { mkdir, readFile, writeFile, realpath, rename, rm } from "node:fs/promises"
 import { homedir } from "node:os"
@@ -56,15 +56,16 @@ async function configureRelay(address:string,fingerprint:string){
 async function remoteStatus(){
  const config=await readConfig()
  const configured=config?.pairingVersion===1
+ const currentError=configured&&failure?.address===config?.address&&failure?.fingerprint===config?.fingerprint?failure.message:""
  const lastSeen=configured&&heartbeat&&heartbeat.address===config?.address&&heartbeat.fingerprint===config?.fingerprint?heartbeat.at:0
  return {
   configured,
   address:config?.address??"",
   fingerprint:config?.fingerprint??"",
   paused:!!config?.paused,
-  connected:!!configured&&!config?.paused&&lastSeen>0&&Date.now()-lastSeen<15000,
+  connected:!!configured&&!config?.paused&&!currentError&&lastSeen>0&&Date.now()-lastSeen<15000,
   lastSeen,
-  error:configured&&failure?.address===config?.address&&failure?.fingerprint===config?.fingerprint?failure.message:"",
+  error:currentError,
  }
 }
 
@@ -97,33 +98,11 @@ async function localSecret(fingerprint:string){
  return value
 }
 async function relayCertificate(url:URL,expected:string):Promise<string>{
- // No credentials are sent during the probe; the pin and certificate validity
- // must match before any authenticated request. Finish the HTTP response cleanly.
- return new Promise((resolve,reject)=>{
-  const req=httpsRequest(new URL("/health",url),{method:"GET",rejectUnauthorized:false,agent:false,signal:AbortSignal.timeout(6000)},res=>{
-   try{
-    const peer=(res.socket as import("node:tls").TLSSocket).getPeerCertificate()
-    if(!peer.raw)throw new Error("Relay did not present a certificate")
-    const cert=new X509Certificate(peer.raw)
-    const actual=createHash("sha256").update(cert.raw).digest("hex")
-    if(actual!==expected)throw new Error("Relay certificate fingerprint mismatch. Check the server's fingerprint.")
-    if(Date.now()<Date.parse(cert.validFrom)||Date.now()>Date.parse(cert.validTo))throw new Error("Relay certificate expired or not yet valid")
-    let body=""
-    res.setEncoding("utf8")
-    res.on("data",chunk=>{body+=chunk;if(body.length>8192)req.destroy(new Error("Relay health response too large"))})
-    res.on("error",reject)
-    res.on("end",()=>{
-     try{
-      if(res.statusCode!==200)throw new Error("Relay is outdated or not in shared mode. Update the relay executable.")
-      const info=JSON.parse(body)
-      if(info.service!=="rimeforge-relay"||info.pairingVersion!==1||info.registration!==true)throw new Error("Relay protocol mismatch. Update the relay executable.")
-      resolve(cert.toString())
-     }catch(e){reject(e)}
-    })
-   }catch(e){res.resume();reject(e)}
-  })
-  req.on("error",reject);req.end()
- })
+ const response=await pinnedRelayRequest(new URL("/health",url),expected,"GET")
+ if(response.status!==200)throw new Error("Relay is outdated or not in shared mode. Update the relay executable.")
+ const info=JSON.parse(response.body)
+ if(info.service!=="rimeforge-relay"||info.pairingVersion!==1||info.registration!==true)throw new Error("Relay protocol mismatch. Update the relay executable.")
+ return response.certificate
 }
 
 function mobileToken(config:RelayConfig){
@@ -141,29 +120,15 @@ export async function relayJsonRequest(config:{address:string;certificate:string
  const url=new URL(config.address)
  if(url.protocol!=="https:"||url.username||url.password||url.pathname!=="/"||url.search||url.hash)throw new Error("Invalid relay endpoint")
  const payload=data===undefined?undefined:JSON.stringify(data)
- return new Promise((resolve,reject)=>{
-  const req=httpsRequest(new URL(route,url),{
-   method:payload===undefined?"GET":"POST",ca:config.certificate,rejectUnauthorized:true,
-   checkServerIdentity:(_host,cert)=>createHash("sha256").update(cert.raw).digest("hex")===config.fingerprint?undefined:new Error("Relay certificate fingerprint mismatch"),
-   headers:{Authorization:"Bearer "+credential,...(payload===undefined?{}:{"Content-Type":"application/json","Content-Length":Buffer.byteLength(payload)})},
-   signal:AbortSignal.timeout(6000),
-  },res=>{
-   let body=""
-   res.setEncoding("utf8")
-   res.on("data",chunk=>{body+=chunk;if(body.length>2_000_000)req.destroy(new Error("Relay response too large"))})
-   res.on("error",reject)
-   res.on("end",()=>{
-    if(!res.statusCode||res.statusCode<200||res.statusCode>=300){
-     let detail=""
-     try{const parsed=JSON.parse(body);if(typeof parsed.error==="string")detail=": "+parsed.error.slice(0,300)}catch{}
-     reject(new Error("Relay HTTP "+res.statusCode+detail));return
-    }
-    try{resolve(JSON.parse(body))}catch(e){reject(e)}
-   })
-  })
-  req.on("error",reject);req.end(payload)
- })
+ const response=await pinnedRelayRequest(new URL(route,url),config.fingerprint,payload===undefined?"GET":"POST",payload,credential)
+ if(response.status<200||response.status>=300){
+  let detail=""
+  try{const parsed=JSON.parse(response.body);if(typeof parsed.error==="string")detail=": "+parsed.error.slice(0,300)}catch{}
+  throw new Error("Relay HTTP "+response.status+detail)
+ }
+ return JSON.parse(response.body)
 }
+
 async function copyPairing(){
  const config=JSON.parse(await readFile(configPath,"utf8")) as RelayConfig
  if(config.pairingVersion!==1||!/^[a-f0-9]{64}$/.test(config.token)||!/^[a-f0-9]{64}$/.test(config.fingerprint))throw new Error("Connect to the relay first to generate a PC-owned pairing code")
