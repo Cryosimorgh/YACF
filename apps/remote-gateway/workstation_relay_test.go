@@ -46,3 +46,26 @@ func TestWorkstationRegistrationLimit(t *testing.T){
  req(t,relay,"POST","/desktop/poll",desktopPrefix+a,raw,200)
  req(t,relay,"POST","/desktop/poll",desktopPrefix+b,raw,429)
 }
+
+func TestPairingBeforeFirstSnapshot(t *testing.T){
+ relay:=newWorkstationRelay(4,120000,90000)
+ a:=strings.Repeat("a",64)
+ phone:=workstationMobileToken(a)
+ machine:="11111111-1111-1111-1111-111111111111"
+ register:=`{"workstationId":"`+machine+`"}`
+ req(t,relay,"GET","/health","","",200)
+ req(t,relay,"GET","/projects",phone,"",401)
+ req(t,relay,"POST","/desktop/register",phone,register,403)
+ req(t,relay,"POST","/desktop/register",desktopPrefix+a,`{"workstationId":"bad"}`,400)
+ req(t,relay,"POST","/desktop/register",desktopPrefix+a,register,200)
+ req(t,relay,"POST","/desktop/register",desktopPrefix+a,register,200)
+ w:=req(t,relay,"GET","/projects",phone,"",200)
+ var list []project
+ if err:=json.Unmarshal(w.Body.Bytes(),&list);err!=nil||len(list)!=0{t.Fatal("Registration must not invent projects: "+w.Body.String())}
+ req(t,relay,"POST","/desktop/register",desktopPrefix+a,`{"workstationId":"22222222-2222-2222-2222-222222222222"}`,409)
+ s:=snapshot{ID:"33333333-3333-3333-3333-333333333333",WorkstationID:machine,Project:"A"}
+ raw,_:=json.Marshal(s)
+ req(t,relay,"POST","/desktop/poll",desktopPrefix+a,string(raw),200)
+ w=req(t,relay,"GET","/projects",phone,"",200)
+ if !strings.Contains(w.Body.String(),"\"project\":\"A\""){t.Fatal(w.Body.String())}
+}

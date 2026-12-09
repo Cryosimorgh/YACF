@@ -35,34 +35,53 @@ type workstationRelay struct{
 func newWorkstationRelay(limit int,stall,grace int64)*workstationRelay{
  return &workstationRelay{desktop:map[string]*workstationEntry{},mobile:map[string]*workstationEntry{},limit:limit,stall:stall,grace:grace}
 }
+// Register independently from project snapshots. This is safe to repeat and
+// does not invent a project or claim that a VS Code window has connected.
+func (r *workstationRelay) register(credential,secret,machine string)(*workstationEntry,int,string){
+ r.mu.Lock();defer r.mu.Unlock()
+ entry:=r.desktop[credential]
+ if entry==nil{
+  cutoff:=now()-int64((24*time.Hour)/time.Millisecond)
+  for k,old:=range r.desktop{
+   if old.lastSeen<cutoff{delete(r.mobile,old.g.mobileToken);delete(r.desktop,k)}
+  }
+  if len(r.desktop)>=r.limit{return nil,429,"Relay workstation limit reached"}
+  mobile:=workstationMobileToken(secret)
+  if r.mobile[mobile]!=nil{return nil,409,"Pairing identity conflict"}
+  entry=&workstationEntry{g:newGateway(credential,mobile,r.stall,r.grace),machine:machine}
+  r.desktop[credential]=entry;r.mobile[mobile]=entry
+ }
+ if entry.machine!=machine{return nil,409,"Desktop credential belongs to another workstation"}
+ entry.lastSeen=now()
+ return entry,200,""
+}
 func (r *workstationRelay) ServeHTTP(w http.ResponseWriter,req *http.Request){
+ // Certificate discovery uses a complete HTTP exchange rather than abruptly
+ // destroying a socket immediately after the client's TLS handshake.
+ if req.Method=="GET"&&req.URL.Path=="/health"{
+  write(w,200,map[string]any{"service":"rimeforge-relay","pairingVersion":1,"registration":true});return
+ }
  auth:=req.Header.Get("Authorization")
  if !strings.HasPrefix(auth,"Bearer "){problem(w,401,"Unauthorized");return}
  credential:=strings.TrimPrefix(auth,"Bearer ")
  if strings.HasPrefix(credential,desktopPrefix){
   secret:=strings.TrimPrefix(credential,desktopPrefix)
   if !localSecretPattern.MatchString(secret){problem(w,401,"Unauthorized");return}
+  if req.Method=="POST"&&req.URL.Path=="/desktop/register"{
+   var v struct{WorkstationID string `json:"workstationId"`}
+   if !decode(w,req,&v){return}
+   if !uuid.MatchString(v.WorkstationID){problem(w,400,"Invalid workstation identity");return}
+   _,status,message:=r.register(credential,secret,v.WorkstationID)
+   if status!=200{problem(w,status,message);return}
+   write(w,200,map[string]bool{"registered":true});return
+  }
   if req.Method=="POST"&&req.URL.Path=="/desktop/poll"{
    // Validate the first snapshot before allocating a new tenant.
    var s snapshot
    if !decode(w,req,&s){return}
    if !validSnapshot(s)||!uuid.MatchString(s.WorkstationID){problem(w,400,"Invalid workstation registration");return}
-   r.mu.Lock()
-   entry:=r.desktop[credential]
-   if entry==nil{
-    cutoff:=now()-int64((24*time.Hour)/time.Millisecond)
-    for k,old:=range r.desktop{
-     if old.lastSeen<cutoff{delete(r.mobile,old.g.mobileToken);delete(r.desktop,k)}
-    }
-    if len(r.desktop)>=r.limit{r.mu.Unlock();problem(w,429,"Relay workstation limit reached");return}
-    mobile:=workstationMobileToken(secret)
-    if r.mobile[mobile]!=nil{r.mu.Unlock();problem(w,409,"Pairing identity conflict");return}
-    entry=&workstationEntry{g:newGateway(credential,mobile,r.stall,r.grace),machine:s.WorkstationID,lastSeen:now()}
-    r.desktop[credential]=entry;r.mobile[mobile]=entry
-   }
-   if entry.machine!=s.WorkstationID{r.mu.Unlock();problem(w,409,"Desktop credential belongs to another workstation");return}
-   entry.lastSeen=now()
-   r.mu.Unlock()
+   entry,status,message:=r.register(credential,secret,s.WorkstationID)
+   if status!=200{problem(w,status,message);return}
    entry.g.pollSnapshot(w,s);return
   }
   if req.Method!="POST"||req.URL.Path!="/desktop/result"{problem(w,403,"Desktop credential cannot access mobile endpoints");return}

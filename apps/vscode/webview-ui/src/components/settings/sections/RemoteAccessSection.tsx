@@ -10,6 +10,7 @@ interface RelayStatus {
  paused: boolean
  connected: boolean
  lastSeen: number
+ error?: string
 }
 
 const RemoteAccessSection=({renderSectionHeader}:{renderSectionHeader:(id:string)=>JSX.Element|null})=>{
@@ -51,7 +52,7 @@ const RemoteAccessSection=({renderSectionHeader}:{renderSectionHeader:(id:string
    setStatus(next)
    if(action.startsWith("configure:")){
     setAddress(next.address);setFingerprint(next.fingerprint)
-    setNotice("Saved. This PC will register automatically. Copy its pairing code to your phone.")
+    setNotice("Registered with relay. Phone credential verified. Copy this PC’s pairing code.")
    }else if(action==="copy")setNotice("PC pairing code copied to the clipboard.")
    else if(action==="pause")setNotice("Remote polling paused for all local windows. Existing tasks continue.")
    else if(action==="resume")setNotice("Remote polling resumed.")
@@ -59,7 +60,7 @@ const RemoteAccessSection=({renderSectionHeader}:{renderSectionHeader:(id:string
   finally{setBusy(false)}
  }
 
- const state=!status?"Loading…":!status.configured?"Not configured":status.paused?"Paused":status.connected?"Connected":"Configured · waiting for relay"
+ const state=!status?"Loading…":!status.configured?"Not configured":status.paused?"Paused":status.connected?"Connected":"Registered · waiting for project heartbeat"
  const valid=address.trim().length>0&&/^[a-fA-F0-9]{64}$/.test(fingerprint.trim())
  return <div>
   {renderSectionHeader("remote-access")}
@@ -70,6 +71,7 @@ const RemoteAccessSection=({renderSectionHeader}:{renderSectionHeader:(id:string
     <div>
      <div className="font-medium">{state}</div>
      {status?.address&&<div className="text-xs text-description break-all">{status.address}</div>}
+     {status?.error&&<div role="alert" className="text-xs text-[var(--vscode-errorForeground)] break-all">{status.error}</div>}
     </div>
    </div>
    <h3 className="text-sm font-semibold">Relay connection</h3>

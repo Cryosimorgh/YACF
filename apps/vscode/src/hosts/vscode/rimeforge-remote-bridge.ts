@@ -1,6 +1,5 @@
 // RimeForge Remote: local-only workstation bridge. Never export API credentials.
-import { randomUUID, createHash } from "node:crypto"
-import { request as httpsRequest } from "node:https"
+import { randomUUID } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { homedir, hostname } from "node:os"
 import path from "node:path"
@@ -8,7 +7,7 @@ import * as vscode from "vscode"
 import { Logger } from "@/shared/services/Logger"
 import { VscodeWebviewProvider } from "./VscodeWebviewProvider"
 import { RemoteControls } from "./rimeforge-remote-controls"
-import { recordRemoteHeartbeat } from "./rimeforge-remote-setup"
+import { recordRemoteHeartbeat, recordRemoteFailure, relayJsonRequest } from "./rimeforge-remote-setup"
 import { openRemoteProject, projectCatalog, workstationId } from "./rimeforge-remote-projects"
 import { withGitCompletion } from "@shared/rimeforge-git-completion"
 
@@ -35,31 +34,7 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 	let refreshingControls = false
 	let controlsAt = 0
 	const request = async (token: string, route: string, data: unknown, relay?: Relay) => {
-		if (relay) {
-			const url = new URL(relay.address)
-			if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) throw new Error("Invalid relay endpoint")
-			const payload = JSON.stringify(data)
-			return new Promise<unknown>((resolve, reject) => {
-				const req = httpsRequest(new URL(route, url), {
-					method: "POST", ca: relay.certificate, rejectUnauthorized: true,
-					checkServerIdentity: (_host, cert) => createHash("sha256").update(cert.raw).digest("hex") === relay.fingerprint
-						? undefined : new Error("Relay certificate fingerprint mismatch"),
-					headers: { Authorization: "Bearer rf1d_" + token, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload) },
-					signal: AbortSignal.timeout(4000),
-				}, res => {
-					let body = ""
-					res.setEncoding("utf8")
-					res.on("data", chunk => { body += chunk; if (body.length > 2_000_000) req.destroy(new Error("Relay response too large")) })
-					res.on("error", reject)
-					res.on("end", () => {
-						if (!res.statusCode || res.statusCode < 200 || res.statusCode >= 300) { reject(new Error("Relay HTTP " + res.statusCode)); return }
-						try { resolve(JSON.parse(body)) } catch (error) { reject(error) }
-					})
-				})
-				req.on("error", reject)
-				req.end(payload)
-			})
-		}
+		if (relay) return relayJsonRequest(relay, route, data, "rf1d_" + token)
 		const res = await fetch(origin + route, {
 			method: "POST",
 			headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
@@ -122,13 +97,13 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 	const tick = async () => {
 		if (disposed || inFlight) return
 		inFlight = true
+		let relay: Relay | undefined
 		try {
-			let relay: Relay | undefined
 			try { relay = JSON.parse(await readFile(relayPath, "utf8")) as Relay } catch (error) { if ((error as { code?: string }).code !== "ENOENT") throw error }
 			if (relay?.paused) return
 			if (relay && relay.pairingVersion !== 1) throw new Error("Reconnect using RimeForge: Remote: Connect to Relay to generate PC-owned credentials.")
 			const token = relay ? relay.token : (await readFile(tokenPath, "utf8")).trim()
-			if (!/^[a-f0-9]{64}$/.test(token)) return
+			if (!/^[a-f0-9]{64}$/.test(token)) throw new Error("Invalid desktop pairing credential. Reconfigure Remote Access.")
 			const folders = vscode.workspace.workspaceFolders ?? []
 			if (!machineId) machineId = await workstationId()
 			const state = view.controller.getRemoteTaskSnapshot()
@@ -161,10 +136,11 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 			}
 		} catch (error) {
 			// Gateway is opt-in: absent token or stopped gateway must not affect desktop work.
+			if (relay) recordRemoteFailure(relay.address, relay.fingerprint, error)
 			const code = (error as { code?: string })?.code
 			if (code !== "ENOENT" && Date.now() - lastErrorAt > 60_000) {
 				lastErrorAt = Date.now()
-				Logger.debug("[RimeForge Remote] Gateway unavailable")
+				Logger.debug("[RimeForge Remote] Gateway unavailable: " + (error instanceof Error ? error.message.slice(0, 500) : "Connection failed"))
 			}
 		} finally {
 			inFlight = false
