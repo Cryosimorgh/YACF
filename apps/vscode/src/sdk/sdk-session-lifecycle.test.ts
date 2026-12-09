@@ -296,6 +296,24 @@ describe("SdkSessionLifecycle", () => {
 		expect(settled).toBe(true)
 	})
 
+	it("ignores a late provider rejection after explicit turn cancellation", async () => {
+		let rejectSend: (error: Error) => void = () => {}
+		const onSendError = vi.fn()
+		const sdkHost = makeSdkHost({
+			send: vi.fn(() => new Promise<void>((_, reject) => { rejectSend = reject })),
+		})
+		mockCreateSessionHost.mockResolvedValueOnce(sdkHost)
+		const lifecycle = makeLifecycle({ onSendError })
+		await lifecycle.startNewSession({} as StartInput)
+		lifecycle.fireAndForgetSend(sdkHost as unknown as SendHost, "session-123", "first")
+		lifecycle.invalidateActiveTurn()
+		lifecycle.setRunning(false)
+		rejectSend(new Error("late provider rejection"))
+		await new Promise(resolve => setTimeout(resolve, 0))
+		expect(onSendError).not.toHaveBeenCalled()
+		expect(lifecycle.getActiveSession()?.isRunning).toBe(false)
+	})
+
 	it("reports a turn send that is still in flight after the timeout", async () => {
 		const sdkHost = makeSdkHost({ send: vi.fn(() => new Promise<void>(() => {})) })
 		mockCreateSessionHost.mockResolvedValueOnce(sdkHost)
@@ -732,6 +750,9 @@ describe("SdkSessionLifecycle", () => {
 	it("detects abort errors", () => {
 		const error = new Error("aborted by user")
 		expect(isAbortError(error)).toBe(true)
+		expect(isAbortError(new Error("Request was cancelled"))).toBe(true)
+		expect(isAbortError(Object.assign(new Error("cancelled"), { code: "ERR_CANCELED" }))).toBe(true)
+		expect(isAbortError(new Error("Provider rejected the API key"))).toBe(false)
 	})
 
 	it("stamps a pending mode-switch notice onto the outbound prompt", async () => {
