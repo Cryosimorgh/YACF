@@ -361,7 +361,7 @@ class MainActivity : Activity() {
         }
     }
     private fun readAloud(raw:String){
-        speechDialog?.dismiss()
+        speechDialog?.dismiss();speech.stop()
         val parts=speech.sections(raw)
         if(parts.isEmpty()){toast("No readable text");return}
         val pane=col();pad(pane,14)
@@ -401,7 +401,7 @@ class MainActivity : Activity() {
         })
         val dialog=AlertDialog.Builder(this).setTitle("Read aloud").setView(pane)
             .setPositiveButton("Stop",null).create()
-        dialog.setOnDismissListener{speech.stop();if(speechDialog===dialog)speechDialog=null}
+        dialog.setOnDismissListener{if(speechDialog===dialog){speech.stop();speechDialog=null}}
         speechDialog=dialog;dialog.show();refresh(0,false);play(0)
     }
     private fun send(requested:String){
