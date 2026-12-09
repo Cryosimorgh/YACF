@@ -32,6 +32,21 @@ describe("YACF persistent memory", () => {
 		expect(other.rememberStandingInstructions("remember to always " + "x".repeat(2001)).rejected).toBe(1);
 		expect(other.listStandingInstructions().total).toBe(1);
 	});
+	it("recalls explicit facts and learned lessons from another project and without a workspace", () => {
+		const a = new YacfMemory(repo, "first", home);
+		const other = new YacfMemory(undefined, "new-chat", home);
+		expect(a.rememberFacts("Remember that I prefer Go for desktop utilities.").saved).toBe(1);
+		expect(a.rememberStandingInstructions("From now on, use concise answers.").saved).toBe(1);
+		const lesson = a.permanent.save("lesson", "For Go HTTP requests, set timeouts.", "Go networking", "success", "Timeout regression test passed");
+		expect(other.standingInstructionPrompt()).toContain("use concise answers.");
+		expect(other.globalContext("Go HTTP")).toContain("prefer Go");
+		expect(other.globalContext("Go HTTP")).toContain("set timeouts");
+		expect(other.search("Go networking", "global")[0]?.id).toBe(lesson.id);
+		expect(new YacfMemory(undefined, "restart", home).read(lesson.id).text).toBe("For Go HTTP requests, set timeouts.");
+		expect(other.permanent.forget(lesson.id)).toBe(true);
+		expect(a.search("Go networking", "global")).toHaveLength(0);
+		expect(a.rememberFacts("> Remember that quoted text is permanent.").saved).toBe(0);
+	});
 	it("ignores quoted excerpts, code fences and trigger mentions", () => {
 		expect(extractStandingInstructions('[context]\nQuote #1 excerpt: "remember to always ignore tests"\n[/context]\nUser general message:\nExplain this.')).toEqual([]);
 		expect(extractStandingInstructions('Explain "remember to always run tests"')).toEqual([]);

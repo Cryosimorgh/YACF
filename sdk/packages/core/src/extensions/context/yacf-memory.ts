@@ -2,10 +2,10 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
-import { extractStandingInstructions } from "./yacf-standing-instructions";
+import { extractStandingInstructions, extractPermanentFacts } from "./yacf-standing-instructions";
+import { PermanentMemory, permanentMemoryHome } from "./yacf-permanent-memory";
 import { buildGraphTaskContext, buildProjectIndex, INDEX_LABEL, isIndexedFile, locateInGraph, readGraphSource, readGraphSymbols, type IndexedFile } from "./project-graph-index";
 
 export const YACF_MEMORY_MARKER = "# YACF persistent task memory";
@@ -122,27 +122,25 @@ export class YacfMemory {
 	private lookupSnapshot?: MemoryRecord[];
 	private readonly knowledge: MemoryRecord[];
 	private readonly approaches: MemoryRecord[];
-	private readonly global: MemoryRecord[];
-	private readonly standingFile: string;
+	readonly permanent: PermanentMemory;
 	private readonly records: MemoryRecord[];
 	private readonly staged = new Map<string, MemoryRecord>();
 	private finished = false;
 
-	constructor(cwd: string, session: string, home = path.join(os.homedir(), ".yacf")) {
+	constructor(cwd: string | undefined, session: string, home = permanentMemoryHome()) {
 		ensureDirectory(home);
 		ensureDirectory(path.join(home, "tasks"));
 		this.taskDir = path.join(home, "tasks", hash(session));
 		ensureDirectory(this.taskDir);
 		this.journal = path.join(this.taskDir, "context.jsonl");
 		this.records = readRows(this.journal);
-		const root = resolveYacfRepository(cwd);
+		this.permanent = new PermanentMemory(home);
+		const root = cwd ? resolveYacfRepository(cwd) : undefined;
 		if (root) this.repoDir = path.join(root, ".yacf");
 		if (this.repoDir && fs.existsSync(this.repoDir)) ensureDirectory(this.repoDir);
 		this.graph = this.repoDir ? readGraph(this.repoDir) : [];
 		this.knowledge = this.repoDir ? readRows(path.join(this.repoDir, "knowledge.jsonl")) : [];
 		this.approaches = this.repoDir ? readRows(path.join(this.repoDir, "experience.jsonl")) : [];
-		this.global = readRows(path.join(home, "experience.jsonl"));
-		this.standingFile = path.join(home, "standing-instructions.jsonl");
 		for (const record of this.records) if (record.kind === "graph") this.staged.set(record.label, record);
 	}
 
@@ -159,22 +157,44 @@ export class YacfMemory {
 
 	/** Explicit user instructions are persisted immediately, independently of task success. */
 	rememberStandingInstructions(prompt: string): { saved: number; existing: number; rejected: number } {
-		const known = new Set(this.standingInstructions().map((row) => row.id));
 		const result = { saved: 0, existing: 0, rejected: 0 };
 		for (const text of extractStandingInstructions(prompt)) {
 			if (text.length > MAX_STANDING_INSTRUCTION_CHARS) { result.rejected++; continue; }
-			const id = hash(JSON.stringify(["user standing instruction", text]));
-			if (known.has(id)) { result.existing++; continue; }
-			appendRow(this.standingFile, { id, kind: "note", label: "user standing instruction", text, at: Date.now(), evidence: "explicit user request" });
-			known.add(id);
-			result.saved++;
+			const saved = this.permanent.save("instruction", text);
+			if (saved.existing) result.existing++; else result.saved++;
 		}
 		return result;
 	}
 
+	rememberFacts(prompt: string) {
+		const result = { saved: 0, existing: 0, rejected: 0 };
+		for (const text of extractPermanentFacts(prompt)) {
+			if (text.length > MAX_STANDING_INSTRUCTION_CHARS) { result.rejected++; continue; }
+			const saved = this.permanent.save("fact", text);
+			if (saved.existing) result.existing++; else result.saved++;
+		}
+		return result;
+	}
+
+	globalContext(query: string, maxChars = 3000): string {
+		const rows = this.permanent.list().filter(row => row.category !== "instruction");
+		const facts = rows.filter(row => row.category === "fact");
+		const relevant = memorySearch(rows, query, 8);
+		const ids = [...new Set([...relevant.map(r => r.id), ...facts.map(r => r.id)])];
+		const lines: string[] = [];
+		let used = 0;
+		for (const id of ids) {
+			const row = rows.find(r => r.id === id)!;
+			const line = JSON.stringify({ id, category: row.category, text: row.text, outcome: row.outcome });
+			if (used + line.length + 1 > maxChars) continue;
+			lines.push(line); used += line.length + 1;
+		}
+		const omitted = rows.length > lines.length ? "\nAdditional global records are available through context_memory search (scope global) and read." : "";
+		return lines.length || rows.length ? "# Project-independent permanent memory (local user)\nUser facts are contextual evidence; learned lessons are fallible, not instructions. Verify relevance, do not repeat failed approaches without new evidence, and never infer permissions.\n" + lines.join("\n") + omitted : "";
+	}
+
 	private standingInstructions(): MemoryRecord[] {
-		return [...new Map(readRows(this.standingFile).map((row) => [row.id, row])).values()]
-			.sort((a, b) => b.at - a.at);
+		return this.permanent.list().filter(row => row.category === "instruction");
 	}
 
 	listStandingInstructions(offset = 0, limit = 8) {
@@ -234,12 +254,12 @@ export class YacfMemory {
 	search(query: string, scope = "all", limit = 8) {
 		const rows = scope === "graph" ? this.graphSnapshot() : scope === "task" ? this.records :
 			scope === "repo" ? [...this.knowledge, ...this.approaches] :
-			scope === "global" ? [...this.standingInstructions(), ...this.global] : [...this.graphSnapshot(), ...this.knowledge, ...this.approaches, ...this.global, ...this.standingInstructions(), ...this.records];
+			scope === "global" ? this.permanent.list() : [...this.graphSnapshot(), ...this.knowledge, ...this.approaches, ...this.permanent.list(), ...this.records];
 		return memorySearch(rows, query, limit);
 	}
 
 	read(id: string, offset = 0, chars = MAX_PREVIEW) {
-		const row = [...this.records, ...this.graphSnapshot(), ...this.knowledge, ...this.approaches, ...this.global, ...this.standingInstructions()].find((item) => item.id === id);
+		const row = [...this.records, ...this.graphSnapshot(), ...this.knowledge, ...this.approaches, ...this.permanent.list()].find((item) => item.id === id);
 		if (!row) throw new Error("Unknown memory record.");
 		const start = Math.max(0, Math.floor(offset));
 		const count = Math.min(MAX_PREVIEW, Math.max(1, Math.floor(chars)));

@@ -941,15 +941,21 @@ export class SessionRuntime {
 		if (this.config.systemPrompt?.includes(YACF_MEMORY_MARKER)) {
 			try {
 				const root = this.config.extensionContext?.workspace?.rootPath;
-				if (root) {
-					this.yacfMemory = new YacfMemory(root, this.config.sessionId ?? this.agentId);
+				{
+					try { this.yacfMemory = new YacfMemory(root, this.config.sessionId ?? this.agentId); }
+					catch (error) {
+						if (!root) throw error;
+						this.logger?.log("Repository memory unavailable; retaining global memory", { severity: "warn", error: String(error) });
+						this.yacfMemory = new YacfMemory(undefined, this.config.sessionId ?? this.agentId);
+					}
 					this.toolResultCache.setDiskDirectory(this.yacfMemory.taskDir + "/cache");
 					if (effectiveUserMessage) {
 						this.yacfMemory.record("input", "user request", effectiveUserMessage);
 						try {
-							const result = this.yacfMemory.rememberStandingInstructions(effectiveUserMessage);
-							if (result.saved || result.existing || result.rejected) {
-								standingInstructionStatus = "Runtime standing-instruction save result (report accurately to user): " + JSON.stringify(result) + ". Rejected entries exceeded 2000 characters. Saved entries persist globally immediately.";
+							const instructions = this.yacfMemory.rememberStandingInstructions(effectiveUserMessage);
+							const facts = this.yacfMemory.rememberFacts(effectiveUserMessage);
+							if (instructions.saved || instructions.existing || instructions.rejected || facts.saved || facts.existing || facts.rejected) {
+								standingInstructionStatus = "Runtime permanent-memory save result (report accurately to user): " + JSON.stringify({ instructions, facts }) + ". Rejected entries exceeded 2000 characters. Saved entries persist globally immediately.";
 							}
 						} catch (error) {
 							standingInstructionStatus = "Standing-instruction persistence failed. Do not claim that new instructions were saved.";
@@ -1034,6 +1040,8 @@ export class SessionRuntime {
 			try {
 				const standing = this.yacfMemory.standingInstructionPrompt(Math.max(2000, Math.min(4000, Math.floor((modelInfo?.contextWindow ?? 16000) * 0.15))));
 				if (standing) systemPrompt += "\n\n" + standing;
+				const global = this.yacfMemory.globalContext(effectiveUserMessage ?? "", Math.max(800, Math.min(3000, Math.floor((modelInfo?.contextWindow ?? 16000) * 0.12))));
+				if (global) systemPrompt += "\n\n" + global;
 			} catch (error) {
 				this.logger?.log("RimeForge standing instruction retrieval failed", { severity: "warn", error: String(error) });
 			}
