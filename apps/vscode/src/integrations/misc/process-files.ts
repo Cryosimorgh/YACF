@@ -33,7 +33,7 @@ export async function selectFiles(imagesAllowed: boolean): Promise<{ images: str
 	const response = await HostProvider.window.showOpenDialogue({
 		canSelectMany: true,
 		openLabel: "Select",
-		filters: { files: imagesAllowed ? [...IMAGE_EXTENSIONS, ...DOCUMENT_EXTENSIONS] : [...DOCUMENT_EXTENSIONS] },
+		filters: { files: imagesAllowed ? [...IMAGE_EXTENSIONS, ...DOCUMENT_EXTENSIONS] : [...DOCUMENT_EXTENSIONS], "All files": ["*"] },
 	})
 	const images: string[] = []
 	const files: string[] = []
