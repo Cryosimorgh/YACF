@@ -308,7 +308,8 @@ class MainActivity : Activity() {
             if(nearBottom&&historyOffset<=80)scroll.post{scroll.fullScroll(View.FOCUS_DOWN)}
         }
         val completion=if(live)p?.optString("completionId").orEmpty() else ""
-        if(resumed&&completion.isNotBlank()&&completion!=lastAcknowledged){lastAcknowledged=completion;Live.ack(applicationContext,projectId,completion)}
+        val completionKey=projectId+"/"+completion
+        if(resumed&&completion.isNotBlank()&&completionKey!=lastAcknowledged){lastAcknowledged=completionKey;Live.ack(applicationContext,projectId,completion)}
     }
     private fun modeDescriptor(p:JSONObject?):JSONObject?{
         val controls=p?.optJSONArray("capabilities")?:return null
