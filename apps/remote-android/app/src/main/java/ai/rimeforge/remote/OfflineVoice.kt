@@ -139,24 +139,85 @@ internal class OfflineVoice(private val context:Context) {
     fun close(){cancel();worker.shutdown()}
 }
 
-internal class LocalSpeech(context:Context){
+internal class LocalSpeech(private val context:Context){
     private var ready=false
-    private val engine=TextToSpeech(context){status->ready=status==TextToSpeech.SUCCESS}
-    fun speak(text:String,error:(String)->Unit){
-        if(!ready){error("Text-to-speech is not initialized");return}
-        val voices=engine.voices.orEmpty().filter{!it.isNetworkConnectionRequired&&!it.features.orEmpty().contains("notInstalled")}
-        val voice=voices.firstOrNull{it.locale.language==Locale.getDefault().language}
-            ?: voices.firstOrNull{it.locale.language=="en"}
-            ?: voices.firstOrNull()
-        if(voice==null){error("Install an offline voice in Android settings");return}
-        if(engine.setVoice(voice)!=TextToSpeech.SUCCESS){error("Offline voice unavailable");return}
-        engine.stop()
-        val plain=text.replace(Regex("```[\\s\\S]*?```")," code block ").replace(Regex("[#*`]"),"").trim()
-        val limit=TextToSpeech.getMaxSpeechInputLength().coerceAtMost(3000)
-        for((i,part) in plain.chunked(limit).withIndex()){
-            if(engine.speak(part,if(i==0)TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,null,"rimeforge-"+i)==TextToSpeech.ERROR){error("Speech playback failed");break}
-        }
+    private val main=Handler(Looper.getMainLooper())
+    private val engine=TextToSpeech(context){status->main.post{ready=status==TextToSpeech.SUCCESS}}
+    private var generation=0
+    private var closed=false
+    private val prefs=Settings.prefs(context)
+
+    fun voices():List<android.speech.tts.Voice> {
+        if(!ready||closed)return emptyList()
+        return engine.voices.orEmpty().filter{!it.isNetworkConnectionRequired&&!it.features.orEmpty().contains("notInstalled")}
+            .sortedWith(compareByDescending<android.speech.tts.Voice>{it.locale.language==Locale.getDefault().language}
+                .thenByDescending{it.locale.language=="en"}.thenByDescending{it.quality}.thenBy{it.latency}.thenBy{it.name})
     }
-    fun stop(){engine.stop()}
-    fun close(){engine.stop();engine.shutdown()}
+    fun sections(text:String):List<String>{
+        val plain=text.replace(Regex("(?ms)^\\s*(?:`{3,}|~{3,})[^\\n]*\\n.*?^\\s*(?:`{3,}|~{3,})[^\\n]*(?:\\n|$)"),"\n")
+            .replace(Regex("\\[([^\\]]+)]\\([^\\n)]+\\)"),"$1")
+            .replace(Regex("(?m)^\\s{0,3}(?:#{1,6}\\s+|[-*+]\\s+|>\\s*)"),"")
+            .replace(Regex("[*`]"),"").trim()
+        if(plain.isBlank())return emptyList()
+        val limit=TextToSpeech.getMaxSpeechInputLength().coerceAtMost(650)
+        val result=mutableListOf<String>()
+        for(paragraph in plain.split(Regex("\\n+"))){
+            if(paragraph.isBlank())continue
+            val iterator=java.text.BreakIterator.getSentenceInstance(Locale.getDefault())
+            iterator.setText(paragraph)
+            var a=iterator.first()
+            var b=iterator.next()
+            val block=StringBuilder()
+            fun flush(){if(block.isNotBlank()){result.add(block.toString().trim());block.clear()}}
+            while(b!=java.text.BreakIterator.DONE){
+                var sentence=paragraph.substring(a,b).trim()
+                while(sentence.length>limit){
+                    flush()
+                    var cut=sentence.lastIndexOf(' ',limit).takeIf{it>0}?:limit
+                    if(cut<sentence.length&&Character.isHighSurrogate(sentence[cut-1]))cut--
+                    result.add(sentence.substring(0,cut).trim());sentence=sentence.substring(cut).trim()
+                }
+                if(block.length+sentence.length+1>limit)flush()
+                if(sentence.isNotBlank()){if(block.isNotEmpty())block.append(' ');block.append(sentence)}
+                a=b;b=iterator.next()
+            }
+            flush()
+        }
+        return result
+    }
+    fun play(parts:List<String>,start:Int,onProgress:(Int,Boolean)->Unit,error:(String)->Unit){
+        stop()
+        if(parts.isEmpty()||start !in parts.indices){error("No readable text");return}
+        if(!ready||closed){error("Text-to-speech is not initialized");return}
+        val available=voices()
+        val selected=prefs.getString("tts-voice","")
+        val voice=available.firstOrNull{it.name==selected}?:available.firstOrNull()
+        if(voice==null||engine.setVoice(voice)!=TextToSpeech.SUCCESS){error("Install an offline voice in Android settings");return}
+        engine.setSpeechRate(prefs.getFloat("tts-rate",0.95f))
+        engine.setPitch(prefs.getFloat("tts-pitch",1f))
+        val epoch=generation
+        var current=start
+        fun speakCurrent(){
+            if(epoch!=generation||closed)return
+            onProgress(current,true)
+            if(engine.speak(parts[current],TextToSpeech.QUEUE_FLUSH,null,"rf-$epoch-$current")==TextToSpeech.ERROR){
+                stop();onProgress(current,false);error("Speech playback failed")
+            }
+        }
+        engine.setOnUtteranceProgressListener(object:android.speech.tts.UtteranceProgressListener(){
+            override fun onStart(id:String?){}
+            override fun onDone(id:String?){main.post{
+                if(epoch==generation&&id=="rf-$epoch-$current"){
+                    if(current+1<parts.size){current++;speakCurrent()}else onProgress(current,false)
+                }
+            }}
+            @Deprecated("Legacy callback") override fun onError(id:String?){main.post{
+                if(epoch==generation&&id=="rf-$epoch-$current"){stop();onProgress(current,false);error("Speech playback failed")}
+            }}
+        })
+        speakCurrent()
+    }
+    fun speak(text:String,error:(String)->Unit)=play(sections(text),0,{_,_->},error)
+    fun stop(){generation++;engine.stop()}
+    fun close(){closed=true;stop();engine.shutdown()}
 }
