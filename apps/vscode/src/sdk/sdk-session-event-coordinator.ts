@@ -68,9 +68,10 @@ export class SdkSessionEventCoordinator {
 			})
 		}
 
+		const cancelled = () => this.options.getTurnPhase?.() === "resumable"
 		const result = this.translateSessionEvent(event, this.options.messageTranslatorState)
 		const agentFailure = this.getAgentFailureTelemetry(event)
-		if (agentFailure && !this.options.messageTranslatorState.isSuppressedToolApprovalDenial(agentFailure.error)) {
+		if (!cancelled() && agentFailure && !this.options.messageTranslatorState.isSuppressedToolApprovalDenial(agentFailure.error)) {
 			this.options.captureProviderApiError?.({
 				sessionId: agentFailure.sessionId,
 				error: agentFailure.error,
@@ -89,6 +90,10 @@ export class SdkSessionEventCoordinator {
 			await zeroCostPromise
 		}
 
+		// A stopped turn may still emit error or tool events while the abort settles.
+		// Keep usage accounting but do not display cancelled-turn output or change the new view.
+		if (this.options.sessions.getActiveSession() !== activeSession) return
+		if (cancelled()) result.messages = []
 		if (!activeSession.isRunning && result.messages.length > 0) {
 			result.messages = result.messages.filter(
 				(m) => !(m.type === "ask" && (m.ask === "completion_result" || m.ask === "resume_completed_task")),
@@ -116,7 +121,7 @@ export class SdkSessionEventCoordinator {
 				// isRunning back to false mid-turn (see fireAndForgetSend). Keying on isRunning
 				// alone made the queued turn's real completion look like this straggler, leaving
 				// the phase stuck on "streaming" (endless Thinking).
-				if (!activeSession.isRunning && this.options.getTurnPhase?.() === "resumable") {
+				if (cancelled()) {
 					Logger.debug("[SdkController] turn-complete straggler after cancel; preserving resumable phase")
 				} else if (this.options.messageTranslatorState.wasErrorSeen()) {
 					// The turn surfaced a provider error (ask:"api_req_failed" was emitted) —
