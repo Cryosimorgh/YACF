@@ -23,7 +23,6 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 	private webview?: vscode.WebviewView
 	private readonly speech = new DesktopSpeech()
 	private disposables: vscode.Disposable[] = []
-	private hasResolvedView = false
 
 	override getWebviewUrl(path: string) {
 		if (!this.webview) {
@@ -117,13 +116,9 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 			this.disposables,
 		)
 
-		// Clear stale task state only when the view first loads after activation.
-		// Re-resolves (e.g. the view moved between sidebars) must not terminate an
-		// active task.
-		if (!this.hasResolvedView) {
-			this.hasResolvedView = true
-			this.controller.clearTask()
-		}
+		// A sidebar is a view of the controller, not the owner of its agent.
+		// In particular a remote task may already be running before first resolution.
+		await this.controller.postStateToWebview()
 
 		Logger.log("[VscodeWebviewProvider] Webview view resolved")
 
