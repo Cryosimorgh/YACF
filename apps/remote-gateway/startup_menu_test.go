@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestGatewayMenuSavesPortAndMode(t *testing.T) {
@@ -28,7 +29,8 @@ func TestGatewayMenuRejectsInvalidPortAndRefreshesIP(t *testing.T) {
 		if calls==1{return "",errors.New("lookup failed")}
 		return "203.0.113.9",nil
 	}
-	c,start,err:=gatewayMenu(strings.NewReader("3\n70000\n5\n3\n54321\n1\n"),&out,defaultGatewayConfig(),file,lookup)
+	config:=defaultGatewayConfig();config.RetryAttempts=1
+	c,start,err:=gatewayMenu(strings.NewReader("3\n70000\nr\n3\n54321\n1\n"),&out,config,file,lookup)
 	if err!=nil||!start||c.Listen!="0.0.0.0:54321"||calls!=2{t.Fatalf("config=%+v start=%v err=%v calls=%d",c,start,err,calls)}
 	for _,s:=range []string{"Invalid port","lookup failed","203.0.113.9"}{if !strings.Contains(out.String(),s){t.Errorf("missing %q",s)}}
 }
@@ -49,4 +51,17 @@ func TestGatewayMenuOverwritesSavedSettings(t *testing.T) {
 	if err:=saveGatewayConfig(file,c);err!=nil{t.Fatal(err)}
 	saved,err:=readGatewayConfig(file)
 	if err!=nil||saved!=c{t.Fatalf("saved=%+v err=%v",saved,err)}
+}
+
+func TestRetryGatewayBounded(t *testing.T) {
+ c:=defaultGatewayConfig()
+ var out bytes.Buffer
+ calls,sleeps:=0,0
+ value,err:=retryGateway(c,&out,func()(string,error){
+  calls++;if calls<3{return "",errors.New("temporary failure")};return "ok",nil
+ },func(delay time.Duration){sleeps++;if delay!=time.Second{t.Errorf("delay %v",delay)}})
+ if value!="ok"||err!=nil||calls!=3||sleeps!=2{t.Fatalf("value=%q err=%v calls=%d sleeps=%d",value,err,calls,sleeps)}
+ calls=0
+ _,err=retryGateway(c,&out,func()(string,error){calls++;return "",errors.New("offline")},func(time.Duration){})
+ if err==nil||calls!=3{t.Fatalf("unbounded retry: %d %v",calls,err)}
 }
