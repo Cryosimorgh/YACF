@@ -27,6 +27,7 @@ import (
  "path/filepath"
  "regexp"
  "strings"
+ "strconv"
  "sync"
  "time"
 )
@@ -415,7 +416,7 @@ func main(){
  home,err:=os.UserHomeDir();if err!=nil{log.Fatal(err)}
  dir:=filepath.Join(home,".rimeforge","remote");if err=os.MkdirAll(dir,0700);err!=nil{log.Fatal(err)}
  updater:=newGatewayUpdater(dir)
- var ml net.Listener
+ var ml,extensionListener net.Listener
  autoUpdate:=false
  lanOnly:=false
  if len(os.Args)==1 {
@@ -448,6 +449,11 @@ func main(){
    }
    ml,e=retryGateway(c,os.Stdout,func()(net.Listener,error){return net.Listen("tcp",address)},time.Sleep)
    if e!=nil{fmt.Println("Cannot bind listener. Retry or change port/address:",e);continue}
+   if c.Mode!="local"&&c.LocalExtensionPort!=0{
+    extensionAddress:=net.JoinHostPort("127.0.0.1",strconv.Itoa(c.LocalExtensionPort))
+    extensionListener,e=retryGateway(c,os.Stdout,func()(net.Listener,error){return net.Listen("tcp",extensionAddress)},time.Sleep)
+    if e!=nil{ml.Close();ml=nil;fmt.Println("Cannot bind fixed local extension port. Choose L to change it or set 0 to disable:",e);continue}
+   }
    *listen=c.Listen;*advertised=c.Advertised;*discover=c.Discover;*stall=c.Stall;*grace=c.Grace;*maxWorkstations=c.MaxWorkstations
    *overlay=c.Mode=="overlay";*local=c.Mode=="local";lanOnly=c.Mode=="lan"
    break
@@ -462,6 +468,7 @@ func main(){
  if *stall<30||*grace<0||*maxWorkstations<1||*maxWorkstations>1024{log.Fatal("Invalid relay limits")}
  if ml==nil{ml,err=net.Listen("tcp",*listen);if err!=nil{log.Fatal(err)}}
  defer ml.Close()
+ if extensionListener!=nil{defer extensionListener.Close()}
  if autoUpdate {go updater.stagePeriodically()}
  cert,key,fp,err:=certificate(dir);if err!=nil{log.Fatal(err)}
  server:=func(handler http.Handler)*http.Server{return &http.Server{Handler:handler,ReadHeaderTimeout:5*time.Second,ReadTimeout:10*time.Second,WriteTimeout:15*time.Second,IdleTimeout:30*time.Second,MaxHeaderBytes:8192}}
@@ -482,6 +489,13 @@ func main(){
   fmt.Printf("Shared relay mode: up to %d workstation identities.\n",*maxWorkstations)
   fmt.Println("No server-generated pairing token or user provisioning. Each workstation generates its own credentials.")
   fmt.Println("In RimeForge use Remote: Connect to Relay, then copy the PC's pairing code to Android.")
-  log.Fatal(server(newWorkstationRelay(*maxWorkstations,int64(*stall)*1000,int64(*grace)*1000)).ServeTLS(ml,cert,key))
+  relay:=newWorkstationRelay(*maxWorkstations,int64(*stall)*1000,int64(*grace)*1000)
+  if extensionListener!=nil{
+   mobileEndpoint:=relayMobileEndpoint(ml.Addr(),*advertised,*overlay||lanOnly)
+   fmt.Printf("Fixed local extension endpoint: https://%s (same relay certificate)\n",extensionListener.Addr())
+   if mobileEndpoint==""{fmt.Println("Phone endpoint unavailable: set Advertised address in hosted mode, or use LAN/Tailscale.")}else{fmt.Println("Phone pairing endpoint:",mobileEndpoint)}
+   go func(){log.Fatal(server(localExtensionHandler(relay,mobileEndpoint)).ServeTLS(extensionListener,cert,key))}()
+  }
+  log.Fatal(server(relay).ServeTLS(ml,cert,key))
  }
 }
