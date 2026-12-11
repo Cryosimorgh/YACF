@@ -1744,6 +1744,18 @@ export class Controller {
 		await this.compaction.compactTask()
 	}
 
+	/** Host-specific launcher for a new chat while the existing controller is busy. */
+	openParallelChat?: () => Promise<void>
+
+	async requestNewChat(): Promise<void> {
+		if (this.canApplyExtensionUpdate()) {
+			await this.clearTask()
+			return
+		}
+		if (!this.openParallelChat) throw new Error("The current chat is running. Open a separate RimeForge window to start another chat.")
+		await this.openParallelChat()
+	}
+
 	async clearTask(): Promise<void> {
 		this.pendingStartRetry = undefined
 		// No active task — UI returns to idle (input enabled, no buttons/thinking).
@@ -2308,6 +2320,7 @@ export class Controller {
 	 * replace it.
 	 */
 	async showTaskWithId(taskId: string): Promise<TaskResponse> {
+		if (!this.canApplyExtensionUpdate()) throw new Error("This chat is still running. Open a separate RimeForge window to browse another chat without interrupting it.")
 		const historyItem = this.cloud.isCloudSessionId(taskId)
 			? await this.cloud.openCloudTask(taskId)
 			: await this.taskControl.showTaskWithId(taskId)
