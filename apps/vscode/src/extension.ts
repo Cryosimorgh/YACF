@@ -17,6 +17,7 @@ import { WebviewProvider } from "./core/webview"
 import { createClineAPI } from "./exports"
 import "./utils/path" // necessary to have access to String.prototype.toPosix
 import path from "node:path"
+import { randomUUID } from "node:crypto"
 import type { ExtensionContext } from "vscode"
 import { HostProvider } from "@/hosts/host-provider"
 import { vscodeHostBridgeClient } from "@/hosts/vscode/hostbridge/client/host-grpc-client"
@@ -134,6 +135,30 @@ export async function activate(context: vscode.ExtensionContext) {
 
 	context.subscriptions.push(startRemoteBridge(webview), ...registerRemoteSetup(), ...registerFileChanges(webview.controller))
 
+	// A new chat gets its own VS Code host/controller instead of stealing the live agent.
+	// A unique workspace identity also prevents VS Code from focusing the old window.
+	let openingParallelChat = false
+	webview.controller.openParallelChat = async () => {
+		if (openingParallelChat) return
+		openingParallelChat = true
+		try {
+			const folders = vscode.workspace.workspaceFolders ?? []
+			if (folders.some(folder => folder.uri.scheme !== "file")) throw new Error("Open a separate remote workspace window manually; the active chat was preserved.")
+			if (!folders.length) {
+				await vscode.commands.executeCommand("workbench.action.newWindow")
+				return
+			}
+			const directory = vscode.Uri.joinPath(context.globalStorageUri, "parallel-workspaces")
+			await vscode.workspace.fs.createDirectory(directory)
+			const workspace = vscode.Uri.joinPath(directory, "RimeForge-" + randomUUID() + ".code-workspace")
+			await vscode.workspace.fs.writeFile(workspace, Buffer.from(JSON.stringify({
+				folders: folders.map(folder => ({ name: folder.name, path: folder.uri.fsPath })),
+			}, null, 2)))
+			await vscode.commands.executeCommand("vscode.openFolder", workspace, { forceNewWindow: true })
+			void vscode.window.showInformationMessage("RimeForge: the existing chat is still running. A separate workspace window was requested for the new chat.")
+		} finally { openingParallelChat = false }
+	}
+
 	// NOTE: Commands must be added to the internal registry before registering them with VSCode
 	const { commands } = ExtensionRegistryInfo
 
@@ -153,7 +178,7 @@ export async function activate(context: vscode.ExtensionContext) {
 		vscode.commands.registerCommand(commands.PlusButton, async () => {
 			const sidebarInstance = WebviewProvider.getInstance()
 			telemetryService.captureNewTaskClicked("activity_bar_plus", !!sidebarInstance.controller.task)
-			await sidebarInstance.controller.clearTask()
+			await sidebarInstance.controller.requestNewChat()
 			await sidebarInstance.controller.postStateToWebview()
 			await sendChatButtonClickedEvent()
 		}),
