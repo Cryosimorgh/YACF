@@ -14,6 +14,7 @@ import { normalizeOpenaiReasoningEffort } from "../state/reasoningEffort"
  * @returns Empty response
  */
 export async function newTask(controller: Controller, request: NewTaskRequest): Promise<String> {
+	if (!controller.canApplyExtensionUpdate()) throw new Error("This chat is still running. Start a new chat in an independent RimeForge window.")
 	const convertPlanActMode = (mode: PlanActMode): string => {
 		return mode === PlanActMode.PLAN ? "plan" : "act"
 	}
