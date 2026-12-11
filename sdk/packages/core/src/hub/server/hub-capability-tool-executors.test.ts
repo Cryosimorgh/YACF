@@ -1,4 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { AgentRuntime } from "@rimeforge/agents";
 import type { AgentModel } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
@@ -433,6 +435,7 @@ describe("hub client runtime capabilities", () => {
 	});
 
 	it("rebuilds user instruction services from a client snapshot", async () => {
+		const skillDir = join(tmpdir(), "client-skills", "release-notes");
 		const request = vi.fn(async () => ({
 			snapshot: {
 				records: {
@@ -447,7 +450,18 @@ describe("hub client runtime capabilities", () => {
 							},
 						},
 					],
-					skill: [],
+					skill: [
+						{
+							type: "skill",
+							id: "release-notes",
+							filePath: join(skillDir, "SKILL.md"),
+							item: {
+								name: "release-notes",
+								description: "Draft release notes",
+								instructions: "Read references/template.md.",
+							},
+						},
+					],
 					workflow: [],
 				},
 				runtimeCommands: [
@@ -482,6 +496,20 @@ describe("hub client runtime capabilities", () => {
 		const service = runtime.localRuntime.userInstructionService;
 
 		await service?.start();
+		const executor = service?.createSkillsExecutor?.();
+		expect(executor?.configuredSkills).toContainEqual({
+			id: "release-notes",
+			name: "release-notes",
+			description: "Draft release notes",
+			disabled: false,
+		});
+		const skill = await executor?.("release-notes", undefined, {
+			agentId: "agent-1",
+			conversationId: "conversation-1",
+			iteration: 1,
+		});
+		expect(skill).toContain(`<skill-root>${skillDir}</skill-root>`);
+		expect(skill).toContain("Read references/template.md.");
 
 		expect(service?.resolveRuntimeSlashCommand("/ship now")).toBe(
 			"Ship it carefully. now",

@@ -5,6 +5,7 @@ import type * as LlmsProviders from "@rimeforge/llms";
 import type { AgentConfig, AgentEvent, AgentResult } from "@rimeforge/shared";
 import { normalizeUserInput, stripModeNotices } from "@rimeforge/shared";
 import { nanoid } from "nanoid";
+import { stripSkillRoots } from "../extensions/config/skill-root";
 import { readSessionHistoryOriginMetadata } from "../session/history-origin";
 import {
 	parseSubSessionId,
@@ -243,8 +244,11 @@ export function deriveTitleFromPrompt(
 	// Titles are display-only, so runtime-generated notice elements are
 	// stripped here rather than inside normalizeUserInput -- that function also
 	// sanitizes model-bound prompts (prepareTurnInput), where the notice must
-	// survive to reach the model.
-	const normalized = stripModeNotices(normalizeUserInput(prompt ?? "")).trim();
+	// survive to reach the model. The same goes for the <skill-root> that a
+	// textually expanded /skill command puts on the prompt's first line.
+	const normalized = stripSkillRoots(
+		stripModeNotices(normalizeUserInput(prompt ?? "")),
+	).trim();
 	if (!normalized) return undefined;
 	return normalizeTitle(normalized.split("\n")[0]?.trim());
 }
