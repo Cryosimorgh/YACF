@@ -2,6 +2,7 @@
 package main
 
 import (
+ "context"
  "crypto/rand"
  "crypto/sha256"
  "crypto/subtle"
@@ -21,6 +22,7 @@ import (
  "net"
  "net/http"
  "os"
+ "os/exec"
  "path/filepath"
  "regexp"
  "strings"
@@ -360,8 +362,28 @@ func loadAccount(dir string,stall,grace int64)(*gateway,error){
  mobile,e:=token(filepath.Join(dir,"mobile-token"));if e!=nil{return nil,e}
  return newGateway(desktop,mobile,stall,grace),nil
 }
+// Bind a shared gateway only to this machine's authenticated overlay interface.
+// The OS chooses the listener port, avoiding local port collisions. The VPN
+// handles NAT traversal (with a relay fallback); this is not WebRTC.
+func overlayListenAddress() (string,error) {
+ ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second)
+ defer cancel()
+ binary,err:=exec.LookPath("tailscale")
+ if err!=nil && os.Getenv("ProgramFiles")!="" {
+  candidate:=filepath.Join(os.Getenv("ProgramFiles"),"Tailscale","tailscale.exe")
+  if _,e:=os.Stat(candidate);e==nil{binary=candidate;err=nil}
+ }
+ if err!=nil{return "",errors.New("Tailscale CLI not found; install and connect Tailscale on the PC and Android")}
+ output,err:=exec.CommandContext(ctx,binary,"ip","-4").Output()
+ if err!=nil{return "",errors.New("Tailscale is not connected")}
+ _,network,_:=net.ParseCIDR("100.64.0.0/10")
+ ip:=net.ParseIP(strings.TrimSpace(string(output)))
+ if ip==nil||!network.Contains(ip){return "",errors.New("No valid Tailscale IPv4 address")}
+ return net.JoinHostPort(ip.String(),"0"),nil
+}
 func main(){
- listen:=flag.String("listen","0.0.0.0:8789","Relay listener; all IPv4 interfaces by default")
+ listen:=flag.String("listen","0.0.0.0:8789","Relay listener; all IPv4 interfaces by default; :0 selects an ephemeral port")
+ overlay:=flag.Bool("overlay",false,"Bind an ephemeral port to the local Tailscale interface; no inbound router port forwarding")
  advertised:=flag.String("advertise","","Optional public hostname/IP and external port, e.g. example.net:8789")
  discover:=flag.Bool("discover-public-ip",true,"Look up the public IP via api.ipify.org at startup")
  stall:=flag.Int("stall",120,"seconds without meaningful progress")
@@ -369,6 +391,11 @@ func main(){
  maxWorkstations:=flag.Int("max-workstations",128,"Maximum concurrently registered workstation identities")
  local:=flag.Bool("local",false,"Legacy direct single-PC mode (not needed for a shared relay)")
  flag.Parse()
+ if *overlay {
+  if *local{log.Fatal("Overlay mode uses the shared relay protocol; do not combine with -local")}
+  address,e:=overlayListenAddress();if e!=nil{log.Fatal(e)}
+  *listen=address;*discover=false
+ }
  if *stall<30||*grace<0||*maxWorkstations<1||*maxWorkstations>1024{log.Fatal("Invalid relay limits")}
  home,err:=os.UserHomeDir();if err!=nil{log.Fatal(err)}
  dir:=filepath.Join(home,".rimeforge","remote");if err=os.MkdirAll(dir,0700);err!=nil{log.Fatal(err)}
@@ -377,6 +404,7 @@ func main(){
  server:=func(handler http.Handler)*http.Server{return &http.Server{Handler:handler,ReadHeaderTimeout:5*time.Second,ReadTimeout:10*time.Second,WriteTimeout:15*time.Second,IdleTimeout:30*time.Second,MaxHeaderBytes:8192}}
  fmt.Printf("RimeForge Remote listening on %s (encryption automatic)\n",ml.Addr())
  fmt.Printf("Relay certificate fingerprint: %s\n",fp)
+ if *overlay {fmt.Printf("Overlay pairing endpoint: https://%s\nConnect both devices to the same authorized tailnet. No router port forwarding. The port changes on gateway restart; re-pair if needed.\n",ml.Addr())}
  go displayEndpoints(ml.Addr(),*advertised,*discover)
  if *local{
   dl,e:=net.Listen("tcp",desktopAddress);if e!=nil{log.Fatal(e)}
