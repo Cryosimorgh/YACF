@@ -30,11 +30,11 @@ type gatewayConfig struct {
 }
 
 func defaultGatewayConfig() gatewayConfig {
-	return gatewayConfig{Mode: "relay", Listen: "0.0.0.0:8789", Discover: true, Stall:120, Grace:90, MaxWorkstations:128, RetryAttempts:3, RetryDelaySeconds:1}
+	return gatewayConfig{Mode: "overlay", Listen: "0.0.0.0:8789", Discover: true, Stall:120, Grace:90, MaxWorkstations:128, RetryAttempts:3, RetryDelaySeconds:1}
 }
 
 func (c gatewayConfig) validate() error {
-	switch c.Mode {case "relay", "overlay", "local": default: return errors.New("invalid connection mode")}
+	switch c.Mode {case "relay", "overlay", "local", "lan": default: return errors.New("invalid connection mode")}
 	host,port,e:=net.SplitHostPort(c.Listen)
 	n,pe:=strconv.Atoi(port)
 	if e!=nil||pe!=nil||n<0||n>65535||host=="" {return errors.New("listener must be IP or hostname:port (0 = automatic)")}
@@ -99,9 +99,11 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 	for {
 		host,port,_:=net.SplitHostPort(c.Listen)
 		portLabel:=port
-		if port=="0"||c.Mode=="overlay"{portLabel="Automatic (ephemeral)"}
-		modeLabel:=map[string]string{"relay":"Shared HTTPS relay / direct","overlay":"Tailscale overlay (no router forwarding)","local":"Legacy single-PC"}[c.Mode]
+		if port=="0"{portLabel="Automatic (ephemeral)"}
+		modeLabel:=map[string]string{"relay":"Already-reachable hosted HTTPS relay","overlay":"No router changes — Tailscale (recommended)","lan":"Local network only","local":"Legacy single-PC"}[c.Mode]
+		if c.Mode=="overlay"{host="Tailscale interface (automatic)"}
 		fmt.Fprintf(out,"\n=== Connection settings ===\n  Mode:       %s\n  Bind:       %s\n  Port:       %s\n  Public IP:  %s\n  Advertise:  %s\n  Retry:      %d attempts, %ds delay\n  Auto-update: %t (%s)\n\n",modeLabel,host,portLabel,public,c.Advertised,c.RetryAttempts,c.RetryDelaySeconds,c.AutoUpdate,gatewayVersion)
+		if c.Mode=="overlay"{fmt.Fprintln(out,"No inbound router access needed. PC and Android must be connected to the same authorized tailnet.")}else if c.Mode=="relay"||c.Mode=="local"{fmt.Fprintln(out,"This is not NAT traversal. For remote use without router changes, choose Connection mode → Tailscale or use an already-reachable hosted relay.")}else{fmt.Fprintln(out,"LAN only: both devices need access to the local network. This is not internet NAT traversal.")}
 		fmt.Fprintln(out,"  1  Start gateway\n  2  Connection mode\n  3  Port (fixed / automatic)\n  4  Bind address\n  5  Refresh public IP\n  6  Advertised address\n  7  Advanced settings\n  8  Save settings\n  9  Reset defaults\n  R  Retry public IP lookup\n  U  Check for relay updates\n  A  Toggle automatic updates\n  D  Discard staged update\n  0  Exit")
 		choice,e:=ask("\nSelect [1]: ");if e==io.EOF{return c,false,nil};if e!=nil{return c,false,e}
 		switch choice {
@@ -110,13 +112,13 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 			if e=saveGatewayConfig(file,c);e!=nil{fmt.Fprintln(out,"Cannot save settings:",e);continue}
 			return c,true,nil
 		case "2":
-			s,e:=ask("1 Shared relay/direct | 2 Tailscale overlay | 3 Legacy single-PC [Enter keeps current]: ");if e!=nil{return c,false,e}
-			switch s{case "1":c.Mode="relay";case "2":c.Mode="overlay";fmt.Fprintln(out,"Requires connected Tailscale on PC and Android. Port is assigned automatically.");case "3":c.Mode="local";case "":default:fmt.Fprintln(out,"Invalid mode")}
+			s,e:=ask("1 Already-reachable hosted relay | 2 No router changes (Tailscale) | 3 Legacy single-PC | 4 LAN only [Enter keeps current]: ");if e!=nil{return c,false,e}
+			switch s{case "1":c.Mode="relay";case "2":c.Mode="overlay";fmt.Fprintln(out,"Requires connected Tailscale on PC and Android. A fixed port preserves pairing across restarts.");case "3":c.Mode="local";case "4":c.Mode="lan";case "":default:fmt.Fprintln(out,"Invalid mode")}
 		case "3":
-			if c.Mode=="overlay"{fmt.Fprintln(out,"Overlay uses an OS-assigned port. Choose shared mode for a fixed port.");continue}
 			s,e:=ask("Port 1–65535, or 0 for automatic: ");if e!=nil{return c,false,e}
 			n,err:=strconv.Atoi(s);if err!=nil||n<0||n>65535{fmt.Fprintln(out,"Invalid port");continue}
-			c.Listen=net.JoinHostPort(host,strconv.Itoa(n))
+			oldHost,_,_:=net.SplitHostPort(c.Listen)
+			c.Listen=net.JoinHostPort(oldHost,strconv.Itoa(n))
 		case "4":
 			if c.Mode=="overlay"{fmt.Fprintln(out,"Overlay binds to the Tailscale address.");continue}
 			s,e:=ask("IP address [Enter keeps current]: ");if e!=nil{return c,false,e}
@@ -124,8 +126,9 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 		case "5", "r", "R":
 			fmt.Fprintln(out,"Checking public IP...")
 			if ip,e:=lookupWithRetry();e==nil{public=ip}else{public="Unavailable: "+e.Error()}
-			fmt.Fprintln(out,"Public IP discovery does not establish inbound reachability.")
+			fmt.Fprintln(out,"Public IP is informational only. It is not a pairing endpoint and does not establish inbound reachability.")
 		case "6":
+			if c.Mode=="overlay"||c.Mode=="lan"{fmt.Fprintln(out,"This mode uses its actual interface endpoint; a public advertised address is not used.");continue}
 			s,e:=ask("Public hostname/IP[:port] (blank clears): ");if e!=nil{return c,false,e}
 			old:=c.Advertised;c.Advertised=s
 			if e=c.validate();e!=nil{c.Advertised=old;fmt.Fprintln(out,e)}
