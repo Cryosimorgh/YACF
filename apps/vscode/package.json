@@ -120,6 +120,11 @@
 					"id": "rimeforge.SidebarProvider",
 					"name": "",
 					"icon": "assets/icons/rimeforge-activity.svg"
+				},
+				{
+					"id": "rimeforge.changedFiles",
+					"name": "Changed Files",
+					"visibility": "visible"
 				}
 			]
 		},
@@ -250,6 +255,18 @@
 				"command": "rimeforge.checkForUpdates",
 				"title": "Check for Updates",
 				"category": "RimeForge"
+			},
+			{
+				"command": "rimeforge.changes.diff",
+				"title": "Review Change",
+				"category": "RimeForge",
+				"icon": "$(diff)"
+			},
+			{
+				"command": "rimeforge.changes.rollback",
+				"title": "Roll Back Change",
+				"category": "RimeForge",
+				"icon": "$(discard)"
 			}
 		],
 		"keybindings": [
@@ -350,6 +367,18 @@
 				{
 					"command": "rimeforge.abortGitCommitMessage",
 					"when": "config.git.enabled && rimeforge.isGeneratingCommit"
+				}
+			],
+			"view/item/context": [
+				{
+					"command": "rimeforge.changes.rollback",
+					"when": "view == rimeforge.changedFiles && viewItem == rimeforgeFileChange",
+					"group": "inline@1"
+				},
+				{
+					"command": "rimeforge.changes.diff",
+					"when": "view == rimeforge.changedFiles && viewItem == rimeforgeFileChange",
+					"group": "navigation"
 				}
 			]
 		},
