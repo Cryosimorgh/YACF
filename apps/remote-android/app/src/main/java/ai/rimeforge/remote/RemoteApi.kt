@@ -36,7 +36,7 @@ internal fun normalizeGatewayAddress(input: String): String {
         (u.path.isEmpty() || u.path == "/") && (u.port == -1 || u.port in 1..65535)) {
         "Enter an IP or hostname, optionally followed by :port"
     }
-    return URL("https", u.host, if (u.port == -1) 8789 else u.port, "").toString()
+    return URL("https", u.host, if (u.port == -1) { if(raw.startsWith("https://",ignoreCase=true)) 443 else 8789 } else u.port, "").toString()
 }
 
 // The PC packages endpoint, certificate pin and phone credential into one code.
