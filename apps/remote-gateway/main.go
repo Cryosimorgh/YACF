@@ -430,8 +430,11 @@ func main(){
     next,start,e:=gatewayMenu(reader,os.Stdout,c,settings,publicIP,updater);if e!=nil{log.Fatal(e)};if !start{return}
     c=next
    }
+   // The child launched by the updater is already the checked version.
+   fromUpdater:=startSaved
    startSaved=false
    autoUpdate=c.AutoUpdate
+   if autoUpdate&&!fromUpdater{updater.checkBeforeStart()}
    launched,updateErr:=updater.launchPending()
    if updateErr!=nil{fmt.Println("Relay update:",updateErr,"— original executable retained.")}
    if launched{return}
