@@ -88,7 +88,7 @@ OpenBot conversations are stored separately under the workstation user's `~/.rim
 
 ## Gateway terminal menu
 
-Launch the gateway executable normally, with no arguments. Select the connection mode, fixed or automatic port, bind address, advertised address, public IP refresh, and advanced settings directly in the terminal. Settings are saved under `~/.rimeforge/remote/gateway-settings.json`.
+Launch the gateway executable normally, with no arguments. Select the connection mode, fixed or automatic port, bind address, advertised address, public IP refresh, and advanced settings directly in the terminal. Settings are saved under `~/.rimeforge/remote/gateway-settings.json`. Use R to retry public IP discovery, or Advanced settings to configure automatic retry attempts (1–5) and delay (0–10 seconds). The default is three attempts with a one-second interval. Public IP discovery falls back across three HTTPS providers; listener and overlay startup failures return to the menu after the retry budget is exhausted.
 
 For direct overlay connectivity, select Connection mode → Tailscale overlay, then Start gateway. Connect PC and Android to the same authorized tailnet. The actual listening port and HTTPS endpoint are printed after startup, alongside the certificate fingerprint and public IP (informational only). Copy the endpoint and fingerprint into desktop Remote Access, then pair Android using the PC-generated code. Re-pair if the ephemeral port changes. A regular ephemeral LAN port does not bypass NAT. This is not native WebRTC.
 
