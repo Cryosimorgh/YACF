@@ -1,3 +1,7 @@
+## RimeForge upstream synchronization
+
+Before importing upstream Cline changes, read [docs/UPSTREAM_SYNC.md](docs/UPSTREAM_SYNC.md). Use the recorded upstream SHA and original-commit ledger to avoid replaying manually adapted changes. Preserve all fork commits; never reset or force-push main to upstream. Append source SHAs, local integration commits, disposition, and validation evidence for every future sync.
+
 This is the **Cline** monorepo. Toolchain is **Bun 1.4.2** (package manager + task runner) with **Node >=22** as the runtime. Do not use npm/yarn/pnpm.
 
 Don't add `.changeset/` files or other per-PR changelog entries; changesets aren't used here. Release notes are written into the relevant `CHANGELOG.md` at release time.
