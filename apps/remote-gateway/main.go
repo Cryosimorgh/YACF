@@ -339,12 +339,12 @@ func displayEndpoints(addr net.Addr, advertised string, discover bool) {
    }
   }
  }else{fmt.Println("Local endpoint:",net.JoinHostPort(host,port))}
- if advertised!=""{fmt.Println("Public/advertised endpoint:",advertised);return}
+ if advertised!=""{fmt.Println("Configured hosted endpoint (reachability not verified):",advertised);return}
  if discover{
   if external,e:=publicIP();e==nil{
-   fmt.Println("Detected public endpoint:",net.JoinHostPort(external,port))
-   fmt.Println("Public IP discovery does not prove reachability. If behind a router, forward TCP "+port+" to this relay host; CGNAT may require a VPN or relay.")
-  }else{fmt.Println("Public IP unavailable:",e,"— use the advertised address option in the menu.")}
+   fmt.Println("Public IP (informational only):",external)
+   fmt.Println("Direct listener is not NAT traversal. For remote access without router changes, choose Tailscale in the startup menu or connect to an already-reachable hosted relay.")
+  }else{fmt.Println("Public IP unavailable:",e,"— public IP discovery is not required for overlay connections.")}
  }
 }
 // Each account gets its own registry and two distinct random bearer tokens.
@@ -371,9 +371,9 @@ func loadAccount(dir string,stall,grace int64)(*gateway,error){
  return newGateway(desktop,mobile,stall,grace),nil
 }
 // Bind a shared gateway only to this machine's authenticated overlay interface.
-// The OS chooses the listener port, avoiding local port collisions. The VPN
+// A fixed port preserves pairing; port 0 is optional. The VPN
 // handles NAT traversal (with a relay fallback); this is not WebRTC.
-func overlayListenAddress() (string,error) {
+func overlayListenAddress(port string) (string,error) {
  ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second)
  defer cancel()
  binary,err:=exec.LookPath("tailscale")
@@ -387,12 +387,24 @@ func overlayListenAddress() (string,error) {
  _,network,_:=net.ParseCIDR("100.64.0.0/10")
  ip:=net.ParseIP(strings.TrimSpace(string(output)))
  if ip==nil||!network.Contains(ip){return "",errors.New("No valid Tailscale IPv4 address")}
- return net.JoinHostPort(ip.String(),"0"),nil
+ return net.JoinHostPort(ip.String(),port),nil
+}
+// LAN mode binds one explicit private interface, never a wildcard or a public IP.
+func lanListenAddress(address string)(string,error){
+ host,port,e:=net.SplitHostPort(address);if e!=nil{return "",e}
+ ip:=net.ParseIP(host)
+ if ip==nil||(!ip.IsUnspecified()&&!ip.IsPrivate()){return "",errors.New("Choose a private LAN IP in Bind address")}
+ if !ip.IsUnspecified(){return address,nil}
+ addresses,e:=net.InterfaceAddrs();if e!=nil{return "",e}
+ var candidates []string
+ for _,a:=range addresses{v,_,err:=net.ParseCIDR(a.String());if err==nil&&v.To4()!=nil&&v.IsPrivate(){candidates=append(candidates,v.String())}}
+ if len(candidates)!=1{return "",fmt.Errorf("Select a private LAN IP in Bind address (found: %s)",strings.Join(candidates,", "))}
+ return net.JoinHostPort(candidates[0],port),nil
 }
 func main(){
  if len(os.Args)==2&&os.Args[1]=="--version"{fmt.Println(gatewayVersion);return}
  listen:=flag.String("listen","0.0.0.0:8789","Relay listener; all IPv4 interfaces by default; :0 selects an ephemeral port")
- overlay:=flag.Bool("overlay",false,"Bind an ephemeral port to the local Tailscale interface; no inbound router port forwarding")
+ overlay:=flag.Bool("overlay",false,"Bind to the local Tailscale interface; no inbound router port forwarding")
  advertised:=flag.String("advertise","","Optional public hostname/IP and external port, e.g. example.net:8789")
  discover:=flag.Bool("discover-public-ip",true,"Look up the public IP via api.ipify.org at startup")
  stall:=flag.Int("stall",120,"seconds without meaningful progress")
@@ -405,6 +417,7 @@ func main(){
  updater:=newGatewayUpdater(dir)
  var ml net.Listener
  autoUpdate:=false
+ lanOnly:=false
  if len(os.Args)==1 {
   reader:=bufio.NewReader(os.Stdin)
   settings:=filepath.Join(dir,"gateway-settings.json")
@@ -424,19 +437,23 @@ func main(){
    if launched{return}
    address:=c.Listen
    if c.Mode=="overlay" {
-    address,e=retryGateway(c,os.Stdout,overlayListenAddress,time.Sleep)
-    if e!=nil{fmt.Println("Cannot start overlay. Retry or change mode:",e);continue}
+    _,port,_:=net.SplitHostPort(c.Listen)
+    address,e=retryGateway(c,os.Stdout,func()(string,error){return overlayListenAddress(port)},time.Sleep)
+    if e!=nil{fmt.Println("Cannot start overlay. Install/connect Tailscale or select an already-reachable relay. No direct-listener fallback:",e);continue}
+   }else if c.Mode=="lan"{
+    address,e=lanListenAddress(c.Listen);if e!=nil{fmt.Println("Cannot start LAN mode:",e);continue}
    }
    ml,e=retryGateway(c,os.Stdout,func()(net.Listener,error){return net.Listen("tcp",address)},time.Sleep)
    if e!=nil{fmt.Println("Cannot bind listener. Retry or change port/address:",e);continue}
    *listen=c.Listen;*advertised=c.Advertised;*discover=c.Discover;*stall=c.Stall;*grace=c.Grace;*maxWorkstations=c.MaxWorkstations
-   *overlay=c.Mode=="overlay";*local=c.Mode=="local"
+   *overlay=c.Mode=="overlay";*local=c.Mode=="local";lanOnly=c.Mode=="lan"
    break
   }
  }
  if *overlay && ml==nil {
   if *local{log.Fatal("Overlay mode uses the shared relay protocol; do not combine with -local")}
-  address,e:=overlayListenAddress();if e!=nil{log.Fatal(e)}
+  _,port,e:=net.SplitHostPort(*listen);if e!=nil{log.Fatal(e)}
+  address,e:=overlayListenAddress(port);if e!=nil{log.Fatal(e)}
   *listen=address
  }
  if *stall<30||*grace<0||*maxWorkstations<1||*maxWorkstations>1024{log.Fatal("Invalid relay limits")}
@@ -447,8 +464,9 @@ func main(){
  server:=func(handler http.Handler)*http.Server{return &http.Server{Handler:handler,ReadHeaderTimeout:5*time.Second,ReadTimeout:10*time.Second,WriteTimeout:15*time.Second,IdleTimeout:30*time.Second,MaxHeaderBytes:8192}}
  fmt.Printf("RimeForge Remote listening on %s (encryption automatic)\n",ml.Addr())
  fmt.Printf("Relay certificate fingerprint: %s\n",fp)
- if *overlay {fmt.Printf("Overlay pairing endpoint: https://%s\nConnect both devices to the same authorized tailnet. No router port forwarding. The port changes on gateway restart; re-pair if needed.\n",ml.Addr())}
- if *overlay {
+ if *overlay {fmt.Printf("Overlay pairing endpoint: https://%s\nConnect both devices to the same authorized tailnet. No router port forwarding. Re-pair only if the address or port changes.\n",ml.Addr())}
+ if lanOnly {fmt.Printf("LAN pairing endpoint: https://%s\nLocal network access only; use overlay for internet access without router changes.\n",ml.Addr())}
+ if *overlay||lanOnly {
   if *discover {go func(){if ip,e:=publicIP();e==nil{fmt.Println("Public IP (informational only):",ip)}else{fmt.Println("Public IP lookup failed:",e)}}()}
  }else{go displayEndpoints(ml.Addr(),*advertised,*discover)}
  if *local{
