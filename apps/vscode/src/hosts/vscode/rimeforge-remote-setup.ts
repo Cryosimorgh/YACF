@@ -40,7 +40,8 @@ async function configureRelay(address:string,fingerprint:string){
  address=address.trim()
  const url=new URL(address.includes("://")?address:"https://"+address)
  if(url.protocol!=="https:"||url.username||url.password||url.pathname!=="/"||url.search||url.hash||!url.hostname)throw new Error("Invalid relay address")
- if(!url.port&&!/:443\/?$/.test(address))url.port="8789"
+ if(!url.port&&!address.includes("://")&&!/:443\/?$/.test(address))url.port="8789"
+ if(url.port==="0")throw new Error("Use the actual port printed by the running gateway, not port 0.")
  const actual=fingerprint.trim().toLowerCase()
  if(!/^[a-f0-9]{64}$/.test(actual))throw new Error("Enter the relay's 64-character certificate fingerprint")
  const certificate=await relayCertificate(url,actual)
@@ -142,7 +143,7 @@ export function registerRemoteSetup():vscode.Disposable[]{
  return [
   vscode.commands.registerCommand("rimeforge.remote.connect",async()=>{
    try{
-    const address=await vscode.window.showInputBox({title:"Relay IP or hostname",prompt:"IP or hostname:port. Default port 8789."})
+    const address=await vscode.window.showInputBox({title:"Relay IP or hostname",prompt:"IP or hostname:port (8789 by default), or an explicit https:// endpoint (443). For overlay mode, paste the printed endpoint."})
     if(!address)return
     const fingerprint=await vscode.window.showInputBox({title:"Relay certificate SHA-256",prompt:"The one common fingerprint printed by the relay server.",ignoreFocusOut:true,validateInput:v=>/^[a-fA-F0-9]{64}$/.test(v.trim())?undefined:"Enter the relay fingerprint"})
     if(!fingerprint)return
