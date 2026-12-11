@@ -2,6 +2,7 @@
 package main
 
 import (
+ "bufio"
  "context"
  "crypto/rand"
  "crypto/sha256"
@@ -301,11 +302,18 @@ func certificate(dir string)(string,string,string,error){
 }
 // The lookup sends no pairing credentials; an unavailable lookup must never stop the gateway.
 func publicIP() (string,error) {
+ var last error
+ for _,endpoint:=range []string{"https://api.ipify.org","https://checkip.amazonaws.com","https://icanhazip.com"} {
+  ip,e:=lookupPublicIP(endpoint);if e==nil{return ip,nil};last=e
+ }
+ return "",fmt.Errorf("all public IP services failed: %w",last)
+}
+func lookupPublicIP(endpoint string) (string,error) {
  client:=&http.Client{
   Timeout:4*time.Second,
   CheckRedirect:func(_ *http.Request,_ []*http.Request)error{return http.ErrUseLastResponse},
  }
- res,err:=client.Get("https://api.ipify.org")
+ res,err:=client.Get(endpoint)
  if err!=nil{return "",err}
  defer res.Body.Close()
  if res.StatusCode!=http.StatusOK{return "",fmt.Errorf("IP lookup returned HTTP %d",res.StatusCode)}
@@ -393,27 +401,34 @@ func main(){
  flag.Parse()
  home,err:=os.UserHomeDir();if err!=nil{log.Fatal(err)}
  dir:=filepath.Join(home,".rimeforge","remote");if err=os.MkdirAll(dir,0700);err!=nil{log.Fatal(err)}
+ var ml net.Listener
  if len(os.Args)==1 {
+  reader:=bufio.NewReader(os.Stdin)
   settings:=filepath.Join(dir,"gateway-settings.json")
   c,e:=readGatewayConfig(settings);if e!=nil{fmt.Println("Could not load saved settings:",e);c=defaultGatewayConfig()}
   for {
-   next,start,e:=gatewayMenu(os.Stdin,os.Stdout,c,settings,publicIP);if e!=nil{log.Fatal(e)};if !start{return}
+   next,start,e:=gatewayMenu(reader,os.Stdout,c,settings,publicIP);if e!=nil{log.Fatal(e)};if !start{return}
    c=next
+   address:=c.Listen
    if c.Mode=="overlay" {
-    if _,e=overlayListenAddress();e!=nil{fmt.Println("Cannot start overlay:",e);continue}
+    address,e=retryGateway(c,os.Stdout,overlayListenAddress,time.Sleep)
+    if e!=nil{fmt.Println("Cannot start overlay. Retry or change mode:",e);continue}
    }
+   ml,e=retryGateway(c,os.Stdout,func()(net.Listener,error){return net.Listen("tcp",address)},time.Sleep)
+   if e!=nil{fmt.Println("Cannot bind listener. Retry or change port/address:",e);continue}
    *listen=c.Listen;*advertised=c.Advertised;*discover=c.Discover;*stall=c.Stall;*grace=c.Grace;*maxWorkstations=c.MaxWorkstations
    *overlay=c.Mode=="overlay";*local=c.Mode=="local"
    break
   }
  }
- if *overlay {
+ if *overlay && ml==nil {
   if *local{log.Fatal("Overlay mode uses the shared relay protocol; do not combine with -local")}
   address,e:=overlayListenAddress();if e!=nil{log.Fatal(e)}
   *listen=address
  }
  if *stall<30||*grace<0||*maxWorkstations<1||*maxWorkstations>1024{log.Fatal("Invalid relay limits")}
- ml,err:=net.Listen("tcp",*listen);if err!=nil{log.Fatal(err)}
+ if ml==nil{ml,err=net.Listen("tcp",*listen);if err!=nil{log.Fatal(err)}}
+ defer ml.Close()
  cert,key,fp,err:=certificate(dir);if err!=nil{log.Fatal(err)}
  server:=func(handler http.Handler)*http.Server{return &http.Server{Handler:handler,ReadHeaderTimeout:5*time.Second,ReadTimeout:10*time.Second,WriteTimeout:15*time.Second,IdleTimeout:30*time.Second,MaxHeaderBytes:8192}}
  fmt.Printf("RimeForge Remote listening on %s (encryption automatic)\n",ml.Addr())
