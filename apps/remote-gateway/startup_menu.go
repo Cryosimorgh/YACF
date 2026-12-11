@@ -102,7 +102,7 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 		if port=="0"||c.Mode=="overlay"{portLabel="Automatic (ephemeral)"}
 		modeLabel:=map[string]string{"relay":"Shared HTTPS relay / direct","overlay":"Tailscale overlay (no router forwarding)","local":"Legacy single-PC"}[c.Mode]
 		fmt.Fprintf(out,"\n=== Connection settings ===\n  Mode:       %s\n  Bind:       %s\n  Port:       %s\n  Public IP:  %s\n  Advertise:  %s\n  Retry:      %d attempts, %ds delay\n  Auto-update: %t (%s)\n\n",modeLabel,host,portLabel,public,c.Advertised,c.RetryAttempts,c.RetryDelaySeconds,c.AutoUpdate,gatewayVersion)
-		fmt.Fprintln(out,"  1  Start gateway\n  2  Connection mode\n  3  Port (fixed / automatic)\n  4  Bind address\n  5  Refresh public IP\n  6  Advertised address\n  7  Advanced settings\n  8  Save settings\n  9  Reset defaults\n  R  Retry public IP lookup\n  U  Check for relay updates\n  A  Toggle automatic updates\n  0  Exit")
+		fmt.Fprintln(out,"  1  Start gateway\n  2  Connection mode\n  3  Port (fixed / automatic)\n  4  Bind address\n  5  Refresh public IP\n  6  Advertised address\n  7  Advanced settings\n  8  Save settings\n  9  Reset defaults\n  R  Retry public IP lookup\n  U  Check for relay updates\n  A  Toggle automatic updates\n  D  Discard staged update\n  0  Exit")
 		choice,e:=ask("\nSelect [1]: ");if e==io.EOF{return c,false,nil};if e!=nil{return c,false,e}
 		switch choice {
 		case "", "1":
@@ -151,6 +151,9 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 			if tag==""{fmt.Fprintln(out,"No newer eligible release to download.")}else{fmt.Fprintln(out,"Verified update staged:",tag)}
 			if e=saveGatewayConfig(file,c);e!=nil{fmt.Fprintln(out,"Save failed:",e);continue}
 			if p,e:=updater.pending();e==nil&&gatewayBuildNumber(p.Tag)>gatewayBuildNumber(gatewayVersion){fmt.Fprintln(out,"Select Start gateway to apply the staged version.")}
+		case "d", "D":
+			if updater==nil{fmt.Fprintln(out,"Updater unavailable");continue}
+			if e=os.Remove(filepath.Join(updater.dir,"pending.json"));e!=nil&&!os.IsNotExist(e){fmt.Fprintln(out,"Discard failed:",e)}else{fmt.Fprintln(out,"Staged update discarded; original launcher retained.")}
 		case "9":c=defaultGatewayConfig()
 		case "0":return c,false,nil
 		default:fmt.Fprintln(out,"Invalid selection.")
