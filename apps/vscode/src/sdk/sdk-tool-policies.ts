@@ -25,6 +25,8 @@ export function buildToolPolicies(
 	set(["read_files", "read_file", "list_files", "list_code_definition_names", "search_codebase", "search_files", "lsp", "glob", "code_diagnostics"])
 	set(["editor", "replace_in_file", "write_to_file", "apply_patch", "delete_file"])
 	set(["run_commands", "execute_command"])
+	// Goal mutations and presenting deliverables are explicit user-approved actions.
+	set(["create_goal", "update_goal", "present"])
 	set(["fetch_web_content", "web_fetch", "web_search"])
 
 	if (mcpHub) {
