@@ -162,7 +162,7 @@ func(u *gatewayUpdater) checkAndStage(ctx context.Context)(string,error){
 
 // Launch the verified versioned binary before binding any listener. Keep the
 // original executable as a launcher and fallback, including on Windows.
-func(u *gatewayUpdater) launchPending()(bool,error){
+func(u *gatewayUpdater) launchPending(startSaved bool)(bool,error){
  p,e:=u.pending()
  if os.IsNotExist(e){return false,nil};if e!=nil{return false,e}
  if gatewayBuildNumber(gatewayVersion)==0||gatewayBuildNumber(p.Tag)<=gatewayBuildNumber(gatewayVersion){return false,nil}
@@ -172,11 +172,13 @@ func(u *gatewayUpdater) launchPending()(bool,error){
  if e!=nil||strings.TrimSpace(string(probe))!=p.Tag{return false,errors.New("downloaded gateway version probe failed")}
  cmd:=exec.Command(u.binary(p))
  cmd.Stdin=os.Stdin;cmd.Stdout=os.Stdout;cmd.Stderr=os.Stderr
- cmd.Env=append(os.Environ(),"RIMEFORGE_GATEWAY_START_SAVED=1")
+ cmd.Env=os.Environ()
+ if startSaved{cmd.Env=append(cmd.Env,"RIMEFORGE_GATEWAY_START_SAVED=1")}
  fmt.Println("Starting verified relay update",p.Tag)
  if e=cmd.Start();e!=nil{return false,e}
  // Parent stays attached to the terminal; only the updated process serves.
- return true,cmd.Wait()
+ if e=cmd.Wait();e!=nil{return true,fmt.Errorf("updated relay exited: %w",e)}
+ return true,nil
 }
 
 // Check while there is no listener, so a fresh release can run immediately
