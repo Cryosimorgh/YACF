@@ -128,13 +128,14 @@ func(u *gatewayUpdater) checkAndStage(ctx context.Context)(string,error){
  current:=gatewayBuildNumber(gatewayVersion)
  if current==0{return "",errors.New("automatic updates require a numbered release build")}
  if gatewayAssetName()==""{return "",errors.New("unsupported platform")}
- if p,e:=u.pending();e==nil&&gatewayBuildNumber(p.Tag)>current{current=gatewayBuildNumber(p.Tag)}
+ staged:=""
+ if p,e:=u.pending();e==nil&&gatewayBuildNumber(p.Tag)>current{current=gatewayBuildNumber(p.Tag);staged=p.Tag}
  res,e:=u.request(ctx,u.api);if e!=nil{return "",e}
  b,e:=io.ReadAll(io.LimitReader(res.Body,8*1024*1024+1));res.Body.Close();if e!=nil{return "",e}
  if len(b)>8*1024*1024{return "",errors.New("oversized release response")}
  var releases []gatewayRelease
  if e=json.Unmarshal(b,&releases);e!=nil{return "",e}
- r,a,ok:=selectGatewayUpdate(releases,current,gatewayAssetName());if !ok{return "",nil}
+ r,a,ok:=selectGatewayUpdate(releases,current,gatewayAssetName());if !ok{return staged,nil}
  endpoint,e:=url.Parse(a.BrowserDownloadURL);if e!=nil||endpoint.Scheme!="https"||endpoint.Host!="github.com"{return "",errors.New("invalid asset URL")}
  p:=gatewayPendingUpdate{Tag:r.Tag,Name:a.Name,Digest:strings.TrimPrefix(a.Digest,"sha256:"),Size:a.Size}
  target:=u.binary(p)
@@ -176,6 +177,17 @@ func(u *gatewayUpdater) launchPending()(bool,error){
  if e=cmd.Start();e!=nil{return false,e}
  // Parent stays attached to the terminal; only the updated process serves.
  return true,cmd.Wait()
+}
+
+// Check while there is no listener, so a fresh release can run immediately
+// rather than forcing the user to start an old server and restart it again.
+func(u *gatewayUpdater) checkBeforeStart(){
+ fmt.Println("Checking relay updates (running version:",gatewayVersion+")...")
+ ctx,cancel:=context.WithTimeout(context.Background(),90*time.Second)
+ defer cancel()
+ tag,e:=u.checkAndStage(ctx)
+ if e!=nil{fmt.Println("Relay update check failed:",e,"— will use a previously verified update or the current build.");return}
+ if tag==""{fmt.Println("Relay is up to date:",gatewayVersion)}else{fmt.Println("Verified relay update ready:",tag)}
 }
 
 func(u *gatewayUpdater) stagePeriodically(){
