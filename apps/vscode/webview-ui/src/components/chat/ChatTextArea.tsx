@@ -1,6 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { attachmentKind, MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
 import { ATTACH_URIS_EVENT, collectDrop } from "./chat-view/utils/dropAttachments"
+import { isLocalRuntime } from "@rimeforge/shared/browser"
 import { mentionRegex, mentionRegexGlobal } from "@shared/context-mentions"
 import { StringRequest } from "@shared/proto/cline/common"
 import { DroppedFileRequest, FileSearchRequest, FileSearchType, RelativePathsRequest } from "@shared/proto/cline/file"
@@ -1152,8 +1153,10 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 			updateHighlights()
 		}, [inputValue, handleInputChange, updateHighlights])
 
+		// Ollama and LM Studio models are chosen from the Local Models tab.
+		const opensLocalModels = !cloudActOnly && isLocalRuntime(selectedProvider)
 		const handleModelButtonClick = () => {
-			navigateToSettingsModelPicker({ targetSection: "api-config" })
+			navigateToSettingsModelPicker({ targetSection: opensLocalModels ? "local-models" : "api-config" })
 		}
 
 		// Get model display name
@@ -1669,7 +1672,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 										onClick={handleModelButtonClick}
 										role="button"
 										tabIndex={0}
-										title="Open API Settings">
+										title={opensLocalModels ? "Open Local Models" : "Open API Settings"}>
 										<ModelButtonContent className="text-xs">{modelDisplayName}</ModelButtonContent>
 									</ModelDisplayButton>
 								</ModelButtonWrapper>

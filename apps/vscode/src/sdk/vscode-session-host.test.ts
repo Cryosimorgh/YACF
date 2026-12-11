@@ -15,6 +15,11 @@ vi.mock("@/core/storage/StateManager", () => ({
 	StateManager: { get: () => ({ getGlobalStateKey: () => undefined }) },
 }))
 vi.mock("./vscode-runtime-builder", () => ({ createVscodeExtraTools: mockCreateVscodeExtraTools }))
+const mockIsWorkspaceTrusted = vi.hoisted(() => vi.fn(() => true))
+vi.mock("@rimeforge/shared/storage", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@rimeforge/shared/storage")>()),
+	isWorkspaceTrusted: mockIsWorkspaceTrusted,
+}))
 
 import { VscodeSessionHost } from "./vscode-session-host"
 
@@ -194,6 +199,17 @@ describe("VscodeSessionHost telemetry wiring", () => {
 		expect(prepared.config.hooks.afterModel).toBe(afterModel)
 		expect(toClineCoreStartInput(prepared).config.hooks?.afterModel).toBe(afterModel)
 		await host.dispose()
+	})
+
+	it.each(["start", "restore"])("refuses to %s a session in an untrusted folder", async (method) => {
+		mockIsWorkspaceTrusted.mockReturnValueOnce(false)
+		const host = await VscodeSessionHost.create({ mcpHub: {} as never })
+		const result =
+			method === "start"
+				? host.start(startInput)
+				: host.restore({ sessionId: "source", checkpointRunCount: 1, start: startInput })
+		await expect(result).rejects.toThrow("/workspace is not a trusted folder")
+		expect(mockInnerStart).not.toHaveBeenCalled()
 	})
 
 	it("does not prepare a workspace-only restore", async () => {

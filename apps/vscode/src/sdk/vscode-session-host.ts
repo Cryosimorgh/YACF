@@ -36,6 +36,7 @@ import {
 	toClineCoreStartInput,
 } from "@rimeforge/core"
 import { RUNTIME_CONFIG_EXTENSION_KINDS, type ToolApprovalRequest, type ToolApprovalResult, type ToolPolicy } from "@rimeforge/shared"
+import { isWorkspaceTrusted } from "@rimeforge/shared/storage"
 import { StateManager } from "@/core/storage/StateManager"
 import { extractTextFromFile } from "@/integrations/misc/extract-text"
 import fs from "node:fs/promises"
@@ -139,6 +140,12 @@ export class VscodeSessionHost implements SdkSessionHost {
 
 		// Both start and checkpoint restore use the same input preparation.
 		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
+			// The trust view only covers the open folders. A task resumed from
+			// History runs in the folder it was saved with, which may be another.
+			const { cwd } = input.config
+			if (cwd && !isWorkspaceTrusted(cwd)) {
+				throw new Error(`${cwd} is not a trusted folder. Open it in VS Code and trust it first.`)
+			}
 			await options.beforeStartSession?.()
 			// Read only after the readiness gate: it may have atomically replaced
 			// the integration that must be captured by this session.
