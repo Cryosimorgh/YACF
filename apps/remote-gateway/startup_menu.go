@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -25,6 +26,7 @@ type gatewayConfig struct {
 	MaxWorkstations int
 	RetryAttempts int
 	RetryDelaySeconds int
+	AutoUpdate bool
 }
 
 func defaultGatewayConfig() gatewayConfig {
@@ -77,7 +79,9 @@ func retryGateway[T any](c gatewayConfig,out io.Writer,operation func()(T,error)
 	return value,err
 }
 
-func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup func()(string,error)) (gatewayConfig,bool,error) {
+func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup func()(string,error), updaters ...*gatewayUpdater) (gatewayConfig,bool,error) {
+	var updater *gatewayUpdater
+	if len(updaters)>0 {updater=updaters[0]}
 	r,ok:=in.(*bufio.Reader);if !ok{r=bufio.NewReader(in)}
 	lookupWithRetry:=func()(string,error){return retryGateway(c,out,lookup,time.Sleep)}
 	ask:=func(prompt string)(string,error){
@@ -97,8 +101,8 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 		portLabel:=port
 		if port=="0"||c.Mode=="overlay"{portLabel="Automatic (ephemeral)"}
 		modeLabel:=map[string]string{"relay":"Shared HTTPS relay / direct","overlay":"Tailscale overlay (no router forwarding)","local":"Legacy single-PC"}[c.Mode]
-		fmt.Fprintf(out,"\n=== Connection settings ===\n  Mode:       %s\n  Bind:       %s\n  Port:       %s\n  Public IP:  %s\n  Advertise:  %s\n  Retry:      %d attempts, %ds delay\n\n",modeLabel,host,portLabel,public,c.Advertised,c.RetryAttempts,c.RetryDelaySeconds)
-		fmt.Fprintln(out,"  1  Start gateway\n  2  Connection mode\n  3  Port (fixed / automatic)\n  4  Bind address\n  5  Refresh public IP\n  6  Advertised address\n  7  Advanced settings\n  8  Save settings\n  9  Reset defaults\n  R  Retry public IP lookup\n  0  Exit")
+		fmt.Fprintf(out,"\n=== Connection settings ===\n  Mode:       %s\n  Bind:       %s\n  Port:       %s\n  Public IP:  %s\n  Advertise:  %s\n  Retry:      %d attempts, %ds delay\n  Auto-update: %t (%s)\n\n",modeLabel,host,portLabel,public,c.Advertised,c.RetryAttempts,c.RetryDelaySeconds,c.AutoUpdate,gatewayVersion)
+		fmt.Fprintln(out,"  1  Start gateway\n  2  Connection mode\n  3  Port (fixed / automatic)\n  4  Bind address\n  5  Refresh public IP\n  6  Advertised address\n  7  Advanced settings\n  8  Save settings\n  9  Reset defaults\n  R  Retry public IP lookup\n  U  Check for relay updates\n  A  Toggle automatic updates\n  0  Exit")
 		choice,e:=ask("\nSelect [1]: ");if e==io.EOF{return c,false,nil};if e!=nil{return c,false,e}
 		switch choice {
 		case "", "1":
@@ -136,6 +140,17 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 			if e=c.validate();e!=nil{c=old;fmt.Fprintln(out,e)}
 		case "8":
 			if e=saveGatewayConfig(file,c);e!=nil{fmt.Fprintln(out,"Save failed:",e)}else{fmt.Fprintln(out,"Settings saved.")}
+		case "a", "A":
+			c.AutoUpdate=!c.AutoUpdate
+			if e=saveGatewayConfig(file,c);e!=nil{c.AutoUpdate=!c.AutoUpdate;fmt.Fprintln(out,"Save failed:",e)}else{fmt.Fprintln(out,"Automatic updates:",c.AutoUpdate)}
+		case "u", "U":
+			if updater==nil{fmt.Fprintln(out,"Updater unavailable");continue}
+			ctx,cancel:=context.WithTimeout(context.Background(),3*time.Minute)
+			tag,e:=updater.checkAndStage(ctx);cancel()
+			if e!=nil{fmt.Fprintln(out,"Update check failed:",e);continue}
+			if tag==""{fmt.Fprintln(out,"No newer eligible release to download.")}else{fmt.Fprintln(out,"Verified update staged:",tag)}
+			if e=saveGatewayConfig(file,c);e!=nil{fmt.Fprintln(out,"Save failed:",e);continue}
+			if p,e:=updater.pending();e==nil&&gatewayBuildNumber(p.Tag)>gatewayBuildNumber(gatewayVersion){fmt.Fprintln(out,"Select Start gateway to apply the staged version.")}
 		case "9":c=defaultGatewayConfig()
 		case "0":return c,false,nil
 		default:fmt.Fprintln(out,"Invalid selection.")
