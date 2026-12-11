@@ -390,6 +390,7 @@ func overlayListenAddress() (string,error) {
  return net.JoinHostPort(ip.String(),"0"),nil
 }
 func main(){
+ if len(os.Args)==2&&os.Args[1]=="--version"{fmt.Println(gatewayVersion);return}
  listen:=flag.String("listen","0.0.0.0:8789","Relay listener; all IPv4 interfaces by default; :0 selects an ephemeral port")
  overlay:=flag.Bool("overlay",false,"Bind an ephemeral port to the local Tailscale interface; no inbound router port forwarding")
  advertised:=flag.String("advertise","","Optional public hostname/IP and external port, e.g. example.net:8789")
@@ -401,14 +402,20 @@ func main(){
  flag.Parse()
  home,err:=os.UserHomeDir();if err!=nil{log.Fatal(err)}
  dir:=filepath.Join(home,".rimeforge","remote");if err=os.MkdirAll(dir,0700);err!=nil{log.Fatal(err)}
+ updater:=newGatewayUpdater(dir)
  var ml net.Listener
+ autoUpdate:=false
  if len(os.Args)==1 {
   reader:=bufio.NewReader(os.Stdin)
   settings:=filepath.Join(dir,"gateway-settings.json")
   c,e:=readGatewayConfig(settings);if e!=nil{fmt.Println("Could not load saved settings:",e);c=defaultGatewayConfig()}
   for {
-   next,start,e:=gatewayMenu(reader,os.Stdout,c,settings,publicIP);if e!=nil{log.Fatal(e)};if !start{return}
+   next,start,e:=gatewayMenu(reader,os.Stdout,c,settings,publicIP,updater);if e!=nil{log.Fatal(e)};if !start{return}
    c=next
+   autoUpdate=c.AutoUpdate
+   launched,updateErr:=updater.launchPending()
+   if updateErr!=nil{fmt.Println("Relay update:",updateErr,"— original executable retained.")}
+   if launched{return}
    address:=c.Listen
    if c.Mode=="overlay" {
     address,e=retryGateway(c,os.Stdout,overlayListenAddress,time.Sleep)
@@ -429,6 +436,7 @@ func main(){
  if *stall<30||*grace<0||*maxWorkstations<1||*maxWorkstations>1024{log.Fatal("Invalid relay limits")}
  if ml==nil{ml,err=net.Listen("tcp",*listen);if err!=nil{log.Fatal(err)}}
  defer ml.Close()
+ if autoUpdate {go updater.stagePeriodically()}
  cert,key,fp,err:=certificate(dir);if err!=nil{log.Fatal(err)}
  server:=func(handler http.Handler)*http.Server{return &http.Server{Handler:handler,ReadHeaderTimeout:5*time.Second,ReadTimeout:10*time.Second,WriteTimeout:15*time.Second,IdleTimeout:30*time.Second,MaxHeaderBytes:8192}}
  fmt.Printf("RimeForge Remote listening on %s (encryption automatic)\n",ml.Addr())
