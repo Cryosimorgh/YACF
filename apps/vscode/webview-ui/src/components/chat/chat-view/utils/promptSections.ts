@@ -20,9 +20,33 @@ function isActivity(message: ClineMessage): boolean {
 	].includes(message.say ?? "")
 }
 
-/** Preserve original chronology, tool groups and all actionable/error rows. */
+function isPlainText(row: ChatItem): boolean {
+	return !Array.isArray(row) && row.type === "say" && row.say === "text"
+}
+
+function isActivityRow(row: ChatItem): boolean {
+	const messages = Array.isArray(row) ? row : [row]
+	// A browser group can contain explanatory text, but never swallow asks,
+	// errors, user prompts or completion rows.
+	return messages.length > 0 && messages.some(isActivity) &&
+		messages.every(message => isActivity(message) ||
+			(Array.isArray(row) && message.type === "say" && message.say === "text"))
+}
+
+/** Group the full contiguous work stack, including interleaved progress text.
+ * Leave the final response, prompts, errors, and approvals as ordinary rows.
+ * Compute a suffix flag once so grouping stays linear in conversation size.
+ */
 export function groupActivity(rows: ChatItem[]): ChatItem[] {
 	const result: ChatItem[] = []
+	const activity = rows.map(isActivityRow)
+	const laterActivity = new Array<boolean>(rows.length)
+	let seen = false
+	for (let i = rows.length - 1; i >= 0; i--) {
+		laterActivity[i] = seen
+		if (activity[i]) seen = true
+		else if (!isPlainText(rows[i])) seen = false
+	}
 	let pending: ChatItem[] = []
 	const flush = () => {
 		if (!pending.length) return
@@ -31,14 +55,14 @@ export function groupActivity(rows: ChatItem[]): ChatItem[] {
 		result.push(group)
 		pending = []
 	}
-	for (const row of rows) {
-		const messages = Array.isArray(row) ? row : [row]
-		if (messages.length && messages.every(isActivity)) pending.push(row)
-		else {
+	rows.forEach((row, i) => {
+		if (activity[i] || (pending.length > 0 && isPlainText(row) && laterActivity[i])) {
+			pending.push(row)
+		} else {
 			flush()
 			result.push(row)
 		}
-	}
+	})
 	flush()
 	return result
 }
