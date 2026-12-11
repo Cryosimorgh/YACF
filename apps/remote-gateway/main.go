@@ -426,6 +426,13 @@ func main(){
   startSaved:=os.Getenv("RIMEFORGE_GATEWAY_START_SAVED")=="1"&&e==nil
   os.Unsetenv("RIMEFORGE_GATEWAY_START_SAVED")
   if e!=nil{fmt.Println("Could not load saved settings:",e);c=defaultGatewayConfig()}
+  // A previously downloaded version should own the startup menu, not the
+  // stale original launcher. Do not auto-start the listener before selection.
+  if !startSaved&&e==nil{
+   launched,updateErr:=updater.launchPending(false)
+   if updateErr!=nil{fmt.Println("Relay update handoff:",updateErr)}
+   if launched{return}
+  }
   for {
    if !startSaved{
     next,start,e:=gatewayMenu(reader,os.Stdout,c,settings,publicIP,updater);if e!=nil{log.Fatal(e)};if !start{return}
@@ -436,7 +443,7 @@ func main(){
    startSaved=false
    autoUpdate=c.AutoUpdate
    if autoUpdate&&!fromUpdater{updater.checkBeforeStart()}
-   launched,updateErr:=updater.launchPending()
+   launched,updateErr:=updater.launchPending(true)
    if updateErr!=nil{fmt.Println("Relay update:",updateErr,"— original executable retained.")}
    if launched{return}
    address:=c.Listen
