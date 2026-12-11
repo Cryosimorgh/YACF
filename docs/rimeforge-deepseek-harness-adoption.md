@@ -23,3 +23,22 @@ This iteration independently implements selected architecture patterns rather th
 | Provider/service definitions and swappable loop | Keep RimeForge SDK provider abstraction; do not add a rapidly changing second runtime as a mandatory dependency. |
 
 Next acceptance gates: demonstrate two simultaneous chats in the same window with independent approvals, tool writes, queues and stop actions; preserve their states through settings/navigation; replay an interrupted stream; prove per-change rollback preserves newer user changes; verify tool isolation, then benchmark token consumption and completion accuracy against baseline RimeForge. No upstream code has been copied in this iteration.
+
+
+## Follow-up: semantic navigation, goal tracking and deliverables
+
+Source references: [tool catalog](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/tool-catalog.md), [LSP group](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/lsp/README.md), [goal tools](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/tool-goal/README.md).
+
+The desktop SDK now registers seven additional model-facing tools through the existing runtime builder:
+
+| Tool | Implementation | Limitations |
+| --- | --- | --- |
+| lsp | VS Code language-provider definition, reference, implementation and hover queries, with a bounded batch | Active language provider required; no bundled language servers |
+| glob | Bounded file discovery via VS Code workspace search | Local workspace only |
+| code_diagnostics | Read active editor language diagnostics | Not a substitute for a real build or test |
+| create_goal, get_goal, update_goal | Persistent session-owned state, revision checking, evidence field for terminal updates | Tracking only; no autonomous rounds or scheduler |
+| present | Verified local workspace file manifest persisted by session | No automatic publishing, upload or dedicated deliverable UI |
+
+New navigation tools use the existing read approval controls; goal mutations and presenting deliverables use explicit approvals in the desktop policy builder. Session records are stored in the workstation user's `~/.rimeforge/harness/sessions`, keyed by canonical workspace and session identity. The goal record is not an independent verification of correctness. A stale lock after an abrupt termination may require local removal after confirming no writer remains.
+
+The existing SDK already implements team boards, teammate messaging, delegation, run waiting and completion guards. The VS Code factory currently disables spawning and teams; the runtime's teammate bootstrap needs a dedicated approval-isolation audit before those capabilities can safely be enabled. PTC (arbitrary programmatic tool execution), OS-enforced sandboxing, scheduled autonomous goals, durable background jobs, full event replay and same-window multi-agent lifecycle remain separate integration work. No upstream implementation code was copied.
