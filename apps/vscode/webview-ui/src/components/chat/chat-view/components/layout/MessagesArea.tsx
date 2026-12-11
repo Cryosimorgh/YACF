@@ -49,6 +49,14 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 	messageHandlers,
 }) => {
 	const { clineMessages, turnState } = useExtensionState()
+	const [autoCollapseActivity, setAutoCollapseActivity] = useState(() => {
+		try { return localStorage.getItem("rimeforge.autoCollapseActivity") !== "false" } catch { return true }
+	})
+	const toggleAutoCollapse = () => {
+		const next = !autoCollapseActivity
+		setAutoCollapseActivity(next)
+		try { localStorage.setItem("rimeforge.autoCollapseActivity", String(next)) } catch { /* webview storage unavailable */ }
+	}
 	const lastRawMessage = useMemo(() => clineMessages.at(-1), [clineMessages])
 
 	const {
@@ -183,6 +191,7 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 				inputValue,
 				messageHandlers,
 				false,
+				autoCollapseActivity,
 			),
 		[
 			displayedGroupedMessages,
@@ -194,6 +203,7 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 			addQuote,
 			inputValue,
 			messageHandlers,
+			autoCollapseActivity,
 		],
 	)
 
@@ -230,6 +240,9 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 
 			<div className="grow flex relative min-h-0" ref={scrollContainerRef}>
 				<nav aria-label="Prompt history" className="absolute right-0 top-1/2 z-20 flex max-h-[70%] -translate-y-1/2 flex-col items-center gap-0.5 overflow-y-auto rounded-l-md bg-[var(--vscode-editor-background)] px-0.5 py-1">
+					<button type="button" aria-label="Automatically collapse reasoning and activity" aria-pressed={autoCollapseActivity} title={autoCollapseActivity ? "Auto-collapse reasoning: on" : "Auto-collapse reasoning: off"} className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-sm hover:bg-[var(--vscode-list-hoverBackground)] focus-visible:outline", autoCollapseActivity && "text-[var(--vscode-focusBorder)]")} onClick={toggleAutoCollapse}>
+						<span className={autoCollapseActivity ? "codicon codicon-collapse-all" : "codicon codicon-expand-all"} />
+					</button>
 					{stops.map((stop, i) => (
 						<button
 							aria-current={i === activeStop ? "step" : undefined}
