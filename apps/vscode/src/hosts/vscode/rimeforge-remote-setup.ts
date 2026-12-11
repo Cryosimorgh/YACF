@@ -130,20 +130,36 @@ export async function relayJsonRequest(config:{address:string;certificate:string
  return JSON.parse(response.body)
 }
 
+// Query the pinned relay at copy time so a changed external port never
+// forces the local extension to be reconfigured. Old shared relays work unchanged.
+async function resolvePhoneEndpoint(config:RelayConfig):Promise<string>{
+ const endpoint=new URL(config.address)
+ const response=await pinnedRelayRequest(new URL("/health",endpoint),config.fingerprint,"GET")
+ if(response.status!==200)throw new Error("Relay health check failed")
+ const info=JSON.parse(response.body)
+ const local=["localhost","127.0.0.1","[::1]"].includes(endpoint.hostname)
+ if(info.localExtension!==true&&!local)return config.address
+ if(typeof info.mobileEndpoint!=="string"||!info.mobileEndpoint)throw new Error("The relay has no phone-facing endpoint. Set Advertised address in the gateway TUI or select LAN/Tailscale mode.")
+ const phone=new URL(info.mobileEndpoint)
+ if(phone.protocol!=="https:"||phone.username||phone.password||phone.pathname!=="/"||phone.search||phone.hash||!phone.hostname||phone.port==="0"||["localhost","127.0.0.1","[::1]","0.0.0.0","[::]"].includes(phone.hostname))throw new Error("Relay returned an invalid phone endpoint")
+ return phone.href
+}
+
 async function copyPairing(){
  const config=JSON.parse(await readFile(configPath,"utf8")) as RelayConfig
  if(config.pairingVersion!==1||!/^[a-f0-9]{64}$/.test(config.token)||!/^[a-f0-9]{64}$/.test(config.fingerprint))throw new Error("Connect to the relay first to generate a PC-owned pairing code")
  if(config.paused)throw new Error("Resume remote access before pairing")
  await registerPC(config)
  const mobile=mobileToken(config)
- await vscode.env.clipboard.writeText(["RF1",config.address,config.fingerprint,mobile].join("|"))
+ const address=await resolvePhoneEndpoint(config)
+ await vscode.env.clipboard.writeText(["RF1",address,config.fingerprint,mobile].join("|"))
  void vscode.window.showInformationMessage("This PC's pairing code copied. Paste it into RimeForge Remote on your phone. Keep it private.")
 }
 export function registerRemoteSetup():vscode.Disposable[]{
  return [
   vscode.commands.registerCommand("rimeforge.remote.connect",async()=>{
    try{
-    const address=await vscode.window.showInputBox({title:"Relay IP or hostname",prompt:"IP or hostname:port (8789 by default), or an explicit https:// endpoint (443). For overlay mode, paste the printed endpoint."})
+    const address=await vscode.window.showInputBox({title:"Relay IP or hostname",prompt:"IP or hostname:port (8789 by default), or an explicit https:// endpoint (443). On the relay PC use the fixed local HTTPS extension endpoint (127.0.0.1:8791 by default); other PCs use the reachable relay endpoint."})
     if(!address)return
     const fingerprint=await vscode.window.showInputBox({title:"Relay certificate SHA-256",prompt:"The one common fingerprint printed by the relay server.",ignoreFocusOut:true,validateInput:v=>/^[a-fA-F0-9]{64}$/.test(v.trim())?undefined:"Enter the relay fingerprint"})
     if(!fingerprint)return
