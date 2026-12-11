@@ -84,3 +84,14 @@ Enabled entries are polled independently, with isolated errors and per-connectio
 The Android home screen has independent **AI Chats** and **OpenBot** tabs. OpenBot is built into the paired RimeForge workstation extension. It uses the currently configured model and API endpoint through RimeForge's existing streaming provider handlers, not a third-party bot service. Update the Android APK, workstation extension and relay together; older gateways discard the assistant type marker. Open the paired workstation's RimeForge window and select its OpenBot entry. Start a new conversation or resume a saved one. AI tasks can keep running while OpenBot responds.
 
 OpenBot conversations are stored separately under the workstation user's `~/.rimeforge/openbot/<workspace-hash>/`, shared across windows for the same workspace. It is a conversational assistant, not a second coding agent: no shell, filesystem or MCP execution tools are granted. The composer has an explicit cross-history reference picker in both modes. A reference includes a bounded recent excerpt from a selected conversation in the linked workspace, not the entire other history; no automatic mixing or cross-workstation access. Source chats remain unchanged. OpenBot uses the configured model's approximate input budget; older messages are omitted from model context when needed, but remain on disk. Only one writer per OpenBot conversation is allowed; a crash can leave a stale .lock file, which may be removed locally only after verifying no window is writing that conversation. Closing the desktop window cancels its assistant response. API credentials never go to Android or the relay.
+
+
+## Direct overlay / ephemeral-port connections
+
+When the PC and Android are enrolled in the same authorized Tailscale network, run the released gateway on the PC with:
+
+```sh
+rimeforge-remote-gateway -overlay
+```
+
+It discovers the connected PC's Tailscale IPv4 address, binds only that interface and asks the OS for an available port. Copy the printed HTTPS endpoint and certificate fingerprint to RimeForge Remote Access, then copy the PC-generated RF1 pairing code to Android as usual. No inbound router port forwarding is needed; Tailscale handles peer connectivity and relay fallback. Keep the gateway running and allow its port through the PC's local firewall only for authorized overlay traffic. Re-pair if its ephemeral endpoint changes after restart. Alternatively use a fixed overlay IP and port with `-listen <overlay-IP>:8789 -discover-public-ip=false`. For a regular LAN, `-listen 0.0.0.0:0 -discover-public-ip=false` selects an ephemeral LAN port but does not solve NAT traversal. This is optional external VPN transport, not native WebRTC. The existing shared HTTPS relay remains available.
