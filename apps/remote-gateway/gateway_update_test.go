@@ -1,7 +1,11 @@
 package main
 
 import (
+ "context"
  "crypto/sha256"
+ "encoding/json"
+ "net/http"
+ "net/http/httptest"
  "encoding/hex"
  "os"
  "path/filepath"
@@ -47,4 +51,20 @@ func TestGatewayAutoUpdateConfig(t *testing.T){
  if e:=saveGatewayConfig(file,c);e!=nil{t.Fatal(e)}
  saved,e:=readGatewayConfig(file)
  if e!=nil||!saved.AutoUpdate{t.Fatalf("update preference was not persisted: %v %v",saved,e)}
+}
+
+func TestAlreadyStagedUpdateRemainsVisible(t *testing.T){
+ name:=gatewayAssetName();if name==""{t.Skip("unsupported build platform")}
+ old:=gatewayVersion;gatewayVersion="remote-v1.0.46";defer func(){gatewayVersion=old}()
+ srv:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){w.Header().Set("Content-Type","application/json");w.Write([]byte("[]"))}));defer srv.Close()
+ u:=newGatewayUpdater(t.TempDir());u.api=srv.URL;u.client=srv.Client()
+ data:=[]byte("verified staging fixture")
+ sum:=sha256.Sum256(data)
+ p:=gatewayPendingUpdate{Tag:"remote-v1.0.47",Name:name,Digest:hex.EncodeToString(sum[:]),Size:int64(len(data))}
+ if err:=os.MkdirAll(filepath.Dir(u.binary(p)),0700);err!=nil{t.Fatal(err)}
+ if err:=os.WriteFile(u.binary(p),data,0700);err!=nil{t.Fatal(err)}
+ b,err:=json.Marshal(p);if err!=nil{t.Fatal(err)}
+ if err=os.WriteFile(filepath.Join(u.dir,"pending.json"),b,0600);err!=nil{t.Fatal(err)}
+ tag,err:=u.checkAndStage(context.Background())
+ if err!=nil||tag!=p.Tag{t.Fatalf("staged update hidden: %q %v",tag,err)}
 }
