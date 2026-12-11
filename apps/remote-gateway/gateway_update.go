@@ -171,6 +171,7 @@ func(u *gatewayUpdater) launchPending()(bool,error){
  if e!=nil||strings.TrimSpace(string(probe))!=p.Tag{return false,errors.New("downloaded gateway version probe failed")}
  cmd:=exec.Command(u.binary(p))
  cmd.Stdin=os.Stdin;cmd.Stdout=os.Stdout;cmd.Stderr=os.Stderr
+ cmd.Env=append(os.Environ(),"RIMEFORGE_GATEWAY_START_SAVED=1")
  fmt.Println("Starting verified relay update",p.Tag)
  if e=cmd.Start();e!=nil{return false,e}
  // Parent stays attached to the terminal; only the updated process serves.
