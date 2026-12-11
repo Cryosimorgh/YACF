@@ -97,7 +97,7 @@ export function createNavigationTools(cwd: string): AgentTool[] {
 		}),
 		createTool<{ pattern: string }, unknown>({
 			name: "glob",
-			description: "Find workspace files matching a relative glob pattern (for example **/*.ts). Excludes Git internals, node_modules and editor-standard exclusions. Returns up to 60 paths; narrow the pattern if truncated.",
+			description: "Find workspace files matching a relative glob pattern (for example **/*.ts). Excludes Git internals and node_modules. Returns up to 60 paths; narrow the pattern if truncated.",
 			inputSchema: { type: "object", required: ["pattern"], additionalProperties: false, properties: { pattern: { type: "string", minLength: 1, maxLength: 300 } } },
 			timeoutMs: 15000,
 			retryable: false,
@@ -111,6 +111,7 @@ export function createNavigationTools(cwd: string): AgentTool[] {
 				const source = new vscode.CancellationTokenSource()
 				const stop = () => source.cancel()
 				context.signal?.addEventListener("abort", stop, { once: true })
+				if (context.signal?.aborted) source.cancel()
 				try {
 					const found = await vscode.workspace.findFiles(new vscode.RelativePattern(root, pattern), "**/{.git,node_modules}/**", MAX_RESULTS + 1, source.token)
 					cancelled(context.signal)
