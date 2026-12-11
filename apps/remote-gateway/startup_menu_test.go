@@ -65,3 +65,21 @@ func TestRetryGatewayBounded(t *testing.T) {
  _,err=retryGateway(c,&out,func()(string,error){calls++;return "",errors.New("offline")},func(time.Duration){})
  if err==nil||calls!=3{t.Fatalf("unbounded retry: %d %v",calls,err)}
 }
+
+
+func TestDefaultNoRouterMode(t *testing.T) {
+ c:=defaultGatewayConfig()
+ if c.Mode!="overlay"||c.Listen!="0.0.0.0:8789"{t.Fatalf("expected stable no-router default: %+v",c)}
+ var out bytes.Buffer
+ file:=filepath.Join(t.TempDir(),"gateway-settings.json")
+ c,start,err:=gatewayMenu(strings.NewReader("1\n"),&out,c,file,func()(string,error){return "203.0.113.7",nil})
+ if err!=nil||!start||c.Mode!="overlay"{t.Fatalf("default start: %+v %v %v",c,start,err)}
+ if !strings.Contains(out.String(),"No router changes")||!strings.Contains(out.String(),"Tailscale interface"){t.Fatalf("mode not clearly identified: %s",out.String())}
+}
+
+func TestLANListenRejectsPublicAndLoopback(t *testing.T) {
+ for _,addr:=range []string{"203.0.113.10:8789","127.0.0.1:8789","100.100.1.1:8789","example.com:8789"}{
+  if _,err:=lanListenAddress(addr);err==nil{t.Errorf("LAN accepted %s",addr)}
+ }
+ if got,err:=lanListenAddress("192.168.1.10:8789");err!=nil||got!="192.168.1.10:8789"{t.Fatalf("LAN bind: %q %v",got,err)}
+}
