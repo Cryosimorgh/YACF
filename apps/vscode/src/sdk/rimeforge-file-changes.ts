@@ -73,7 +73,7 @@ export class FileChangeJournal {
 		const result = transform(before?.data.toString("utf8"))
 		const expected = result === null ? null : Buffer.from(result)
 		if (expected && (expected.length > MAX_FILE || expected.includes(0))) throw new Error("Unsupported change size or content")
-		return { cwd, file: safe, before, expected }
+		return { cwd: await fs.realpath(cwd), file: safe, before, expected }
 	}
 	async commit(sessionId: string, proposal: ProposedChange) {
 		const file = await resolveSafe(proposal.cwd, proposal.file)
@@ -92,7 +92,7 @@ export class FileChangeJournal {
 		if (this.rollingBack) throw new Error("Another rollback is in progress")
 		const row = this.rows.find(change => change.id === id)
 		if (!row) throw new Error("Change no longer available")
-		if (this.rows.some(change => change.file === row.file && change.at >= row.at && this.rows.indexOf(change) > this.rows.indexOf(row))) {
+		if (this.rows.some(change => change.file === row.file && this.rows.indexOf(change) > this.rows.indexOf(row))) {
 			throw new Error("Roll back newer edits to this file first")
 		}
 		this.rollingBack = true
