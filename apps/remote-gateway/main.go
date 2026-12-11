@@ -319,7 +319,7 @@ func displayEndpoints(addr net.Addr, advertised string, discover bool) {
  host,port,err:=net.SplitHostPort(addr.String());if err!=nil{return}
  ip:=net.ParseIP(host)
  if ip!=nil&&ip.IsLoopback(){
-  fmt.Println("Mobile listener is loopback-only. Restart with -listen 0.0.0.0:"+port+" for remote access.")
+  fmt.Println("Mobile listener is loopback-only. Choose a LAN or overlay bind address in the startup menu for remote access.")
   return
  }
  if ip!=nil&&ip.IsUnspecified(){
@@ -336,7 +336,7 @@ func displayEndpoints(addr net.Addr, advertised string, discover bool) {
   if external,e:=publicIP();e==nil{
    fmt.Println("Detected public endpoint:",net.JoinHostPort(external,port))
    fmt.Println("Public IP discovery does not prove reachability. If behind a router, forward TCP "+port+" to this relay host; CGNAT may require a VPN or relay.")
-  }else{fmt.Println("Public IP unavailable. Enter your WAN IP or DNS name manually, with port "+port+".")}
+  }else{fmt.Println("Public IP unavailable:",e,"— use the advertised address option in the menu.")}
  }
 }
 // Each account gets its own registry and two distinct random bearer tokens.
@@ -391,21 +391,37 @@ func main(){
  maxWorkstations:=flag.Int("max-workstations",128,"Maximum concurrently registered workstation identities")
  local:=flag.Bool("local",false,"Legacy direct single-PC mode (not needed for a shared relay)")
  flag.Parse()
+ home,err:=os.UserHomeDir();if err!=nil{log.Fatal(err)}
+ dir:=filepath.Join(home,".rimeforge","remote");if err=os.MkdirAll(dir,0700);err!=nil{log.Fatal(err)}
+ if len(os.Args)==1 {
+  settings:=filepath.Join(dir,"gateway-settings.json")
+  c,e:=readGatewayConfig(settings);if e!=nil{fmt.Println("Could not load saved settings:",e);c=defaultGatewayConfig()}
+  for {
+   next,start,e:=gatewayMenu(os.Stdin,os.Stdout,c,settings,publicIP);if e!=nil{log.Fatal(e)};if !start{return}
+   c=next
+   if c.Mode=="overlay" {
+    if _,e=overlayListenAddress();e!=nil{fmt.Println("Cannot start overlay:",e);continue}
+   }
+   *listen=c.Listen;*advertised=c.Advertised;*discover=c.Discover;*stall=c.Stall;*grace=c.Grace;*maxWorkstations=c.MaxWorkstations
+   *overlay=c.Mode=="overlay";*local=c.Mode=="local"
+   break
+  }
+ }
  if *overlay {
   if *local{log.Fatal("Overlay mode uses the shared relay protocol; do not combine with -local")}
   address,e:=overlayListenAddress();if e!=nil{log.Fatal(e)}
-  *listen=address;*discover=false
+  *listen=address
  }
  if *stall<30||*grace<0||*maxWorkstations<1||*maxWorkstations>1024{log.Fatal("Invalid relay limits")}
- home,err:=os.UserHomeDir();if err!=nil{log.Fatal(err)}
- dir:=filepath.Join(home,".rimeforge","remote");if err=os.MkdirAll(dir,0700);err!=nil{log.Fatal(err)}
  ml,err:=net.Listen("tcp",*listen);if err!=nil{log.Fatal(err)}
  cert,key,fp,err:=certificate(dir);if err!=nil{log.Fatal(err)}
  server:=func(handler http.Handler)*http.Server{return &http.Server{Handler:handler,ReadHeaderTimeout:5*time.Second,ReadTimeout:10*time.Second,WriteTimeout:15*time.Second,IdleTimeout:30*time.Second,MaxHeaderBytes:8192}}
  fmt.Printf("RimeForge Remote listening on %s (encryption automatic)\n",ml.Addr())
  fmt.Printf("Relay certificate fingerprint: %s\n",fp)
  if *overlay {fmt.Printf("Overlay pairing endpoint: https://%s\nConnect both devices to the same authorized tailnet. No router port forwarding. The port changes on gateway restart; re-pair if needed.\n",ml.Addr())}
- go displayEndpoints(ml.Addr(),*advertised,*discover)
+ if *overlay {
+  if *discover {go func(){if ip,e:=publicIP();e==nil{fmt.Println("Public IP (informational only):",ip)}else{fmt.Println("Public IP lookup failed:",e)}}()}
+ }else{go displayEndpoints(ml.Addr(),*advertised,*discover)}
  if *local{
   dl,e:=net.Listen("tcp",desktopAddress);if e!=nil{log.Fatal(e)}
   g,e:=loadAccount(dir,int64(*stall)*1000,int64(*grace)*1000);if e!=nil{log.Fatal(e)}
