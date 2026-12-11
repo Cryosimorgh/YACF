@@ -27,10 +27,11 @@ type gatewayConfig struct {
 	RetryAttempts int
 	RetryDelaySeconds int
 	AutoUpdate bool
+	LocalExtensionPort int
 }
 
 func defaultGatewayConfig() gatewayConfig {
-	return gatewayConfig{Mode: "overlay", Listen: "0.0.0.0:8789", Discover: true, Stall:120, Grace:90, MaxWorkstations:128, RetryAttempts:3, RetryDelaySeconds:1}
+	return gatewayConfig{Mode: "overlay", Listen: "0.0.0.0:8789", Discover: true, Stall:120, Grace:90, MaxWorkstations:128, RetryAttempts:3, RetryDelaySeconds:1, LocalExtensionPort:8791}
 }
 
 func (c gatewayConfig) validate() error {
@@ -44,6 +45,8 @@ func (c gatewayConfig) validate() error {
 	}
 	if c.Stall<30||c.Grace<0||c.MaxWorkstations<1||c.MaxWorkstations>1024 {return errors.New("invalid gateway limits")}
 	if c.RetryAttempts<1||c.RetryAttempts>5||c.RetryDelaySeconds<0||c.RetryDelaySeconds>10{return errors.New("retry attempts must be 1–5; delay 0–10 seconds")}
+	if c.LocalExtensionPort<0||c.LocalExtensionPort>65535{return errors.New("local extension port must be 0–65535 (0 disables)")}
+	if c.Mode!="local"&&c.LocalExtensionPort!=0&&n==c.LocalExtensionPort&&(net.ParseIP(host)==nil||net.ParseIP(host).IsUnspecified()||net.ParseIP(host).IsLoopback())&&c.Mode!="overlay"&&c.Mode!="lan"{return errors.New("local extension port must differ from the wildcard/loopback relay port")}
 	return nil
 }
 
@@ -102,9 +105,9 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 		if port=="0"{portLabel="Automatic (ephemeral)"}
 		modeLabel:=map[string]string{"relay":"Already-reachable hosted HTTPS relay","overlay":"No router changes — Tailscale (recommended)","lan":"Local network only","local":"Legacy single-PC"}[c.Mode]
 		if c.Mode=="overlay"{host="Tailscale interface (automatic)"}
-		fmt.Fprintf(out,"\n=== Connection settings ===\n  Mode:       %s\n  Bind:       %s\n  Port:       %s\n  Public IP:  %s\n  Advertise:  %s\n  Retry:      %d attempts, %ds delay\n  Auto-update: %t (%s)\n\n",modeLabel,host,portLabel,public,c.Advertised,c.RetryAttempts,c.RetryDelaySeconds,c.AutoUpdate,gatewayVersion)
+		fmt.Fprintf(out,"\n=== Connection settings ===\n  Mode:       %s\n  Bind:       %s\n  Port:       %s\n  Public IP:  %s\n  Advertise:  %s\n  Retry:      %d attempts, %ds delay\n  Auto-update: %t (%s)\n  Local extension port: %d (0 disables)\n\n",modeLabel,host,portLabel,public,c.Advertised,c.RetryAttempts,c.RetryDelaySeconds,c.AutoUpdate,gatewayVersion,c.LocalExtensionPort)
 		if c.Mode=="overlay"{fmt.Fprintln(out,"No inbound router access needed. PC and Android must be connected to the same authorized tailnet.")}else if c.Mode=="relay"||c.Mode=="local"{fmt.Fprintln(out,"This is not NAT traversal. For remote use without router changes, choose Connection mode → Tailscale or use an already-reachable hosted relay.")}else{fmt.Fprintln(out,"LAN only: both devices need access to the local network. This is not internet NAT traversal.")}
-		fmt.Fprintln(out,"  1  Start gateway\n  2  Connection mode\n  3  Port (fixed / automatic)\n  4  Bind address\n  5  Refresh public IP\n  6  Advertised address\n  7  Advanced settings\n  8  Save settings\n  9  Reset defaults\n  R  Retry public IP lookup\n  U  Check for relay updates\n  A  Toggle automatic updates\n  D  Discard staged update\n  0  Exit")
+		fmt.Fprintln(out,"  1  Start gateway\n  2  Connection mode\n  3  Port (fixed / automatic)\n  4  Bind address\n  5  Refresh public IP\n  6  Advertised address\n  7  Advanced settings\n  8  Save settings\n  9  Reset defaults\n  R  Retry public IP lookup\n  U  Check for relay updates\n  A  Toggle automatic updates\n  D  Discard staged update\n  L  Local extension port (fixed)\n  0  Exit")
 		choice,e:=ask("\nSelect [1]: ");if e==io.EOF{return c,false,nil};if e!=nil{return c,false,e}
 		switch choice {
 		case "", "1":
@@ -157,6 +160,12 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 		case "d", "D":
 			if updater==nil{fmt.Fprintln(out,"Updater unavailable");continue}
 			if e=os.Remove(filepath.Join(updater.dir,"pending.json"));e!=nil&&!os.IsNotExist(e){fmt.Fprintln(out,"Discard failed:",e)}else{fmt.Fprintln(out,"Staged update discarded; original launcher retained.")}
+		case "l", "L":
+			if c.Mode=="local"{fmt.Fprintln(out,"Legacy mode has its own desktop listener. Use shared relay mode for a separate TLS extension port.");continue}
+			s,e:=ask("Fixed loopback HTTPS extension port (0 disables): ");if e!=nil{return c,false,e}
+			n,err:=strconv.Atoi(s);if err!=nil||n<0||n>65535{fmt.Fprintln(out,"Invalid port");continue}
+			old:=c.LocalExtensionPort;c.LocalExtensionPort=n
+			if e=c.validate();e!=nil{c.LocalExtensionPort=old;fmt.Fprintln(out,e)}
 		case "9":c=defaultGatewayConfig()
 		case "0":return c,false,nil
 		default:fmt.Fprintln(out,"Invalid selection.")
