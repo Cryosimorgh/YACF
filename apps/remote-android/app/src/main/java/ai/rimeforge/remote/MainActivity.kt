@@ -114,8 +114,19 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),12)
         Live.restore(this)
         if(runCatching{Settings.entries(this).any{it.enabled}}.getOrDefault(false))startMonitor()
-        val initial=intent.getStringExtra("project") ?: ""
-        if(initial.isNotEmpty()){projectId=initial;showChats()}else showProjects()
+        botMode=savedInstanceState?.getBoolean("botMode")?:false
+        val initial=savedInstanceState?.getString("projectId")?:intent.getStringExtra("project")?:""
+        if(initial.isNotEmpty()){
+            projectId=initial
+            if(savedInstanceState?.getString("screen")=="chat"){
+                openChat(savedInstanceState.getString("chatId").orEmpty(),savedInstanceState.getBoolean("draft"))
+                composer.setText(savedInstanceState.getString("composer").orEmpty())
+                composer.setSelection(composer.text.length)
+                pendingNew=savedInstanceState.getBoolean("pendingNew")
+                oldActive=savedInstanceState.getString("oldActive").orEmpty()
+                render()
+            }else showChats()
+        }else showProjects()
         Updates.schedule(this)
     }
     private fun startMonitor(){startForegroundService(Intent(this,MonitorService::class.java))}
@@ -714,6 +725,13 @@ class MainActivity : Activity() {
         }
     }
     private val tick=object:Runnable{override fun run(){if(resumed){render();handler.postDelayed(this,1000)}}}
+    override fun onSaveInstanceState(out:Bundle){
+        out.putString("screen",screen);out.putBoolean("botMode",botMode)
+        out.putString("projectId",projectId);out.putString("chatId",chatId)
+        out.putBoolean("draft",draft);out.putBoolean("pendingNew",pendingNew);out.putString("oldActive",oldActive)
+        if(screen=="chat"&&::composer.isInitialized)out.putString("composer",composer.text.toString().take(32000))
+        super.onSaveInstanceState(out)
+    }
     override fun onResume(){super.onResume();resumed=true;Live.visible=screen=="chat";handler.removeCallbacks(tick);handler.post(tick)}
     override fun onPause(){voice.cancel();speechDialog?.dismiss();speech.stop();resumed=false;Live.visible=false;handler.removeCallbacks(tick);super.onPause()}
     override fun onDestroy(){voice.close();speech.close();super.onDestroy()}
