@@ -408,10 +408,16 @@ func main(){
  if len(os.Args)==1 {
   reader:=bufio.NewReader(os.Stdin)
   settings:=filepath.Join(dir,"gateway-settings.json")
-  c,e:=readGatewayConfig(settings);if e!=nil{fmt.Println("Could not load saved settings:",e);c=defaultGatewayConfig()}
+  c,e:=readGatewayConfig(settings)
+  startSaved:=os.Getenv("RIMEFORGE_GATEWAY_START_SAVED")=="1"&&e==nil
+  os.Unsetenv("RIMEFORGE_GATEWAY_START_SAVED")
+  if e!=nil{fmt.Println("Could not load saved settings:",e);c=defaultGatewayConfig()}
   for {
-   next,start,e:=gatewayMenu(reader,os.Stdout,c,settings,publicIP,updater);if e!=nil{log.Fatal(e)};if !start{return}
-   c=next
+   if !startSaved{
+    next,start,e:=gatewayMenu(reader,os.Stdout,c,settings,publicIP,updater);if e!=nil{log.Fatal(e)};if !start{return}
+    c=next
+   }
+   startSaved=false
    autoUpdate=c.AutoUpdate
    launched,updateErr:=updater.launchPending()
    if updateErr!=nil{fmt.Println("Relay update:",updateErr,"— original executable retained.")}
