@@ -64,7 +64,8 @@ export function useOnboardingKeyboard(input: {
 	saveThinkingLevel: (level: ThinkingLevel) => void;
 }) {
 	useKeyboard((key) => {
-		if (input.step === "done") return;
+		// The local models view handles its own keys.
+		if (input.step === "done" || input.step === "local_models") return;
 
 		if (key.ctrl && key.name === "c") {
 			input.onExit();
@@ -205,6 +206,8 @@ export function useOnboardingKeyboard(input: {
 				if (!option) return;
 				if (isOnboardingOAuthProviderId(option.value)) {
 					input.startOAuthFlow(option.value);
+				} else if (option.value === "local") {
+					input.setStep("local_models");
 				} else {
 					input.setStep("byo_provider");
 				}
