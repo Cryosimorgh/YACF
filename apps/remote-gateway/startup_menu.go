@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type gatewayConfig struct {
@@ -22,10 +23,12 @@ type gatewayConfig struct {
 	Stall int
 	Grace int
 	MaxWorkstations int
+	RetryAttempts int
+	RetryDelaySeconds int
 }
 
 func defaultGatewayConfig() gatewayConfig {
-	return gatewayConfig{Mode: "relay", Listen: "0.0.0.0:8789", Discover: true, Stall:120, Grace:90, MaxWorkstations:128}
+	return gatewayConfig{Mode: "relay", Listen: "0.0.0.0:8789", Discover: true, Stall:120, Grace:90, MaxWorkstations:128, RetryAttempts:3, RetryDelaySeconds:1}
 }
 
 func (c gatewayConfig) validate() error {
@@ -38,6 +41,7 @@ func (c gatewayConfig) validate() error {
 		if e!=nil||u.Hostname()==""||u.User!=nil||u.Path!=""||u.RawQuery!=""||u.Fragment!="" {return errors.New("advertised address must be hostname or IP, optionally with port")}
 	}
 	if c.Stall<30||c.Grace<0||c.MaxWorkstations<1||c.MaxWorkstations>1024 {return errors.New("invalid gateway limits")}
+	if c.RetryAttempts<1||c.RetryAttempts>5||c.RetryDelaySeconds<0||c.RetryDelaySeconds>10{return errors.New("retry attempts must be 1–5; delay 0–10 seconds")}
 	return nil
 }
 
@@ -62,8 +66,20 @@ func saveGatewayConfig(file string,c gatewayConfig) error {
 	return os.Rename(f.Name(),file)
 }
 
+func retryGateway[T any](c gatewayConfig,out io.Writer,operation func()(T,error),sleep func(time.Duration)) (T,error) {
+	var value T
+	var err error
+	for attempt:=1;attempt<=c.RetryAttempts;attempt++ {
+		value,err=operation();if err==nil{return value,nil}
+		fmt.Fprintf(out,"Attempt %d/%d failed: %v\n",attempt,c.RetryAttempts,err)
+		if attempt<c.RetryAttempts {sleep(time.Duration(c.RetryDelaySeconds)*time.Second)}
+	}
+	return value,err
+}
+
 func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup func()(string,error)) (gatewayConfig,bool,error) {
-	r:=bufio.NewReader(in)
+	r,ok:=in.(*bufio.Reader);if !ok{r=bufio.NewReader(in)}
+	lookupWithRetry:=func()(string,error){return retryGateway(c,out,lookup,time.Sleep)}
 	ask:=func(prompt string)(string,error){
 		fmt.Fprint(out,prompt)
 		s,e:=r.ReadString('\n')
@@ -74,15 +90,15 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 	public:="Not checked"
 	if c.Discover {
 		fmt.Fprintln(out,"Checking public IP...")
-		if ip,e:=lookup();e==nil{public=ip}else{public="Unavailable: "+e.Error()}
+		if ip,e:=lookupWithRetry();e==nil{public=ip}else{public="Unavailable: "+e.Error()}
 	}
 	for {
 		host,port,_:=net.SplitHostPort(c.Listen)
 		portLabel:=port
 		if port=="0"||c.Mode=="overlay"{portLabel="Automatic (ephemeral)"}
 		modeLabel:=map[string]string{"relay":"Shared HTTPS relay / direct","overlay":"Tailscale overlay (no router forwarding)","local":"Legacy single-PC"}[c.Mode]
-		fmt.Fprintf(out,"\n=== Connection settings ===\n  Mode:       %s\n  Bind:       %s\n  Port:       %s\n  Public IP:  %s\n  Advertise:  %s\n\n",modeLabel,host,portLabel,public,c.Advertised)
-		fmt.Fprintln(out,"  1  Start gateway\n  2  Connection mode\n  3  Port (fixed / automatic)\n  4  Bind address\n  5  Refresh public IP\n  6  Advertised address\n  7  Advanced settings\n  8  Save settings\n  9  Reset defaults\n  0  Exit")
+		fmt.Fprintf(out,"\n=== Connection settings ===\n  Mode:       %s\n  Bind:       %s\n  Port:       %s\n  Public IP:  %s\n  Advertise:  %s\n  Retry:      %d attempts, %ds delay\n\n",modeLabel,host,portLabel,public,c.Advertised,c.RetryAttempts,c.RetryDelaySeconds)
+		fmt.Fprintln(out,"  1  Start gateway\n  2  Connection mode\n  3  Port (fixed / automatic)\n  4  Bind address\n  5  Refresh public IP\n  6  Advertised address\n  7  Advanced settings\n  8  Save settings\n  9  Reset defaults\n  R  Retry public IP lookup\n  0  Exit")
 		choice,e:=ask("\nSelect [1]: ");if e==io.EOF{return c,false,nil};if e!=nil{return c,false,e}
 		switch choice {
 		case "", "1":
@@ -101,9 +117,9 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 			if c.Mode=="overlay"{fmt.Fprintln(out,"Overlay binds to the Tailscale address.");continue}
 			s,e:=ask("IP address [Enter keeps current]: ");if e!=nil{return c,false,e}
 			if s!=""{if net.ParseIP(s)==nil{fmt.Fprintln(out,"Enter a valid IP address");continue};c.Listen=net.JoinHostPort(s,port)}
-		case "5":
+		case "5", "r", "R":
 			fmt.Fprintln(out,"Checking public IP...")
-			if ip,e:=lookup();e==nil{public=ip}else{public="Unavailable: "+e.Error()}
+			if ip,e:=lookupWithRetry();e==nil{public=ip}else{public="Unavailable: "+e.Error()}
 			fmt.Fprintln(out,"Public IP discovery does not establish inbound reachability.")
 		case "6":
 			s,e:=ask("Public hostname/IP[:port] (blank clears): ");if e!=nil{return c,false,e}
@@ -111,12 +127,12 @@ func gatewayMenu(in io.Reader,out io.Writer,c gatewayConfig,file string,lookup f
 			if e=c.validate();e!=nil{c.Advertised=old;fmt.Fprintln(out,e)}
 		case "7":
 			fmt.Fprintf(out,"Discover public IP at startup: %t; stall: %ds; completion grace: %ds; max workstations: %d\n",c.Discover,c.Stall,c.Grace,c.MaxWorkstations)
-			s,e:=ask("1 Toggle IP discovery | 2 Stall timeout | 3 Completion grace | 4 Max workstations: ");if e!=nil{return c,false,e}
+			s,e:=ask("1 Toggle IP discovery | 2 Stall timeout | 3 Completion grace | 4 Max workstations | 5 Retry attempts | 6 Retry delay: ");if e!=nil{return c,false,e}
 			if s=="1"{c.Discover=!c.Discover;continue}
-			if s!="2"&&s!="3"&&s!="4"{continue}
+			if s!="2"&&s!="3"&&s!="4"&&s!="5"&&s!="6"{continue}
 			v,e:=ask("Value: ");if e!=nil{return c,false,e};n,err:=strconv.Atoi(v);if err!=nil{fmt.Fprintln(out,"Invalid number");continue}
 			old:=c
-			switch s{case "2":c.Stall=n;case "3":c.Grace=n;case "4":c.MaxWorkstations=n}
+			switch s{case "2":c.Stall=n;case "3":c.Grace=n;case "4":c.MaxWorkstations=n;case "5":c.RetryAttempts=n;case "6":c.RetryDelaySeconds=n}
 			if e=c.validate();e!=nil{c=old;fmt.Fprintln(out,e)}
 		case "8":
 			if e=saveGatewayConfig(file,c);e!=nil{fmt.Fprintln(out,"Save failed:",e)}else{fmt.Fprintln(out,"Settings saved.")}
