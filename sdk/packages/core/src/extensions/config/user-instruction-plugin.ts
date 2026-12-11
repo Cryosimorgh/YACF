@@ -7,6 +7,7 @@ import {
 	type SkillsExecutorWithMetadata,
 } from "../tools";
 import { listAvailableRuntimeCommandsFromWatcher } from "./runtime-commands";
+import { formatSkillRoot } from "./skill-root";
 import type {
 	SkillConfig,
 	UserInstructionConfigWatcher,
@@ -21,32 +22,24 @@ type SkillsExecutorMetadataItem = {
 
 type ConfiguredSkill = SkillsExecutorMetadataItem & {
 	skill: SkillConfig;
+	filePath: string;
 };
 
-function escapeXmlText(value: string): string {
-	return value
-		.replaceAll("&", "&amp;")
-		.replaceAll("<", "&lt;")
-		.replaceAll(">", "&gt;");
-}
-
 export function formatSkillInvocation(
-	skill: Pick<SkillConfig, "name" | "description" | "instructions" | "source">,
+	skill: Pick<SkillConfig, "name" | "description" | "instructions">,
+	filePath: string,
 	args?: string,
 ): string {
 	const trimmedArgs = args?.trim();
 	const argsTag = trimmedArgs
 		? `\n<command-args>${trimmedArgs}</command-args>`
 		: "";
-	const skillRoot =
-		skill.source?.type === "agent-plugin"
-			? `\n<skill-root>${escapeXmlText(skill.source.skillRoot)}</skill-root>`
-			: "";
+	const skillRoot = formatSkillRoot(filePath);
 	const description = skill.description?.trim()
 		? `Description: ${skill.description.trim()}\n\n`
 		: "";
 
-	return `<command-name>${skill.name}</command-name>${argsTag}${skillRoot}\n<command-instructions>\n${description}${skill.instructions}\n</command-instructions>`;
+	return `<command-name>${skill.name}</command-name>${argsTag}\n${skillRoot}\n<command-instructions>\n${description}${skill.instructions}\n</command-instructions>`;
 }
 
 export interface CreateUserInstructionPluginOptions {
@@ -114,6 +107,7 @@ export function getConfiguredSkillsFromWatcher(
 				description: skill.description?.trim(),
 				disabled: skill.disabled === true,
 				skill,
+				filePath: record.filePath,
 			};
 		})
 		.filter((skill) => isSkillAllowed(skill.id, skill.name, allowedSkills));
@@ -134,7 +128,7 @@ function resolveSkillRecord(
 	watcher: UserInstructionConfigWatcher,
 	requestedSkill: string,
 	allowedSkillNames?: ReadonlyArray<string>,
-): { id: string; skill: SkillConfig } | { error: string } {
+): ConfiguredSkill | { error: string } {
 	const normalized = normalizeSkillToken(requestedSkill);
 	if (!normalized) {
 		return { error: "Missing skill name." };
@@ -152,7 +146,7 @@ function resolveSkillRecord(
 				error: `Skill "${skill.name}" is configured but disabled.`,
 			};
 		}
-		return { id: exact.id, skill };
+		return exact;
 	}
 
 	const bareName = normalized.includes(":")
@@ -169,8 +163,7 @@ function resolveSkillRecord(
 	);
 
 	if (enabledSuffixMatches.length === 1) {
-		const { id, skill } = enabledSuffixMatches[0];
-		return { id, skill };
+		return enabledSuffixMatches[0];
 	}
 	if (enabledSuffixMatches.length > 1) {
 		return {
@@ -211,14 +204,14 @@ export function createUserInstructionSkillsExecutor(
 			return resolved.error;
 		}
 
-		const { id, skill } = resolved;
+		const { id, skill, filePath } = resolved;
 		if (runningSkills.has(id)) {
 			return `Skill "${skill.name}" is already running.`;
 		}
 
 		runningSkills.add(id);
 		try {
-			return formatSkillInvocation(skill, args);
+			return formatSkillInvocation(skill, filePath, args);
 		} finally {
 			runningSkills.delete(id);
 		}
@@ -227,7 +220,7 @@ export function createUserInstructionSkillsExecutor(
 	Object.defineProperty(executor, "configuredSkills", {
 		get: () =>
 			getConfiguredSkillsFromWatcher(watcher, allowedSkillNames).map(
-				({ skill: _skill, ...metadata }) => metadata,
+				({ skill: _skill, filePath: _filePath, ...metadata }) => metadata,
 			),
 		enumerable: true,
 		configurable: false,

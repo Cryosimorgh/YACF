@@ -199,6 +199,7 @@ This is a test skill.`,
 
 		await watcher.refreshAll();
 		expect(watcher.getSnapshot("skill").get("portable:review")).toMatchObject({
+			filePath,
 			item: {
 				name: "review",
 				description: "Review portable code",
@@ -207,8 +208,6 @@ This is a test skill.`,
 					type: "agent-plugin",
 					pluginName: "portable",
 					pluginRoot,
-					skillRoot,
-					filePath,
 				},
 			},
 		});
