@@ -15,6 +15,7 @@ import * as path from "path"
 import { HostProvider } from "@/hosts/host-provider"
 import type { EditPreview } from "@/integrations/editor/EditPreview"
 import { Logger } from "@/shared/services/Logger"
+import type { FileChangeJournal, ProposedChange } from "./rimeforge-file-changes"
 
 /**
  * How long an auto-approved edit's preview stays visible after the write, so the
@@ -33,6 +34,8 @@ const PREVIEW_OPEN_TIMEOUT_MS = 5_000
 export interface SdkDiffEditCoordinatorOptions {
 	/** Workspace root used to resolve relative tool paths. */
 	getCwd: () => Promise<string>
+	changeJournal?: FileChangeJournal
+	getSessionId?: () => string
 	/** When Background Edit is enabled, edits apply headlessly with no preview. */
 	isBackgroundEditEnabled: () => boolean
 	/** Injectable for tests. Defaults to the host-registered factory. */
@@ -129,7 +132,17 @@ export class SdkDiffEditCoordinator {
 					Logger.warn(`[SdkDiffEditCoordinator] Failed to show auto-approve preview: ${error}`)
 				}
 			}
-			const result = await this.fallbackEditorExecutor(input, cwd, context)
+			const sessionId = this.options.getSessionId?.()
+			const proposals: ProposedChange[] = []
+			if (sessionId && this.options.changeJournal) {
+				try {
+					proposals.push(await this.options.changeJournal.propose(cwd, input.path, before =>
+						computeNewEditorContent(before ?? "", input, input.path, before === undefined ? "create" : "modify")))
+				} catch { /* Untracked paths must not alter tool semantics. */ }
+			}
+			let result: string
+			try { result = await this.fallbackEditorExecutor(input, cwd, context) }
+			finally { await this.recordChanges(sessionId, proposals) }
 			if (!hadPreApprovalPreview && this.sessions.get(toolCallId)?.preview) {
 				// Keep the auto-approve preview visible briefly after the write; an abort
 				// just cuts the linger short (the edit has already been applied).
@@ -166,7 +179,27 @@ export class SdkDiffEditCoordinator {
 				}
 			}
 
-			const result = await this.fallbackApplyPatchExecutor(input, cwd, context)
+			const sessionId = this.options.getSessionId?.()
+			const proposals: ProposedChange[] = []
+			if (sessionId && this.options.changeJournal) {
+				try {
+					const { changes } = await computePatchChanges(input.input, cwd)
+					for (const [file, change] of Object.entries(changes)) {
+						// Moves require a paired transaction; do not expose unsafe independent rollbacks.
+						if (change.movePath) continue
+						try {
+							proposals.push(await this.options.changeJournal.propose(cwd, file, before => {
+								if (change.type === PatchActionType.ADD && before !== undefined) throw new Error("File already exists")
+								if (change.oldContent !== undefined && before !== change.oldContent) throw new Error("File changed before patch")
+								return change.type === PatchActionType.DELETE ? null : change.newContent ?? (() => { throw new Error("No patch output") })()
+							}))
+						} catch { /* Unsupported file or conflicting change. */ }
+					}
+				} catch { /* Leave error reporting to the original executor. */ }
+			}
+			let result: string
+			try { result = await this.fallbackApplyPatchExecutor(input, cwd, context) }
+			finally { await this.recordChanges(sessionId, proposals) }
 			if (!hadPreApprovalPreview && this.sessions.get(toolCallId)?.preview) {
 				await lingerDelay(this.autoApprovePreviewLingerMs, context.signal)
 			}
@@ -176,6 +209,13 @@ export class SdkDiffEditCoordinator {
 			return result
 		} finally {
 			await this.discardPreview(toolCallId)
+		}
+	}
+
+	private async recordChanges(sessionId: string | undefined, proposals: ProposedChange[]) {
+		if (!sessionId || !this.options.changeJournal) return
+		for (const proposal of proposals) {
+			await this.options.changeJournal.commit(sessionId, proposal).catch(error => Logger.debug(`[RimeForge] Change not recorded: ${error}`))
 		}
 	}
 
