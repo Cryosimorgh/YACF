@@ -121,6 +121,7 @@ export class SdkDiffEditCoordinator {
 	 */
 	async executeEditorTool(input: EditFileInput, cwd: string, context: AgentToolContext): Promise<string> {
 		const toolCallId = context.toolCallId ?? ""
+		const sessionId = this.options.getSessionId?.()
 		const hadPreApprovalPreview = this.sessions.has(toolCallId)
 		try {
 			if (!hadPreApprovalPreview && !this.options.isBackgroundEditEnabled()) {
@@ -132,7 +133,6 @@ export class SdkDiffEditCoordinator {
 					Logger.warn(`[SdkDiffEditCoordinator] Failed to show auto-approve preview: ${error}`)
 				}
 			}
-			const sessionId = this.options.getSessionId?.()
 			const proposals: ProposedChange[] = []
 			if (sessionId && this.options.changeJournal) {
 				try {
@@ -164,6 +164,7 @@ export class SdkDiffEditCoordinator {
 	 */
 	async executeApplyPatchTool(input: ApplyPatchInput, cwd: string, context: AgentToolContext): Promise<string> {
 		const toolCallId = context.toolCallId ?? ""
+		const sessionId = this.options.getSessionId?.()
 		const hadPreApprovalPreview = this.sessions.has(toolCallId)
 		// The pre-approval preview is discarded before the patch applies, so remember
 		// which file it showed for the post-edit reveal.
@@ -179,7 +180,6 @@ export class SdkDiffEditCoordinator {
 				}
 			}
 
-			const sessionId = this.options.getSessionId?.()
 			const proposals: ProposedChange[] = []
 			if (sessionId && this.options.changeJournal) {
 				try {
