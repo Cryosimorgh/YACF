@@ -7,6 +7,7 @@ import { resolveMcpServerTimeoutMs } from "@/services/mcp/timeout"
 import { Logger } from "@/shared/services/Logger"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { createNavigationTools } from "./rimeforge-navigation-tools"
+import { createGoalTools } from "./rimeforge-goal-tools"
 import { createVscodeRunCommandsTool, VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS } from "./vscode-run-commands-tool"
 
 interface McpToolDescriptor {
@@ -113,7 +114,7 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options: VscodeExtr
 	// response, and the turn-end inference in message-translator.ts styles that
 	// final text as the completion feedback row.
 	const tools: AgentTool[] = [...mcpTools.flat()]
-	if (options.cwd) tools.push(...createNavigationTools(options.cwd))
+	if (options.cwd) tools.push(...createNavigationTools(options.cwd), ...createGoalTools(options.cwd))
 
 	// Add the custom run_commands tool when a terminal manager is available.
 	// This replaces the SDK's built-in run_commands, which is suppressed via
