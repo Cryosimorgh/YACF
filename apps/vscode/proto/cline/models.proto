@@ -61,6 +61,26 @@ service ModelsService {
   // Commits a mode-specific model ID with optional user-authored metadata overrides
   rpc commitModelSelection(CommitModelSelectionRequest) returns (Empty);
   rpc manageYacfProfiles(YacfProfileRequest) returns (YacfProfileResponse);
+  // Reports machine hardware, local runtimes and models as JSON LocalModelsStatus.
+  rpc getLocalModelsStatus(StringRequest) returns (String);
+  rpc updateLocalModel(UpdateLocalModelRequest) returns (Empty);
+  rpc subscribeToLocalModelPulls(EmptyRequest) returns (stream String);
+}
+
+enum LocalModelAction {
+  START_LOCAL_RUNTIME = 0;
+  PULL_LOCAL_MODEL = 1;
+  CANCEL_LOCAL_MODEL_PULL = 2;
+  LOAD_LOCAL_MODEL = 3;
+  UNLOAD_LOCAL_MODEL = 4;
+  DELETE_LOCAL_MODEL = 5;
+}
+
+message UpdateLocalModelRequest {
+  string runtime = 1;
+  LocalModelAction action = 2;
+  string model = 3;
+  int32 context_window = 4;
 }
 
 // List of VS Code LM models

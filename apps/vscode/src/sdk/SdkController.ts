@@ -25,6 +25,7 @@ import {
 } from "@rimeforge/core"
 import { loadCloudModels } from "@rimeforge/core/cloud"
 import { formatDisplayUserInput, type RemoteConfig, type RemoteConfigBundle } from "@rimeforge/shared"
+import { isWorkspaceTrusted, trustWorkspace } from "@rimeforge/shared/storage"
 import type { ApiConfiguration } from "@shared/api"
 import type { ChatContent } from "@shared/ChatContent"
 import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
@@ -39,7 +40,8 @@ import type { TelemetrySetting } from "@shared/TelemetrySetting"
 import type { ClineCheckpointRestore } from "@shared/WebviewMessage"
 import { ClineEnv } from "@/config"
 import { parseMentions } from "@/core/mentions"
-import { ensureMcpServersDirectoryExists } from "@/core/storage/disk"
+import { HookDiscoveryCache } from "@/core/hooks/HookDiscoveryCache"
+import { ensureMcpServersDirectoryExists, getWindowWorkspaceRoots } from "@/core/storage/disk"
 import { clearSdkRemoteConfig, refreshSdkRemoteConfig } from "@/core/storage/remote-config/sdk-refresh"
 import { StateManager } from "@/core/storage/StateManager"
 import { WorkspaceRootManager } from "@/core/workspace/WorkspaceRootManager"
@@ -1627,6 +1629,19 @@ export class Controller {
 		this.postStateToWebview().catch(() => {})
 	}
 
+	private async getUntrustedWorkspacePath(): Promise<string | undefined> {
+		const folders = await getWindowWorkspaceRoots()
+		return (folders.length > 0 ? folders : [await this.getWorkspaceRoot()]).find((folder) => !isWorkspaceTrusted(folder))
+	}
+
+	async trustCurrentWorkspace(folder: string): Promise<void> {
+		if (folder === (await this.getUntrustedWorkspacePath())) {
+			trustWorkspace(folder)
+			HookDiscoveryCache.getInstance().invalidateAll()
+		}
+		await this.postStateToWebview()
+	}
+
 	// ---- Task lifecycle ----
 
 	async initTask(
@@ -1638,6 +1653,9 @@ export class Controller {
 		cloudTarget?: CloudTarget,
 	): Promise<string | undefined> {
 		if (cloudTarget) throw new Error("YACF only supports local tasks.")
+		if (await this.getUntrustedWorkspacePath()) {
+			return undefined
+		}
 		await this.waitForInitialRemoteConfig()
 		// A new task is starting — the agent is about to stream.
 		this.turnStateTracker.set("streaming")
@@ -2796,6 +2814,8 @@ export class Controller {
 				}
 			}
 
+			const untrustedWorkspacePath = await this.getUntrustedWorkspacePath()
+
 			// Stamp the snapshot with the current epoch and a fresh monotonic version, sampled
 			// from the SAME counter that stamps messages. This lets the webview ignore stale
 			// out-of-order state pushes and fence traffic from a previous task/render. Sampled
@@ -2819,6 +2839,7 @@ export class Controller {
 			const currentCloudTask = this.cloud.getCurrentTaskInfo()
 			return {
 				...state,
+				untrustedWorkspacePath,
 				currentTaskItem: snapshotTask?.taskId
 					? processedTaskHistory.find((item) => item.id === snapshotTask.taskId)
 					: undefined,

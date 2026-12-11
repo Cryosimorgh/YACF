@@ -4,6 +4,7 @@ import HistoryView from "./components/history/HistoryView"
 import McpView from "./components/mcp/configuration/McpConfigurationView"
 import SettingsView from "./components/settings/SettingsView"
 import WelcomeView from "./components/welcome/WelcomeView"
+import WorkspaceTrustView from "./components/welcome/WorkspaceTrustView"
 import WorktreesView from "./components/worktrees/WorktreesView"
 import { useExtensionState } from "./context/ExtensionStateContext"
 import { Providers } from "./Providers"
@@ -12,6 +13,7 @@ const AppContent = () => {
 	const {
 		didHydrateState,
 		showWelcome,
+		untrustedWorkspacePath,
 		showMcp,
 		mcpTab,
 		showSettings,
@@ -27,6 +29,7 @@ const AppContent = () => {
 	} = useExtensionState()
 	if (!didHydrateState) return null
 	if (showWelcome) return <WelcomeView />
+	if (untrustedWorkspacePath) return <WorkspaceTrustView path={untrustedWorkspacePath} />
 	return (
 		<div className="flex h-screen w-full flex-col">
 			{showSettings && <SettingsView navigationRequest={settingsNavigationRequest} onDone={hideSettings} />}
