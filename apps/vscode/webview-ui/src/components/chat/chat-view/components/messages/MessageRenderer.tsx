@@ -2,7 +2,7 @@
 import { isActivityGroup } from "../../utils/promptSections"
 import type { ClineMessage } from "@shared/ExtensionMessage"
 import type React from "react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import BrowserSessionRow from "@/components/chat/BrowserSessionRow"
 import ChatRow from "@/components/chat/ChatRow"
 import { useExtensionState } from "@/context/ExtensionStateContext"
@@ -24,6 +24,7 @@ interface MessageRendererProps {
 	inputValue: string
 	messageHandlers: MessageHandlers
 	footerActive: boolean
+	autoCollapseActivity: boolean
 }
 
 /**
@@ -43,9 +44,22 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({
 	inputValue,
 	messageHandlers,
 	footerActive,
+	autoCollapseActivity,
 }) => {
-	const { mode } = useExtensionState()
-	const [activityOpen, setActivityOpen] = useState(false)
+	const { mode, turnState } = useExtensionState()
+	const [activityOpen, setActivityOpen] = useState(!autoCollapseActivity)
+	const group = isActivityGroup(messageOrGroup)
+	const nextRow = groupedMessages[index + 1]
+	const nextIsAnswer = !!nextRow && !Array.isArray(nextRow) && (
+		nextRow.say === "text" || nextRow.say === "completion_result" ||
+		nextRow.say === "plan_completion_result" || nextRow.ask === "completion_result"
+	)
+	const settled = ["idle", "completed", "awaiting_followup", "error", "resumable"].includes(turnState?.phase ?? "")
+	const activityFinished = group && (nextIsAnswer || (!nextRow && settled))
+	// Keep the user free to reopen completed work. This effect fires on the
+	// completion transition only, rather than on each streamed message update.
+	useEffect(() => { if (group) setActivityOpen(!autoCollapseActivity) }, [autoCollapseActivity, group])
+	useEffect(() => { if (activityFinished && autoCollapseActivity) setActivityOpen(false) }, [activityFinished, autoCollapseActivity])
 
 	const isLastMessage = useMemo(() => index === groupedMessages?.length - 1, [groupedMessages, index])
 
@@ -76,7 +90,7 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({
 	if (isActivityGroup(messageOrGroup)) {
 		const rows = messageOrGroup.activityRows
 		const thinking = messageOrGroup.some((message) => message.say === "reasoning" && message.partial)
-		const active = isLastMessage && messageOrGroup.some((message) => message.partial)
+		const active = !activityFinished && (isLastMessage || messageOrGroup.some((message) => message.partial)) && !settled
 		return (
 			<div className="my-1 rounded-md border border-[var(--vscode-widget-border,#555)]">
 				<button
@@ -86,7 +100,7 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({
 					type="button">
 					<span className={activityOpen ? "codicon codicon-chevron-down" : "codicon codicon-chevron-right"} />
 					<span className="codicon codicon-sparkle" />
-					<span className="flex-1">{thinking || active ? "Working…" : "Reasoning & activity"}</span>
+					<span className="flex-1">{!activityFinished && (thinking || active) ? "Working…" : "Reasoning & activity"}</span>
 					<span className="text-description">{messageOrGroup.length} events</span>
 				</button>
 				{activityOpen && (
@@ -106,6 +120,7 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({
 								inputValue={inputValue}
 								messageHandlers={messageHandlers}
 								footerActive={true}
+								autoCollapseActivity={autoCollapseActivity}
 							/>
 						))}
 					</div>
@@ -178,9 +193,12 @@ export const createMessageRenderer = (
 	inputValue: string,
 	messageHandlers: MessageHandlers,
 	footerActive: boolean,
+	autoCollapseActivity = true,
 ) => {
 	return (index: number, messageOrGroup: ClineMessage | ClineMessage[]) => (
 		<MessageRenderer
+			key={Array.isArray(messageOrGroup) ? messageOrGroup[0]?.ts : messageOrGroup.ts}
+			autoCollapseActivity={autoCollapseActivity}
 			expandedRows={expandedRows}
 			footerActive={footerActive}
 			groupedMessages={groupedMessages}
