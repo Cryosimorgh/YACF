@@ -84,6 +84,7 @@ import {
 	findVisibleCheckpointUserMessageByRun,
 	getCheckpointRunCountForMessage,
 	isVisibleCheckpointUserMessage,
+	isCheckpointRunUserMessage,
 } from "./sdk-checkpoints"
 import { type CloudTaskInput, SdkCloudSessionCoordinator } from "./sdk-cloud-session-coordinator"
 import { SdkCloudTaskTarget } from "./sdk-cloud-task-target"
@@ -216,7 +217,7 @@ export class Controller {
 	private sessionRebuilds: SdkSessionRebuildScheduler
 	private interactions: SdkInteractionCoordinator
 	private diffEdits: SdkDiffEditCoordinator
-	readonly fileChanges = new FileChangeJournal()
+	readonly fileChanges = new FileChangeJournal(path.join(resolveDataDirFromEnv(), "file-changes"))
 	private sessionConfigBuilder: SdkSessionConfigBuilder
 	private taskHistory: SdkTaskHistory
 	private mode: SdkModeCoordinator
@@ -403,6 +404,15 @@ export class Controller {
 			getCwd: () => this.getWorkspaceRoot(),
 			changeJournal: this.fileChanges,
 			getSessionId: () => this.sessions.getActiveSession()?.sessionId ?? "",
+			getPrompt: (sessionId) => {
+				if (this.sessions.getActiveSession()?.sessionId !== sessionId || !this.task) return undefined
+				const rows = this.task.messageStateHandler.getClineMessages()
+				const prompts = rows.filter((_, index) => isCheckpointRunUserMessage(rows, index))
+				const last = prompts.at(-1)
+				if (!last) return undefined
+				const ordinal = prompts.length
+				return { id: String(ordinal), ordinal, preview: (last.text || "Attachment prompt").replace(/\s+/g, " ").slice(0, 240) }
+			},
 			isBackgroundEditEnabled: () => !!this.stateManager.getGlobalSettingsKey("backgroundEditEnabled"),
 		})
 		this.interactions = new SdkInteractionCoordinator({
