@@ -79,7 +79,7 @@ export function toolApprovalDir(): string {
 function kanbanDataRoot(): string {
 	return (
 		process.env.CLINE_KANBAN_DATA_DIR?.trim() ||
-		join(homedir(), ".cline", "apps", "kanban")
+		join(homedir(), ".rimeforge", "apps", "kanban")
 	);
 }
 
