@@ -15,7 +15,7 @@ import * as path from "path"
 import { HostProvider } from "@/hosts/host-provider"
 import type { EditPreview } from "@/integrations/editor/EditPreview"
 import { Logger } from "@/shared/services/Logger"
-import type { FileChangeJournal, ProposedChange } from "./rimeforge-file-changes"
+import type { ChangePrompt, FileChangeJournal, ProposedChange } from "./rimeforge-file-changes"
 
 /**
  * How long an auto-approved edit's preview stays visible after the write, so the
@@ -36,6 +36,7 @@ export interface SdkDiffEditCoordinatorOptions {
 	getCwd: () => Promise<string>
 	changeJournal?: FileChangeJournal
 	getSessionId?: () => string
+	getPrompt?: (sessionId: string) => ChangePrompt | undefined
 	/** When Background Edit is enabled, edits apply headlessly with no preview. */
 	isBackgroundEditEnabled: () => boolean
 	/** Injectable for tests. Defaults to the host-registered factory. */
@@ -121,7 +122,8 @@ export class SdkDiffEditCoordinator {
 	 */
 	async executeEditorTool(input: EditFileInput, cwd: string, context: AgentToolContext): Promise<string> {
 		const toolCallId = context.toolCallId ?? ""
-		const sessionId = this.options.getSessionId?.()
+		const sessionId = context.sessionId ?? this.options.getSessionId?.()
+		const prompt = sessionId ? this.options.getPrompt?.(sessionId) : undefined
 		const hadPreApprovalPreview = this.sessions.has(toolCallId)
 		try {
 			if (!hadPreApprovalPreview && !this.options.isBackgroundEditEnabled()) {
@@ -142,7 +144,7 @@ export class SdkDiffEditCoordinator {
 			}
 			let result: string
 			try { result = await this.fallbackEditorExecutor(input, cwd, context) }
-			finally { await this.recordChanges(sessionId, proposals) }
+			finally { await this.recordChanges(sessionId, proposals, prompt) }
 			if (!hadPreApprovalPreview && this.sessions.get(toolCallId)?.preview) {
 				// Keep the auto-approve preview visible briefly after the write; an abort
 				// just cuts the linger short (the edit has already been applied).
@@ -164,7 +166,8 @@ export class SdkDiffEditCoordinator {
 	 */
 	async executeApplyPatchTool(input: ApplyPatchInput, cwd: string, context: AgentToolContext): Promise<string> {
 		const toolCallId = context.toolCallId ?? ""
-		const sessionId = this.options.getSessionId?.()
+		const sessionId = context.sessionId ?? this.options.getSessionId?.()
+		const prompt = sessionId ? this.options.getPrompt?.(sessionId) : undefined
 		const hadPreApprovalPreview = this.sessions.has(toolCallId)
 		// The pre-approval preview is discarded before the patch applies, so remember
 		// which file it showed for the post-edit reveal.
@@ -199,7 +202,7 @@ export class SdkDiffEditCoordinator {
 			}
 			let result: string
 			try { result = await this.fallbackApplyPatchExecutor(input, cwd, context) }
-			finally { await this.recordChanges(sessionId, proposals) }
+			finally { await this.recordChanges(sessionId, proposals, prompt) }
 			if (!hadPreApprovalPreview && this.sessions.get(toolCallId)?.preview) {
 				await lingerDelay(this.autoApprovePreviewLingerMs, context.signal)
 			}
@@ -212,10 +215,10 @@ export class SdkDiffEditCoordinator {
 		}
 	}
 
-	private async recordChanges(sessionId: string | undefined, proposals: ProposedChange[]) {
+	private async recordChanges(sessionId: string | undefined, proposals: ProposedChange[], prompt?: ChangePrompt) {
 		if (!sessionId || !this.options.changeJournal) return
 		for (const proposal of proposals) {
-			await this.options.changeJournal.commit(sessionId, proposal).catch(error => Logger.debug(`[RimeForge] Change not recorded: ${error}`))
+			await this.options.changeJournal.commit(sessionId, proposal, prompt).catch(error => Logger.warn(`[RimeForge] Change history could not be saved: ${error}`))
 		}
 	}
 
