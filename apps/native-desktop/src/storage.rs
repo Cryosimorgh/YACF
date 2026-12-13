@@ -1,4 +1,5 @@
 use anyhow::{Context, Result};
+use crate::graph::Graph;
 use rusqlite::{params, Connection};
 use serde_json::Value;
 use std::{fs, path::Path};
@@ -12,7 +13,7 @@ impl Store {
     pub fn open(path: &Path) -> Result<Self> {
         if let Some(parent) = path.parent() { if !parent.as_os_str().is_empty() { fs::create_dir_all(parent)?; } }
         let db = Connection::open(path)?;
-        db.execute_batch("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY, title TEXT NOT NULL, workspace TEXT NOT NULL, history TEXT NOT NULL); CREATE TABLE IF NOT EXISTS permanent_memory(id INTEGER PRIMARY KEY, category TEXT NOT NULL, text TEXT NOT NULL, UNIQUE(category,text));")?;
+        db.execute_batch("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY, title TEXT NOT NULL, workspace TEXT NOT NULL, history TEXT NOT NULL); CREATE TABLE IF NOT EXISTS permanent_memory(id INTEGER PRIMARY KEY, category TEXT NOT NULL, text TEXT NOT NULL, UNIQUE(category,text)); CREATE TABLE IF NOT EXISTS project_graphs(workspace TEXT PRIMARY KEY, graph TEXT NOT NULL);")?;
         Ok(Self { db })
     }
     pub fn create(&self, title: &str, workspace: &str) -> Result<i64> {
@@ -27,6 +28,16 @@ impl Store {
     pub fn load(&self, id: i64) -> Result<Vec<Value>> {
         let json: String = self.db.query_row("SELECT history FROM sessions WHERE id=?1", [id], |row| row.get(0))?;
         serde_json::from_str(&json).context("Invalid persisted session")
+    }
+    pub fn save_graph(&self,workspace:&str,graph:&Graph)->Result<()> {
+        anyhow::ensure!(!workspace.is_empty(),"Workspace required");
+        self.db.execute("INSERT INTO project_graphs(workspace,graph) VALUES(?1,?2) ON CONFLICT(workspace) DO UPDATE SET graph=excluded.graph",params![workspace,serde_json::to_string(graph)?])?;
+        Ok(())
+    }
+    pub fn load_graph(&self,workspace:&str)->Result<Option<Graph>> {
+        use rusqlite::OptionalExtension;
+        let data:Option<String>=self.db.query_row("SELECT graph FROM project_graphs WHERE workspace=?1",[workspace],|r|r.get(0)).optional()?;
+        data.map(|s|serde_json::from_str(&s).context("Invalid project graph")).transpose()
     }
     pub fn remember(&self, category: &str, text: &str) -> Result<()> {
         let text=text.trim();

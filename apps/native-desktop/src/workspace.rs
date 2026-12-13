@@ -64,6 +64,18 @@ impl Workspace {
         Ok(String::from_utf8(bytes).context("File is not UTF-8")?)
     }
 
+    pub fn read_source(&self,path:&str,start:usize,count:usize)->Result<String> {
+        anyhow::ensure!(start>0 && (1..=120).contains(&count),"Use positive start_line and 1–120 lines");
+        let text=self.read(path)?;
+        let mut result=String::new();
+        for (i,line) in text.lines().enumerate().skip(start-1).take(count) {
+            let next=format!("{}: {}\n",i+1,line);
+            if result.len()+next.len()>16*1024 {result.push_str("[truncated at 16 KiB]");break;}
+            result.push_str(&next);
+        }
+        if result.is_empty() {bail!("No source lines at requested range");}
+        Ok(result)
+    }
     pub fn list(&self, path: &str) -> Result<String> {
         let path = self.resolve(path, false)?;
         if !path.is_dir() { bail!("Not a directory"); }
@@ -122,6 +134,7 @@ pub fn schemas(allow_writes: bool) -> Vec<Value> {
         json!({"type":"function","function":{"name":"list_directory","description":"List a workspace directory, using . for root","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"],"additionalProperties":false}}}),
         json!({"type":"function","function":{"name":"read_file","description":"Read a UTF-8 workspace file, up to 128 KiB","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"],"additionalProperties":false}}}),
     ];
+    schemas.push(json!({"type":"function","function":{"name":"read_source","description":"Read a bounded numbered range of live UTF-8 source; up to 120 lines","parameters":{"type":"object","properties":{"path":{"type":"string"},"start_line":{"type":"integer","minimum":1},"max_lines":{"type":"integer","minimum":1,"maximum":120}},"required":["path","start_line","max_lines"],"additionalProperties":false}}}));
     if allow_writes {
         schemas.push(json!({"type":"function","function":{"name":"write_file","description":"Create or replace a file only after user approval; parent must exist","parameters":{"type":"object","properties":{"path":{"type":"string"},"content":{"type":"string"}},"required":["path","content"],"additionalProperties":false}}}));
     }

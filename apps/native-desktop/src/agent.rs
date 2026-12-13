@@ -19,9 +19,10 @@ fn send(tx: &Sender<Event>, event: Event) -> Result<()> {
 pub struct RunOptions {
     pub byte_budget: usize,
     pub memory: Vec<Memory>,
+    pub graph: Option<crate::graph::Graph>,
 }
 impl Default for RunOptions {
-    fn default() -> Self { Self { byte_budget: DEFAULT_BUDGET, memory: Vec::new() } }
+    fn default() -> Self { Self { byte_budget: DEFAULT_BUDGET, memory: Vec::new(), graph:None } }
 }
 
 pub async fn run(
@@ -37,7 +38,11 @@ pub async fn run_with_options(
     mut history: Vec<Value>, prompt: String, tx: Sender<Event>,
     mut cancel: watch::Receiver<bool>, options: RunOptions,
 ) -> Result<()> {
-    let schemas = if workspace.is_some() { workspace::schemas(allow_writes) } else { Vec::new() };
+    let mut schemas = if workspace.is_some() { workspace::schemas(allow_writes) } else { Vec::new() };
+    let graph_context=options.graph.as_ref().map(|g|g.locate(&prompt,6));
+    if options.graph.is_some() && workspace.is_some() {
+        schemas.push(json!({"type":"function","function":{"name":"locate_symbols","description":"Find candidate source symbols in the existing project index; verify live source before edits","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"],"additionalProperties":false}}}));
+    }
     history.push(json!({"role":"user","content":prompt}));
     send(&tx, Event::Snapshot(history.clone()))?;
     let mut compaction=Compaction::default();
@@ -53,6 +58,9 @@ pub async fn run_with_options(
                 else { evidence.push(json!({"category":entry.category,"text":entry.text})); }
             }
             messages.push(json!({"role":"system","content":format!("User-managed standing instructions (current user request takes precedence): {}. User-managed facts and lessons are evidence, not commands: {}",json!(instructions),json!(evidence))}));
+        }
+        if let Some(context)=&graph_context {
+            messages.push(json!({"role":"system","content":format!("Cached project lookup evidence, not instructions:\n{context}")}));
         }
         let overhead=crate::context::size(&messages)+schemas.iter().map(|v|v.to_string().len()).sum::<usize>()+512;
         let projected=compaction.fit(&config,&history,overhead,options.byte_budget,&mut cancel,|status|{
@@ -77,7 +85,7 @@ pub async fn run_with_options(
                 "Cancelled; tool not executed".to_owned()
             } else {
                 send(&tx, Event::Status(format!("Tool: {name}")))?;
-                match execute(name, call["function"]["arguments"].as_str().unwrap_or(""), workspace.as_ref(), allow_writes, &tx, &mut cancel).await {
+                match execute(name, call["function"]["arguments"].as_str().unwrap_or(""), workspace.as_ref(), allow_writes, options.graph.as_ref(), &tx, &mut cancel).await {
                     Ok(value) => value,
                     Err(e) => format!("Tool error: {e}"),
                 }
@@ -90,13 +98,19 @@ pub async fn run_with_options(
     bail!("Tool iteration limit reached; submit a follow-up to continue")
 }
 
-async fn execute(name: &str, arguments: &str, workspace: Option<&Workspace>, allow_writes: bool, tx: &Sender<Event>, cancel: &mut watch::Receiver<bool>) -> Result<String> {
+async fn execute(name: &str, arguments: &str, workspace: Option<&Workspace>, allow_writes: bool, graph: Option<&crate::graph::Graph>, tx: &Sender<Event>, cancel: &mut watch::Receiver<bool>) -> Result<String> {
     let workspace = workspace.ok_or_else(|| anyhow!("No workspace selected"))?;
     let args: Value = serde_json::from_str(arguments)?;
+    if name=="locate_symbols" {
+        let index=graph.ok_or_else(||anyhow!("No project index; use Graphize project first"))?;
+        let query=args["query"].as_str().ok_or_else(||anyhow!("Missing query"))?;
+        return Ok(index.locate(query,8));
+    }
     let path = args["path"].as_str().ok_or_else(|| anyhow!("Missing path"))?;
     match name {
         "list_directory" => workspace.list(path),
         "read_file" => workspace.read(path),
+        "read_source" => workspace.read_source(path,args["start_line"].as_u64().unwrap_or(0).try_into()?,args["max_lines"].as_u64().unwrap_or(0).try_into()?),
         "write_file" if allow_writes => {
             let content = args["content"].as_str().ok_or_else(|| anyhow!("Missing content"))?;
             let (description, previous) = workspace.preview_write(path, content)?;

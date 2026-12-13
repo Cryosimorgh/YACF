@@ -20,6 +20,7 @@ struct App {
     prompt: String, status: String, allow_writes: bool,
     store: Option<Store>, sessions: Vec<Session>, selected: Option<i64>,
     history: Vec<Value>, streaming: String,
+    graph_job: Option<Receiver<anyhow::Result<(String,rimeforge_native::graph::Graph)>>>,
     memory: Vec<Memory>, memory_open: bool, memory_input: String, memory_category: String, include_memory: bool, byte_budget: usize,
     events: Option<Receiver<Event>>, cancel: Option<watch::Sender<bool>>,
     approval: Option<(String, oneshot::Sender<bool>)>,
@@ -38,6 +39,7 @@ impl App {
             workspace:"".into(), prompt:"".into(), status, allow_writes:false,
             store, sessions:vec![], selected:None, history:vec![], streaming:String::new(),
             events:None, cancel:None, approval:None,
+            graph_job:None,
             memory:vec![], memory_open:false, memory_input:String::new(), memory_category:"instruction".into(), include_memory:false, byte_budget:rimeforge_native::context::DEFAULT_BUDGET,
         };
         app.refresh();
@@ -74,7 +76,7 @@ impl App {
             let store = self.store.as_ref().ok_or_else(|| anyhow::anyhow!("Session storage unavailable"))?;
             let title: String = prompt.chars().take(64).collect();
             self.selected = Some(store.create(&title, &canonical)?);
-            self.workspace = canonical;
+            self.workspace = canonical.clone();
             self.refresh();
         }
         let (tx, rx) = mpsc::channel();
@@ -83,7 +85,8 @@ impl App {
         let allow_writes = self.allow_writes;
         let memory=if self.include_memory { self.memory.clone() } else { Vec::new() };
         anyhow::ensure!(memory.iter().map(|m|m.text.len()).sum::<usize>()<=16_000,"Selected global memory exceeds 16 KiB; remove old entries or disable it");
-        let options=agent::RunOptions{byte_budget:self.byte_budget,memory};
+        let graph=if canonical.is_empty() {None} else {self.store.as_ref().map(|s|s.load_graph(&canonical)).transpose()?.flatten()};
+        let options=agent::RunOptions{byte_budget:self.byte_budget,memory,graph};
         let repaint = ctx.clone();
         std::thread::Builder::new().name("rimeforge-agent".into()).spawn(move || {
             let result = tokio::runtime::Builder::new_current_thread().enable_all().build()
@@ -96,7 +99,34 @@ impl App {
         self.status="Starting".into();
         Ok(())
     }
+    fn graphize(&mut self,ctx:&egui::Context)->anyhow::Result<()> {
+        if self.graph_job.is_some()||self.busy(){return Ok(());}
+        let workspace=Workspace::new(self.workspace.trim())?;
+        let key=workspace.root().to_string_lossy().into_owned();
+        let (tx,rx)=mpsc::channel();
+        let repaint=ctx.clone();
+        std::thread::Builder::new().name("rimeforge-graph".into()).spawn(move||{
+            let result=rimeforge_native::graph::Graph::build(&workspace).map(|g|(key,g));
+            let _=tx.send(result);repaint.request_repaint();
+        })?;
+        self.graph_job=Some(rx);self.status="Indexing workspace".into();Ok(())
+    }
     fn poll(&mut self, ctx: &egui::Context) {
+        match self.graph_job.as_ref().map(|r|r.try_recv()) {
+            Some(Ok(result))=>{
+                self.graph_job=None;
+                self.status=match result {
+                    Ok((key,graph))=>match self.store.as_ref().ok_or_else(||anyhow::anyhow!("Storage unavailable")).and_then(|s|s.save_graph(&key,&graph)){
+                        Ok(())=>format!("Indexed {} files, {} skipped; truncated: {}",graph.files.len(),graph.skipped,graph.truncated),
+                        Err(e)=>e.to_string(),
+                    },
+                    Err(e)=>e.to_string(),
+                };
+            },
+            Some(Err(mpsc::TryRecvError::Disconnected))=>{self.graph_job=None;self.status="Index worker disconnected".into();},
+            _=>{}
+        }
+        if self.graph_job.is_some(){ctx.request_repaint_after(Duration::from_millis(100));}
         loop {
             let event = match self.events.as_ref().map(|rx| rx.try_recv()) {
                 Some(Ok(e)) => e,
@@ -147,6 +177,9 @@ impl eframe::App for App {
                 });
                 ui.horizontal(|ui| { ui.label("Input budget (bytes, not tokens)"); ui.add(egui::DragValue::new(&mut self.byte_budget).range(rimeforge_native::context::MIN_BUDGET..=rimeforge_native::context::MAX_BUDGET).speed(1000)); });
                 ui.checkbox(&mut self.include_memory,"Include global memory in provider requests");
+                if ui.add_enabled(self.graph_job.is_none()&&!self.workspace.trim().is_empty(),egui::Button::new("Graphize project")).clicked() {
+                    if let Err(e)=self.graphize(ctx){self.status=e.to_string();}
+                }
                 if ui.button("Manage permanent memory").clicked() { self.memory_open=true; }
                 ui.checkbox(&mut self.allow_writes,"Act mode — require approval for every write");
                 ui.label("Selected workspace files may be sent to the configured model provider. Choose a trusted endpoint.");
