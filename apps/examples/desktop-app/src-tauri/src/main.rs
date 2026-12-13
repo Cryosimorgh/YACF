@@ -738,9 +738,9 @@ fn resolve_mcp_settings_path() -> Result<PathBuf, String> {
     if let Some(explicit) = non_empty_env("CLINE_MCP_SETTINGS_PATH") {
         return Ok(PathBuf::from(explicit));
     }
-    let data_dir = if let Some(data_dir) = non_empty_env("CLINE_DATA_DIR") {
+    let data_dir = if let Some(data_dir) = non_empty_env("RIMEFORGE_DATA_DIR") {
         PathBuf::from(data_dir)
-    } else if let Some(cline_dir) = non_empty_env("CLINE_DIR") {
+    } else if let Some(cline_dir) = non_empty_env("RIMEFORGE_DIR") {
         PathBuf::from(cline_dir).join("data")
     } else {
         // USERPROFILE is the Windows equivalent of HOME (and what the sidecar's
@@ -748,7 +748,7 @@ fn resolve_mcp_settings_path() -> Result<PathBuf, String> {
         let home = std::env::var("HOME")
             .or_else(|_| std::env::var("USERPROFILE"))
             .map_err(|_| "neither HOME nor USERPROFILE is set".to_string())?;
-        PathBuf::from(home).join(".cline").join("data")
+        PathBuf::from(home).join(".rimeforge").join("data")
     };
     Ok(data_dir.join("settings").join("cline_mcp_settings.json"))
 }

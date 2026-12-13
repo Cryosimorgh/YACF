@@ -1,0 +1,26 @@
+[package]
+name = "rimeforge-native"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "Native RimeForge coding agent desktop"
+
+[dependencies]
+anyhow = "1"
+dirs = "6"
+eframe = "0.31"
+futures-util = "0.3"
+ignore = "0.4"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls-native-roots"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

@@ -35,7 +35,8 @@
         "fix": "bun biome check --write --unsafe --diagnostic-level=error sdk/ apps/cli/ apps/rimeforge-hub/ apps/examples/",
         "check": "bun biome check --diagnostic-level=error sdk/ apps/cli/ apps/rimeforge-hub/ apps/examples/ && bun run build:sdk && bun run -F @rimeforge/cli build && bun -F @rimeforge/hub build:webview && bun --parallel -F './sdk/packages/**' -F @rimeforge/cli -F @rimeforge/hub typecheck && bun sdk/scripts/check-publish.ts",
         "version": "bun run types && bun sdk/scripts/version.ts",
-        "release": "bun sdk/scripts/release.ts"
+        "release": "bun sdk/scripts/release.ts",
+        "desktop:windows": "bun run scripts/build-rimeforge-desktop-windows.ts"
     },
     "lint-staged": {
         "sdk/**": [

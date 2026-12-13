@@ -7,7 +7,7 @@ import {
 
 const main = async () => {
 	await $`bun run build:runtime`;
-	await $`next build`.cwd("webview");
+	await $`bun --bun run next build`.cwd("webview");
 	recordWebviewInputs();
 	await writeDesktopThirdPartyNotices({
 		targetTriple: await resolveTargetTriple(),
