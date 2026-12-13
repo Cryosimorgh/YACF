@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use eframe::egui;
-use rimeforge_native::{agent::{self, Event}, provider::Config, storage::{Session, Store}, workspace::Workspace};
+use rimeforge_native::{agent::{self, Event}, provider::Config, storage::{Memory, Session, Store}, workspace::Workspace};
 use serde_json::Value;
 use std::{sync::mpsc::{self, Receiver}, time::Duration};
 use tokio::sync::{oneshot, watch};
@@ -20,6 +20,7 @@ struct App {
     prompt: String, status: String, allow_writes: bool,
     store: Option<Store>, sessions: Vec<Session>, selected: Option<i64>,
     history: Vec<Value>, streaming: String,
+    memory: Vec<Memory>, memory_open: bool, memory_input: String, memory_category: String, include_memory: bool, byte_budget: usize,
     events: Option<Receiver<Event>>, cancel: Option<watch::Sender<bool>>,
     approval: Option<(String, oneshot::Sender<bool>)>,
 }
@@ -37,13 +38,20 @@ impl App {
             workspace:"".into(), prompt:"".into(), status, allow_writes:false,
             store, sessions:vec![], selected:None, history:vec![], streaming:String::new(),
             events:None, cancel:None, approval:None,
+            memory:vec![], memory_open:false, memory_input:String::new(), memory_category:"instruction".into(), include_memory:false, byte_budget:rimeforge_native::context::DEFAULT_BUDGET,
         };
         app.refresh();
+        app.refresh_memory();
         app
     }
     fn refresh(&mut self) {
         if let Some(store) = &self.store {
             match store.list() { Ok(s) => self.sessions = s, Err(e) => self.status = e.to_string() }
+        }
+    }
+    fn refresh_memory(&mut self) {
+        if let Some(store)=&self.store {
+            match store.memories() { Ok(m)=>self.memory=m, Err(e)=>self.status=e.to_string() }
         }
     }
     fn busy(&self) -> bool { self.events.is_some() }
@@ -73,11 +81,14 @@ impl App {
         let (cancel, signal) = watch::channel(false);
         let history = self.history.clone();
         let allow_writes = self.allow_writes;
+        let memory=if self.include_memory { self.memory.clone() } else { Vec::new() };
+        anyhow::ensure!(memory.iter().map(|m|m.text.len()).sum::<usize>()<=16_000,"Selected global memory exceeds 16 KiB; remove old entries or disable it");
+        let options=agent::RunOptions{byte_budget:self.byte_budget,memory};
         let repaint = ctx.clone();
         std::thread::Builder::new().name("rimeforge-agent".into()).spawn(move || {
             let result = tokio::runtime::Builder::new_current_thread().enable_all().build()
                 .map_err(anyhow::Error::from)
-                .and_then(|rt| rt.block_on(agent::run(cfg, workspace, allow_writes, history, prompt, tx.clone(), signal)));
+                .and_then(|rt| rt.block_on(agent::run_with_options(cfg, workspace, allow_writes, history, prompt, tx.clone(), signal, options)));
             let _ = tx.send(Event::Finished(result));
             repaint.request_repaint();
         })?;
@@ -134,6 +145,9 @@ impl eframe::App for App {
                     ui.label("API key (not saved)"); ui.add(egui::TextEdit::singleline(&mut self.key).password(true)); ui.end_row();
                     ui.label("Workspace folder"); ui.add_enabled(self.selected.is_none(), egui::TextEdit::singleline(&mut self.workspace).desired_width(560.0)); ui.end_row();
                 });
+                ui.horizontal(|ui| { ui.label("Input budget (bytes, not tokens)"); ui.add(egui::DragValue::new(&mut self.byte_budget).range(rimeforge_native::context::MIN_BUDGET..=rimeforge_native::context::MAX_BUDGET).speed(1000)); });
+                ui.checkbox(&mut self.include_memory,"Include global memory in provider requests");
+                if ui.button("Manage permanent memory").clicked() { self.memory_open=true; }
                 ui.checkbox(&mut self.allow_writes,"Act mode — require approval for every write");
                 ui.label("Selected workspace files may be sent to the configured model provider. Choose a trusted endpoint.");
             });
@@ -189,6 +203,42 @@ impl eframe::App for App {
                 if !self.streaming.is_empty() { ui.strong("assistant"); ui.label(&self.streaming); }
             });
         });
+        let mut memory_open=self.memory_open;
+        if memory_open {
+            let mut forget=None;
+            let mut save=false;
+            egui::Window::new("Permanent memory").open(&mut memory_open).show(ctx,|ui|{
+                ui.label("Global across native projects. Explicitly saved by you; not inferred. May be sent to the model only when enabled. Do not store secrets.");
+                ui.add_enabled_ui(!busy,|ui|{
+                    egui::ComboBox::from_id_salt("memory-category").selected_text(&self.memory_category).show_ui(ui,|ui|{
+                        for category in ["instruction","fact","lesson"] {
+                            ui.selectable_value(&mut self.memory_category,category.to_owned(),category);
+                        }
+                    });
+                    ui.add(egui::TextEdit::multiline(&mut self.memory_input).desired_rows(3));
+                    if ui.button("Save memory").clicked() { save=true; }
+                    egui::ScrollArea::vertical().max_height(300.0).show(ui,|ui|{
+                        for entry in &self.memory {
+                            ui.horizontal(|ui|{
+                                if ui.button("Delete").clicked() { forget=Some(entry.id); }
+                                ui.label(format!("{}: {}",entry.category,entry.text));
+                            });
+                        }
+                    });
+                });
+            });
+            if let Some(store)=&self.store {
+                if save {
+                    match store.remember(&self.memory_category,&self.memory_input) {
+                        Ok(())=>{ self.memory_input.clear(); self.refresh_memory(); },
+                        Err(e)=>self.status=e.to_string(),
+                    }
+                } else if let Some(id)=forget {
+                    match store.forget(id) { Ok(())=>self.refresh_memory(), Err(e)=>self.status=e.to_string() }
+                }
+            }
+        }
+        self.memory_open=memory_open;
         let mut decision=None;
         if let Some((description,_))=&self.approval {
             egui::Window::new("Approve file replacement?").collapsible(false).resizable(true).show(ctx, |ui| {

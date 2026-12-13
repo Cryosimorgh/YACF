@@ -33,7 +33,9 @@ The new native crate at `apps/native-desktop` is the preferred standalone develo
 | Full provider catalog, OAuth, persisted secure settings | Pending |
 | Command execution, process tree isolation, terminal, Git, MCP | Pending |
 | Existing session migration and protocol adapters | Pending |
-| Knowledge graph, permanent memory, context compression | Pending |
+| Global permanent memory | Native SQLite CRUD and explicit opt-in injection; untested; legacy import/automatic lessons pending |
+| Context compression | Native preflight summary of older turns with raw history retained; untested; token accounting and upstream retry parity pending |
+| Knowledge graph | Pending |
 | Foundry, council, adversarial passes, Shove, skills | Pending |
 | Attachments, Android/relay, notification parity | Pending |
 | Native UI polish, installers, signed updates | Pending |
