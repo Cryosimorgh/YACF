@@ -1,4 +1,6 @@
-# RimeForge Desktop (Windows preview)
+# Legacy RimeForge Desktop (Tauri/Bun preview)
+
+**Superseded for standalone development by [the Rust-native crate](../apps/native-desktop/README.md).** This preview remains for comparison only and does not satisfy the no-JavaScript requirement.
  
 The native Tauri application uses the existing Next.js desktop UI and the RimeForge SDK/CLI/Hub. It is not a VS Code wrapper. The installer bundles the runtime; development tools are only needed on the build machine.
 

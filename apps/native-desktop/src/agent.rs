@@ -68,7 +68,7 @@ async fn execute(name: &str, arguments: &str, workspace: Option<&Workspace>, all
         "read_file" => workspace.read(path),
         "write_file" if allow_writes => {
             let content = args["content"].as_str().ok_or_else(|| anyhow!("Missing content"))?;
-            let description = workspace.preview_write(path, content)?;
+            let (description, previous) = workspace.preview_write(path, content)?;
             let (reply, decision) = oneshot::channel();
             send(tx, Event::Approval { description, reply })?;
             let approved = tokio::select! {
@@ -77,7 +77,7 @@ async fn execute(name: &str, arguments: &str, workspace: Option<&Workspace>, all
                 response = decision => response.unwrap_or(false),
             };
             if !approved || *cancel.borrow() { bail!("Write denied or cancelled"); }
-            workspace.write(path, content)
+            workspace.write(path, content, previous.as_deref())
         }
         _ => bail!("Unknown or disabled tool: {name}"),
     }

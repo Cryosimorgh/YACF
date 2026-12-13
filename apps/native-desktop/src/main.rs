@@ -135,6 +135,7 @@ impl eframe::App for App {
                     ui.label("Workspace folder"); ui.add_enabled(self.selected.is_none(), egui::TextEdit::singleline(&mut self.workspace).desired_width(560.0)); ui.end_row();
                 });
                 ui.checkbox(&mut self.allow_writes,"Act mode — require approval for every write");
+                ui.label("Selected workspace files may be sent to the configured model provider. Choose a trusted endpoint.");
             });
             ui.label(&self.status);
         });
@@ -143,7 +144,7 @@ impl eframe::App for App {
             if ui.add_enabled(!busy,egui::Button::new("New session")).clicked() { self.reset(); }
             let mut pick=None;
             for s in &self.sessions {
-                if ui.add_enabled(!busy,egui::Button::new(&s.title).selected(self.selected==Some(s.id))).clicked() { pick=Some(s.id); }
+                if ui.add_enabled(!busy,egui::Button::new(s.title.as_str()).selected(self.selected==Some(s.id))).clicked() { pick=Some(s.id); }
             }
             if let Some(id)=pick {
                 if let Some(store)=&self.store {

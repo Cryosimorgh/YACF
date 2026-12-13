@@ -18,4 +18,24 @@ User requirement: avoid Node.js; prefer Rust throughout the standalone applicati
 5. Build native UI, exercise accessibility, multi-project/history, diffs and terminal. Make Rust the default standalone runtime only once parity gates pass. Retain old preview until migration is reversible.
 6. Produce versioned Windows x64 installers and signed updates. Validate on a clean Windows VM without Node.js, Bun, Python or VS Code installed; inspect process tree and installer contents to ensure no bundled JS runtime. Compare startup, RAM, disk size, latency and correctness to the compatibility preview.
 
-Do not claim the Rust port is implemented by this document. The TypeScript SDK/Hub/sidecar are substantial existing functionality; replacing them without parity evidence risks regressions. No production release until the native acceptance gates pass.
+## Implementation status
+
+The new native crate at `apps/native-desktop` is the preferred standalone development target. The Tauri/Bun preview is legacy, not the final runtime; do not add new standalone features there. Preserve the original extension while migrating the engine.
+
+| Subsystem | Status |
+|---|---|
+| Native Rust window and chat composer | Implemented in source, unbuilt |
+| OpenAI-compatible streamed text and tool calls | Implemented in source, mock tests written |
+| Bounded agent loop and cancellation | Implemented in source, mock tests written |
+| Workspace list/read and approval-gated file replacement | Implemented in source, tests written |
+| SQLite multi-session history | Implemented in source, tests written |
+| Native build with no JS runtime | Cargo path exists; clean build unverified |
+| Full provider catalog, OAuth, persisted secure settings | Pending |
+| Command execution, process tree isolation, terminal, Git, MCP | Pending |
+| Existing session migration and protocol adapters | Pending |
+| Knowledge graph, permanent memory, context compression | Pending |
+| Foundry, council, adversarial passes, Shove, skills | Pending |
+| Attachments, Android/relay, notification parity | Pending |
+| Native UI polish, installers, signed updates | Pending |
+
+Tests and a Windows build have not been run. No production release until the native acceptance gates pass. Do not treat features implemented in the old TypeScript extension as completed in the native crate.

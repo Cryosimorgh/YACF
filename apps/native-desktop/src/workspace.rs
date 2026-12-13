@@ -29,6 +29,14 @@ impl Workspace {
             if name_str.eq_ignore_ascii_case(".git") || name_str.contains(':') || name_str.ends_with([' ', '.']) {
                 bail!("Restricted path component");
             }
+            #[cfg(windows)]
+            {
+                let stem = name_str.split('.').next().unwrap_or("").to_ascii_uppercase();
+                if matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$")
+                    || ["COM", "LPT"].iter().any(|prefix| stem.strip_prefix(prefix).is_some_and(|n| matches!(n, "1"|"2"|"3"|"4"|"5"|"6"|"7"|"8"|"9"|"¹"|"²"|"³"))) {
+                    bail!("Windows device names are not supported");
+                }
+            }
             path.push(name);
             match fs::symlink_metadata(&path) {
                 Ok(meta) => {
@@ -75,16 +83,20 @@ impl Workspace {
         Ok(entries.join("\n"))
     }
 
-    pub fn preview_write(&self, path: &str, text: &str) -> Result<String> {
+    pub fn preview_write(&self, path: &str, text: &str) -> Result<(String, Option<String>)> {
         if text.len() > MAX_FILE { bail!("Write exceeds 128 KiB"); }
         let target = self.resolve(path, true)?;
         if target.exists() && !target.is_file() { bail!("Target is not a regular file"); }
         if target.exists() && target.metadata()?.len() > MAX_FILE as u64 { bail!("Existing target exceeds size limit"); }
-        Ok(format!("{}\n\nFull replacement content:\n{}", target.display(), text))
+        let previous = if target.exists() { Some(self.read(path)?) } else { None };
+        let description = format!("{}\n\n{}\n\nFull replacement content:\n{}", target.display(),
+            if previous.is_some() { "Replace existing UTF-8 file" } else { "Create new file" }, text);
+        Ok((description, previous))
     }
 
-    pub fn write(&self, path: &str, text: &str) -> Result<String> {
-        self.preview_write(path, text)?;
+    pub fn write(&self, path: &str, text: &str, approved_previous: Option<&str>) -> Result<String> {
+        let (_, current) = self.preview_write(path, text)?;
+        if current.as_deref() != approved_previous { bail!("File changed since approval; request fresh approval"); }
         let target = self.resolve(path, true)?;
         let existed = target.exists();
         let parent = target.parent().ok_or_else(|| anyhow!("Missing parent directory"))?;
@@ -97,7 +109,10 @@ impl Workspace {
         // Recheck after preparing the replacement. This is workspace scoping,
         // not an OS sandbox against a concurrently malicious local process.
         if self.resolve(path, true)? != target || target.exists() != existed { bail!("Target changed before write"); }
-        if existed { temp.persist(&target)?; } else { temp.persist_noclobber(&target)?; }
+        if existed {
+            if self.read(path)? != approved_previous.unwrap_or_default() { bail!("File changed before replacement"); }
+            temp.persist(&target)?;
+        } else { temp.persist_noclobber(&target)?; }
         Ok(format!("Wrote {} bytes to {}", text.len(), path))
     }
 }
@@ -120,14 +135,16 @@ mod tests {
     fn scoped_tools() {
         let dir = tempfile::tempdir().unwrap();
         let w = Workspace::new(dir.path()).unwrap();
-        w.write("hello.txt", "hello").unwrap();
+        w.write("hello.txt", "hello", None).unwrap();
         assert_eq!(w.read("hello.txt").unwrap(), "hello");
-        w.write("hello.txt", "changed").unwrap();
+        w.write("hello.txt", "changed", Some("hello")).unwrap();
+        assert_eq!(w.read("hello.txt").unwrap(), "changed");
+        assert!(w.write("hello.txt", "stale", Some("hello")).is_err());
         assert_eq!(w.read("hello.txt").unwrap(), "changed");
         assert!(w.read("../secret").is_err());
-        assert!(w.write(".git/config", "bad").is_err());
-        assert!(w.write("missing/file", "bad").is_err());
-        assert!(w.write("hello.txt", &"x".repeat(MAX_FILE+1)).is_err());
+        assert!(w.write(".git/config", "bad", None).is_err());
+        assert!(w.write("missing/file", "bad", None).is_err());
+        assert!(w.write("hello.txt", &"x".repeat(MAX_FILE+1), Some("changed")).is_err());
     }
     #[cfg(unix)]
     #[test]
@@ -136,6 +153,6 @@ mod tests {
         let outside = tempfile::tempdir().unwrap();
         std::os::unix::fs::symlink(outside.path(), root.path().join("link")).unwrap();
         let w = Workspace::new(root.path()).unwrap();
-        assert!(w.write("link/file", "bad").is_err());
+        assert!(w.write("link/file", "bad", None).is_err());
     }
 }
