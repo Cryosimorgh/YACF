@@ -4,13 +4,13 @@ The native Tauri application uses the existing Next.js desktop UI and the RimeFo
 
 ## Build locally on Windows x64
 
-Install Bun 1.4.2, Node >=22, stable Rust (>=1.85), Visual Studio Build Tools with Desktop development with C++, and the Windows SDK. WebView2 is required at runtime. Run from the repository root:
+Install Bun 1.4.2, stable Rust (>=1.85), Visual Studio Build Tools with Desktop development with C++, and the Windows SDK. WebView2 is required at runtime. Run from the repository root:
 
 ```powershell
-bun run desktop:windows
+bun --bun run desktop:windows
 ```
 
-The build collects versioned installer files in `apps/examples/desktop-app/dist/desktop/`. This preview is unsigned; Windows may warn or block installation depending on its policy. Do not disable platform security controls. The wrapper uses npm only to download the exact upstream Bun cross-target executable packages; workspace dependencies remain managed by Bun.
+The build collects versioned installer files in `apps/examples/desktop-app/dist/desktop/`. This preview is unsigned; Windows may warn or block installation depending on its policy. Do not disable platform security controls. The wrapper downloads the exact Bun cross-target runtime packages directly over HTTPS and validates their SHA-512 integrity. No npm CLI or Node.js installation is intended. Bun executes legacy Node-compatible package scripts in the compatibility preview; a clean Node-free Windows build is still a mandatory acceptance gate. This is not the native Rust target. See [native migration](RIMEFORGE_NATIVE.md).
 
 ## Scope and release gates
 
