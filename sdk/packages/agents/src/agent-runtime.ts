@@ -903,6 +903,8 @@ export class AgentRuntime {
 
 			let finalAssistantMessage: AgentMessage | undefined;
 			let prematureStopRecoveries = 0;
+			let emptyStopRecoveries = 0;
+			let completionGuardRecoveries = 0;
 
 			while (
 				this.config.maxIterations === undefined ||
@@ -933,6 +935,31 @@ export class AgentRuntime {
 				}
 				if (finishReason === "aborted") {
 					throw this.normalizeAbortError();
+				}
+				const providerToolActivity = this.hasModelToolActivity(message);
+				this.config.logger?.debug("Agent response diagnostics", {
+					iteration: this.state.iteration,
+					finishReason,
+					interrupted: Boolean(interrupted),
+					contentPartTypes: message.content.map((part) => part.type),
+					visibleTextChars: textFromMessage(message).length,
+					providerToolActivity,
+					usage: this.state.usage,
+				});
+				// Never replay a turn with provider-side tool activity: its side effects
+				// may already have happened. Only recover unambiguously empty stops.
+				if (finishReason === "stop" && !providerToolActivity &&
+					message.content.every((part) => part.type === "reasoning" ||
+						(part.type === "text" && !part.text.trim()))) {
+					if (emptyStopRecoveries >= 2) {
+						this.state.lastFinishReason = finishReason;
+						throw new Error("Model returned empty response after two recovery attempts");
+					}
+					emptyStopRecoveries += 1;
+					this.config.logger?.debug("Agent recovery", { reason: "empty_or_reasoning_only_stop", attempt: emptyStopRecoveries });
+					await this.emit({ type: "turn-finished", snapshot: this.snapshot(), iteration: this.state.iteration, toolCallCount: 0 });
+					if (await this.consumePendingUserMessage()) continue;
+					continue;
 				}
 				if (message.content.length === 0) {
 					// Attribution is set immediately before each throw: nothing can
@@ -1030,6 +1057,12 @@ export class AgentRuntime {
 					const completionReminderMessages =
 						this.getCompletionReminderMessages();
 					if (completionReminderMessages.length > 0) {
+						if (completionGuardRecoveries >= 3) {
+							this.state.lastFinishReason = finishReason;
+							throw new Error("Completion policy still unsatisfied after three continuation attempts");
+						}
+						completionGuardRecoveries += 1;
+						this.config.logger?.debug("Agent recovery", { reason: "completion_policy", attempt: completionGuardRecoveries });
 						for (const reminderMessage of completionReminderMessages) {
 							await this.addUserReminderMessage(reminderMessage);
 						}
@@ -1051,6 +1084,7 @@ export class AgentRuntime {
 							throw new Error("Model repeatedly announced work without executing it (stop, no tool calls; recovery limit reached)");
 						}
 						prematureStopRecoveries += 1;
+						this.config.logger?.debug("Agent recovery", { reason: "announced_work", attempt: prematureStopRecoveries });
 						await this.addUserReminderMessage(
 							"[SYSTEM] Your previous response announced work but did not perform it. Continue the original task now using an available tool when needed, or provide the actual answer. Do not merely announce another action.",
 						);
@@ -1067,6 +1101,9 @@ export class AgentRuntime {
 				}
 
 				const toolMessages = await this.executeToolCalls(toolCalls);
+				if (toolMessages.some((m) => m.content.some((part) => part.type === "tool-result" && !part.isError))) {
+					completionGuardRecoveries = 0;
+				}
 				this.state.pendingToolCalls = [];
 				for (const toolMessage of toolMessages) {
 					this.state.messages.push(toolMessage);
