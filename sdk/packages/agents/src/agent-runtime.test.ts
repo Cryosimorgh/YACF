@@ -95,6 +95,36 @@ function createTelemetryMock(): {
 
 describe("AgentRuntime", () => {
 
+	it.each([false, true])("recovers a stop with no visible response (reasoning=%s)", async (reasoning) => {
+		const model = new ScriptedModel([
+			() => reasoning
+				? [{ type: "reasoning-delta", text: "Checking..." }, { type: "finish", reason: "stop" }]
+				: [{ type: "finish", reason: "stop" }],
+			() => [{ type: "text-delta", text: "42" }, { type: "finish", reason: "stop" }],
+		]);
+		const result = await new AgentRuntime({ model }).run("What is six times seven?");
+		expect(result.status).toBe("completed");
+		expect(result.outputText).toBe("42");
+		expect(model.requests).toHaveLength(2);
+	});
+
+	it("bounds completion guard retries without successful tool progress", async () => {
+		const step = (): AgentModelEvent[] => [
+			{ type: "text-delta", text: "Done." },
+			{ type: "finish", reason: "stop" },
+		];
+		const model = new ScriptedModel([step, step, step, step]);
+		const runtime = new AgentRuntime({
+			model,
+			completionPolicy: { completionGuard: () => "Outstanding requirements remain." },
+		});
+		const result = await runtime.run("Complete the task");
+		expect(result.status).toBe("failed");
+		expect(result.error?.message).toContain("Completion policy still unsatisfied");
+		expect(model.requests).toHaveLength(4);
+	});
+
+
 	it("continues an intention-only stop and executes the next tool call", async () => {
 		const model = new ScriptedModel([
 			() => [
@@ -2060,13 +2090,15 @@ describe("AgentRuntime", () => {
 	it("does not complete or persist history when the model returns no content", async () => {
 		const model = new ScriptedModel([
 			() => [{ type: "finish", reason: "stop" }],
+			() => [{ type: "finish", reason: "stop" }],
+			() => [{ type: "finish", reason: "stop" }],
 		]);
 		const runtime = new AgentRuntime({ model });
 
 		const result = await runtime.run("Hi");
 
 		expect(result.status).toBe("failed");
-		expect(result.error?.message).toBe("Model returned empty response");
+		expect(result.error?.message).toBe("Model returned empty response after two recovery attempts");
 		expect(result.messages).toHaveLength(1);
 		expect(result.messages[0]?.role).toBe("user");
 	});
@@ -4988,6 +5020,8 @@ describe("AgentRuntime sdk.error reporting", () => {
 		// An empty response is a loop-originated failure no model layer saw.
 		const model = new ScriptedModel([
 			() => [{ type: "finish", reason: "stop" }],
+			() => [{ type: "finish", reason: "stop" }],
+			() => [{ type: "finish", reason: "stop" }],
 		]);
 		const runtime = new AgentRuntime({ model, telemetry });
 
@@ -5000,7 +5034,7 @@ describe("AgentRuntime sdk.error reporting", () => {
 			component: "agents",
 			operation: "agent.run",
 			handled: false,
-			error_message: "Model returned empty response",
+			error_message: "Model returned empty response after two recovery attempts",
 			// Several unrelated upstream causes reach the user through this
 			// one message; without the finish reason on the event they are
 			// indistinguishable in the warehouse.
