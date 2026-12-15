@@ -2254,10 +2254,14 @@ export class AgentRuntime {
 		request: AgentModelRequest,
 		getTaskLifecycleDurationMs: () => number | undefined,
 	): AsyncIterable<AgentModelEvent> {
+		const providerController = new AbortController();
+		request = { ...request, signal: request.signal ? AbortSignal.any([request.signal, providerController.signal]) : providerController.signal };
 		let stream: AsyncIterable<AgentModelEvent>;
 		let phase = "provider_request_started";
 		try {
-			stream = await this.config.model.stream(request);
+			stream = await guardedToolWait("Model stream startup", request.signal, 120_000, (signal) =>
+				this.config.model.stream({ ...request, signal: request.signal ? AbortSignal.any([request.signal, signal]) : signal }),
+			);
 			this.throwIfAborted();
 			phase = "provider_stream_started";
 			this.captureTaskLifecycle(TASK_PROVIDER_STREAM_STARTED_EVENT, {
@@ -2274,12 +2278,22 @@ export class AgentRuntime {
 					getTaskLifecycleDurationMs(),
 				);
 			}
+			providerController.abort();
 			throw error;
 		}
 
 		let receivedFirstChunk = false;
+		const iterator = stream[Symbol.asyncIterator]();
 		try {
-			for await (const event of stream) {
+			while (true) {
+				const next = await guardedToolWait(
+					receivedFirstChunk ? "Model stream idle" : "Model first chunk",
+					request.signal,
+					receivedFirstChunk ? 90_000 : 120_000,
+					() => iterator.next(),
+				);
+				if (next.done) break;
+				const event = next.value;
 				if (!receivedFirstChunk) {
 					receivedFirstChunk = true;
 					phase = "first_chunk_received";
@@ -2302,6 +2316,11 @@ export class AgentRuntime {
 				);
 			}
 			throw error;
+		} finally {
+			providerController.abort();
+			// A broken iterator may also hang in return(). Never block the run
+			// or cancellation waiting for provider cleanup.
+			void Promise.resolve().then(() => iterator.return?.()).catch(() => undefined);
 		}
 	}
 
