@@ -902,6 +902,7 @@ export class AgentRuntime {
 			await this.flushPendingHookContexts();
 
 			let finalAssistantMessage: AgentMessage | undefined;
+			let prematureStopRecoveries = 0;
 
 			while (
 				this.config.maxIterations === undefined ||
@@ -1032,6 +1033,27 @@ export class AgentRuntime {
 						for (const reminderMessage of completionReminderMessages) {
 							await this.addUserReminderMessage(reminderMessage);
 						}
+						continue;
+					}
+					// A short, standalone promise to act is not a completed tool-enabled run.
+					// Keep this conservative: plans, explanations and ordinary short answers
+					// must still be allowed to finish without a tool call.
+					const responseText = textFromMessage(message).trim();
+					const announcedWork = /^(?:okay[,!.]?\s+|sure[,!.]?\s+)?(?:I['’]ll|I will|I['’]m going to|I am going to|let me)\s+(?:first\s+|now\s+)?(?:investigate|inspect|check|look into|look at|examine|search|review|read|analyze|analyse|trace|debug|fix|implement|test|run|explore)\b[^.!?\n]{0,180}[.!]?$/i.test(responseText);
+					if (
+						finishReason === "stop" &&
+						this.tools.size > 0 &&
+						!this.hasModelToolActivity(message) &&
+						announcedWork
+					) {
+						if (prematureStopRecoveries >= 2) {
+							this.state.lastFinishReason = finishReason;
+							throw new Error("Model repeatedly announced work without executing it (stop, no tool calls; recovery limit reached)");
+						}
+						prematureStopRecoveries += 1;
+						await this.addUserReminderMessage(
+							"[SYSTEM] Your previous response announced work but did not perform it. Continue the original task now using an available tool when needed, or provide the actual answer. Do not merely announce another action.",
+						);
 						continue;
 					}
 					const result = this.finishRun("completed", finalAssistantMessage);
