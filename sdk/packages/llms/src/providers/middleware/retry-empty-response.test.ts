@@ -118,6 +118,34 @@ function run(
 }
 
 describe("createRetryEmptyResponseMiddleware", () => {
+
+	it.each([textParts, toolCallParts])("forwards terminal finish without upstream EOF", async (parts) => {
+		const cancel = vi.fn(() => new Promise<void>(() => {}));
+		const doStream = vi.fn(async () => ({
+			stream: new ReadableStream<LanguageModelV4StreamPart>({
+				start(controller) {
+					for (const part of parts) controller.enqueue(part);
+				},
+				cancel,
+			}),
+		}) as LanguageModelV4StreamResult);
+		expect(await collect(await run(doStream))).toEqual(parts);
+		expect(doStream).toHaveBeenCalledTimes(1);
+		expect(cancel).toHaveBeenCalledTimes(1);
+	});
+	it("retries an empty terminal response without waiting for EOF", async () => {
+		const doStream = vi.fn().mockResolvedValueOnce({
+			stream: new ReadableStream<LanguageModelV4StreamPart>({
+				start(controller) {
+					for (const part of emptyParts) controller.enqueue(part);
+				},
+			}),
+		}).mockResolvedValueOnce(streamOf(textParts));
+		const parts = await collect(await run(doStream));
+		expect(doStream).toHaveBeenCalledTimes(2);
+		expect(parts.filter((part) => part.type === "finish")).toHaveLength(1);
+	});
+
 	it("streams a non-empty response through without retrying", async () => {
 		const doStream = vi.fn(async () => streamOf(textParts));
 		const parts = await collect(await run(doStream));
