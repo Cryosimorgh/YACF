@@ -1433,7 +1433,7 @@ function captureStreamError(
 	};
 }
 
-async function* emitAiSdkEvents(
+export async function* emitAiSdkEvents(
 	stream: AiSdkStreamResult,
 	request: GatewayStreamRequest,
 	context: GatewayProviderContext,
@@ -1939,40 +1939,33 @@ async function* emitAiSdkEvents(
 		}
 	}
 
-	// Prefer stream.usage (has raw cost data) over finish part usage.
-	// stream.usage may be undefined in mocked/test scenarios, fall back to finish part + its providerMetadata.
-	let usageToEmit: unknown;
-	let metadataToUse: unknown;
-	if (streamError) {
-		usageToEmit = finishUsage;
-		metadataToUse = finishProviderMetadata;
-	} else if (finishUsage !== undefined) {
-		// The terminal part already contains usage. Never wait for a second
-		// promise tied to stream shutdown when this information is available.
-		usageToEmit = finishUsage;
-		metadataToUse = finishProviderMetadata;
-	} else if (stream.usage) {
+	// Usage is optional accounting, never a prerequisite for completing a turn.
+	// Preserve richer provider usage when immediately available, with a bounded
+	// fallback to the terminal event's own accounting.
+	let usageToEmit: unknown = finishUsage;
+	let metadataToUse: unknown = finishProviderMetadata;
+	if (!streamError && stream.usage) {
+		let timer: ReturnType<typeof setTimeout> | undefined;
 		try {
-			let timer: ReturnType<typeof setTimeout> | undefined;
-			try {
-				usageToEmit = await Promise.race([
-					stream.usage,
-					new Promise<undefined>((resolve) => { timer = setTimeout(() => resolve(undefined), 2_000); }),
-				]);
-			} finally {
-				if (timer !== undefined) clearTimeout(timer);
+			const richerUsage = await Promise.race([
+				stream.usage,
+				new Promise<undefined>((resolve) => {
+					timer = setTimeout(() => resolve(undefined), 2_000);
+				}),
+			]);
+			if (richerUsage !== undefined) {
+				usageToEmit = richerUsage;
+				metadataToUse = undefined;
 			}
 		} catch (error) {
-			if (!streamError) {
-				streamError =
-					capturedError?.current ?? captureStreamError(error, "result");
+			// A completed generation must not become a failed turn merely
+			// because optional accounting could not be retrieved.
+			if (finishReason === undefined) {
+				streamError = capturedError?.current ?? captureStreamError(error, "result");
 			}
-			usageToEmit = finishUsage;
-			metadataToUse = finishProviderMetadata;
+		} finally {
+			if (timer !== undefined) clearTimeout(timer);
 		}
-	} else {
-		usageToEmit = finishUsage;
-		metadataToUse = finishProviderMetadata;
 	}
 
 	if (usageToEmit) {
