@@ -1,7 +1,7 @@
 name: YACF VSIX
 on:
   push:
-    branches: [main]
+    branches: ['diagnostic/first-yacf-dec05']
     paths:
       - 'apps/vscode/**'
       - 'sdk/**'
