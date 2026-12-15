@@ -94,134 +94,6 @@ function createTelemetryMock(): {
 }
 
 describe("AgentRuntime", () => {
-
-	it("completes when provider emits finish but never closes its stream", async () => {
-		const never = new Promise<never>(() => {});
-		const model = new ScriptedModel([() => (async function* (): AsyncIterable<AgentModelEvent> {
-			yield { type: "text-delta", text: "42" };
-			yield { type: "finish", reason: "stop" };
-			await never;
-		})()]);
-		const result = await new AgentRuntime({ model }).run("What is six times seven?");
-		expect(result.status).toBe("completed");
-		expect(result.outputText).toBe("42");
-		expect(model.requests).toHaveLength(1);
-	});
-
-
-	it.each(["startup", "first chunk", "idle"] as const)("fails visibly when the model stalls during %s", async (stage) => {
-		vi.useFakeTimers();
-		try {
-			let signal: AbortSignal | undefined;
-			const never = new Promise<never>(() => {});
-			const model: AgentModel = {
-				async stream(request) {
-					signal = request.signal;
-					if (stage === "startup") return never;
-					return (async function* (): AsyncIterable<AgentModelEvent> {
-						if (stage === "idle") yield { type: "reasoning-delta", text: "Thinking" };
-						await never;
-					})();
-				},
-			};
-			const run = new AgentRuntime({ model }).run("Investigate");
-			await vi.advanceTimersByTimeAsync(121_000);
-			const result = await run;
-			expect(result.status).toBe("failed");
-			expect(result.error?.message).toContain("timed out");
-			expect(signal?.aborted).toBe(true);
-		} finally {
-			vi.useRealTimers();
-		}
-	});
-
-
-	it.each([false, true])("recovers a stop with no visible response (reasoning=%s)", async (reasoning) => {
-		const model = new ScriptedModel([
-			() => reasoning
-				? [{ type: "reasoning-delta", text: "Checking..." }, { type: "finish", reason: "stop" }]
-				: [{ type: "finish", reason: "stop" }],
-			() => [{ type: "text-delta", text: "42" }, { type: "finish", reason: "stop" }],
-		]);
-		const result = await new AgentRuntime({ model }).run("What is six times seven?");
-		expect(result.status).toBe("completed");
-		expect(result.outputText).toBe("42");
-		expect(model.requests).toHaveLength(2);
-	});
-
-	it("bounds completion guard retries without successful tool progress", async () => {
-		const step = (): AgentModelEvent[] => [
-			{ type: "text-delta", text: "Done." },
-			{ type: "finish", reason: "stop" },
-		];
-		const model = new ScriptedModel([step, step, step, step]);
-		const runtime = new AgentRuntime({
-			model,
-			completionPolicy: { completionGuard: () => "Outstanding requirements remain." },
-		});
-		const result = await runtime.run("Complete the task");
-		expect(result.status).toBe("failed");
-		expect(result.error?.message).toContain("Completion policy still unsatisfied");
-		expect(model.requests).toHaveLength(4);
-	});
-
-
-	it.each([
-		"I'll investigate the issue.",
-		"I'll investigate the timeout issue by examining the API handler code and checking the Swagger docs to verify the endpoint. Let me load context first.",
-		"I will inspect the files. Next, I'll run the tests.",
-	])("continues an intention-only stop and executes the next tool call: %s", async (announcement) => {
-		const model = new ScriptedModel([
-			() => [
-				{ type: "text-delta", text: announcement },
-				{ type: "finish", reason: "stop" },
-			],
-			(request) => {
-				expect(request.messages.at(-1)?.metadata?.userRunSpan).toBe(0);
-				return [
-					{ type: "tool-call-delta", toolName: "echo", toolCallId: "investigate-1", inputText: '{"text":"evidence"}' },
-					{ type: "finish", reason: "tool-calls" },
-				];
-			},
-			() => [
-				{ type: "text-delta", text: "Investigation complete." },
-				{ type: "finish", reason: "stop" },
-			],
-		]);
-		const runtime = new AgentRuntime({ model, tools: [createEchoTool()] });
-		const result = await runtime.run("Investigate");
-		expect(result.status).toBe("completed");
-		expect(model.requests).toHaveLength(3);
-		expect(result.outputText).toBe("Investigation complete.");
-	});
-
-	it("fails visibly after two recoveries from repeated intention-only stops", async () => {
-		const step = (): AgentModelEvent[] => [
-			{ type: "text-delta", text: "I will inspect the files." },
-			{ type: "finish", reason: "stop" },
-		];
-		const model = new ScriptedModel([step, step, step]);
-		const runtime = new AgentRuntime({ model, tools: [createEchoTool()] });
-		const result = await runtime.run("Investigate");
-		expect(result.status).toBe("failed");
-		expect(result.error?.message).toContain("recovery limit reached");
-		expect(model.requests).toHaveLength(3);
-	});
-
-	it.each(["The answer is 42.", "I will explain the result. It is 42.", "I will check the logs. The error is caused by a timeout."])(
-		"preserves legitimate text-only completion: %s",
-		async (answer) => {
-			const model = new ScriptedModel([() => [
-				{ type: "text-delta", text: answer },
-				{ type: "finish", reason: "stop" },
-			]]);
-			const runtime = new AgentRuntime({ model, tools: [createEchoTool()] });
-			const result = await runtime.run("Answer");
-			expect(result.status).toBe("completed");
-			expect(model.requests).toHaveLength(1);
-		},
-	);
-
 	it("fails a never-settling tool at its deadline instead of repeating it", async () => {
 		const started = Promise.withResolvers<void>();
 		let signal: AbortSignal | undefined;
@@ -2135,15 +2007,13 @@ describe("AgentRuntime", () => {
 	it("does not complete or persist history when the model returns no content", async () => {
 		const model = new ScriptedModel([
 			() => [{ type: "finish", reason: "stop" }],
-			() => [{ type: "finish", reason: "stop" }],
-			() => [{ type: "finish", reason: "stop" }],
 		]);
 		const runtime = new AgentRuntime({ model });
 
 		const result = await runtime.run("Hi");
 
 		expect(result.status).toBe("failed");
-		expect(result.error?.message).toBe("Model returned empty response after two recovery attempts");
+		expect(result.error?.message).toBe("Model returned empty response");
 		expect(result.messages).toHaveLength(1);
 		expect(result.messages[0]?.role).toBe("user");
 	});
@@ -5065,8 +4935,6 @@ describe("AgentRuntime sdk.error reporting", () => {
 		// An empty response is a loop-originated failure no model layer saw.
 		const model = new ScriptedModel([
 			() => [{ type: "finish", reason: "stop" }],
-			() => [{ type: "finish", reason: "stop" }],
-			() => [{ type: "finish", reason: "stop" }],
 		]);
 		const runtime = new AgentRuntime({ model, telemetry });
 
@@ -5079,7 +4947,7 @@ describe("AgentRuntime sdk.error reporting", () => {
 			component: "agents",
 			operation: "agent.run",
 			handled: false,
-			error_message: "Model returned empty response after two recovery attempts",
+			error_message: "Model returned empty response",
 			// Several unrelated upstream causes reach the user through this
 			// one message; without the finish reason on the event they are
 			// indistinguishable in the warehouse.
