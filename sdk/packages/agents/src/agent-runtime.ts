@@ -902,6 +902,9 @@ export class AgentRuntime {
 			await this.flushPendingHookContexts();
 
 			let finalAssistantMessage: AgentMessage | undefined;
+			let prematureStopRecoveries = 0;
+			let emptyStopRecoveries = 0;
+			let completionGuardRecoveries = 0;
 
 			while (
 				this.config.maxIterations === undefined ||
@@ -932,6 +935,31 @@ export class AgentRuntime {
 				}
 				if (finishReason === "aborted") {
 					throw this.normalizeAbortError();
+				}
+				const providerToolActivity = this.hasModelToolActivity(message);
+				this.config.logger?.debug("Agent response diagnostics", {
+					iteration: this.state.iteration,
+					finishReason,
+					interrupted: Boolean(interrupted),
+					contentPartTypes: message.content.map((part) => part.type),
+					visibleTextChars: textFromMessage(message).length,
+					providerToolActivity,
+					usage: this.state.usage,
+				});
+				// Never replay a turn with provider-side tool activity: its side effects
+				// may already have happened. Only recover unambiguously empty stops.
+				if (finishReason === "stop" && !providerToolActivity &&
+					message.content.every((part) => part.type === "reasoning" ||
+						(part.type === "text" && !part.text.trim()))) {
+					if (emptyStopRecoveries >= 2) {
+						this.state.lastFinishReason = finishReason;
+						throw new Error("Model returned empty response after two recovery attempts");
+					}
+					emptyStopRecoveries += 1;
+					this.config.logger?.debug("Agent recovery", { reason: "empty_or_reasoning_only_stop", attempt: emptyStopRecoveries });
+					await this.emit({ type: "turn-finished", snapshot: this.snapshot(), iteration: this.state.iteration, toolCallCount: 0 });
+					if (await this.consumePendingUserMessage()) continue;
+					continue;
 				}
 				if (message.content.length === 0) {
 					// Attribution is set immediately before each throw: nothing can
@@ -1029,9 +1057,39 @@ export class AgentRuntime {
 					const completionReminderMessages =
 						this.getCompletionReminderMessages();
 					if (completionReminderMessages.length > 0) {
+						if (completionGuardRecoveries >= 3) {
+							this.state.lastFinishReason = finishReason;
+							throw new Error("Completion policy still unsatisfied after three continuation attempts");
+						}
+						completionGuardRecoveries += 1;
+						this.config.logger?.debug("Agent recovery", { reason: "completion_policy", attempt: completionGuardRecoveries });
 						for (const reminderMessage of completionReminderMessages) {
 							await this.addUserReminderMessage(reminderMessage);
 						}
+						continue;
+					}
+					// Treat a sequence of action announcements as unfinished work, not
+					// a final answer. Do not match mixed announcements and findings.
+					const responseText = textFromMessage(message).trim();
+					const sentences = responseText.split(/(?<=[.!?])\s+|\n+/).map((sentence) => sentence.trim()).filter(Boolean);
+					const actionAnnouncement = /^(?:(?:okay|sure|alright)[,!:]?\s+)?(?:I['’]ll|I will|I['’]m going to|I am going to|let me|first,? I['’]ll|first,? I will|next,? I['’]ll)\s+(?:first\s+|now\s+|start by\s+)?(?:investigat\w*|inspect\w*|check\w*|look into|look at|examin\w*|search\w*|review\w*|read\w*|analy[sz]\w*|trac\w*|debug\w*|fix\w*|implement\w*|test\w*|run\b|explor\w*|load\w*|gather\w*|find\b|locat\w*|open\w*|verify\b|fetch\w*|retriev\w*|use\b)\b/i;
+					const announcedWork = sentences.length > 0 && sentences.every((sentence) => actionAnnouncement.test(sentence));
+					if (
+						(finishReason === "stop" || finishReason === "tool-calls") &&
+						this.tools.size > 0 &&
+						!this.hasModelToolActivity(message) &&
+						announcedWork
+					) {
+						if (prematureStopRecoveries >= 2) {
+							this.state.lastFinishReason = finishReason;
+							throw new Error("Model repeatedly announced work without executing it (stop, no tool calls; recovery limit reached)");
+						}
+						prematureStopRecoveries += 1;
+						this.config.logger?.debug("Agent recovery", { reason: "announced_work", attempt: prematureStopRecoveries });
+						await this.emit({ type: "status-notice", snapshot: this.snapshot(), message: `Model stopped before performing announced work — continuing (attempt ${prematureStopRecoveries}/2)`, metadata: { kind: "premature_stop_recovery", reason: "announced_work", phase: "started", iteration: this.state.iteration, attempt: prematureStopRecoveries, maxRetries: 2 } });
+						await this.addUserReminderMessage(
+							"[SYSTEM] Your previous response announced work but did not perform it. Continue the original task now using an available tool when needed, or provide the actual answer. Do not merely announce another action.",
+						);
 						continue;
 					}
 					const result = this.finishRun("completed", finalAssistantMessage);
@@ -1045,6 +1103,9 @@ export class AgentRuntime {
 				}
 
 				const toolMessages = await this.executeToolCalls(toolCalls);
+				if (toolMessages.some((m) => m.content.some((part) => part.type === "tool-result" && !part.isError))) {
+					completionGuardRecoveries = 0;
+				}
 				this.state.pendingToolCalls = [];
 				for (const toolMessage of toolMessages) {
 					this.state.messages.push(toolMessage);
@@ -1881,7 +1942,7 @@ export class AgentRuntime {
 		let accumulatedText = "";
 		let accumulatedReasoning = "";
 
-		for await (const event of stream) {
+		modelEvents: for await (const event of stream) {
 			if (steerController.signal.aborted) break;
 			this.throwIfAborted();
 			switch (event.type) {
@@ -2091,7 +2152,9 @@ export class AgentRuntime {
 							event.errorRetryable ?? isRetryableProviderError(event.error);
 						this.state.lastErrorReported = event.errorReported === true;
 					}
-					break;
+					// The finish event is the terminal model protocol boundary. Do not
+					// wait for a transport to close after it has delivered that event.
+					break modelEvents;
 				}
 			}
 		}
@@ -2193,10 +2256,14 @@ export class AgentRuntime {
 		request: AgentModelRequest,
 		getTaskLifecycleDurationMs: () => number | undefined,
 	): AsyncIterable<AgentModelEvent> {
+		const providerController = new AbortController();
+		request = { ...request, signal: request.signal ? AbortSignal.any([request.signal, providerController.signal]) : providerController.signal };
 		let stream: AsyncIterable<AgentModelEvent>;
 		let phase = "provider_request_started";
 		try {
-			stream = await this.config.model.stream(request);
+			stream = await guardedToolWait("Model stream startup", request.signal, 120_000, (signal) =>
+				this.config.model.stream({ ...request, signal: request.signal ? AbortSignal.any([request.signal, signal]) : signal }),
+			);
 			this.throwIfAborted();
 			phase = "provider_stream_started";
 			this.captureTaskLifecycle(TASK_PROVIDER_STREAM_STARTED_EVENT, {
@@ -2213,12 +2280,22 @@ export class AgentRuntime {
 					getTaskLifecycleDurationMs(),
 				);
 			}
+			providerController.abort();
 			throw error;
 		}
 
 		let receivedFirstChunk = false;
+		const iterator = stream[Symbol.asyncIterator]();
 		try {
-			for await (const event of stream) {
+			while (true) {
+				const next = await guardedToolWait(
+					receivedFirstChunk ? "Model stream idle" : "Model first chunk",
+					request.signal,
+					receivedFirstChunk ? 90_000 : 120_000,
+					() => iterator.next(),
+				);
+				if (next.done) break;
+				const event = next.value;
 				if (!receivedFirstChunk) {
 					receivedFirstChunk = true;
 					phase = "first_chunk_received";
@@ -2241,6 +2318,11 @@ export class AgentRuntime {
 				);
 			}
 			throw error;
+		} finally {
+			providerController.abort();
+			// A broken iterator may also hang in return(). Never block the run
+			// or cancellation waiting for provider cleanup.
+			void Promise.resolve().then(() => iterator.return?.()).catch(() => undefined);
 		}
 	}
 
