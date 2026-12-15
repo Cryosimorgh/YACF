@@ -1468,7 +1468,15 @@ async function* emitAiSdkEvents(
 
 	try {
 		if (stream.fullStream) {
-			for await (const part of stream.fullStream) {
+			// A provider can deliver its terminal event without closing the transport.
+			// Do not let iterator.return() (which may await that transport) block
+			// finalization, either.
+			const iterator = stream.fullStream[Symbol.asyncIterator]();
+			try {
+			while (true) {
+				const next = await iterator.next();
+				if (next.done) break;
+				const part = next.value;
 				if (part.type === "start-step") {
 					requestId = undefined;
 					continue;
@@ -1800,6 +1808,7 @@ async function* emitAiSdkEvents(
 					finishUsage = part.usage ?? part.totalUsage;
 					finishProviderMetadata = part.providerMetadata;
 					finishReason = part.finishReason;
+					break;
 				}
 
 				if (part.type === "error") {
@@ -1818,6 +1827,9 @@ async function* emitAiSdkEvents(
 					}
 					break;
 				}
+			}
+			} finally {
+				void Promise.resolve().then(() => iterator.return?.()).catch(() => undefined);
 			}
 		} else if (stream.textStream) {
 			for await (const text of stream.textStream) {
@@ -1934,9 +1946,22 @@ async function* emitAiSdkEvents(
 	if (streamError) {
 		usageToEmit = finishUsage;
 		metadataToUse = finishProviderMetadata;
+	} else if (finishUsage !== undefined) {
+		// The terminal part already contains usage. Never wait for a second
+		// promise tied to stream shutdown when this information is available.
+		usageToEmit = finishUsage;
+		metadataToUse = finishProviderMetadata;
 	} else if (stream.usage) {
 		try {
-			usageToEmit = await stream.usage;
+			let timer: ReturnType<typeof setTimeout> | undefined;
+			try {
+				usageToEmit = await Promise.race([
+					stream.usage,
+					new Promise<undefined>((resolve) => { timer = setTimeout(() => resolve(undefined), 2_000); }),
+				]);
+			} finally {
+				if (timer !== undefined) clearTimeout(timer);
+			}
 		} catch (error) {
 			if (!streamError) {
 				streamError =
