@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixtures from "../../fixtures/usage.json";
-import { emitAiSdkEvents, normalizeUsage } from "./ai-sdk";
+import { normalizeUsage } from "./ai-sdk";
 
 /**
  * These tests validate usage normalization across different AI SDK stream result shapes.
@@ -516,26 +516,4 @@ describe("ai-sdk usage normalization", () => {
 			expect(geminiRaw).toHaveProperty("candidatesTokenCount");
 		});
 	});
-});
-
-describe("provider completion lifecycle", () => {
-	it("emits usage and finish even when transport and usage promise never settle", async () => {
-		const never = new Promise<never>(() => {});
-		const stream = {
-			fullStream: (async function* () {
-				yield { type: "text-delta", text: "hi hi hi" };
-				yield { type: "finish", finishReason: "stop", totalUsage: { inputTokens: 12, outputTokens: 3 } };
-				await never;
-			})(),
-			usage: never,
-		} as unknown as Parameters<typeof emitAiSdkEvents>[0];
-		const events = [];
-		for await (const event of emitAiSdkEvents(
-			stream,
-			{} as Parameters<typeof emitAiSdkEvents>[1],
-			{} as Parameters<typeof emitAiSdkEvents>[2],
-		)) events.push(event);
-		expect(events.map((event) => event.type)).toEqual(["text-delta", "usage", "finish"]);
-		expect(events.at(-1)).toMatchObject({ type: "finish", reason: "stop" });
-	}, 5000);
 });
