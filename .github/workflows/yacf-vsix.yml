@@ -1,7 +1,7 @@
 name: RimeForge VSIX
 on:
   push:
-    branches: [main]
+    branches: [main, 'diagnostic/pre-cline-dec11']
     paths:
       - 'apps/vscode/**'
       - 'sdk/**'
