@@ -1068,13 +1068,14 @@ export class AgentRuntime {
 						}
 						continue;
 					}
-					// A short, standalone promise to act is not a completed tool-enabled run.
-					// Keep this conservative: plans, explanations and ordinary short answers
-					// must still be allowed to finish without a tool call.
+					// Treat a sequence of action announcements as unfinished work, not
+					// a final answer. Do not match mixed announcements and findings.
 					const responseText = textFromMessage(message).trim();
-					const announcedWork = /^(?:okay[,!.]?\s+|sure[,!.]?\s+)?(?:I['’]ll|I will|I['’]m going to|I am going to|let me)\s+(?:first\s+|now\s+)?(?:investigate|inspect|check|look into|look at|examine|search|review|read|analyze|analyse|trace|debug|fix|implement|test|run|explore)\b[^.!?\n]{0,180}[.!]?$/i.test(responseText);
+					const sentences = responseText.split(/(?<=[.!?])\s+|\n+/).map((sentence) => sentence.trim()).filter(Boolean);
+					const actionAnnouncement = /^(?:(?:okay|sure|alright)[,!:]?\s+)?(?:I['’]ll|I will|I['’]m going to|I am going to|let me|first,? I['’]ll|first,? I will|next,? I['’]ll)\s+(?:first\s+|now\s+|start by\s+)?(?:investigat\w*|inspect\w*|check\w*|look into|look at|examin\w*|search\w*|review\w*|read\w*|analy[sz]\w*|trac\w*|debug\w*|fix\w*|implement\w*|test\w*|run\b|explor\w*|load\w*|gather\w*|find\b|locat\w*|open\w*|verify\b|fetch\w*|retriev\w*|use\b)\b/i;
+					const announcedWork = sentences.length > 0 && sentences.every((sentence) => actionAnnouncement.test(sentence));
 					if (
-						finishReason === "stop" &&
+						(finishReason === "stop" || finishReason === "tool-calls") &&
 						this.tools.size > 0 &&
 						!this.hasModelToolActivity(message) &&
 						announcedWork
@@ -1085,6 +1086,7 @@ export class AgentRuntime {
 						}
 						prematureStopRecoveries += 1;
 						this.config.logger?.debug("Agent recovery", { reason: "announced_work", attempt: prematureStopRecoveries });
+						await this.emit({ type: "status-notice", snapshot: this.snapshot(), message: `Model stopped before performing announced work — continuing (attempt ${prematureStopRecoveries}/2)`, metadata: { kind: "premature_stop_recovery", reason: "announced_work", phase: "started", iteration: this.state.iteration, attempt: prematureStopRecoveries, maxRetries: 2 } });
 						await this.addUserReminderMessage(
 							"[SYSTEM] Your previous response announced work but did not perform it. Continue the original task now using an available tool when needed, or provide the actual answer. Do not merely announce another action.",
 						);
