@@ -95,6 +95,20 @@ function createTelemetryMock(): {
 
 describe("AgentRuntime", () => {
 
+	it("completes when provider emits finish but never closes its stream", async () => {
+		const never = new Promise<never>(() => {});
+		const model = new ScriptedModel([() => (async function* (): AsyncIterable<AgentModelEvent> {
+			yield { type: "text-delta", text: "42" };
+			yield { type: "finish", reason: "stop" };
+			await never;
+		})()]);
+		const result = await new AgentRuntime({ model }).run("What is six times seven?");
+		expect(result.status).toBe("completed");
+		expect(result.outputText).toBe("42");
+		expect(model.requests).toHaveLength(1);
+	});
+
+
 	it.each(["startup", "first chunk", "idle"] as const)("fails visibly when the model stalls during %s", async (stage) => {
 		vi.useFakeTimers();
 		try {
