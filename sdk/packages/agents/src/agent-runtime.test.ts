@@ -95,6 +95,33 @@ function createTelemetryMock(): {
 
 describe("AgentRuntime", () => {
 
+	it.each(["startup", "first chunk", "idle"] as const)("fails visibly when the model stalls during %s", async (stage) => {
+		vi.useFakeTimers();
+		try {
+			let signal: AbortSignal | undefined;
+			const never = new Promise<never>(() => {});
+			const model: AgentModel = {
+				async stream(request) {
+					signal = request.signal;
+					if (stage === "startup") return never;
+					return (async function* (): AsyncIterable<AgentModelEvent> {
+						if (stage === "idle") yield { type: "reasoning-delta", text: "Thinking" };
+						await never;
+					})();
+				},
+			};
+			const run = new AgentRuntime({ model }).run("Investigate");
+			await vi.advanceTimersByTimeAsync(121_000);
+			const result = await run;
+			expect(result.status).toBe("failed");
+			expect(result.error?.message).toContain("timed out");
+			expect(signal?.aborted).toBe(true);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+
 	it.each([false, true])("recovers a stop with no visible response (reasoning=%s)", async (reasoning) => {
 		const model = new ScriptedModel([
 			() => reasoning
