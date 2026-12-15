@@ -1942,7 +1942,7 @@ export class AgentRuntime {
 		let accumulatedText = "";
 		let accumulatedReasoning = "";
 
-		for await (const event of stream) {
+		modelEvents: for await (const event of stream) {
 			if (steerController.signal.aborted) break;
 			this.throwIfAborted();
 			switch (event.type) {
@@ -2152,7 +2152,9 @@ export class AgentRuntime {
 							event.errorRetryable ?? isRetryableProviderError(event.error);
 						this.state.lastErrorReported = event.errorReported === true;
 					}
-					break;
+					// The finish event is the terminal model protocol boundary. Do not
+					// wait for a transport to close after it has delivered that event.
+					break modelEvents;
 				}
 			}
 		}
