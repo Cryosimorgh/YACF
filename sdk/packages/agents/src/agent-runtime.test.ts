@@ -125,10 +125,14 @@ describe("AgentRuntime", () => {
 	});
 
 
-	it("continues an intention-only stop and executes the next tool call", async () => {
+	it.each([
+		"I'll investigate the issue.",
+		"I'll investigate the timeout issue by examining the API handler code and checking the Swagger docs to verify the endpoint. Let me load context first.",
+		"I will inspect the files. Next, I'll run the tests.",
+	])("continues an intention-only stop and executes the next tool call: %s", async (announcement) => {
 		const model = new ScriptedModel([
 			() => [
-				{ type: "text-delta", text: "I'll investigate the issue." },
+				{ type: "text-delta", text: announcement },
 				{ type: "finish", reason: "stop" },
 			],
 			(request) => {
@@ -163,7 +167,7 @@ describe("AgentRuntime", () => {
 		expect(model.requests).toHaveLength(3);
 	});
 
-	it.each(["The answer is 42.", "I will explain the result. It is 42."])(
+	it.each(["The answer is 42.", "I will explain the result. It is 42.", "I will check the logs. The error is caused by a timeout."])(
 		"preserves legitimate text-only completion: %s",
 		async (answer) => {
 			const model = new ScriptedModel([() => [
