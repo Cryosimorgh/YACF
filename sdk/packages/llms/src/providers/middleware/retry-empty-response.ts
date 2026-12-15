@@ -326,7 +326,8 @@ export function createRetryEmptyResponseMiddleware(
 									// Held back so the emitted finish can carry
 									// aggregated usage; it is always last anyway.
 									pendingFinish = value;
-									continue;
+									// Finish is the protocol boundary; EOF may never arrive.
+									break;
 								}
 								if (!accepted) {
 									const kind = classifyModelStreamPart(value);
@@ -355,6 +356,10 @@ export function createRetryEmptyResponseMiddleware(
 							streamFailed = true;
 							streamFailure = error;
 						} finally {
+							if (pendingFinish) {
+								// Do not await cancellation of a transport that may be hung.
+								void reader.cancel().catch(() => undefined);
+							}
 							reader.releaseLock();
 						}
 
