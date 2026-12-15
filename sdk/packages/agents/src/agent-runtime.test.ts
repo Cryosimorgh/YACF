@@ -94,6 +94,59 @@ function createTelemetryMock(): {
 }
 
 describe("AgentRuntime", () => {
+
+	it("continues an intention-only stop and executes the next tool call", async () => {
+		const model = new ScriptedModel([
+			() => [
+				{ type: "text-delta", text: "I'll investigate the issue." },
+				{ type: "finish", reason: "stop" },
+			],
+			(request) => {
+				expect(request.messages.at(-1)?.metadata?.userRunSpan).toBe(0);
+				return [
+					{ type: "tool-call-delta", toolName: "echo", toolCallId: "investigate-1", inputText: '{"text":"evidence"}' },
+					{ type: "finish", reason: "tool-calls" },
+				];
+			},
+			() => [
+				{ type: "text-delta", text: "Investigation complete." },
+				{ type: "finish", reason: "stop" },
+			],
+		]);
+		const runtime = new AgentRuntime({ model, tools: [createEchoTool()] });
+		const result = await runtime.run("Investigate");
+		expect(result.status).toBe("completed");
+		expect(model.requests).toHaveLength(3);
+		expect(result.outputText).toBe("Investigation complete.");
+	});
+
+	it("fails visibly after two recoveries from repeated intention-only stops", async () => {
+		const step = (): AgentModelEvent[] => [
+			{ type: "text-delta", text: "I will inspect the files." },
+			{ type: "finish", reason: "stop" },
+		];
+		const model = new ScriptedModel([step, step, step]);
+		const runtime = new AgentRuntime({ model, tools: [createEchoTool()] });
+		const result = await runtime.run("Investigate");
+		expect(result.status).toBe("failed");
+		expect(result.error?.message).toContain("recovery limit reached");
+		expect(model.requests).toHaveLength(3);
+	});
+
+	it.each(["The answer is 42.", "I will explain the result. It is 42."])(
+		"preserves legitimate text-only completion: %s",
+		async (answer) => {
+			const model = new ScriptedModel([() => [
+				{ type: "text-delta", text: answer },
+				{ type: "finish", reason: "stop" },
+			]]);
+			const runtime = new AgentRuntime({ model, tools: [createEchoTool()] });
+			const result = await runtime.run("Answer");
+			expect(result.status).toBe("completed");
+			expect(model.requests).toHaveLength(1);
+		},
+	);
+
 	it("fails a never-settling tool at its deadline instead of repeating it", async () => {
 		const started = Promise.withResolvers<void>();
 		let signal: AbortSignal | undefined;
