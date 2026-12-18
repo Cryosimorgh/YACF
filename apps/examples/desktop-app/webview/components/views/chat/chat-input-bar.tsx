@@ -940,6 +940,13 @@ function ChatInputBarImpl({
 		[modelSupportsReasoning, onReasoningChange, provider],
 	);
 
+	// Do not send a carried-over reasoning setting to an unsupported model.
+	useEffect(() => {
+		if (modelSupportsReasoning === false && (thinking || reasoningEffort)) {
+			onReasoningChange({ thinking: undefined, reasoningEffort: undefined });
+		}
+	}, [modelSupportsReasoning, onReasoningChange, reasoningEffort, thinking]);
+
 	const seededReasoningProviderRef = useRef<string | null>(null);
 	useEffect(() => {
 		if (modelSupportsReasoning !== true) {
