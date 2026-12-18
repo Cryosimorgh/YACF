@@ -53,3 +53,23 @@ Shared reconciliation commits, in chronological order (these cover overlapping c
 4. Prefer an actual merge preserving ancestry. If conflicts cannot safely be merged, independently port each needed change on the integration branch, with a commit message containing `Upstream-Commit: <full SHA>`. Record every original SHA, disposition (merged, adapted, already equivalent, skipped with reason, or pending), local commit SHA(s), relevant paths and validation results. Never mark a partially ported upstream commit complete.
 5. Run relevant tests and build checks; report any pending validation. Verify the previous RimeForge main is an ancestor of the result. Advance main only non-destructively; never discard fork commits.
 6. Append a new dated ledger section. Advance the last synchronized upstream SHA only after all commits in the range have been accounted for. If gaps remain, retain explicit pending records so future syncs revisit only those gaps. Preserve earlier records rather than overwriting them.
+
+
+## Sync 2026-12-18 — candidate only
+
+Baseline unchanged: `271201e0432e841a32e04ed4b00ee95d75cf7624`. Fork main: `94958072bd2f45017801bb5e918dc5a213191599` (273 ahead, 0 behind baseline). Upstream target: `9989d14323e87ca176c90916100e9437751b9129` (10 ahead, 0 behind baseline). Branch: `sync/cline-2026-12-18`. Selective ports, not a true merge; hosted shutdown changes overlap fork functionality. Do not advance baseline or main until validation and pending dispositions are resolved. Reuse this branch rather than replaying adaptations.
+
+| Source SHA | Disposition | Local SHA(s) or reason |
+| --- | --- | --- |
+| e75f316da78292d15add2865b89eec8503f24b55 | Adapted; tests pending | 476658d0ffc635250daadb23bc4d335bb9e80a3f, f2f83f68ea060ca2e47d4e40e090e31ed9c5ca99, 665a434ba3a8092916f340bbeee05acd2a4e0259, 1420811c55743af39b3addb83c35717b7e371d14, 4b12594809e21070bf05a81601e4b042391c9aa3; unzipper, esbuild, workbook test and fixture |
+| df56020eed56a6f375e39f04746968d41d0b4df6 | Adapted; tests pending | bd8d1251dac267a90dd8f2bcef1322b3adc7848a, fbfcadc13e7d96353b818b6211f948c7b1d46ca5; desktop reasoning reset and tests |
+| fb4d489086cf150049cb3713e13c764aa1d9184e | Pending | 146 paths; hosted provider shutdown overlaps BYOK, session and compaction; separate independent fixes |
+| 1e51b34ce8fda462373f6fff013e188382dea1be | Skip proposed | Upstream acquisition docs |
+| e8c8aa2433fb94afbdb8924c483ed6f9bd8cd021 | Pending | SDK release includes generated provider catalog and wire test changes |
+| 04dc845136b7f7fdaed5b094bd50f876ae677545 | Skip proposed | CLI release metadata |
+| 353e68ab17fc0ef39b2921fa30707c00c5e52990 | Skip proposed | Desktop release metadata |
+| 6afebc6079f43c6b6454f28cdd1f5300a6d3556b | Skip proposed | VS Code release metadata |
+| ef719ffd2d99624d31fd5fb00746731dc5d6b8e4 | Skip proposed | Hosted provider wind-down notice |
+| 9989d14323e87ca176c90916100e9437751b9129 | Skip proposed | VS Code release metadata |
+
+Validation: unique matching source hunks; binary fixture blob SHA matched upstream. Runtime tests/build pending. Preserve fork versions and branding.
