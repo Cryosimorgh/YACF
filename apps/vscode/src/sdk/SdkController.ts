@@ -1,4 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { stageReference, syncReference } from "./task-reference"
 // Replaces classic src/core/controller/index.ts (see origin/main)
 //
 // The SDK-backed Controller. It provides the same interface as the classic
@@ -22,6 +23,7 @@ import {
 	type SessionHistoryRecord,
 	setTelemetryOptOutGlobally,
 	type UserInstructionConfigService,
+	withTaskReference,
 } from "@rimeforge/core"
 import { loadCloudModels } from "@rimeforge/core/cloud"
 import { formatDisplayUserInput, type RemoteConfig, type RemoteConfigBundle } from "@rimeforge/shared"
@@ -875,6 +877,9 @@ export class Controller {
 		}
 		if (kind === "question") {
 			if (!answer.trim() || !this.interactions.resolvePendingAskQuestion(answer)) throw new Error("Question no longer pending")
+			if (this.stateManager.getGlobalSettingsKey("autoApprovalSettings")?.actions.taskReference) {
+				withTaskReference(taskId, (ref) => ref.answer(answer))
+			}
 		} else if (kind === "approval") {
 			if (answer !== "approve" && answer !== "reject") throw new Error("Invalid approval response")
 			if (!this.interactions.resolvePendingToolApproval(undefined, answer === "approve" ? "yesButtonClicked" : "noButtonClicked")) throw new Error("Approval no longer pending")
@@ -2077,6 +2082,10 @@ export class Controller {
 			])
 			await this.postStateToWebview()
 
+			if (this.stateManager.getGlobalSettingsKey("autoApprovalSettings")?.actions.taskReference) {
+				syncReference(startResult.sessionId, true, visibleMessages)
+				stageReference(this.stateManager, startResult.sessionId, "edit", resolvedPrompt, editedText, input.images, input.files)
+			}
 			this.sessions.fireAndForgetSend(sdkHost, startResult.sessionId, resolvedPrompt, input.images, input.files)
 		} finally {
 			await tempHost?.dispose("editMessageAndRegenerate")
@@ -2613,7 +2622,9 @@ export class Controller {
 	}
 
 	async deleteTaskFromState(id: string): Promise<HistoryItem[]> {
-		return this.taskHistory.deleteTaskFromState(id)
+		const remaining = await this.taskHistory.deleteTaskFromState(id)
+		syncReference(id, false)
+		return remaining
 	}
 
 	async deleteAllTaskHistory(): Promise<DeleteAllTaskHistoryCount> {

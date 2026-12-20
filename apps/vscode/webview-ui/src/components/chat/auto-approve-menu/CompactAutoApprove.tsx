@@ -12,7 +12,7 @@ export default function CompactAutoApprove() {
 		<div aria-label="Auto-approve permissions" className="flex shrink-0 items-center gap-0.5" role="group">
 			{ACTION_METADATA.map((action) => {
 				const enabled = isChecked(action)
-				const label = `Auto-approve ${action.label}: ${enabled ? "on" : "off"}`
+				const label = action.id === "taskReference" ? `Task reference: ${enabled ? "on" : "off"}. Keep prompts and work notes locally for this chat across compression and restarts. Turn off to clear this chat’s sheet.` : `Auto-approve ${action.label}: ${enabled ? "on" : "off"}`
 				return (
 					<button
 						aria-label={label}

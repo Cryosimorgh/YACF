@@ -1,4 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { stageReference } from "./task-reference"
+import { withTaskReference } from "@rimeforge/core"
 import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
 import type { ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
 import type { Mode } from "@shared/storage/types"
@@ -70,11 +72,12 @@ export class SdkFollowupCoordinator {
 		askResponse?: ClineAskResponse,
 		turnPhaseAtSubmit?: TurnPhase,
 	): Promise<void> {
-		if (this.options.interactions.resolvePendingToolApproval(prompt, askResponse, images, files)) {
-			return
-		}
-
-		if (this.options.interactions.resolvePendingAskQuestion(prompt, images, files)) {
+		if (this.options.interactions.resolvePendingToolApproval(prompt, askResponse, images, files) ||
+			this.options.interactions.resolvePendingAskQuestion(prompt, images, files)) {
+			const id = this.options.getTask()?.taskId
+			if (id && prompt && this.options.stateManager.getGlobalSettingsKey("autoApprovalSettings")?.actions?.taskReference) {
+				withTaskReference(id, (ref) => ref.answer(prompt))
+			}
 			return
 		}
 
@@ -149,6 +152,7 @@ export class SdkFollowupCoordinator {
 		if (!current || current !== activeSession || this.options.getTask()?.taskId !== taskId) {
 			throw new Error("The active task changed. Send the follow-up again.")
 		}
+		stageReference(this.options.stateManager, taskId, delivery, resolvedPrompt, prompt, images, files)
 		await current.sdkHost.send({
 			sessionId: current.sessionId,
 			prompt: resolvedPrompt,
@@ -186,6 +190,7 @@ export class SdkFollowupCoordinator {
 			await this.abandonFollowUp("askResponse: Session ended before the follow-up could be queued")
 			return
 		}
+		stageReference(this.options.stateManager, currentSession.sessionId, "follow-up", resolvedPrompt, prompt, images, files)
 		this.options.sessions.fireAndForgetSend(
 			currentSession.sdkHost,
 			currentSession.sessionId,
@@ -228,6 +233,7 @@ export class SdkFollowupCoordinator {
 
 		const effectivePrompt = prompt?.trim() || TASK_RESUMPTION_PROMPT
 		const resolvedPrompt = await this.options.resolveContextMentions(effectivePrompt)
+		stageReference(this.options.stateManager, sessionId, "follow-up", resolvedPrompt, prompt, images, files)
 		this.options.sessions.fireAndForgetSend(sdkHost, sessionId, resolvedPrompt, images, files)
 	}
 
@@ -341,6 +347,7 @@ export class SdkFollowupCoordinator {
 				return
 			}
 
+			stageReference(this.options.stateManager, startResult.sessionId, "resume", resolvedPrompt, prompt, images, files)
 			this.options.sessions.fireAndForgetSend(sdkHost, startResult.sessionId, resolvedPrompt, images, files)
 		} catch (error) {
 			await this.endStartedResume(sdkHost, startResult.sessionId)

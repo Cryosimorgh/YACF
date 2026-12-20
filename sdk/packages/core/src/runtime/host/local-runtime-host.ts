@@ -1,4 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { withTaskReference } from "../../extensions/context/task-reference";
 import { readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
@@ -988,6 +989,7 @@ export class LocalRuntimeHost implements RuntimeHost {
 			completionPolicy: runtime.completionPolicy,
 			consumePendingUserMessage: () => {
 				const entry = this.pendingPromptsController.consumeSteer(sessionId);
+				if (entry) withTaskReference(sessionId, ref => ref.deliver(entry.prompt, entry.interruptCurrentRequest ? "shove" : "steer"));
 				return entry
 					? formatModePrompt(
 							entry.interruptCurrentRequest
@@ -2006,6 +2008,7 @@ export class LocalRuntimeHost implements RuntimeHost {
 		// An abort that arrived between turns targeted a run that had already
 		// ended; only aborts issued from here on belong to this turn.
 		session.aborting = false;
+		withTaskReference(session.sessionId, ref => ref.deliver(input.prompt));
 		const preparedInput = await this.prepareTurnInput(session, input);
 		const prompt = preparedInput.prompt.trim();
 		const images = preparedInput?.userImages?.length;

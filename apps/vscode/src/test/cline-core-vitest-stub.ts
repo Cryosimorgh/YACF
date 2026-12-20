@@ -544,3 +544,4 @@ export async function loginOpenAICodex(): Promise<OAuthCredentials> {
 }
 
 export { resolveMessageDisplayRole } from "../../../../sdk/packages/core/src/session/user-run-messages"
+export { withTaskReference } from "../../../../sdk/packages/core/src/extensions/context/task-reference"

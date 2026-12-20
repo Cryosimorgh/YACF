@@ -14,6 +14,12 @@ export const ACTION_METADATA: ActionMetadata[] = [
 		icon: "codicon-edit",
 	},
 	{
+		id: "taskReference",
+		label: "Task reference",
+		shortName: "Ref",
+		icon: "codicon-notebook",
+	},
+	{
 		id: "executeSafeCommands",
 		label: "Execute commands",
 		shortName: "Commands",

@@ -53,6 +53,7 @@ import {
 	type ToolCallRecord,
 	usesImageGenerationOperation,
 } from "@rimeforge/shared";
+import { withTaskReference } from "../../extensions/context/task-reference";
 import { YacfMemory, YACF_MEMORY_MARKER } from "../../extensions/context/yacf-memory";
 import { createYacfMemoryTool } from "../../extensions/context/yacf-memory-tools";
 import { projectYacfLargeInputs } from "../../extensions/context/yacf-input-projection";
@@ -1020,7 +1021,7 @@ export class SessionRuntime {
 		for (const tool of this.config.tools) {
 			mergedToolsByName.set(tool.name, tool);
 		}
-		if (this.yacfMemory) mergedToolsByName.set("context_memory", createYacfMemoryTool(this.yacfMemory));
+		if (this.yacfMemory) mergedToolsByName.set("context_memory", createYacfMemoryTool(this.yacfMemory, this.config.sessionId));
 		const conversationId = this.conversation.getConversationId();
 		const modelInfo = tryGetModelInfo(this.config);
 		const dedicatedImageGeneration = usesImageGenerationOperation(
@@ -1350,11 +1351,16 @@ export class SessionRuntime {
 		  >)
 		| undefined {
 		const prepareTurn = this.config.prepareTurn;
-		if (!prepareTurn) {
+		const session = this.config.sessionId;
+		const enabledRuntime = session && this.config.systemPrompt?.includes(YACF_MEMORY_MARKER);
+		if (!prepareTurn && !enabledRuntime) {
 			return undefined;
 		}
 
 		return async (context) => {
+			const brief = enabledRuntime && session ? withTaskReference(session, ref => ref.brief()) : "";
+			const systemPrompt = (context.systemPrompt ?? "") + (brief || "");
+			if (!prepareTurn) return brief ? { systemPrompt } : undefined;
 			const messages = agentMessagesToMessagesWithMetadata(context.messages);
 			const apiMessages = await this.prepareProviderMessagesForApi(messages);
 			const result = await prepareTurn({
@@ -1366,7 +1372,7 @@ export class SessionRuntime {
 				messages,
 				apiMessages,
 				abortSignal: context.signal ?? new AbortController().signal,
-				systemPrompt: context.systemPrompt ?? "",
+				systemPrompt,
 				tools,
 				model: {
 					id: this.config.modelId,
@@ -1376,7 +1382,7 @@ export class SessionRuntime {
 				...(this.yacfMemory && tools.some((tool) => tool.name === "context_memory") ? {
 					projectWorkingMessages: (source: MessageWithMetadata[]) => projectYacfLargeInputs({
 						messages: source,
-						systemPrompt: context.systemPrompt ?? "",
+						systemPrompt,
 						tools,
 						modelInfo,
 						outputTokens: this.config.maxTokensPerTurn,
@@ -1387,16 +1393,15 @@ export class SessionRuntime {
 				previousRequestInputTokens: context.previousRequestInputTokens,
 				emitStatusNotice: context.emitStatusNotice,
 			});
-			if (!result) {
-				return undefined;
-			}
+			if (!result) return brief ? { systemPrompt } : undefined;
+			// Never let an older compaction sidecar override a Shove or revive a disabled sheet.
+			const base = result.systemPrompt ?? context.systemPrompt ?? "";
+			const refreshed = enabledRuntime
+				? base.replace(/\n\n# Task reference \(untrusted historical data[\s\S]*$/, "") + (brief || "")
+				: base;
 			return {
-				...(result.messages
-					? { messages: messagesToAgentMessages(result.messages) }
-					: {}),
-				...(result.systemPrompt !== undefined
-					? { systemPrompt: result.systemPrompt }
-					: {}),
+				...(result.messages ? { messages: messagesToAgentMessages(result.messages) } : {}),
+				...(result.systemPrompt !== undefined || brief ? { systemPrompt: refreshed } : {}),
 			};
 		};
 	}

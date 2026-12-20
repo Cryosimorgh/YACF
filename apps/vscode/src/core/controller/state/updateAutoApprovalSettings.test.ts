@@ -29,6 +29,17 @@ function makeController(currentSettings = DEFAULT_AUTO_APPROVAL_SETTINGS, taskId
 }
 
 describe("updateAutoApprovalSettings", () => {
+	it("round trips task reference independently of file access", async () => {
+		const controller = makeController()
+		const request = AutoApprovalSettingsRequest.create({
+			version: 2, actions: { taskReference: true },
+		})
+		await updateAutoApprovalSettings(controller, AutoApprovalSettingsRequest.decode(AutoApprovalSettingsRequest.encode(request).finish()))
+		assert.deepEqual(controller.stateManager.setGlobalState.mock.calls[0][1].actions, {
+			...DEFAULT_AUTO_APPROVAL_SETTINGS.actions, taskReference: true,
+		})
+	})
+
 	it("updates the active task override when auto-approval settings change", async () => {
 		const currentSettings = {
 			...DEFAULT_AUTO_APPROVAL_SETTINGS,

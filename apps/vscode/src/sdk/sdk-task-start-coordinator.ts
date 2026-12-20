@@ -1,5 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { getProviderAuthStorageId } from "@rimeforge/core"
+import { stageReference } from "./task-reference"
+import { getProviderAuthStorageId, withTaskReference } from "@rimeforge/core"
 import { createSessionId } from "@rimeforge/shared"
 import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
 import type { ClineMessage } from "@shared/ExtensionMessage"
@@ -156,6 +157,7 @@ export class SdkTaskStartCoordinator {
 				if (prompt?.trim() || images?.length || files?.length) {
 					Logger.log(`[SdkController] Sending prompt to session: ${taskSessionId}`)
 					const resolvedTask = await this.options.resolveContextMentions(prompt || "")
+					stageReference(this.options.stateManager, taskSessionId, "request", resolvedTask, prompt, images, files)
 					this.options.sessions.fireAndForgetSend(sdkHost, taskSessionId, resolvedTask, images, files)
 				}
 
@@ -212,6 +214,9 @@ export class SdkTaskStartCoordinator {
 			})
 
 			this.createAndSetTask(startResult.sessionId)
+			if (taskId !== startResult.sessionId && this.options.stateManager.getGlobalSettingsKey("autoApprovalSettings")?.actions?.taskReference) {
+				withTaskReference(taskId, (ref) => ref.copyTo(startResult.sessionId))
+			}
 			await this.options.postStateToWebview()
 
 			Logger.log(`[SdkController] Task resumed: ${taskId} → ${startResult.sessionId}`)

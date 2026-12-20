@@ -939,6 +939,39 @@ describe("SessionRuntime message preparation", () => {
 		);
 	});
 
+	it("refreshes the sheet after Shove even when compaction restores an older prompt", async () => {
+		const { TaskReference } = await import("../../extensions/context/task-reference");
+		const { YACF_MEMORY_MARKER } = await import("../../extensions/context/yacf-memory");
+		const sessionId = crypto.randomUUID();
+		const ref = new TaskReference(sessionId);
+		const { deps, configs } = makeRecordingRuntimeFactory();
+		let restored = "compacted base";
+		const session = new SessionRuntime(makeAgentConfig({
+			sessionId, systemPrompt: YACF_MEMORY_MARKER,
+			prepareTurn: async () => ({ systemPrompt: restored }),
+		}), deps);
+		try {
+			ref.enable([{ text: "initial", kind: "request" }]);
+			await session.run("go");
+			const prepare = () => configs[0]?.prepareTurn?.({
+				agentId: "agent", conversationId: sessionId, parentAgentId: null, iteration: 1,
+				messages: [makeAgentMessage("m1", "user", "go")], systemPrompt: "base", tools: [], model: {},
+			});
+			restored = (await prepare())?.systemPrompt ?? "";
+			expect(restored).toContain("initial");
+			ref.stage("next", { text: "updated target", kind: "shove" });
+			ref.deliver("next");
+			const fresh = (await prepare())?.systemPrompt;
+			expect(fresh).toContain("updated target");
+			expect(fresh?.match(/# Task reference/g)).toHaveLength(1);
+			ref.clear();
+			expect((await prepare())?.systemPrompt).toBe("compacted base");
+		} finally {
+			ref.clear();
+			await session.shutdown("test");
+		}
+	});
+
 	it("passes the resolved model context limit to auto compaction", async () => {
 		const modelId = "local-model";
 		const contextWindow = 65_536;

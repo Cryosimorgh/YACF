@@ -1221,3 +1221,4 @@ export type {
 export type { ArtifactStore, SessionStore, TeamStore } from "./types/storage";
 
 export { PermanentMemory, permanentMemoryHome, type PermanentEntry, type PermanentKind } from "./extensions/context/yacf-permanent-memory";
+export { withTaskReference } from "./extensions/context/task-reference";

@@ -54,7 +54,7 @@ export default defineConfig({
 			// its default export. Restore the package's declared `z` export for tests.
 			{ find: /^zod$/, replacement: path.resolve(__dirname, "src/test/zod-vitest-stub.ts") },
 			{
-				find: /^@cline\/core\/cloud$/,
+				find: /^@rimeforge\/core\/cloud$/,
 				replacement: path.resolve(__dirname, "node_modules/@rimeforge/core/dist/cloud/index.js"),
 			},
 			{ find: "@rimeforge/core", replacement: path.resolve(__dirname, "src/test/cline-core-vitest-stub.ts") },
