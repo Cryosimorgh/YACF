@@ -204,7 +204,7 @@ describe("clarify benchmark regression (simulated transport)", () => {
 		expect(summary[3]).toMatchObject({ pairedDelta: 0, ties: 1, exact: 0 })
 	})
 	it("skips unnecessary research without losing end-to-end scores", async () => {
-		const publicRead = vi.fn(read)
+		const publicRead = vi.fn(async (url: string) => read(url))
 		const row = await runTrial(fixture, "clarify+research", 1, "test", async (system, _, phase) =>
 			phase === "answer" ? result(JSON.stringify({ files: fixture.files })) :
 			system.includes("Decide whether public research") ? result('{"needed":false,"reason":"Self-contained"}') :
@@ -270,6 +270,7 @@ describe("clarify benchmark regression (simulated transport)", () => {
 		} as unknown as Controller
 		const req = (action: string) =>
 			ClarifyBenchmarkRequest.create({ action, profileIds: ["worker"], judgeProfileId: "judge", repeats: 2 })
+		const publicUrls: string[] = []
 		let publicCalls = 0,
 			modelCalls = 0
 		await mockFetchForTesting(
@@ -277,6 +278,7 @@ describe("clarify benchmark regression (simulated transport)", () => {
 				const url = String(input)
 				if (url.startsWith("https://")) {
 					publicCalls++
+					publicUrls.push(url)
 					const value = await read(url)
 					return typeof value === "string" ? new Response(value) : Response.json(value)
 				}
@@ -334,7 +336,11 @@ describe("clarify benchmark regression (simulated transport)", () => {
 						(r: { trials: number; failures: number }) => r.trials === FIXTURES.length * 2 && r.failures === 0,
 					),
 				).toBe(true)
-				expect(publicCalls).toBe(3)
+				expect(publicCalls).toBe(4)
+				expect(new Set(publicUrls).size).toBe(publicCalls)
+				expect(publicUrls.filter((url) => url.includes("/search/advanced"))).toHaveLength(2)
+				expect(publicUrls.filter((url) => url.includes("/search/repositories"))).toHaveLength(1)
+				expect(publicUrls.filter((url) => url.endsWith("/readme"))).toHaveLength(1)
 				expect(modelCalls).toBe(FIXTURES.length * 2 * 19)
 			},
 		)
