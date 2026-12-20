@@ -50,7 +50,6 @@ import {
 import YacfComposerControls from "./YacfComposerControls"
 import CompactAutoApprove from "./auto-approve-menu/CompactAutoApprove"
 import PromptPreparation from "./PromptPreparation"
-import ClarifyInspector from "./ClarifyInspector"
 import { getModeToggleDraftAction } from "./chat-textarea-mode-toggle"
 import ServersToggleModal from "./ServersToggleModal"
 
@@ -252,6 +251,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 		const cloudActOnly =
 			!!currentCloudTask || (clineMessages.length === 0 && !!cloudSessionsEnabled && cloudTaskTarget?.target === "cloud")
 		const mode = cloudActOnly ? "act" : selectedMode
+		const [preparationPanel, setPreparationPanel] = useState<HTMLDivElement | null>(null)
 		const [isTextAreaFocused, setIsTextAreaFocused] = useState(false)
 		const [isDraggingOver, setIsDraggingOver] = useState(false)
 		const [gitCommits, setGitCommits] = useState<GitCommit[]>([])
@@ -1592,8 +1592,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						</div>
 					</div>
 				</div>
-				{!cloudActOnly && <PromptPreparation key={currentTaskItem?.id ?? "new"} draft={inputValue} onChange={setInputValue} />}
-				{!cloudActOnly && <ClarifyInspector key={currentTaskItem?.id ?? "new"} />}
+				{!cloudActOnly && <div ref={setPreparationPanel} />}
 				{dropError && <p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">{dropError}</p>}
 				<p className="mx-3 my-0 text-[10px] text-description">Drop files here (hold Shift if needed), or right-click files in VS Code Explorer → Attach to RimeForge.</p>
 				{unsupportedImagesAttached && (
@@ -1684,6 +1683,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							</ModelContainer>
 							{!cloudActOnly && <>
 								<CompactAutoApprove />
+								<PromptPreparation key={currentTaskItem?.id ?? "new"} draft={inputValue} onChange={setInputValue} panelTarget={preparationPanel} />
 								<YacfComposerControls gitCompletionControls={gitCompletionControls} graphizeDisabled={graphizeDisabled} onGraphize={onGraphize} onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)} />
 							</>}
 						</ButtonGroup>

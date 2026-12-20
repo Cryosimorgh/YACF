@@ -368,6 +368,7 @@
       "name": "rimeforge",
       "version": "4.1.28",
       "dependencies": {
+        "@tootallnate/quickjs-emscripten": "0.23.0",
         "@anthropic-ai/sdk": "^0.37.0",
         "@bufbuild/protobuf": "^2.2.5",
         "@rimeforge/agents": "workspace:*",

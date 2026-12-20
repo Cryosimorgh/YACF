@@ -5,6 +5,7 @@ export const SETTINGS_NAVIGATION_TARGETS = {
 	"api-config": { tabId: "api-config" },
 	"local-models": { tabId: "local-models" },
 	features: { tabId: "features" },
+ "clarify-benchmark": {tabId:"clarify-benchmark"},
 	checkpoints: {
 		tabId: "features",
 		elementId: featureSettingElementId("checkpoints"),

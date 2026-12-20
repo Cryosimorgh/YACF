@@ -1,5 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { PromptPreparationRequest } from "@shared/proto/cline/models"
+import { createPortal } from "react-dom"
+import { toolbarIconClass } from "./ComposerIconMenu"
 import { useEffect, useRef, useState } from "react"
 import { ModelsServiceClient } from "@/services/grpc-client"
 
@@ -16,7 +18,15 @@ const labels = {
 	clarify: "Clarifying your draft…",
 }
 
-export default function PromptPreparation({ draft, onChange }: { draft: string; onChange: (text: string) => void }) {
+export default function PromptPreparation({
+	draft,
+	onChange,
+	panelTarget,
+}: {
+	draft: string
+	onChange: (text: string) => void
+	panelTarget?: HTMLElement | null
+}) {
 	const active = useRef("")
 	const [busy, setBusy] = useState<Action>()
 	const [terms, setTerms] = useState<Terms>()
@@ -84,25 +94,25 @@ export default function PromptPreparation({ draft, onChange }: { draft: string; 
 		reset()
 	}
 	return (
-		<div className="mx-3 mb-1 text-xs">
-			<div className="flex items-center flex-wrap gap-1">
+		<>
+			<div className="inline-flex items-center gap-1 shrink-0">
 				<button
-					className={button}
+					className={toolbarIconClass}
 					disabled={!!busy || !task.trim()}
 					onClick={() => run("plan")}
+					aria-label="Research"
 					title="Plan searches, compare real projects and solutions, then review the findings"
 					type="button">
 					<span aria-hidden className="codicon codicon-globe" />
-					Research
 				</button>
 				<button
-					className={button}
+					className={toolbarIconClass}
 					disabled={!!busy || !task.trim()}
 					onClick={() => run("clarify")}
+					aria-label="Clarify"
 					title="Rewrite the draft for clarity and flag ambiguous terms"
 					type="button">
 					<span aria-hidden className="codicon codicon-wand" />
-					Clarify
 				</button>
 				{previous?.after === draft && !busy && (
 					<button
@@ -115,80 +125,90 @@ export default function PromptPreparation({ draft, onChange }: { draft: string; 
 						Undo
 					</button>
 				)}
-				{(busy || preview || terms || error) && (
-					<button className={button + " ml-auto"} type="button" onClick={reset}>
-						{busy ? "Cancel" : "Dismiss"}
-					</button>
-				)}
 			</div>
-			{busy && (
-				<div className="flex items-center gap-1 px-1 text-description" role="status">
-					<span className="codicon codicon-loading codicon-modifier-spin" aria-hidden />
-					{labels[busy]}
-				</div>
-			)}
-			{error && (
-				<div className="text-[var(--vscode-errorForeground)] break-words" role="alert">
-					{error}
-				</div>
-			)}
-			{terms && !busy && (
-				<form
-					className="grid gap-1 p-1"
-					onSubmit={(e) => {
-						e.preventDefault()
-						void run("research")
-					}}>
-					<p className="m-0 text-description">
-						Check these public searches for private details. Only these terms go to the search services.
-					</p>
-					<label>
-						GitHub projects
-						<input
-							className={field}
-							maxLength={120}
-							required
-							value={terms.projectQuery}
-							onChange={(e) => setTerms({ ...terms, projectQuery: e.target.value })}
-						/>
-					</label>
-					<label>
-						Stack Overflow solutions
-						<input
-							className={field}
-							maxLength={120}
-							required
-							value={terms.solutionQuery}
-							onChange={(e) => setTerms({ ...terms, solutionQuery: e.target.value })}
-						/>
-					</label>
-					<button
-						className="rounded border-0 py-1 cursor-pointer bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)]"
-						type="submit">
-						Search and evaluate
-					</button>
-				</form>
-			)}
-			{preview && (
-				<div className="grid gap-1 p-1">
-					<label>
-						{preview.action === "research" ? "Research findings" : "Rewritten prompt"}
-						<textarea
-							className={field + " resize-y"}
-							style={{ height: "min(24vh, 190px)" }}
-							value={preview.text}
-							onChange={(e) => setPreview({ ...preview, text: e.target.value })}
-						/>
-					</label>
-					<button
-						className="rounded border-0 py-1 cursor-pointer bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)]"
-						type="button"
-						disabled={!preview.text.trim()}
-						onClick={apply}>
-						{preview.action === "research" ? "Add findings to prompt" : "Use rewrite"}
-					</button>
-				</div>
-			)}
-		</div>
+			{(busy || preview || terms || error) &&
+				(panelTarget || panelTarget === undefined) &&
+				(() => {
+					const panel = (
+						<div className="mx-3 mb-1 text-xs">
+							{(busy || preview || terms || error) && (
+								<button className={button + " ml-auto"} type="button" onClick={reset}>
+									{busy ? "Cancel" : "Dismiss"}
+								</button>
+							)}
+							{busy && (
+								<div className="flex items-center gap-1 px-1 text-description" role="status">
+									<span className="codicon codicon-loading codicon-modifier-spin" aria-hidden />
+									{labels[busy]}
+								</div>
+							)}
+							{error && (
+								<div className="text-[var(--vscode-errorForeground)] break-words" role="alert">
+									{error}
+								</div>
+							)}
+							{terms && !busy && (
+								<form
+									className="grid gap-1 p-1"
+									onSubmit={(e) => {
+										e.preventDefault()
+										void run("research")
+									}}>
+									<p className="m-0 text-description">
+										Check these public searches for private details. Only these terms go to the search
+										services.
+									</p>
+									<label>
+										GitHub projects
+										<input
+											className={field}
+											maxLength={120}
+											required
+											value={terms.projectQuery}
+											onChange={(e) => setTerms({ ...terms, projectQuery: e.target.value })}
+										/>
+									</label>
+									<label>
+										Stack Overflow solutions
+										<input
+											className={field}
+											maxLength={120}
+											required
+											value={terms.solutionQuery}
+											onChange={(e) => setTerms({ ...terms, solutionQuery: e.target.value })}
+										/>
+									</label>
+									<button
+										className="rounded border-0 py-1 cursor-pointer bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)]"
+										type="submit">
+										Search and evaluate
+									</button>
+								</form>
+							)}
+							{preview && (
+								<div className="grid gap-1 p-1">
+									<label>
+										{preview.action === "research" ? "Research findings" : "Rewritten prompt"}
+										<textarea
+											className={field + " resize-y"}
+											style={{ height: "min(24vh, 190px)" }}
+											value={preview.text}
+											onChange={(e) => setPreview({ ...preview, text: e.target.value })}
+										/>
+									</label>
+									<button
+										className="rounded border-0 py-1 cursor-pointer bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)]"
+										type="button"
+										disabled={!preview.text.trim()}
+										onClick={apply}>
+										{preview.action === "research" ? "Add findings to prompt" : "Use rewrite"}
+									</button>
+								</div>
+							)}
+						</div>
+					)
+					return panelTarget ? createPortal(panel, panelTarget) : panel
+				})()}
+		</>
 	)
 }

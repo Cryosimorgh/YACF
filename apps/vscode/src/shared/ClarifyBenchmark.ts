@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-export const FIXTURE_COUNT = 9
+export const FIXTURE_COUNT = 4
 export const ARMS = ["raw", "generic", "clarify", "clarify+research"] as const
 export type Arm = (typeof ARMS)[number]
 export type Check = { name: string; pass: boolean }
@@ -12,6 +12,10 @@ export type Trial = {
 	repeat: number
 	arm: Arm
 	original: string
+	starter?: Record<string, string>
+	initialAnswer?: string
+	smokeChecks?: Check[]
+	researchError?: string
 	prompt?: string
 	answer?: string
 	research?: string
@@ -24,7 +28,7 @@ export type Trial = {
 	judgeError?: string
 }
 export type Report = {
-	schema: 1
+	schema: 2
 	created: string
 	status: "running" | "completed" | "cancelled"
 	repeats: number
@@ -54,7 +58,7 @@ export function summarize(report: Report) {
 				}
 			}
 			const paired = rows
-				.filter((r) => r.arm !== "raw")
+				.filter((r) => r.arm !== "raw" && (r.arm !== "clarify+research" || !!r.research))
 				.map(
 					(r) =>
 						[
@@ -71,6 +75,10 @@ export function summarize(report: Report) {
 				arm,
 				trials: rows.length,
 				failures: rows.filter((t) => t.error).length,
+				researchFailures: rows.filter((t) => t.arm === "clarify+research" && !t.research).length,
+				researchExact: mean(
+					rows.filter((t) => t.research).map((t) => (t.checks.length && t.checks.every((c) => c.pass) ? 1 : 0)),
+				),
 				judgeFailures: rows.filter((t) => t.judgeError).length,
 				objective: mean(rows.map((t) => rate(t.checks))),
 				exact: mean(rows.map((t) => (t.checks.length && t.checks.every((c) => c.pass) ? 1 : 0))),

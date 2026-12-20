@@ -28,6 +28,7 @@ import { Tab, TabContent, TabList, TabTrigger } from "../common/Tab"
 import ViewHeader from "../common/ViewHeader"
 import SectionHeader from "./SectionHeader"
 import SettingsTargetHighlight from "./SettingsTargetHighlight"
+import ClarifyInspector from "../chat/ClarifyInspector"
 import AboutSection from "./sections/AboutSection"
 import ApiConfigurationSection from "./sections/ApiConfigurationSection"
 import DebugSection from "./sections/DebugSection"
@@ -43,7 +44,7 @@ import { getNextSettingsNavigationRequestId, resolveSettingsTarget, type Setting
 const IS_DEV = process.env.IS_DEV
 
 // Tab definitions
-type SettingsTabID = "api-config" | "local-models" | "features" | "terminal" | "general" | "about" | "debug" | "remote-config" | "remote-access" | "permanent-memory"
+type SettingsTabID = "api-config" | "local-models" | "features" | "terminal" | "general" | "about" | "debug" | "remote-config" | "remote-access" | "permanent-memory" | "clarify-benchmark"
 interface SettingsTab {
 	id: SettingsTabID
 	name: string
@@ -119,6 +120,7 @@ const SETTINGS_TABS: SettingsTab[] = [
 		headerText: "About",
 		icon: Info,
 	},
+ {id:"clarify-benchmark",name:"Benchmark",tooltipText:"Clarify and Research benchmark",headerText:"Clarify and Research benchmark",icon:FlaskConical},
 	// Only show in dev mode
 	{
 		id: "debug",
@@ -167,6 +169,7 @@ const SettingsView = ({ navigationRequest, onDone }: SettingsViewProps) => {
 			"permanent-memory": PermanentMemorySection,
 			about: AboutSection,
 			debug: DebugSection,
+ "clarify-benchmark": () => <>{renderSectionHeader("clarify-benchmark")}<ClarifyInspector defaultOpen /></>,
 		}),
 		[],
 	) // Empty deps - these imports never change

@@ -31,8 +31,7 @@ describe("Clarify inspector", () => {
 				req.action === "start" ? report : req.action === "cancel" ? { ...report, status: "cancelled" } : null,
 			),
 		}))
-		render(<ClarifyInspector />)
-		fireEvent.click(screen.getByText("Clarify benchmark & inspector"))
+		render(<ClarifyInspector defaultOpen />)
 		await screen.findByText("Qwen · qwen")
 		expect(screen.queryByRole("option", { name: "Alias · qwen" })).toBeNull()
 		expect((screen.getByText("Run benchmark") as HTMLButtonElement).disabled).toBe(true)

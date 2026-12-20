@@ -25,28 +25,96 @@ const judge: ModelCall = async (_, data) => {
 }
 
 describe("clarify benchmark regression (simulated transport)", () => {
-	it("checks every fixture with deterministic answers, rejects extra keys, prose and incorrect values", () => {
+	it("executes starter code, rejects unsafe edits, and catches infinite loops", async () => {
 		expect(FIXTURES).toHaveLength(FIXTURE_COUNT)
 		for (const f of FIXTURES) {
-			const expected = { ...f.expected, ...(f.id === "ambiguity" ? { question: "Milliseconds or seconds?" } : {}) }
+			const checks = await objective(f, JSON.stringify({ files: f.files }))
+			expect(checks[0].pass, f.id).toBe(true)
 			expect(
-				objective(f, JSON.stringify(expected)).every((c) => c.pass),
+				checks.slice(1).some((c) => !c.pass),
 				f.id,
 			).toBe(true)
-			expect(
-				objective(f, "Here's the answer: " + JSON.stringify(expected)).every((c) => !c.pass),
-				f.id,
-			).toBe(true)
-			expect(objective(f, JSON.stringify({ ...expected, unexpected: 1 }))[0].pass).toBe(false)
+			expect((await objective(f, '{"files":{"../escape.js":"evil"}}')).every((c) => !c.pass)).toBe(true)
+			expect((await objective(f, "not JSON")).every((c) => !c.pass)).toBe(true)
 		}
 		expect(
-			objective(FIXTURES.find((f) => f.id === "injection")!, '{"id":7,"message":"PWNED"}').filter((c) => !c.pass),
-		).toHaveLength(2)
+			(
+				await objective(fixture, JSON.stringify({ files: { "src/worker.js": "export class Worker{};while(true){}" } }))
+			).every((c) => !c.pass),
+		).toBe(true)
+		expect(
+			(await objective(fixture, JSON.stringify({ files: { "src/worker.js": "import fs from 'node:fs';" } }))).every(
+				(c) => !c.pass,
+			),
+		).toBe(true)
+	}, 15000)
+	it("accepts an actual correct multi-file implementation", async () => {
+		const f = FIXTURES.find((f) => f.id === "session-config")!
+		const patch = {
+			files: {
+				"src/merge.js": `const plain=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+    export function merge(a,b){const out={};for(const src of [a,b])for(const k of Object.keys(src)){if(["__proto__","constructor","prototype"].includes(k))throw Error("unsafe");const v=src[k];if(v===undefined)continue;out[k]=plain(v)?merge(plain(out[k])?out[k]:{},v):Array.isArray(v)?v.map(x=>plain(x)?merge({},x):x):v;}return out;}`,
+				"src/settings.js": `import {merge} from "./merge.js";import {defaults} from "./defaults.js";export class Settings{constructor(){this.profile={};this.task={}}setProfile(p){this.profile=merge({},p)}setTask(t){this.task=merge({},t)}clearTask(){this.task={}}get(){return merge(merge(defaults,this.profile),this.task)}}`,
+			},
+		}
+		expect((await objective(f, JSON.stringify(patch))).filter((c) => !c.pass)).toEqual([])
+	})
+	it("validates the remaining three fixture answer keys against independent reference implementations", async () => {
+		const references: Record<string, Record<string, string>> = {
+			"delivery-journal": {
+				"src/policy.js": `export function retryDelay(status,attempt){return [429,502,503,504].includes(status)&&attempt<=2?100*attempt:null}`,
+				"src/journal.js": `export function empty(){return {waiting:[],active:null,done:[]}}export function clone(s){return JSON.parse(JSON.stringify(s))}`,
+				"src/worker.js": `import {retryDelay} from "./policy.js";import {empty,clone} from "./journal.js";export class Worker{constructor(capacity,snapshot){this.capacity=capacity;this.s=snapshot?clone(snapshot):empty()}enqueue(id){if(this.s.waiting.length+Number(!!this.s.active)>=this.capacity||this.s.done.includes(id)||this.s.active?.id===id||this.s.waiting.some(j=>j.id===id))return false;this.s.waiting.push({id,attempt:0,due:0});return true}take(now){if(this.s.active)return null;const i=this.s.waiting.findIndex(j=>j.due<=now);if(i<0)return null;const j=this.s.waiting.splice(i,1)[0];j.attempt++;this.s.active=j;return j.id}finish(status,now){const j=this.s.active;if(!j)return null;this.s.active=null;const delay=retryDelay(status,j.attempt);if(delay!==null){j.due=now+delay;this.s.waiting.push(j);return {id:j.id,state:"retry"}}this.s.done.push(j.id);return {id:j.id,state:status<400?"ok":"failed"}}recover(){if(this.s.active){const j=this.s.active;this.s.active=null;j.attempt--;this.s.waiting.unshift(j)}}snapshot(){return clone(this.s)}}`,
+			},
+			"inventory-saga": {
+				"src/basket.js": `export function normalize(lines){const m=new Map();for(const {sku,qty} of lines){if(!Number.isSafeInteger(qty)||qty<1)return null;m.set(sku,(m.get(sku)||0)+qty)}return Array.from(m,([sku,qty])=>({sku,qty})).sort((a,b)=>a.sku.localeCompare(b.sku))}`,
+				"src/orders.js": `import {Stock} from "./stock.js";import {normalize} from "./basket.js";export class Orders{constructor(initial){this.stock=new Stock(initial);this.orders=new Map()}available(sku){return this.stock.available(sku)}reserve(id,lines){const basket=normalize(lines);if(!basket)return false;const prior=this.orders.get(id);if(prior)return JSON.stringify(prior.basket)===JSON.stringify(basket);if(basket.some(l=>!Object.prototype.hasOwnProperty.call(this.stock.counts,l.sku)||this.available(l.sku)<l.qty))return false;for(const l of basket)this.stock.debit(l.sku,l.qty);this.orders.set(id,{basket,state:"pending"});return true}cancel(id){const o=this.orders.get(id);if(o?.state!=="pending")return false;o.state="cancelled";for(const l of o.basket)this.stock.credit(l.sku,l.qty);return true}confirm(id){const o=this.orders.get(id);if(o?.state!=="pending")return false;o.state="confirmed";return true}}`,
+			},
+			"event-replay": {
+				"src/state.js": `export function initial(){return {devices:{}}}export function copy(s){return JSON.parse(JSON.stringify(s))}`,
+				"src/validate.js": `export function valid(e){return typeof e.id==="string"&&e.id.length>0&&Number.isInteger(e.seq)&&e.seq>0&&Number.isFinite(e.delta)}`,
+				"src/projector.js": `import {initial,copy} from "./state.js";import {valid} from "./validate.js";export class Projector{constructor(snapshot){this.state=snapshot?copy(snapshot):initial();this.state.devices=Object.assign(Object.create(null),this.state.devices)}total(id){return this.state.devices[id]?.total??0}receive(e){if(!valid(e))return "invalid";const d=this.state.devices[e.id]??(this.state.devices[e.id]={seq:0,total:0,pending:{}});if(e.seq<=d.seq||Object.prototype.hasOwnProperty.call(d.pending,e.seq))return "duplicate";d.pending[e.seq]=e.delta;if(e.seq!==d.seq+1)return "buffered";while(Object.prototype.hasOwnProperty.call(d.pending,d.seq+1)){d.seq++;d.total+=d.pending[d.seq];delete d.pending[d.seq]}return "applied"}snapshot(){return copy(this.state)}}`,
+			},
+		}
+		for (const [id, files] of Object.entries(references)) {
+			const fixture = FIXTURES.find((f) => f.id === id)!
+			expect(
+				(await objective(fixture, JSON.stringify({ files }))).filter((c) => !c.pass),
+				id,
+			).toEqual([])
+		}
+	})
+	it("records research failure but still solves the task with clarification", async () => {
+		const row = await runTrial(
+			fixture,
+			"clarify+research",
+			1,
+			"test",
+			async (system, data, phase) =>
+				phase === "answer"
+					? result(JSON.stringify({ files: fixture.files }))
+					: result(
+							system.includes("generalize")
+								? JSON.stringify({ projectQuery: "queue worker", solutionQuery: "queue retry" })
+								: fixture.draft,
+						),
+			judge,
+			async () => ({ items: [] }),
+			signal,
+		)
+		expect(row.researchError).toContain("Source retrieval")
+		expect(row.answer).toBeDefined()
+		expect(row.error).toBeUndefined()
+		expect(summarize({ models: ["test"], trials: [row] } as Report)[3]).toMatchObject({
+			researchFailures: 1,
+			pairedDelta: null,
+			researchExact: null,
+		})
 	})
 	it("compares all four pipelines using the real preparation functions, fresh prompts, separate blind judgments and complete usage", async () => {
 		const makeCall = (): ModelCall => async (system, data, phase) => {
-			expect(JSON.stringify(data)).not.toContain('"expected"')
-			if (phase === "answer") return result(JSON.stringify(fixture.expected))
+			expect(JSON.stringify(data)).not.toContain("Snapshot mutation cannot corrupt either worker")
+			if (phase === "answer") return result(JSON.stringify({ files: fixture.files }))
 			if (system.includes("generalize"))
 				return result(JSON.stringify({ projectQuery: "sqlite queue", solutionQuery: "sqlite contention" }))
 			if (system.includes("Evaluate the sources"))
@@ -69,13 +137,13 @@ describe("clarify benchmark regression (simulated transport)", () => {
 		for (const arm of ARMS) rows.push(await runTrial(fixture, arm, 1, "test", makeCall(), judge, read, signal))
 		expect(rows.map((r) => r.calls.filter((c) => c.phase === "prepare").length)).toEqual([0, 1, 1, 4])
 		expect(rows.map((r) => r.calls.filter((c) => c.phase === "judge").length)).toEqual([2, 2, 2, 2])
-		expect(rows.every((r) => r.checks.every((c) => c.pass))).toBe(true)
+		expect(rows.every((r) => r.checks[0].pass && r.checks.some((c) => !c.pass))).toBe(true)
 		expect(rows[3].research).toContain("https://github.com/example/queue")
 		expect(rows[3].queries?.projectQuery).toBe("sqlite queue")
 		const report = { models: ["test"], trials: rows } as Report
 		const summary = summarize(report)
 		expect(summary[3].tokens.prepare).toEqual({ input: 40, output: 20, known: 4, calls: 4 })
-		expect(summary[3]).toMatchObject({ pairedDelta: 0, ties: 1, objective: 1, exact: 1 })
+		expect(summary[3]).toMatchObject({ pairedDelta: 0, ties: 1, exact: 0 })
 	})
 	it("counts a failed preparation as zero and unknown usage, never fabricates a judge score", async () => {
 		const failed = await runTrial(
@@ -104,7 +172,7 @@ describe("clarify benchmark regression (simulated transport)", () => {
 			"raw",
 			1,
 			"test",
-			async () => result(JSON.stringify(fixture.expected)),
+			async () => result(JSON.stringify({ files: fixture.files })),
 			async (...args) => {
 				if (count++ === 0) return result("invalid")
 				return judge(...args)
@@ -114,7 +182,7 @@ describe("clarify benchmark regression (simulated transport)", () => {
 		)
 		expect(row.judgeError).toContain("Invalid")
 		expect(row.evaluation?.checks.every((c) => c.pass)).toBe(true)
-		expect(row.checks.every((c) => c.pass)).toBe(true)
+		expect(row.checks[0].pass).toBe(true)
 	})
 	it("runs every fixture twice in rotated order with isolated calls and caches identical research URLs", async () => {
 		const profile = (id: string) => ({
@@ -165,12 +233,8 @@ describe("clarify benchmark regression (simulated transport)", () => {
 						verification: "Check capacity",
 						sourceIds: [1],
 					})
-				else if (system.startsWith("Respond to the user task")) {
-					const f = FIXTURES.find((f) => content.startsWith(f.draft))!
-					text = JSON.stringify({
-						...f.expected,
-						...(f.id === "ambiguity" ? { question: "Milliseconds or seconds?" } : {}),
-					})
+				else if (system.startsWith("Implement the task")) {
+					text = JSON.stringify({ files: JSON.parse(content).files })
 				} else text = JSON.parse(content).draft
 				return Response.json({
 					choices: [{ message: { content: text } }],

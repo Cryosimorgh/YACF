@@ -82,8 +82,23 @@ describe("prompt preparation", () => {
 		const ask = vi
 			.fn()
 			.mockResolvedValueOnce(JSON.stringify(findings))
-			.mockResolvedValueOnce(JSON.stringify({ ...decision, sourceIds: [7] }))
+			.mockResolvedValue(JSON.stringify({ ...decision, sourceIds: [7] }))
 		await expect(research("task", terms, ask, read)).rejects.toThrow("unsupported")
+	})
+	it("recovers invalid assessment and review using source excerpt IDs", async () => {
+		const ask = vi
+			.fn()
+			.mockResolvedValueOnce("not JSON")
+			.mockResolvedValueOnce(
+				JSON.stringify({ findings: [{ id: 1, excerptId: 1, technique: "Serialize", limitation: "Latency" }] }),
+			)
+			.mockResolvedValueOnce(JSON.stringify({ ...decision, sourceIds: [99] }))
+			.mockResolvedValueOnce(JSON.stringify(decision))
+		const notes = await research("task", terms, ask, read)
+		expect(notes).toContain(excerpt)
+		expect(ask).toHaveBeenCalledTimes(4)
+		expect(ask.mock.calls[1][1].correction).toContain("invalid")
+		expect(ask.mock.calls[3][1].correction).toContain("unsupported")
 	})
 	it("reports empty searches without fabricating a conclusion", async () => {
 		const ask = vi.fn()

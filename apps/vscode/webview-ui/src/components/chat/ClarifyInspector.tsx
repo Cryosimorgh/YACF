@@ -47,9 +47,22 @@ function TrialDetails({ trial }: { trial: Trial }) {
 				</details>
 			)}
 			<details open>
-				<summary>Actual answer</summary>
+				<summary>Candidate implementation</summary>
 				<pre className="whitespace-pre-wrap break-words">{trial.answer ?? "Unavailable"}</pre>
 			</details>
+			{trial.starter && (
+				<details>
+					<summary>Starter repository</summary>
+					<pre className="whitespace-pre-wrap break-words">{JSON.stringify(trial.starter, null, 2)}</pre>
+				</details>
+			)}
+			{trial.initialAnswer && (
+				<details>
+					<summary>First attempt (before smoke repair)</summary>
+					<pre className="whitespace-pre-wrap break-words">{trial.initialAnswer}</pre>
+				</details>
+			)}
+			{trial.researchError && <p role="alert">Research failed; Clarify-only fallback: {trial.researchError}</p>}
 			<b>Executable assertions</b>
 			{checks(trial.checks)}
 			<b>Independent intent review</b>
@@ -74,8 +87,8 @@ function TrialDetails({ trial }: { trial: Trial }) {
 	)
 }
 
-export default function ClarifyInspector() {
-	const [open, setOpen] = useState(false)
+export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?: boolean }) {
+	const [open, setOpen] = useState(defaultOpen)
 	const [profiles, setProfiles] = useState<YacfApiProfile[]>([])
 	const [ids, setIds] = useState<string[]>([])
 	const [judge, setJudge] = useState("")
@@ -135,18 +148,21 @@ export default function ClarifyInspector() {
 	const trial = report?.trials[selected]
 	return (
 		<div className="mx-3 mb-1 text-xs">
-			<button
-				type="button"
-				className="inline-flex items-center gap-1 text-description cursor-pointer border-0 bg-transparent py-1"
-				aria-expanded={open}
-				onClick={() => setOpen(!open)}>
-				<span className="codicon codicon-beaker" /> Clarify benchmark &amp; inspector
-			</button>
+			{!defaultOpen && (
+				<button
+					type="button"
+					className="inline-flex items-center gap-1 text-description cursor-pointer border-0 bg-transparent py-1"
+					aria-expanded={open}
+					onClick={() => setOpen(!open)}>
+					<span className="codicon codicon-beaker" /> Clarify benchmark &amp; inspector
+				</button>
+			)}
 			{open && (
-				<div className="grid gap-2 border border-[var(--vscode-widget-border,#666)] rounded p-2 max-h-[50vh] overflow-y-auto">
+				<div className="grid gap-2 border border-[var(--vscode-widget-border,#666)] rounded p-2 ">
 					<p className="m-0 text-description">
-						Run fresh requests with public synthetic tasks. Raw / generic rewrite / Clarify / Clarify + Research. Uses
-						real API tokens and public searches. A different model must judge results. No current chat data is sent.
+						Run fresh requests with multi-file starter repositories and hidden executable tests. Raw / generic rewrite
+						/ Clarify / Clarify + Research. Uses real API tokens and public searches. A different model must judge
+						results. No current chat data is sent.
 					</p>
 					<fieldset disabled={running || pending} className="border-0 p-0 m-0 grid gap-1">
 						<legend>Tested API profiles (1–3)</legend>
@@ -189,7 +205,7 @@ export default function ClarifyInspector() {
 						</label>
 					</fieldset>
 					<p className="m-0 text-description">
-						{ids.length * repeats * FIXTURE_COUNT * 4} trials; up to {ids.length * repeats * FIXTURE_COUNT * 18} model
+						{ids.length * repeats * FIXTURE_COUNT * 4} trials; up to {ids.length * repeats * FIXTURE_COUNT * 25} model
 						requests. May take considerable time. Close the inspector to let it continue.
 					</p>
 					{running ? (
@@ -227,6 +243,7 @@ export default function ClarifyInspector() {
 											{[
 												"Model / arm",
 												"Trials / failed",
+												"Research failures",
 												"Objective",
 												"Exact",
 												"Intent",
@@ -252,6 +269,11 @@ export default function ClarifyInspector() {
 												</td>
 												<td>
 													{s.trials}/{s.failures}
+												</td>
+												<td>
+													{s.arm === "clarify+research"
+														? `${s.researchFailures ?? 0} (verified exact: ${pct(s.researchExact ?? null)})`
+														: "—"}
 												</td>
 												<td>{pct(s.objective)}</td>
 												<td>{pct(s.exact)}</td>
@@ -294,9 +316,10 @@ export default function ClarifyInspector() {
 								))}
 							</details>
 							<p className="m-0 text-description">
-								Objective failures count as zero; judge averages include available evaluations only. Δ is paired
+								Objective includes fallback attempts; Research failures are counted separately and excluded from
+								D’s paired comparison. Judge averages include available evaluations only. Δ is paired
 								percentage-point change against Raw for matched case/repeat pairs. This limited suite measures
-								constrained answers, not end-to-end coding ability.
+								sandboxed multi-file fixes, not full agent coding ability.
 							</p>
 							{trial && (
 								<>

@@ -81,13 +81,13 @@ export async function clarifyBenchmark(controller: Controller, request: ClarifyB
 	}
 	const profiles = ids.map(find)
 	const judge = find(request.judgeProfileId)
-	const outputLimit = Math.min(4096, judge.maxTokens, ...profiles.map((p) => p.maxTokens))
+	const outputLimit = Math.min(8192, judge.maxTokens, ...profiles.map((p) => p.maxTokens))
 	if (profiles.some((p) => p.modelId.trim().toLowerCase() === judge.modelId.trim().toLowerCase()))
 		throw Error("Choose a separate judge model with a different model ID")
 	const label = (p: YacfStoredProfile) => p.name + " (" + p.modelId + ") [" + p.id.slice(0, 8) + "]"
 	const abort = new AbortController()
 	const report: Report = {
-		schema: 1,
+		schema: 2,
 		created: new Date().toISOString(),
 		status: "running",
 		repeats: request.repeats,
@@ -100,7 +100,7 @@ export async function clarifyBenchmark(controller: Controller, request: ClarifyB
 			outputLimit,
 			research:
 				"Live GitHub/Stack Overflow; public synthetic fixtures only; successful identical URL responses cached per run.",
-			scope: "Fresh one-shot answers, deterministic JSON checks; no generated code or tools executed. Independent judge assesses rewrite and answer separately. Arm order rotates. No hidden answer key sent.",
+			scope: "Starter repositories; changed files executed in isolated QuickJS with hidden behavioral tests and one public smoke repair. Research fallback recorded separately. Independent judge assesses rewrite and answer separately. Arm order rotates. No hidden answer key sent.",
 		},
 	}
 	const job = { abort, report }
