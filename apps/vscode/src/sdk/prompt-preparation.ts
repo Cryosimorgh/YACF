@@ -102,6 +102,21 @@ async function retry<T>(stage: string, run: (feedback: string) => Promise<T>): P
 	}
 	throw Error(stage + " failed")
 }
+// Fail closed: research is optional, not a prerequisite for solving a task.
+export async function shouldResearch(draft: string, ask: Ask): Promise<boolean> {
+	const schema = z.object({ needed: z.boolean(), reason: z.string().min(1).max(400) }).strict()
+	try {
+		const result = parse(schema, await ask(
+			instruction + " Decide whether public research can materially improve correctness. Default to false for self-contained tasks, routine algorithms, explicit requirements, or questions that need user clarification rather than external facts. Return true only for a concrete external knowledge gap, unfamiliar API/version, or requested external comparison. Return JSON with needed and reason.",
+			{ draft },
+			objectFormat("research_gate", { needed: { type: "boolean" }, reason: { type: "string" } }),
+		))
+		return result.needed
+	} catch {
+		return false
+	}
+}
+
 export async function planResearch(draft: string, ask: Ask) {
 	return retry("Search planning", async (feedback) =>
 		parse(
