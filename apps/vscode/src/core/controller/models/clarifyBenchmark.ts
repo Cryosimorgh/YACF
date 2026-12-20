@@ -1,0 +1,162 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { String as ProtoString } from "@shared/proto/cline/common"
+import type { ClarifyBenchmarkRequest } from "@shared/proto/cline/models"
+import { fetch } from "@/shared/net"
+import { validateDiscoveryEndpoint, type YacfStoredProfile } from "@/sdk/yacf-profile-policy"
+import { ARMS, FIXTURES, runTrial, summarize, type ModelCall, type Report } from "@/sdk/clarify-benchmark"
+import { bounded } from "./preparePrompt"
+import type { Controller } from ".."
+
+type Job = { abort: AbortController; report: Report }
+const jobs = new WeakMap<Controller, Job>()
+const usageValue = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null)
+
+function caller(profile: YacfStoredProfile, signal: AbortSignal, outputLimit: number): ModelCall {
+	const endpoint = validateDiscoveryEndpoint(profile.baseUrl) + "/chat/completions"
+	return async (system, data) => {
+		const start = Date.now()
+		const limit = AbortSignal.any([signal, AbortSignal.timeout(180000)])
+		try {
+			const response = await fetch(endpoint, {
+				method: "POST",
+				redirect: "error",
+				signal: limit,
+				headers: {
+					"Content-Type": "application/json",
+					...(profile.apiKey ? { Authorization: "Bearer " + profile.apiKey } : {}),
+				},
+				body: JSON.stringify({
+					model: profile.modelId,
+					temperature: 0.2,
+					stream: false,
+					max_tokens: outputLimit,
+					messages: [
+						{ role: "system", content: system },
+						{ role: "user", content: typeof data === "string" ? data : JSON.stringify(data) },
+					],
+				}),
+			})
+			if (!response.ok) throw Error("Model HTTP " + response.status)
+			const parsed = JSON.parse(await bounded(response, 2_000_000))
+			const choice = parsed.choices?.[0]
+			if (typeof choice?.message?.content !== "string") throw Error("Model returned no text")
+			// Keep truncated responses for objective failure/usage accounting.
+			const text = choice.message.content.replace(/<think>[\s\S]*?<\/think>/gi, "").trim()
+			return {
+				text,
+				ms: Date.now() - start,
+				usage: { input: usageValue(parsed.usage?.prompt_tokens), output: usageValue(parsed.usage?.completion_tokens) },
+			}
+		} catch (e) {
+			if (limit.aborted) throw Error("Cancelled or model timeout")
+			if (e instanceof Error && /^Model (HTTP|returned)/.test(e.message)) throw e
+			throw Error("Model transport or response error")
+		}
+	}
+}
+
+export async function clarifyBenchmark(controller: Controller, request: ClarifyBenchmarkRequest): Promise<ProtoString> {
+	const previous = jobs.get(controller)
+	const snapshot = () =>
+		ProtoString.create({
+			value: JSON.stringify(previous ? { ...previous.report, summary: summarize(previous.report) } : null),
+		})
+	if (request.action === "status") return snapshot()
+	if (request.action === "cancel") {
+		previous?.abort.abort()
+		return snapshot()
+	}
+	if (request.action !== "start") throw Error("Unknown benchmark action")
+	if (previous?.report.status === "running") throw Error("Benchmark already running")
+	if (!Number.isInteger(request.repeats) || request.repeats < 2 || request.repeats > 5) throw Error("Choose 2–5 repeats")
+	const ids = [...new Set(request.profileIds)]
+	if (ids.length < 1 || ids.length > 3) throw Error("Select 1–3 tested profiles")
+	const data = JSON.parse(controller.stateManager.getYacfProfileData() ?? '{"profiles":[]}')
+	const find = (id: string): YacfStoredProfile => {
+		const p = data.profiles.find((x: YacfStoredProfile) => x.id === id)
+		if (!p?.modelId || !p.baseUrl) throw Error("Save an API profile first")
+		validateDiscoveryEndpoint(p.baseUrl)
+		if (!Number.isInteger(p.maxTokens) || p.maxTokens < 1) throw Error("Profile has an invalid output token limit")
+		return p
+	}
+	const profiles = ids.map(find)
+	const judge = find(request.judgeProfileId)
+	const outputLimit = Math.min(4096, judge.maxTokens, ...profiles.map((p) => p.maxTokens))
+	if (profiles.some((p) => p.modelId.trim().toLowerCase() === judge.modelId.trim().toLowerCase()))
+		throw Error("Choose a separate judge model with a different model ID")
+	const label = (p: YacfStoredProfile) => p.name + " (" + p.modelId + ") [" + p.id.slice(0, 8) + "]"
+	const abort = new AbortController()
+	const report: Report = {
+		schema: 1,
+		created: new Date().toISOString(),
+		status: "running",
+		repeats: request.repeats,
+		total: profiles.length * request.repeats * FIXTURES.length * ARMS.length,
+		judge: label(judge),
+		models: profiles.map(label),
+		trials: [],
+		settings: {
+			temperature: 0.2,
+			outputLimit,
+			research:
+				"Live GitHub/Stack Overflow; public synthetic fixtures only; successful identical URL responses cached per run.",
+			scope: "Fresh one-shot answers, deterministic JSON checks; no generated code or tools executed. Independent judge assesses rewrite and answer separately. Arm order rotates. No hidden answer key sent.",
+		},
+	}
+	const job = { abort, report }
+	jobs.set(controller, job)
+	const cache = new Map<string, Promise<unknown>>()
+	const read = async (url: string, accept = "application/json") => {
+		const target = new URL(url)
+		if (target.protocol !== "https:" || !["api.github.com", "api.stackexchange.com"].includes(target.host))
+			throw Error("Invalid research host")
+		const key = accept + " " + url
+		if (!cache.has(key)) {
+			const result = (async () => {
+				const response = await fetch(target, {
+					redirect: "error",
+					signal: AbortSignal.any([abort.signal, AbortSignal.timeout(12000)]),
+					headers: { Accept: accept, "User-Agent": "RimeForge-Benchmark" },
+				})
+				const body = await bounded(response, 1_000_000)
+				return accept === "application/json" ? JSON.parse(body) : body
+			})()
+			cache.set(key, result)
+			void result.catch(() => cache.delete(key))
+		}
+		return cache.get(key)!
+	}
+	void (async () => {
+		try {
+			const evaluate = caller(judge, abort.signal, outputLimit)
+			for (const profile of profiles) {
+				const call = caller(profile, abort.signal, outputLimit)
+				for (let repeat = 0; repeat < request.repeats; repeat++) {
+					for (let i = 0; i < FIXTURES.length; i++) {
+						for (let j = 0; j < ARMS.length; j++) {
+							abort.signal.throwIfAborted()
+							const arm = ARMS[(j + i + repeat) % ARMS.length]
+							const row = await runTrial(
+								FIXTURES[i],
+								arm,
+								repeat + 1,
+								label(profile),
+								call,
+								evaluate,
+								read,
+								abort.signal,
+							)
+							if (abort.signal.aborted) break
+							report.trials.push(row)
+						}
+					}
+				}
+			}
+		} finally {
+			report.status = abort.signal.aborted ? "cancelled" : "completed"
+		}
+	})().catch(() => {
+		report.status = "cancelled"
+	})
+	return ProtoString.create({ value: JSON.stringify({ ...report, summary: summarize(report) }) })
+}

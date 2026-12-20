@@ -1,0 +1,337 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { useEffect, useState } from "react"
+import { ClarifyBenchmarkRequest, YacfProfileRequest, type YacfApiProfile } from "@shared/proto/cline/models"
+import { ModelsServiceClient } from "@/services/grpc-client"
+import { FIXTURE_COUNT, type Report, type Trial, type Check, type summarize } from "@shared/ClarifyBenchmark"
+
+type Snapshot = Report & { summary: ReturnType<typeof summarize> }
+const button =
+	"rounded px-2 py-1 border-0 cursor-pointer bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)] disabled:opacity-50"
+const field =
+	"w-full rounded border border-[var(--vscode-input-border,transparent)] bg-[var(--vscode-input-background)] text-[var(--vscode-input-foreground)] p-1 box-border"
+const pct = (v: number | null) => (v === null ? "—" : (v * 100).toFixed(1) + "%")
+const checks = (list: Check[] | undefined) =>
+	list?.map((check, i) => (
+		<div
+			key={i}
+			className={check.pass ? "text-[var(--vscode-testing-iconPassed,#73c991)]" : "text-[var(--vscode-errorForeground)]"}>
+			{check.pass ? "✓" : "✗"} {check.name}
+		</div>
+	))
+function TrialDetails({ trial }: { trial: Trial }) {
+	return (
+		<div className="grid gap-1">
+			<div>Original prompt</div>
+			<pre className="whitespace-pre-wrap break-words p-1 bg-[var(--vscode-input-background)]">{trial.original}</pre>
+			<div>
+				Processed prompt{" "}
+				{trial.prompt !== undefined && (
+					<span className="text-description">
+						({trial.prompt.length - trial.original.length >= 0 ? "+" : ""}
+						{trial.prompt.length - trial.original.length} characters)
+					</span>
+				)}
+			</div>
+			<pre className="whitespace-pre-wrap break-words p-1 bg-[var(--vscode-input-background)]">
+				{trial.prompt ?? "Unavailable"}
+			</pre>
+			{trial.research && (
+				<details>
+					<summary>Research evidence</summary>
+					{trial.queries && (
+						<div>
+							GitHub: {trial.queries.projectQuery} · Stack Overflow: {trial.queries.solutionQuery}
+						</div>
+					)}
+					<pre className="whitespace-pre-wrap break-words">{trial.research}</pre>
+				</details>
+			)}
+			<details open>
+				<summary>Actual answer</summary>
+				<pre className="whitespace-pre-wrap break-words">{trial.answer ?? "Unavailable"}</pre>
+			</details>
+			<b>Executable assertions</b>
+			{checks(trial.checks)}
+			<b>Independent intent review</b>
+			{checks(trial.fidelity?.checks)}
+			<p className="m-0">{trial.fidelity?.explanation ?? "Unavailable"}</p>
+			<b>Independent answer review</b>
+			{checks(trial.evaluation?.checks)}
+			<p className="m-0">{trial.evaluation?.explanation ?? "Unavailable"}</p>
+			{(trial.error || trial.judgeError) && (
+				<p className="text-[var(--vscode-errorForeground)]">{trial.error ?? trial.judgeError}</p>
+			)}
+			<details>
+				<summary>Individual request usage</summary>
+				{trial.calls.map((c, i) => (
+					<div key={i}>
+						{c.phase}: {c.usage.input ?? "unknown"} input / {c.usage.output ?? "unknown"} output tokens ·{" "}
+						{(c.ms / 1000).toFixed(1)}s
+					</div>
+				))}
+			</details>
+		</div>
+	)
+}
+
+export default function ClarifyInspector() {
+	const [open, setOpen] = useState(false)
+	const [profiles, setProfiles] = useState<YacfApiProfile[]>([])
+	const [ids, setIds] = useState<string[]>([])
+	const [judge, setJudge] = useState("")
+	const [repeats, setRepeats] = useState(2)
+	const [report, setReport] = useState<Snapshot | null>(null)
+	const [error, setError] = useState("")
+	const [pending, setPending] = useState(false)
+	const [selected, setSelected] = useState(0)
+	const [showRaw, setShowRaw] = useState(false)
+	const rpc = async (action: string) => {
+		const result = await ModelsServiceClient.clarifyBenchmark(
+			ClarifyBenchmarkRequest.create({ action, profileIds: ids, judgeProfileId: judge, repeats }),
+		)
+		setReport(JSON.parse(result.value))
+	}
+	useEffect(() => {
+		if (!open) return
+		let disposed = false
+		const poll = async () => {
+			try {
+				const result = await ModelsServiceClient.clarifyBenchmark(ClarifyBenchmarkRequest.create({ action: "status" }))
+				if (!disposed) setReport(JSON.parse(result.value))
+			} catch (e) {
+				if (!disposed) setError(e instanceof Error ? e.message : "Could not read benchmark")
+			}
+		}
+		void ModelsServiceClient.manageYacfProfiles(YacfProfileRequest.create({ action: "list" }))
+			.then((data) => {
+				if (!disposed) {
+					setProfiles(data.profiles)
+					setIds((old) => (old.length ? old : data.activeId ? [data.activeId] : []))
+				}
+			})
+			.catch((e) => {
+				if (!disposed) setError(String(e))
+			})
+		void poll()
+		const timer = setInterval(poll, 2500)
+		return () => {
+			disposed = true
+			clearInterval(timer)
+		}
+	}, [open])
+	const running = report?.status === "running"
+	const act = async (action: string) => {
+		setPending(true)
+		setError("")
+		try {
+			await rpc(action)
+			if (action === "start") setSelected(0)
+		} catch (e) {
+			setError(e instanceof Error ? e.message : "Benchmark request failed")
+		} finally {
+			setPending(false)
+		}
+	}
+	const trial = report?.trials[selected]
+	return (
+		<div className="mx-3 mb-1 text-xs">
+			<button
+				type="button"
+				className="inline-flex items-center gap-1 text-description cursor-pointer border-0 bg-transparent py-1"
+				aria-expanded={open}
+				onClick={() => setOpen(!open)}>
+				<span className="codicon codicon-beaker" /> Clarify benchmark &amp; inspector
+			</button>
+			{open && (
+				<div className="grid gap-2 border border-[var(--vscode-widget-border,#666)] rounded p-2 max-h-[50vh] overflow-y-auto">
+					<p className="m-0 text-description">
+						Run fresh requests with public synthetic tasks. Raw / generic rewrite / Clarify / Clarify + Research. Uses
+						real API tokens and public searches. A different model must judge results. No current chat data is sent.
+					</p>
+					<fieldset disabled={running || pending} className="border-0 p-0 m-0 grid gap-1">
+						<legend>Tested API profiles (1–3)</legend>
+						{profiles.map((p) => (
+							<label key={p.id}>
+								<input
+									type="checkbox"
+									checked={ids.includes(p.id)}
+									disabled={!ids.includes(p.id) && ids.length >= 3}
+									onChange={(e) => setIds(e.target.checked ? [...ids, p.id] : ids.filter((id) => id !== p.id))}
+								/>{" "}
+								{p.name} · {p.modelId}
+							</label>
+						))}
+						<label>
+							Independent judge
+							<select className={field} value={judge} onChange={(e) => setJudge(e.target.value)}>
+								<option value="">Choose a separate model</option>
+								{profiles
+									.filter(
+										(p) =>
+											!profiles.some(
+												(q) => ids.includes(q.id) && q.modelId.toLowerCase() === p.modelId.toLowerCase(),
+											),
+									)
+									.map((p) => (
+										<option key={p.id} value={p.id}>
+											{p.name} · {p.modelId}
+										</option>
+									))}
+							</select>
+						</label>
+						<label>
+							Repeats
+							<select className={field} value={repeats} onChange={(e) => setRepeats(Number(e.target.value))}>
+								{[2, 3, 4, 5].map((n) => (
+									<option key={n}>{n}</option>
+								))}
+							</select>
+						</label>
+					</fieldset>
+					<p className="m-0 text-description">
+						{ids.length * repeats * FIXTURE_COUNT * 4} trials; up to {ids.length * repeats * FIXTURE_COUNT * 18} model
+						requests. May take considerable time. Close the inspector to let it continue.
+					</p>
+					{running ? (
+						<button className={button} disabled={pending} onClick={() => void act("cancel")} type="button">
+							Cancel benchmark
+						</button>
+					) : (
+						<button
+							className={button}
+							disabled={pending || !ids.length || !judge || ids.includes(judge)}
+							onClick={() => void act("start")}
+							type="button">
+							Run benchmark
+						</button>
+					)}
+					{error && (
+						<div role="alert" className="text-[var(--vscode-errorForeground)]">
+							{error}
+						</div>
+					)}
+					{report && (
+						<>
+							<div role="status">
+								{report.status} · {report.trials.length}/{report.total} trials · Judge: {report.judge}
+							</div>
+							<progress className="w-full" max={report.total} value={report.trials.length} />
+							<p className="m-0 text-description">
+								Temperature {report.settings.temperature} · output cap {report.settings.outputLimit} tokens per
+								request · {report.repeats} repeats
+							</p>
+							<div className="overflow-x-auto">
+								<table className="w-full text-left text-xs">
+									<thead>
+										<tr>
+											{[
+												"Model / arm",
+												"Trials / failed",
+												"Objective",
+												"Exact",
+												"Intent",
+												"Judge",
+												"Δ vs A",
+												"W/T/L",
+											].map((x) => (
+												<th key={x} className="p-1">
+													{x}
+												</th>
+											))}
+										</tr>
+									</thead>
+									<tbody>
+										{report.summary.map((s) => (
+											<tr
+												key={s.model + s.arm}
+												className="border-t border-[var(--vscode-widget-border,#666)]">
+												<td className="p-1">
+													{s.model}
+													<br />
+													{s.arm}
+												</td>
+												<td>
+													{s.trials}/{s.failures}
+												</td>
+												<td>{pct(s.objective)}</td>
+												<td>{pct(s.exact)}</td>
+												<td>
+													{pct(s.fidelity)} ({s.intentCoverage}/{s.trials})
+												</td>
+												<td>
+													{pct(s.judge)} ({s.answerCoverage}/{s.trials})
+												</td>
+												<td>{pct(s.pairedDelta)}</td>
+												<td>
+													{s.wins}/{s.ties}/{s.losses}
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</div>
+							<details>
+								<summary>Token totals and latency</summary>
+								{report.summary.map((s) => (
+									<div
+										key={s.model + s.arm}
+										className="py-1 border-t border-[var(--vscode-widget-border,#666)]">
+										<b>
+											{s.model} / {s.arm}
+										</b>
+										{Object.entries(s.tokens).map(([phase, usage]) => (
+											<div key={phase}>
+												{phase}: {usage.input} in / {usage.output} out ({usage.known}/{usage.calls} calls
+												reported usage)
+											</div>
+										))}
+										<div>
+											Mean non-judge request time:{" "}
+											{s.meanMs === null ? "—" : (s.meanMs / 1000).toFixed(1) + "s"}
+										</div>
+										<div>Judge errors: {s.judgeFailures}</div>
+									</div>
+								))}
+							</details>
+							<p className="m-0 text-description">
+								Objective failures count as zero; judge averages include available evaluations only. Δ is paired
+								percentage-point change against Raw for matched case/repeat pairs. This limited suite measures
+								constrained answers, not end-to-end coding ability.
+							</p>
+							{trial && (
+								<>
+									<label>
+										Inspect trial
+										<select
+											className={field}
+											value={selected}
+											onChange={(e) => setSelected(Number(e.target.value))}>
+											{report.trials.map((t, i) => (
+												<option key={i} value={i}>
+													{t.model} · {t.fixture} · {t.arm} · #{t.repeat}
+												</option>
+											))}
+										</select>
+									</label>
+									<TrialDetails trial={trial} />
+								</>
+							)}
+							<button type="button" className={button} onClick={() => setShowRaw(!showRaw)}>
+								{showRaw ? "Hide JSON" : "Export report (JSON)"}
+							</button>
+							{showRaw && (
+								<textarea
+									aria-label="Benchmark JSON report"
+									readOnly
+									className={field + " h-32"}
+									onFocus={(e) => e.target.select()}
+									value={JSON.stringify(report, null, 2)}
+								/>
+							)}
+						</>
+					)}
+				</div>
+			)}
+		</div>
+	)
+}

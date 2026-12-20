@@ -50,6 +50,7 @@ import {
 import YacfComposerControls from "./YacfComposerControls"
 import CompactAutoApprove from "./auto-approve-menu/CompactAutoApprove"
 import PromptPreparation from "./PromptPreparation"
+import ClarifyInspector from "./ClarifyInspector"
 import { getModeToggleDraftAction } from "./chat-textarea-mode-toggle"
 import ServersToggleModal from "./ServersToggleModal"
 
@@ -1592,6 +1593,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 					</div>
 				</div>
 				{!cloudActOnly && <PromptPreparation key={currentTaskItem?.id ?? "new"} draft={inputValue} onChange={setInputValue} />}
+				{!cloudActOnly && <ClarifyInspector key={currentTaskItem?.id ?? "new"} />}
 				{dropError && <p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">{dropError}</p>}
 				<p className="mx-3 my-0 text-[10px] text-description">Drop files here (hold Shift if needed), or right-click files in VS Code Explorer → Attach to RimeForge.</p>
 				{unsupportedImagesAttached && (

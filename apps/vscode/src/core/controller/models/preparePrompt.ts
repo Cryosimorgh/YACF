@@ -8,7 +8,7 @@ import type { Controller } from ".."
 
 const running = new WeakMap<Controller, Map<string, AbortController>>()
 
-async function bounded(response: Response, maxBytes: number) {
+export async function bounded(response: Response, maxBytes: number) {
 	if (!response.ok || !response.body) throw new Error("HTTP " + response.status)
 	const reader = response.body.getReader()
 	const decoder = new TextDecoder()
