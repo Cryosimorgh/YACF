@@ -53,7 +53,6 @@ import {
 	type ToolCallRecord,
 	usesImageGenerationOperation,
 } from "@rimeforge/shared";
-import { withTaskReference } from "../../extensions/context/task-reference";
 import { YacfMemory, YACF_MEMORY_MARKER } from "../../extensions/context/yacf-memory";
 import { createYacfMemoryTool } from "../../extensions/context/yacf-memory-tools";
 import { projectYacfLargeInputs } from "../../extensions/context/yacf-input-projection";
@@ -951,7 +950,7 @@ export class SessionRuntime {
 					}
 					this.toolResultCache.setDiskDirectory(this.yacfMemory.taskDir + "/cache");
 					if (effectiveUserMessage) {
-						this.yacfMemory.record("input", "user request", effectiveUserMessage);
+						if (!this.yacfMemory.reference.enabled()) this.yacfMemory.record("input", "user request", effectiveUserMessage);
 						try {
 							const instructions = this.yacfMemory.rememberStandingInstructions(effectiveUserMessage);
 							const facts = this.yacfMemory.rememberFacts(effectiveUserMessage);
@@ -1021,7 +1020,7 @@ export class SessionRuntime {
 		for (const tool of this.config.tools) {
 			mergedToolsByName.set(tool.name, tool);
 		}
-		if (this.yacfMemory) mergedToolsByName.set("context_memory", createYacfMemoryTool(this.yacfMemory, this.config.sessionId));
+		if (this.yacfMemory) mergedToolsByName.set("context_memory", createYacfMemoryTool(this.yacfMemory));
 		const conversationId = this.conversation.getConversationId();
 		const modelInfo = tryGetModelInfo(this.config);
 		const dedicatedImageGeneration = usesImageGenerationOperation(
@@ -1358,7 +1357,12 @@ export class SessionRuntime {
 		}
 
 		return async (context) => {
-			const brief = enabledRuntime && session ? withTaskReference(session, ref => ref.brief()) : "";
+			let brief = "";
+			try {
+				if (enabledRuntime && this.yacfMemory) brief = this.yacfMemory.reference.brief(tools.some(tool => tool.name === "context_memory"));
+			} catch {
+				this.logger?.log("Task reference unavailable", { severity: "warn" });
+			}
 			const systemPrompt = (context.systemPrompt ?? "") + (brief || "");
 			if (!prepareTurn) return brief ? { systemPrompt } : undefined;
 			const messages = agentMessagesToMessagesWithMetadata(context.messages);

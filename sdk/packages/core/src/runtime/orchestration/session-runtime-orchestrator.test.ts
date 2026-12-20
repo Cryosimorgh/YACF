@@ -963,6 +963,9 @@ describe("SessionRuntime message preparation", () => {
 			ref.deliver("next");
 			const fresh = (await prepare())?.systemPrompt;
 			expect(fresh).toContain("updated target");
+			expect(fresh).toContain("context_memory");
+			expect(fresh).toContain("reference_update");
+			expect(fresh).toContain('id="2"');
 			expect(fresh?.match(/# Task reference/g)).toHaveLength(1);
 			ref.clear();
 			expect((await prepare())?.systemPrompt).toBe("compacted base");

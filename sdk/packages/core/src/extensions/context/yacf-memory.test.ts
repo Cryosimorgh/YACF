@@ -21,6 +21,19 @@ describe("YACF persistent memory", () => {
 		execFileSync("git", ["init", repo], { stdio: "ignore" });
 	});
 	afterEach(() => fs.rmSync(temp, { recursive: true, force: true }));
+	it("consolidates tool evidence without discarding the active chat or publishing its prompts", () => {
+		const memory = new YacfMemory(repo, "chat", home);
+		memory.reference.enable([{ kind: "request", text: "privateprompt" }]);
+		memory.reference.update(1, "scope", "remaining");
+		memory.record("tool", "test", "temporarytool");
+		memory.markVerified("tests passed");
+		expect(memory.consolidate()).toBe(true);
+		const resumed = new YacfMemory(repo, "chat", home);
+		expect(resumed.reference.brief()).toContain("remaining");
+		expect(resumed.search("privateprompt", "task")).toHaveLength(1);
+		expect(resumed.search("privateprompt", "repo")).toHaveLength(0);
+		expect(resumed.search("temporarytool", "task")).toHaveLength(0);
+	});
 	it("persists explicit standing instructions immediately and globally", () => {
 		const a = new YacfMemory(repo, "first", home);
 		expect(a.rememberStandingInstructions("Please remember to always run the relevant tests.")).toEqual({ saved: 1, existing: 0, rejected: 0 });

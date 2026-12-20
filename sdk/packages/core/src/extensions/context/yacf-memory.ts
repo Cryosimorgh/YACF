@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { TaskReference, ensureDirectory, readRows, appendRow } from "./task-reference";
 import { extractStandingInstructions, extractPermanentFacts } from "./yacf-standing-instructions";
 import { PermanentMemory, permanentMemoryHome } from "./yacf-permanent-memory";
 import { buildGraphTaskContext, buildProjectIndex, INDEX_LABEL, isIndexedFile, locateInGraph, readGraphSource, readGraphSymbols, type IndexedFile } from "./project-graph-index";
@@ -16,36 +17,14 @@ const hash = (value: string) => createHash("sha256").update(value).digest("hex")
 
 export interface MemoryRecord {
 	id: string;
-	kind: "input" | "tool" | "note" | "approach" | "graph" | "checkpoint";
+	reference?: { kind: string; files?: string[]; images?: number };
+	kind: "reference" | "input" | "tool" | "note" | "approach" | "graph" | "checkpoint";
 	text: string;
 	label: string;
 	at: number;
 	outcome?: "success" | "failure" | "unknown";
 	evidence?: string;
 	source?: IndexedFile;
-}
-
-function ensureDirectory(directory: string): void {
-	fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
-	const stat = fs.lstatSync(directory);
-	if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error("Unsafe memory directory.");
-}
-
-function readRows(file: string): MemoryRecord[] {
-	try {
-		const stat = fs.lstatSync(file);
-		if (!stat.isFile() || stat.isSymbolicLink()) throw new Error("Unsafe memory file.");
-		return fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as MemoryRecord);
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-		throw error;
-	}
-}
-
-function appendRow(file: string, record: MemoryRecord): void {
-	// O_NOFOLLOW is not portable on Windows; reject links before opening.
-	if (fs.existsSync(file) && fs.lstatSync(file).isSymbolicLink()) throw new Error("Unsafe memory file.");
-	fs.appendFileSync(file, JSON.stringify(record) + "\n", { mode: 0o600 });
 }
 
 const GRAPH_FILE = "graph.json.gz";
@@ -115,7 +94,6 @@ export function memorySearch(rows: readonly MemoryRecord[], query: string, limit
 export class YacfMemory {
 	readonly taskDir: string;
 	readonly repoDir?: string;
-	private readonly journal: string;
 	private readonly graph: MemoryRecord[];
 	private indexed?: MemoryRecord[];
 	private snapshot?: MemoryRecord[];
@@ -123,17 +101,20 @@ export class YacfMemory {
 	private readonly knowledge: MemoryRecord[];
 	private readonly approaches: MemoryRecord[];
 	readonly permanent: PermanentMemory;
-	private readonly records: MemoryRecord[];
+	readonly reference: TaskReference;
+	private get records(): MemoryRecord[] {
+		return this.reference.rows().filter(row => row.kind !== "reference");
+	}
 	private readonly staged = new Map<string, MemoryRecord>();
 	private finished = false;
 
 	constructor(cwd: string | undefined, session: string, home = permanentMemoryHome()) {
 		ensureDirectory(home);
 		ensureDirectory(path.join(home, "tasks"));
-		this.taskDir = path.join(home, "tasks", hash(session));
+		this.reference = new TaskReference(session, home);
+		this.taskDir = this.reference.taskDir;
 		ensureDirectory(this.taskDir);
-		this.journal = path.join(this.taskDir, "context.jsonl");
-		this.records = readRows(this.journal);
+		this.reference.enabled();
 		this.permanent = new PermanentMemory(home);
 		const root = cwd ? resolveYacfRepository(cwd) : undefined;
 		if (root) this.repoDir = path.join(root, ".yacf");
@@ -146,11 +127,14 @@ export class YacfMemory {
 
 	record(kind: MemoryRecord["kind"], label: string, text: string, outcome?: MemoryRecord["outcome"], evidence?: string): string {
 		if (Buffer.byteLength(text) > MAX_RECORD) throw new Error("Memory record exceeds 32 MiB.");
+		if (kind === "input" && (label === "user request" || label === "oversized original user text")) {
+			const original = this.records.find(row => row.kind === "input" && row.text === text);
+			if (original) return original.id;
+		}
 		const id = hash(JSON.stringify([kind, label, text, outcome, evidence]));
 		if (this.records.some((row) => row.id === id)) return id;
 		const row: MemoryRecord = { id, kind, label, text, at: Date.now(), outcome, evidence };
-		appendRow(this.journal, row);
-		this.records.push(row);
+		this.reference.appendRecord(row);
 		if (kind === "graph") { this.staged.set(label, row); this.lookupSnapshot = undefined; }
 		return id;
 	}
@@ -313,7 +297,11 @@ export class YacfMemory {
 		}
 		// Do not discard original inputs or evidence until verified completion and
 		// successful durable consolidation. The normal transcript still exists.
-		fs.rmSync(this.taskDir, { recursive: true, force: true });
+		if (this.reference.retainAfterCompletion()) {
+			fs.rmSync(path.join(this.taskDir, "cache"), { recursive: true, force: true });
+		} else {
+			fs.rmSync(this.taskDir, { recursive: true, force: true });
+		}
 		return true;
 	}
 }

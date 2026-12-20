@@ -1687,6 +1687,19 @@ describe("buildSessionConfig", () => {
 		})
 	})
 
+	it.each(["act", "plan"] as const)("explains the unified task memory tool in %s mode", async (mode) => {
+		mocks.stateManager.getApiConfiguration.mockReturnValue({
+			actModeApiProvider: "openai", planModeApiProvider: "openai",
+			actModeOpenAiModelId: "local", planModeOpenAiModelId: "local",
+			openAiApiKey: "test-key", openAiBaseUrl: "http://127.0.0.1:4141/v1",
+		} as any)
+		const config = await buildSessionConfig({ cwd: "/tmp/workspace", mode })
+		expect(config.systemPrompt).toContain("context_memory")
+		expect(config.systemPrompt).toContain("op=reference_read")
+		expect(config.systemPrompt).toContain("op=reference_update")
+		expect(config.systemPrompt).toContain("Shove")
+	})
+
 	it("emits the shared mode-tag instructions in both act and plan system prompts", async () => {
 		mocks.stateManager.getApiConfiguration.mockReturnValue({} as any)
 
