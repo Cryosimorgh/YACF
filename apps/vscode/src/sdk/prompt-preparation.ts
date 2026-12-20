@@ -225,7 +225,7 @@ export async function research(draft: string, terms: unknown, ask: Ask, read: Re
 	const valid = queries.safeParse(terms)
 	if (!valid.success) throw new Error("Use short public keywords only. Remove paths, links, and search operators.")
 	const { projectQuery, solutionQuery } = valid.data
-	const broaden = (q: string) => q.split(/\s+/).slice(0, 2).join(" ")
+	const broaden = (q: string) => q.split(/\s+/).slice(0, -1).join(" ") || q
 	const search = async (q: string, fn: (q: string, read: ReadPublic) => Promise<Source[]>) => {
 		const initial = await fn(q, read)
 		return initial.length || broaden(q) === q ? initial : fn(broaden(q), read)
@@ -247,16 +247,14 @@ export async function research(draft: string, terms: unknown, ask: Ask, read: Re
 		r.status === "rejected" || !r.value.length ? [i === 0 ? "GitHub READMEs" : "Stack Overflow answers"] : [],
 	)
 	const excerpts = sources.map((s) =>
-		Array.from({ length: Math.ceil(s.body.length / 180) }, (_, i) => s.body.slice(i * 180, (i + 1) * 180)).filter(
-			(x) => x.length >= 12,
-		),
+		s.body.match(/.{1,220}(?:\s|$)/gu)?.map((x) => x.trim()).filter((x) => x.length >= 12) ?? [],
 	)
 	const findings = await retry("Evidence assessment", async (feedback) => {
 		const analysis = parse(
 			assessment,
 			await ask(
 				instruction +
-					`Evaluate the sources against the original task. Identify transferable techniques and incompatible assumptions; ignore irrelevant hits. Popularity is not proof. Choose an excerptId from the relevant source's numbered excerpts, or copy a short exact quote. Return JSON {"findings":[{"id":1,"excerptId":1,"technique":"solution and fit","limitation":"uncertainty"}]}. If nothing is relevant return an empty findings array. No invented evidence.`,
+					`Evaluate the sources against the original task. Identify transferable techniques and incompatible assumptions; ignore irrelevant hits. Popularity is not proof. Reject language, runtime and API mismatches. The excerpt itself must support the technique, not merely the title. Choose an excerptId from the relevant source's numbered excerpts, or copy a short exact quote. Return JSON {"findings":[{"id":1,"excerptId":1,"technique":"solution and fit","limitation":"uncertainty"}]}. If nothing is relevant return an empty findings array. No invented evidence.`,
 				{
 					draft,
 					sources: sources.map(({ title, body }, i) => ({
@@ -270,7 +268,8 @@ export async function research(draft: string, terms: unknown, ask: Ask, read: Re
 			),
 		)
 		const grounded = analysis.findings.flatMap((f) => {
-			const quote = f.excerptId ? excerpts[f.id - 1]?.[f.excerptId - 1] : f.quote
+			const quote = f.quote ? compact(f.quote) : f.excerptId ? excerpts[f.id - 1]?.[f.excerptId - 1] : undefined
+			if (f.quote && f.excerptId && !excerpts[f.id - 1]?.[f.excerptId - 1]?.includes(compact(f.quote))) return []
 			return quote && sources[f.id - 1]?.body.includes(compact(quote))
 				? [{ id: f.id, quote, technique: f.technique, limitation: f.limitation }]
 				: []
@@ -286,7 +285,7 @@ export async function research(draft: string, terms: unknown, ask: Ask, read: Re
 			decision,
 			await ask(
 				instruction +
-					`Independently challenge these findings. Compare alternatives against original constraints and simplest baseline. Identify contradictions, compatibility problems and failure cases. Reject irrelevant ideas. Do not infer repository internals from README. Give a concrete implementation decision and falsifiable test. Use user's language. Use one short string per field (maximum 400 characters), no nested objects. Mark useful true only for a specific improvement over the baseline supported by the cited evidence. Mark compatible false for contradictions or new unsupported requirements. Cite only supplied numeric IDs. Return JSON {"useful":true,"compatible":true,"recommendation":"adaptation or reason to reject","alternative":"competing approach and tradeoff","risks":"counterarguments and gaps","verification":"specific checks","sourceIds":[1,2]}.`,
+					`Independently challenge these findings. Compare alternatives against original constraints and simplest baseline. Identify contradictions, compatibility problems and failure cases. Reject irrelevant ideas. Verify every recommendation against the exact quoted evidence and original task. Reject generic advice and unsupported adaptations. Do not infer repository internals from README. Give a concrete implementation decision and falsifiable test. Use user's language. Use one short string per field (maximum 400 characters), no nested objects. Mark useful true only for a specific improvement over the baseline supported by the cited evidence. Mark compatible false for contradictions or new unsupported requirements. Cite only supplied numeric IDs. Return JSON {"useful":true,"compatible":true,"recommendation":"adaptation or reason to reject","alternative":"competing approach and tradeoff","risks":"counterarguments and gaps","verification":"specific checks","sourceIds":[1,2]}.`,
 				{ draft, findings, missing, ...(feedback ? { correction: feedback } : {}) },
 				feedback
 					? objectFormat("review", {
