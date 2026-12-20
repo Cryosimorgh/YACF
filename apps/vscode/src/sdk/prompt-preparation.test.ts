@@ -1,0 +1,120 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { describe, expect, it, vi } from "vitest"
+import { PromptPreparationRequest } from "@shared/proto/cline/models"
+import { mockFetchForTesting } from "@/shared/net"
+import { preparePrompt } from "@/core/controller/models/preparePrompt"
+import type { Controller } from "@/core/controller"
+import { research, planResearch, clarify } from "@/sdk/prompt-preparation"
+
+const controller = {
+	stateManager: { getGlobalSettingsKey: () => "plan" },
+	getProviderConfigStore: () => ({
+		read: () => ({ baseUrl: "http://localhost:9000/v1", apiKey: "private-key" }),
+		readSelection: (_: unknown, mode: string) => ({ modelId: mode + "-model" }),
+	}),
+} as unknown as Controller
+const terms = { projectQuery: "sqlite write queue", solutionQuery: "sqlite busy" }
+const request = (action: string) =>
+	PromptPreparationRequest.create({ action, requestId: "req", draft: "private-draft", ...terms })
+const excerpt = "Serialize writes through one worker to avoid conflicting transactions."
+const findings = { findings: [{ id: 1, quote: excerpt, technique: "Serialize writes", limitation: "Adds latency" }] }
+const decision = {
+	sourceIds: [1],
+	recommendation: "Queue writes",
+	alternative: "Retry with jitter",
+	risks: "Backpressure",
+	verification: "Benchmark concurrent clients",
+}
+const read = async (url: string) => {
+	if (url.includes("/search/repositories")) return { items: [{ full_name: "test/repo", archived: false, stargazers_count: 3 }] }
+	if (url.endsWith("/readme")) return excerpt
+	if (url.includes("search/advanced")) return { items: [{ title: "SQL locks", accepted_answer_id: 123 }] }
+	return { items: [{ answer_id: 123, body: "<p>Enable the busy timeout and use a bounded retry for transient failures.</p>" }] }
+}
+describe("prompt preparation", () => {
+	it("keeps the original and key off public endpoints and challenges actual source material", async () => {
+		let calls = 0
+		const seen: string[] = []
+		await mockFetchForTesting(
+			async (input, init) => {
+				const url = String(input)
+				if (url === "http://localhost:9000/v1/chat/completions") {
+					const body = JSON.parse(String(init?.body))
+					expect(body.model).toBe("plan-model")
+					expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer private-key")
+					const data = JSON.parse(body.messages[1].content)
+					expect(data.draft).toBe("private-draft")
+					if (calls === 1) {
+						expect(data.sources).toHaveLength(2)
+						expect(data.sources[0].body).toBe(excerpt)
+					}
+					if (calls === 2) {
+						expect(data.findings).toEqual(findings.findings)
+						expect(body.messages[0].content).toContain("challenge")
+					}
+					return Response.json({
+						choices: [{ message: { content: JSON.stringify([terms, findings, decision][calls++]) } }],
+					})
+				}
+				seen.push(url)
+				expect(url).not.toContain("private-draft")
+				expect(new Headers(init?.headers).has("Authorization")).toBe(false)
+				expect(init?.redirect).toBe("error")
+				const result = await read(url)
+				return typeof result === "string" ? new Response(result) : Response.json(result)
+			},
+			async () => {
+				expect(await preparePrompt(controller, request("plan"))).toMatchObject(terms)
+				expect(seen).toHaveLength(0)
+				const answer = await preparePrompt(controller, request("research"))
+				expect(answer.text).toContain("https://github.com/test/repo#readme")
+				expect(answer.text).toContain("Retry with jitter")
+				expect(answer.text).toContain("Benchmark concurrent clients")
+				expect(calls).toBe(3)
+				expect(seen).toHaveLength(4)
+			},
+		)
+	})
+	it("refuses unsupported quotes and invented source numbers", async () => {
+		await expect(
+			research("task", terms, async () => JSON.stringify(findings).replace(excerpt, "Invented unsupported claim"), read),
+		).rejects.toThrow("matching")
+		const ask = vi
+			.fn()
+			.mockResolvedValueOnce(JSON.stringify(findings))
+			.mockResolvedValueOnce(JSON.stringify({ ...decision, sourceIds: [7] }))
+		await expect(research("task", terms, ask, read)).rejects.toThrow("unsupported")
+	})
+	it("reports empty searches without fabricating a conclusion", async () => {
+		const ask = vi.fn()
+		await expect(research("task", terms, ask, async () => ({ items: [] }))).rejects.toThrow("No readable")
+		expect(ask).not.toHaveBeenCalled()
+		await expect(
+			planResearch("task", async () => JSON.stringify({ ...terms, projectQuery: "https://private/path" })),
+		).rejects.toThrow("invalid")
+	})
+	it("can clarify without a search and removes model reasoning", async () => {
+		await mockFetchForTesting(
+			async (input, init) => {
+				expect(String(input)).toBe("http://localhost:9000/v1/chat/completions")
+				expect(String(init?.body)).toContain("negations")
+				return Response.json({ choices: [{ message: { content: "<think>private</think>Rewritten" } }] })
+			},
+			async () => expect((await preparePrompt(controller, request("clarify"))).text).toBe("Rewritten"),
+		)
+	})
+	it("retains a trailing code block inside the rewrite", async () => {
+		const prompt = "Preserve this example\n```go\nfunc main() {}\n```"
+		expect(await clarify("draft", async () => prompt)).toBe(prompt)
+	})
+	it("aborts an in-flight model request", async () => {
+		await mockFetchForTesting(
+			async (_, init) => new Promise((_, reject) => init?.signal?.addEventListener("abort", () => reject(Error("abort")))),
+			async () => {
+				const running = preparePrompt(controller, request("plan"))
+				await preparePrompt(controller, request("cancel"))
+				await expect(running).rejects.toThrow("cancelled")
+			},
+		)
+	})
+})

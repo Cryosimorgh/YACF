@@ -1,0 +1,103 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { PromptPreparationResponse, type PromptPreparationRequest } from "@shared/proto/cline/models"
+import { fetch } from "@/shared/net"
+import { parseProviderId } from "@/sdk/model-catalog/provider-id"
+import { validateDiscoveryEndpoint } from "@/sdk/yacf-profile-policy"
+import { clarify, planResearch, research, type Ask, type ReadPublic } from "@/sdk/prompt-preparation"
+import type { Controller } from ".."
+
+const running = new WeakMap<Controller, Map<string, AbortController>>()
+
+async function bounded(response: Response, maxBytes: number) {
+	if (!response.ok || !response.body) throw new Error("HTTP " + response.status)
+	const reader = response.body.getReader()
+	const decoder = new TextDecoder()
+	let text = "",
+		size = 0
+	try {
+		for (;;) {
+			const { done, value } = await reader.read()
+			if (done) return text + decoder.decode()
+			size += value.byteLength
+			if (size > maxBytes) throw new Error("Response too large")
+			text += decoder.decode(value, { stream: true })
+		}
+	} finally {
+		await reader.cancel().catch(() => {})
+	}
+}
+
+export async function preparePrompt(
+	controller: Controller,
+	request: PromptPreparationRequest,
+): Promise<PromptPreparationResponse> {
+	const { requestId, action, draft } = request
+	const jobs = running.get(controller) ?? new Map<string, AbortController>()
+	running.set(controller, jobs)
+	if (action === "cancel") {
+		jobs.get(requestId)?.abort()
+		return PromptPreparationResponse.create()
+	}
+	if (!requestId || jobs.has(requestId)) throw new Error("Prompt preparation already running.")
+	if (!draft.trim() || draft.length > 32000) throw new Error("Enter a draft of up to 32,000 characters.")
+	const store = controller.getProviderConfigStore()
+	const provider = parseProviderId("openai")
+	const mode = controller.stateManager.getGlobalSettingsKey("mode") === "plan" ? "plan" : "act"
+	const { apiKey, baseUrl } = store.read(provider)
+	const model = store.readSelection(provider, mode)?.modelId
+	if (!baseUrl || !model) throw new Error("Select an OpenAI-compatible API profile and model first.")
+	const endpoint = validateDiscoveryEndpoint(baseUrl) + "/chat/completions"
+	const job = new AbortController()
+	jobs.set(requestId, job)
+	const ask: Ask = async (system, data) => {
+		const signal = AbortSignal.any([job.signal, AbortSignal.timeout(180000)])
+		try {
+			const response = await fetch(endpoint, {
+				method: "POST",
+				signal,
+				redirect: "error",
+				headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: "Bearer " + apiKey } : {}) },
+				body: JSON.stringify({
+					model,
+					stream: false,
+					max_tokens: action === "plan" ? 1200 : 4096,
+					messages: [
+						{ role: "system", content: system },
+						{ role: "user", content: JSON.stringify(data) },
+					],
+				}),
+			})
+			if (!response.ok)
+				throw new Error("Model request failed (HTTP " + response.status + "). Check API settings and context size.")
+			const choice = JSON.parse(await bounded(response, 2_000_000)).choices?.[0]
+			if (choice?.finish_reason === "length" || typeof choice?.message?.content !== "string")
+				throw new Error("Model response incomplete. Shorten the prompt or choose another model.")
+			return choice.message.content
+		} catch (e) {
+			if (signal.aborted) throw new Error("Prompt preparation cancelled or timed out.")
+			if (e instanceof Error && /^Model (request failed|response incomplete)/.test(e.message)) throw e
+			throw new Error("Could not read the model response. Check your API profile.")
+		}
+	}
+	// Search hosts never receive the model credentials or the full draft.
+	const read: ReadPublic = async (url, accept = "application/json") => {
+		const target = new URL(url)
+		if (target.protocol !== "https:" || !["api.github.com", "api.stackexchange.com"].includes(target.host))
+			throw new Error("Invalid search host")
+		const response = await fetch(target, {
+			redirect: "error",
+			signal: AbortSignal.any([job.signal, AbortSignal.timeout(12000)]),
+			headers: { Accept: accept, "User-Agent": "RimeForge-Research" },
+		})
+		const body = await bounded(response, 1_000_000)
+		return accept === "application/json" ? JSON.parse(body) : body
+	}
+	try {
+		if (action === "clarify") return PromptPreparationResponse.create({ text: await clarify(draft, ask) })
+		if (action === "plan") return PromptPreparationResponse.create(await planResearch(draft, ask))
+		if (action === "research") return PromptPreparationResponse.create({ text: await research(draft, request, ask, read) })
+		throw new Error("Unknown preparation action.")
+	} finally {
+		jobs.delete(requestId)
+	}
+}

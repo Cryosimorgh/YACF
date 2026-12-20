@@ -61,6 +61,7 @@ service ModelsService {
   // Commits a mode-specific model ID with optional user-authored metadata overrides
   rpc commitModelSelection(CommitModelSelectionRequest) returns (Empty);
   rpc manageYacfProfiles(YacfProfileRequest) returns (YacfProfileResponse);
+  rpc preparePrompt(PromptPreparationRequest) returns (PromptPreparationResponse);
   // Reports machine hardware, local runtimes and models as JSON LocalModelsStatus.
   rpc getLocalModelsStatus(StringRequest) returns (String);
   rpc updateLocalModel(UpdateLocalModelRequest) returns (Empty);
@@ -897,4 +898,18 @@ message YacfProfileResponse {
   repeated YacfApiProfile profiles = 1;
   string active_id = 2;
   repeated string discovered_model_ids = 3;
+}
+
+message PromptPreparationRequest {
+  string action = 1;
+  string request_id = 2;
+  string draft = 3;
+  string project_query = 4;
+  string solution_query = 5;
+}
+
+message PromptPreparationResponse {
+  string text = 1;
+  string project_query = 2;
+  string solution_query = 3;
 }
