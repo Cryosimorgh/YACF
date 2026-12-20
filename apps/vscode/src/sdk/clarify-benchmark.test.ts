@@ -25,6 +25,36 @@ const judge: ModelCall = async (_, data) => {
 }
 
 describe("clarify benchmark regression (simulated transport)", () => {
+	it("runs one wrapped JSON patch directly without requesting a destructive repair", async () => {
+		const patch = JSON.stringify({ files: fixture.files })
+		const wrapped = "Implementation follows\n```json\n" + patch + "\n```"
+		const answer = vi.fn(async () => result(wrapped))
+		const row = await runTrial(fixture, "raw", 1, "test", answer, judge, read, signal)
+		expect(answer).toHaveBeenCalledTimes(1)
+		expect(row.normalized).toBe(true)
+		expect(row.checks[0].pass).toBe(true)
+		expect((await objective(fixture, wrapped + "\n" + wrapped)).every((c) => !c.pass)).toBe(true)
+	})
+	it("does not judge the starter or invent test failures when repair hits the limit", async () => {
+		const answer = vi
+			.fn()
+			.mockResolvedValueOnce(result("incomplete"))
+			.mockResolvedValueOnce({ ...result(""), finishReason: "length" })
+		const review = vi.fn(judge)
+		const row = await runTrial(fixture, "raw", 1, "test", answer, review, read, signal)
+		expect(row.error).toContain("Output limit")
+		expect(row.checks).toEqual([])
+		expect(review).not.toHaveBeenCalled()
+		expect(summarize({ models: ["test"], trials: [row] } as Report)[0]).toMatchObject({ failures: 1, objective: 0, exact: 0 })
+	})
+	it("retains the original executable patch on empty repair", async () => {
+		const first = JSON.stringify({ files: { "src/worker.js": "export class Worker {}" } })
+		const answer = vi.fn().mockResolvedValueOnce(result(first)).mockResolvedValueOnce(result(""))
+		const row = await runTrial(fixture, "raw", 1, "test", answer, judge, read, signal)
+		expect(row.answer).toBe(first)
+		expect(row.outputIssue).toContain("retained")
+	})
+
 	it("sends custom text without starter files, retries malformed judging and leaves executable scores empty", async () => {
 		const f = { ...fixture, id: "custom", draft: "Write a haiku", requirements: ["Three lines"], tests: [], files: {} }
 		const call = vi.fn(async () => result("three lines"))

@@ -8,8 +8,29 @@ import { isDeepStrictEqual } from "node:util"
 import { FIXTURES, type Fixture, type Files } from "./coding-benchmark-fixtures"
 export { FIXTURES, type Fixture }
 const json = (text: string): unknown => JSON.parse(text.trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/g, ""))
+// Accept one complete files object. Never merge alternatives or repair incomplete JSON.
+function extractPatch(response: string) {
+	const text = response.trim()
+	try {
+		return { parsed: JSON.parse(text), wrapped: false }
+	} catch {}
+	const starts = Array.from(text.matchAll(/(?:^|\n)[ \t]*(?=\{\s*"files"\s*:)/g))
+	if (starts.length !== 1) throw Error("Expected one complete JSON patch")
+	const start = starts[0].index! + starts[0][0].length
+	const end = text.lastIndexOf("}")
+	if (end < start || /[{}]/.test(text.slice(end + 1))) throw Error("Incomplete patch")
+	return { parsed: JSON.parse(text.slice(start, end + 1)), wrapped: true }
+}
+function candidate(f: Fixture, text: string) {
+	try {
+		const files = readPatch(f, text)
+		return { text: JSON.stringify({ files }), wrapped: extractPatch(text).wrapped }
+	} catch {
+		return undefined
+	}
+}
 export function readPatch(f: Fixture, response: string): Files {
-	const parsed = JSON.parse(response.trim())
+	const { parsed } = extractPatch(response)
 	if (
 		!parsed ||
 		Object.keys(parsed).join() !== "files" ||
@@ -126,7 +147,7 @@ export async function runTrial(
 		const started = Date.now()
 		try {
 			const result = await fn(system, data, phase, format)
-			t.calls.push({ phase, usage: result.usage, ms: result.ms })
+			t.calls.push({ phase, usage: result.usage, ms: result.ms, finishReason: result.finishReason })
 			return result.text
 		} catch (error) {
 			t.calls.push({ phase, usage: { input: null, output: null }, ms: Date.now() - started })
@@ -165,21 +186,48 @@ export async function runTrial(
 			}
 			t.answer = await invoke(call, "answer", answerSystem, payload)
 			const smokeFixture = { ...f, tests: f.tests.filter((t) => t.smoke) }
-			t.smokeChecks = await objective(smokeFixture, t.answer)
-			if (t.smokeChecks.some((c) => !c.pass)) {
-				t.initialAnswer = t.answer
-				t.answer = await invoke(call, "answer", answerSystem, {
-					...payload,
-					previousAttempt: t.answer,
-					feedback:
-						"The public smoke check failed. Repair the implementation and return the complete changed files relative to the original starter.",
-				})
+			const first = t.answer
+			let selected = candidate(f, first)
+			t.smokeChecks = selected ? await objective(smokeFixture, selected.text) : []
+			if (!selected || t.smokeChecks.some((c) => !c.pass)) {
+				t.initialAnswer = first
+				const feedback = selected
+					? "Public smoke test failed. Repair the implementation."
+					: "Previous output was empty, incomplete or invalid. Return compact JSON only, with existing file paths and complete changed files."
+				try {
+					const repair = await invoke(call, "answer", answerSystem, {
+						...payload,
+						...(selected ? { previousAttempt: selected.text } : {}),
+						feedback,
+					})
+					t.repairAnswer = repair
+					const replacement = candidate(f, repair)
+					if (replacement) {
+						selected = replacement
+						t.answer = repair
+					} else {
+						const reason =
+							t.calls.at(-1)?.finishReason === "length"
+								? "Output limit reached"
+								: repair.trim()
+									? "Invalid JSON patch"
+									: "Empty model output"
+						t.outputIssue = reason + (selected ? " · retained original patch" : " · no executable patch")
+						if (!selected) t.answer = repair
+					}
+				} catch (e) {
+					signal.throwIfAborted()
+					if (!selected) throw e
+					t.outputIssue = "Repair request failed · retained original patch"
+				}
 			}
+			if (!selected) throw Error(t.outputIssue ?? "No executable patch")
+			t.normalized = selected.wrapped
 			t.checks = await objective(f, t.answer)
 		}
 	} catch (e) {
 		t.error = e instanceof Error ? e.message : "Trial failed"
-		t.checks = await objective(f, "")
+		t.checks = []
 		return t
 	}
 	const evaluate = async (requirements: string[], candidate: string, task: string) => {
@@ -224,7 +272,11 @@ export async function runTrial(
 		t.judgeError = "Intent: " + String(e)
 	}
 	try {
-		t.evaluation = await evaluate(f.requirements, t.answer!, "Assess the answer against the original requirements.")
+		t.evaluation = await evaluate(
+			f.requirements,
+			f.tests.length ? candidate(f, t.answer!)!.text : t.answer!,
+			"Assess the answer against the original requirements.",
+		)
 	} catch (e) {
 		t.judgeError = [t.judgeError, "Answer: " + String(e)].filter(Boolean).join("; ")
 	}

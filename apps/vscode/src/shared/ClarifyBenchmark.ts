@@ -4,7 +4,7 @@ export const ARMS = ["raw", "generic", "clarify", "clarify+research"] as const
 export type Arm = (typeof ARMS)[number]
 export type Check = { name: string; pass: boolean }
 export type Usage = { input: number | null; output: number | null }
-export type Call = { text: string; usage: Usage; ms: number }
+export type Call = { text: string; usage: Usage; ms: number; finishReason?: string }
 export type ModelCall = (system: string, data: unknown, phase: "prepare" | "answer" | "judge", format?: unknown) => Promise<Call>
 export type Trial = {
 	model: string
@@ -14,6 +14,9 @@ export type Trial = {
 	original: string
 	starter?: Record<string, string>
 	initialAnswer?: string
+	repairAnswer?: string
+	outputIssue?: string
+	normalized?: boolean
 	smokeChecks?: Check[]
 	researchError?: string
 	prompt?: string
@@ -25,7 +28,7 @@ export type Trial = {
 	checks: Check[]
 	fidelity?: { checks: Check[]; explanation: string }
 	evaluation?: { checks: Check[]; explanation: string }
-	calls: { phase: "prepare" | "answer" | "judge"; usage: Usage; ms: number }[]
+	calls: { phase: "prepare" | "answer" | "judge"; usage: Usage; ms: number; finishReason?: string }[]
 	error?: string
 	judgeError?: string
 }
@@ -71,7 +74,7 @@ export function summarize(report: Report) {
 							),
 						] as const,
 				)
-				.filter(([a, b]) => !!b && a.checks.length > 0 && b.checks.length > 0)
+				.filter(([a, b]) => !!b && a.fixture !== "custom" && b.fixture !== "custom")
 			const deltas = paired.map(([a, b]) => (rate(a.checks) ?? 0) - (rate(b!.checks) ?? 0))
 			return {
 				model,
@@ -86,9 +89,11 @@ export function summarize(report: Report) {
 				),
 				judgeFailures: rows.filter((t) => t.judgeError).length,
 				scored: scored.length,
-				objective: mean(scored.map((t) => rate(t.checks))),
+				objective: mean(scored.map((t) => (t.fixture === "custom" ? null : (rate(t.checks) ?? 0)))),
 				exact: mean(
-					scored.filter((t) => t.checks.length).map((t) => (t.checks.length && t.checks.every((c) => c.pass) ? 1 : 0)),
+					scored
+						.filter((t) => t.fixture !== "custom")
+						.map((t) => (t.checks.length && t.checks.every((c) => c.pass) ? 1 : 0)),
 				),
 				intentCoverage: scored.filter((t) => t.fidelity).length,
 				answerCoverage: scored.filter((t) => t.evaluation).length,

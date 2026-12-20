@@ -63,7 +63,9 @@ function TrialDetails({ trial }: { trial: Trial }) {
 			)}
 			<details open>
 				<summary>Candidate answer</summary>
-				<pre className="whitespace-pre-wrap break-words">{trial.answer ?? "Unavailable"}</pre>
+				{trial.normalized && <p>Extracted a complete JSON patch from formatted output.</p>}
+				{trial.outputIssue && <p>{trial.outputIssue}</p>}
+				<pre className="whitespace-pre-wrap break-words">{trial.answer || "No candidate returned"}</pre>
 			</details>
 			{trial.starter && (
 				<details>
@@ -79,6 +81,7 @@ function TrialDetails({ trial }: { trial: Trial }) {
 			)}
 			{trial.researchError && <p role="alert">Research failed; Clarify-only fallback: {trial.researchError}</p>}
 			<b>{trial.fixture === "custom" ? "Custom prompt · judge only" : "Executable assertions"}</b>
+			{trial.fixture !== "custom" && !trial.checks.length && <p>Tests did not run. This attempt counts as zero.</p>}
 			{checks(trial.checks)}
 			<b>Independent intent review</b>
 			{checks(trial.fidelity?.checks)}
@@ -94,7 +97,7 @@ function TrialDetails({ trial }: { trial: Trial }) {
 				{trial.calls.map((c, i) => (
 					<div key={i}>
 						{c.phase}: {c.usage.input ?? "unknown"} input / {c.usage.output ?? "unknown"} output tokens ·{" "}
-						{(c.ms / 1000).toFixed(1)}s
+						{(c.ms / 1000).toFixed(1)}s {c.finishReason}
 					</div>
 				))}
 			</details>

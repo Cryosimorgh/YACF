@@ -53,6 +53,7 @@ function caller(profile: YacfStoredProfile, signal: AbortSignal, outputLimit: nu
 			return {
 				text,
 				ms: Date.now() - start,
+				finishReason: typeof choice.finish_reason === "string" ? choice.finish_reason : undefined,
 				usage: { input: usageValue(parsed.usage?.prompt_tokens), output: usageValue(parsed.usage?.completion_tokens) },
 			}
 		} catch (e) {
