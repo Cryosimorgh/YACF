@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { objectFormat, clarify, planResearch, research, type Ask, type ReadPublic } from "./prompt-preparation"
+import { objectFormat, clarify, planResearch, research, shouldResearch, type Ask, type ReadPublic } from "./prompt-preparation"
 
 import { type Arm, type Check, type Trial, type ModelCall } from "@shared/ClarifyBenchmark"
 export { ARMS, summarize, type Arm, type Check, type Trial, type ModelCall, type Report } from "@shared/ClarifyBenchmark"
@@ -178,9 +178,14 @@ export async function runTrial(
 		}
 		if (arm === "clarify+research") {
 			try {
-				const terms = publicTerms ?? (await planResearch(t.prompt, ask))
-				t.queries = terms
-				t.research = await research(t.prompt, terms, ask, read)
+				if (publicTerms || await shouldResearch(t.prompt, ask)) {
+					const terms = publicTerms ?? (await planResearch(t.prompt, ask))
+					t.queries = terms
+					t.research = await research(t.prompt, terms, ask, read)
+				} else {
+					signal.throwIfAborted()
+					t.researchSkipped = true
+				}
 			} catch (e) {
 				signal.throwIfAborted()
 				t.researchError = e instanceof Error ? e.message : "Research failed"
