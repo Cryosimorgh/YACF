@@ -49,24 +49,31 @@ export async function preparePrompt(
 	const endpoint = validateDiscoveryEndpoint(baseUrl) + "/chat/completions"
 	const job = new AbortController()
 	jobs.set(requestId, job)
-	const ask: Ask = async (system, data) => {
+	const ask: Ask = async (system, data, format) => {
 		const signal = AbortSignal.any([job.signal, AbortSignal.timeout(180000)])
 		try {
-			const response = await fetch(endpoint, {
-				method: "POST",
-				signal,
-				redirect: "error",
-				headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: "Bearer " + apiKey } : {}) },
-				body: JSON.stringify({
-					model,
-					stream: false,
-					max_tokens: action === "plan" ? 1200 : 4096,
-					messages: [
-						{ role: "system", content: system },
-						{ role: "user", content: JSON.stringify(data) },
-					],
-				}),
-			})
+			const send = (response_format?: unknown) =>
+				fetch(endpoint, {
+					method: "POST",
+					signal,
+					redirect: "error",
+					headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: "Bearer " + apiKey } : {}) },
+					body: JSON.stringify({
+						model,
+						stream: false,
+						response_format,
+						max_tokens: action === "plan" ? 1200 : 4096,
+						messages: [
+							{ role: "system", content: system },
+							{ role: "user", content: JSON.stringify(data) },
+						],
+					}),
+				})
+			let response = await send(format)
+			if (format && [400, 422].includes(response.status)) {
+				await response.body?.cancel()
+				response = await send()
+			}
 			if (!response.ok)
 				throw new Error("Model request failed (HTTP " + response.status + "). Check API settings and context size.")
 			const choice = JSON.parse(await bounded(response, 2_000_000)).choices?.[0]

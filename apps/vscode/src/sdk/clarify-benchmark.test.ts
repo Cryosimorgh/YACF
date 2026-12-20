@@ -25,6 +25,26 @@ const judge: ModelCall = async (_, data) => {
 }
 
 describe("clarify benchmark regression (simulated transport)", () => {
+	it("sends custom text without starter files, retries malformed judging and leaves executable scores empty", async () => {
+		const f = { ...fixture, id: "custom", draft: "Write a haiku", requirements: ["Three lines"], tests: [], files: {} }
+		const call = vi.fn(async () => result("three lines"))
+		const evaluate = vi
+			.fn()
+			.mockResolvedValueOnce(result('{"passes":[true],"explanation":"wrong length"}'))
+			.mockResolvedValueOnce(result('{"passes":[true,true],"explanation":"ok"}'))
+			.mockResolvedValueOnce(result('{"passes":[false],"explanation":"missing"}'))
+		const row = await runTrial(f, "raw", 1, "test", call, evaluate, read, signal)
+		expect(call.mock.calls[0]).toEqual([expect.any(String), f.draft, "answer", undefined])
+		expect(evaluate.mock.calls[1][3].json_schema.schema.properties.passes.minItems).toBe(2)
+		expect(row.finalPrompt).toBe(f.draft)
+		expect(summarize({ models: ["test"], trials: [row] } as Report)[0]).toMatchObject({
+			objective: null,
+			exact: null,
+			judge: 0,
+			fidelity: 1,
+		})
+	})
+
 	it("executes starter code, rejects unsafe edits, and catches infinite loops", async () => {
 		expect(FIXTURES).toHaveLength(FIXTURE_COUNT)
 		for (const f of FIXTURES) {
@@ -107,6 +127,9 @@ describe("clarify benchmark regression (simulated transport)", () => {
 		expect(row.error).toBeUndefined()
 		expect(summarize({ models: ["test"], trials: [row] } as Report)[3]).toMatchObject({
 			researchFailures: 1,
+			objective: null,
+			exact: null,
+			judge: null,
 			pairedDelta: null,
 			researchExact: null,
 		})
@@ -174,7 +197,7 @@ describe("clarify benchmark regression (simulated transport)", () => {
 			"test",
 			async () => result(JSON.stringify({ files: fixture.files })),
 			async (...args) => {
-				if (count++ === 0) return result("invalid")
+				if (count++ < 2) return result("invalid")
 				return judge(...args)
 			},
 			read,

@@ -24,7 +24,11 @@ function TrialDetails({ trial }: { trial: Trial }) {
 			<div>Original prompt</div>
 			<pre className="whitespace-pre-wrap break-words p-1 bg-[var(--vscode-input-background)]">{trial.original}</pre>
 			<div>
-				Processed prompt{" "}
+				{trial.arm === "raw"
+					? "Raw baseline · unchanged"
+					: trial.prompt === trial.original
+						? "Rewrite returned unchanged"
+						: "Processed prompt"}{" "}
 				{trial.prompt !== undefined && (
 					<span className="text-description">
 						({trial.prompt.length - trial.original.length >= 0 ? "+" : ""}
@@ -35,6 +39,17 @@ function TrialDetails({ trial }: { trial: Trial }) {
 			<pre className="whitespace-pre-wrap break-words p-1 bg-[var(--vscode-input-background)]">
 				{trial.prompt ?? "Unavailable"}
 			</pre>
+			{trial.finalPrompt && (
+				<details>
+					<summary>Final task sent to model</summary>
+					<pre className="whitespace-pre-wrap break-words">{trial.finalPrompt}</pre>
+				</details>
+			)}
+			{trial.queries && !trial.research && (
+				<p>
+					GitHub · {trial.queries.projectQuery} | Stack Overflow · {trial.queries.solutionQuery}
+				</p>
+			)}
 			{trial.research && (
 				<details>
 					<summary>Research evidence</summary>
@@ -47,7 +62,7 @@ function TrialDetails({ trial }: { trial: Trial }) {
 				</details>
 			)}
 			<details open>
-				<summary>Candidate implementation</summary>
+				<summary>Candidate answer</summary>
 				<pre className="whitespace-pre-wrap break-words">{trial.answer ?? "Unavailable"}</pre>
 			</details>
 			{trial.starter && (
@@ -63,7 +78,7 @@ function TrialDetails({ trial }: { trial: Trial }) {
 				</details>
 			)}
 			{trial.researchError && <p role="alert">Research failed; Clarify-only fallback: {trial.researchError}</p>}
-			<b>Executable assertions</b>
+			<b>{trial.fixture === "custom" ? "Custom prompt · judge only" : "Executable assertions"}</b>
 			{checks(trial.checks)}
 			<b>Independent intent review</b>
 			{checks(trial.fidelity?.checks)}
@@ -92,6 +107,16 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 	const [profiles, setProfiles] = useState<YacfApiProfile[]>([])
 	const [ids, setIds] = useState<string[]>([])
 	const [judge, setJudge] = useState("")
+	const [custom, setCustom] = useState(false)
+	const [customPrompt, setCustomPrompt] = useState("")
+	const [criteriaText, setCriteria] = useState("")
+	const [projectQuery, setProject] = useState("")
+	const [solutionQuery, setSolution] = useState("")
+	const criteria = criteriaText
+		.split("\n")
+		.map((t) => t.trim())
+		.filter(Boolean)
+	const size = custom ? 1 : FIXTURE_COUNT
 	const [repeats, setRepeats] = useState(2)
 	const [report, setReport] = useState<Snapshot | null>(null)
 	const [error, setError] = useState("")
@@ -100,7 +125,13 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 	const [showRaw, setShowRaw] = useState(false)
 	const rpc = async (action: string) => {
 		const result = await ModelsServiceClient.clarifyBenchmark(
-			ClarifyBenchmarkRequest.create({ action, profileIds: ids, judgeProfileId: judge, repeats }),
+			ClarifyBenchmarkRequest.create({
+				action,
+				profileIds: ids,
+				judgeProfileId: judge,
+				repeats,
+				...(custom && action === "start" ? { customPrompt, criteria, projectQuery, solutionQuery } : {}),
+			}),
 		)
 		setReport(JSON.parse(result.value))
 	}
@@ -160,12 +191,67 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 			{open && (
 				<div className="grid gap-2 border border-[var(--vscode-widget-border,#666)] rounded p-2 ">
 					<p className="m-0 text-description">
-						Run fresh requests with multi-file starter repositories and hidden executable tests. Raw / generic rewrite
-						/ Clarify / Clarify + Research. Uses real API tokens and public searches. A different model must judge
-						results. No current chat data is sent.
+						Run the built-in coding suite or your own prompt. Raw / generic rewrite / Clarify / Clarify + Research.
+						Uses real API tokens and public searches. A different model must judge results. No current chat data is
+						sent.
 					</p>
 					<fieldset disabled={running || pending} className="border-0 p-0 m-0 grid gap-1">
-						<legend>Tested API profiles (1–3)</legend>
+						<legend>Benchmark task</legend>
+						<select
+							aria-label="Benchmark task"
+							className={field}
+							value={custom ? "custom" : "suite"}
+							onChange={(e) => setCustom(e.target.value === "custom")}>
+							<option value="suite">Built-in coding suite · 4 projects</option>
+							<option value="custom">Custom prompt</option>
+						</select>
+						{custom && (
+							<>
+								<label>
+									Benchmark prompt
+									<textarea
+										className={field}
+										rows={7}
+										maxLength={24000}
+										value={customPrompt}
+										onChange={(e) => setCustomPrompt(e.target.value)}
+									/>
+								</label>
+								<label>
+									Judging criteria (one per line)
+									<textarea
+										className={field}
+										rows={4}
+										value={criteriaText}
+										onChange={(e) => setCriteria(e.target.value)}
+									/>
+								</label>
+								<p>
+									Custom runs use independent judging only. Objective and Exact are unavailable. Both models
+									receive your prompt. Only the keywords below go to public search services. Omit private
+									details.
+								</p>
+								<label>
+									GitHub keywords
+									<input
+										className={field}
+										maxLength={120}
+										value={projectQuery}
+										onChange={(e) => setProject(e.target.value)}
+									/>
+								</label>
+								<label>
+									Stack Overflow keywords
+									<input
+										className={field}
+										maxLength={120}
+										value={solutionQuery}
+										onChange={(e) => setSolution(e.target.value)}
+									/>
+								</label>
+							</>
+						)}
+						<b>Tested API profiles (1–3)</b>
 						{profiles.map((p) => (
 							<label key={p.id}>
 								<input
@@ -205,7 +291,7 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 						</label>
 					</fieldset>
 					<p className="m-0 text-description">
-						{ids.length * repeats * FIXTURE_COUNT * 4} trials; up to {ids.length * repeats * FIXTURE_COUNT * 25} model
+						{ids.length * repeats * size * 4} trials; up to {ids.length * repeats * size * (custom ? 27 : 33)} model
 						requests. May take considerable time. Close the inspector to let it continue.
 					</p>
 					{running ? (
@@ -215,7 +301,17 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 					) : (
 						<button
 							className={button}
-							disabled={pending || !ids.length || !judge || ids.includes(judge)}
+							disabled={
+								(custom &&
+									(!customPrompt.trim() ||
+										!criteria.length ||
+										projectQuery.trim().length < 2 ||
+										solutionQuery.trim().length < 2)) ||
+								pending ||
+								!ids.length ||
+								!judge ||
+								ids.includes(judge)
+							}
 							onClick={() => void act("start")}
 							type="button">
 							Run benchmark
@@ -272,16 +368,16 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 												</td>
 												<td>
 													{s.arm === "clarify+research"
-														? `${s.researchFailures ?? 0} (verified exact: ${pct(s.researchExact ?? null)})`
+														? `${s.researchFailures ?? 0} (with evidence · exact: ${pct(s.researchExact ?? null)})`
 														: "—"}
 												</td>
 												<td>{pct(s.objective)}</td>
 												<td>{pct(s.exact)}</td>
 												<td>
-													{pct(s.fidelity)} ({s.intentCoverage}/{s.trials})
+													{pct(s.fidelity)} ({s.intentCoverage}/{s.scored})
 												</td>
 												<td>
-													{pct(s.judge)} ({s.answerCoverage}/{s.trials})
+													{pct(s.judge)} ({s.answerCoverage}/{s.scored})
 												</td>
 												<td>{pct(s.pairedDelta)}</td>
 												<td>
@@ -316,10 +412,8 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 								))}
 							</details>
 							<p className="m-0 text-description">
-								Objective includes fallback attempts; Research failures are counted separately and excluded from
-								D’s paired comparison. Judge averages include available evaluations only. Δ is paired
-								percentage-point change against Raw for matched case/repeat pairs. This limited suite measures
-								sandboxed multi-file fixes, not full agent coding ability.
+								Research scores exclude fallbacks. Costs include all attempts. Missing judge evaluations are
+								excluded. Δ compares paired executable checks against Raw. Custom runs have no executable scores.
 							</p>
 							{trial && (
 								<>

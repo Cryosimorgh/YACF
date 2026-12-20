@@ -1,7 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { z } from "zod"
 
-export type Ask = (system: string, data: unknown) => Promise<string>
+export type Ask = (system: string, data: unknown, format?: unknown) => Promise<string>
 export type ReadPublic = (url: string, accept?: string) => Promise<unknown>
 type Source = { url: string; title: string; body: string }
 
@@ -20,16 +20,36 @@ const query = z
 	.min(2)
 	.max(120)
 	.regex(/^[\p{L}\p{N} .+#_-]+$/u)
-const queries = z.object({ projectQuery: query, solutionQuery: query })
+export const queries = z.object({ projectQuery: query, solutionQuery: query })
 
-function parse<T>(schema: z.ZodType<T>, content: string): T {
-	try {
-		return schema.parse(JSON.parse(clean(content)))
-	} catch {
-		throw new Error("The model returned an incomplete or invalid structured response. Retry or switch models.")
+export function objectFormat(name: string, properties: Record<string, unknown>) {
+	return {
+		type: "json_schema",
+		json_schema: {
+			name,
+			strict: true,
+			schema: { type: "object", properties, required: Object.keys(properties), additionalProperties: false },
+		},
 	}
 }
-
+function parse<T>(schema: z.ZodType<T>, content: string): T {
+	let data: unknown
+	try {
+		data = JSON.parse(clean(content))
+	} catch {
+		throw Error("Invalid JSON. Return one JSON object without commentary.")
+	}
+	const parsed = schema.safeParse(data)
+	if (!parsed.success)
+		throw Error(
+			"invalid structured response: " +
+				parsed.error.issues
+					.slice(0, 5)
+					.map((i) => i.path.join(".") + " " + i.code)
+					.join(", "),
+		)
+	return parsed.data
+}
 export async function clarify(draft: string, ask: Ask) {
 	const text = clean(
 		await ask(
@@ -148,12 +168,29 @@ const assessment = z.object({
 		)
 		.max(6),
 })
+const reviewText = z
+	.union([z.string(), z.array(z.string().trim().min(1)).min(1).max(12)])
+	.transform((v) => (Array.isArray(v) ? v.join("\n") : v))
+	.pipe(z.string().trim().min(1).max(6000))
 const decision = z.object({
-	recommendation: field,
-	alternative: field,
-	risks: field,
-	verification: field,
-	sourceIds: z.array(z.number().int().positive()).min(1).max(6),
+	recommendation: reviewText,
+	alternative: reviewText,
+	risks: reviewText,
+	verification: reviewText,
+	sourceIds: z
+		.array(
+			z
+				.union([
+					z.number(),
+					z
+						.string()
+						.regex(/^[1-9]$/)
+						.transform(Number),
+				])
+				.pipe(z.number().int().positive()),
+		)
+		.min(1)
+		.max(6),
 })
 
 export async function research(draft: string, terms: unknown, ask: Ask, read: ReadPublic) {
@@ -221,8 +258,22 @@ export async function research(draft: string, terms: unknown, ask: Ask, read: Re
 			decision,
 			await ask(
 				instruction +
-					`Independently challenge these findings. Compare alternatives against original constraints and simplest baseline. Identify contradictions, compatibility problems and failure cases. Reject irrelevant ideas. Do not infer repository internals from README. Give a concrete implementation decision and falsifiable test. Use user's language. Cite only supplied numeric IDs. Return JSON {"recommendation":"adaptation or reason to reject","alternative":"competing approach and tradeoff","risks":"counterarguments and gaps","verification":"specific checks","sourceIds":[1,2]}.`,
+					`Independently challenge these findings. Compare alternatives against original constraints and simplest baseline. Identify contradictions, compatibility problems and failure cases. Reject irrelevant ideas. Do not infer repository internals from README. Give a concrete implementation decision and falsifiable test. Use user's language. Use one short string per field (maximum 400 characters), no nested objects. Cite only supplied numeric IDs. Return JSON {"recommendation":"adaptation or reason to reject","alternative":"competing approach and tradeoff","risks":"counterarguments and gaps","verification":"specific checks","sourceIds":[1,2]}.`,
 				{ draft, findings, missing, ...(feedback ? { correction: feedback } : {}) },
+				feedback
+					? objectFormat("review", {
+							recommendation: { type: "string" },
+							alternative: { type: "string" },
+							risks: { type: "string" },
+							verification: { type: "string" },
+							sourceIds: {
+								type: "array",
+								items: { type: "integer", enum: [...new Set(findings.map((f) => f.id))] },
+								minItems: 1,
+								maxItems: 6,
+							},
+						})
+					: undefined,
 			),
 		)
 		if (result.sourceIds.some((id) => !findings.some((f) => f.id === id)))

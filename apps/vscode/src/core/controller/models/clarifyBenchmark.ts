@@ -4,6 +4,7 @@ import type { ClarifyBenchmarkRequest } from "@shared/proto/cline/models"
 import { fetch } from "@/shared/net"
 import { validateDiscoveryEndpoint, type YacfStoredProfile } from "@/sdk/yacf-profile-policy"
 import { ARMS, FIXTURES, runTrial, summarize, type ModelCall, type Report } from "@/sdk/clarify-benchmark"
+import { queries } from "@/sdk/prompt-preparation"
 import { bounded } from "./preparePrompt"
 import type { Controller } from ".."
 
@@ -13,29 +14,36 @@ const usageValue = (v: unknown) => (typeof v === "number" && Number.isFinite(v) 
 
 function caller(profile: YacfStoredProfile, signal: AbortSignal, outputLimit: number): ModelCall {
 	const endpoint = validateDiscoveryEndpoint(profile.baseUrl) + "/chat/completions"
-	return async (system, data) => {
+	return async (system, data, _phase, format) => {
 		const start = Date.now()
 		const limit = AbortSignal.any([signal, AbortSignal.timeout(180000)])
 		try {
-			const response = await fetch(endpoint, {
-				method: "POST",
-				redirect: "error",
-				signal: limit,
-				headers: {
-					"Content-Type": "application/json",
-					...(profile.apiKey ? { Authorization: "Bearer " + profile.apiKey } : {}),
-				},
-				body: JSON.stringify({
-					model: profile.modelId,
-					temperature: 0.2,
-					stream: false,
-					max_tokens: outputLimit,
-					messages: [
-						{ role: "system", content: system },
-						{ role: "user", content: typeof data === "string" ? data : JSON.stringify(data) },
-					],
-				}),
-			})
+			const send = (response_format?: unknown) =>
+				fetch(endpoint, {
+					method: "POST",
+					redirect: "error",
+					signal: limit,
+					headers: {
+						"Content-Type": "application/json",
+						...(profile.apiKey ? { Authorization: "Bearer " + profile.apiKey } : {}),
+					},
+					body: JSON.stringify({
+						model: profile.modelId,
+						temperature: 0.2,
+						stream: false,
+						response_format,
+						max_tokens: outputLimit,
+						messages: [
+							{ role: "system", content: system },
+							{ role: "user", content: typeof data === "string" ? data : JSON.stringify(data) },
+						],
+					}),
+				})
+			let response = await send(format)
+			if (format && [400, 422].includes(response.status)) {
+				await response.body?.cancel()
+				response = await send()
+			}
 			if (!response.ok) throw Error("Model HTTP " + response.status)
 			const parsed = JSON.parse(await bounded(response, 2_000_000))
 			const choice = parsed.choices?.[0]
@@ -69,6 +77,23 @@ export async function clarifyBenchmark(controller: Controller, request: ClarifyB
 	if (request.action !== "start") throw Error("Unknown benchmark action")
 	if (previous?.report.status === "running") throw Error("Benchmark already running")
 	if (!Number.isInteger(request.repeats) || request.repeats < 2 || request.repeats > 5) throw Error("Choose 2–5 repeats")
+	const custom = request.customPrompt !== ""
+	const criteria = request.criteria.map((t) => t.trim()).filter(Boolean)
+	if (
+		custom &&
+		(!request.customPrompt.trim() ||
+			request.customPrompt.length > 24000 ||
+			criteria.length < 1 ||
+			criteria.length > 20 ||
+			criteria.some((t) => t.length > 1000))
+	)
+		throw Error("Provide a prompt and 1–20 criteria of up to 1000 characters each.")
+	const publicTerms = custom
+		? queries.parse({ projectQuery: request.projectQuery, solutionQuery: request.solutionQuery })
+		: undefined
+	const suite = custom
+		? [{ id: "custom", category: "Custom", draft: request.customPrompt, requirements: criteria, files: {}, tests: [] }]
+		: FIXTURES
 	const ids = [...new Set(request.profileIds)]
 	if (ids.length < 1 || ids.length > 3) throw Error("Select 1–3 tested profiles")
 	const data = JSON.parse(controller.stateManager.getYacfProfileData() ?? '{"profiles":[]}')
@@ -91,16 +116,17 @@ export async function clarifyBenchmark(controller: Controller, request: ClarifyB
 		created: new Date().toISOString(),
 		status: "running",
 		repeats: request.repeats,
-		total: profiles.length * request.repeats * FIXTURES.length * ARMS.length,
+		total: profiles.length * request.repeats * suite.length * ARMS.length,
 		judge: label(judge),
 		models: profiles.map(label),
 		trials: [],
 		settings: {
 			temperature: 0.2,
 			outputLimit,
-			research:
-				"Live GitHub/Stack Overflow; public synthetic fixtures only; successful identical URL responses cached per run.",
-			scope: "Starter repositories; changed files executed in isolated QuickJS with hidden behavioral tests and one public smoke repair. Research fallback recorded separately. Independent judge assesses rewrite and answer separately. Arm order rotates. No hidden answer key sent.",
+			research: "Live GitHub/Stack Overflow; public keywords only; successful identical URL responses cached per run.",
+			scope: custom
+				? "Custom prompt with independent criteria. No executable tests."
+				: "Starter repositories; changed files executed in isolated QuickJS with hidden behavioral tests and one public smoke repair. Research fallback recorded separately. Independent judge assesses rewrite and answer separately. Arm order rotates. No hidden answer key sent.",
 		},
 	}
 	const job = { abort, report }
@@ -132,12 +158,12 @@ export async function clarifyBenchmark(controller: Controller, request: ClarifyB
 			for (const profile of profiles) {
 				const call = caller(profile, abort.signal, outputLimit)
 				for (let repeat = 0; repeat < request.repeats; repeat++) {
-					for (let i = 0; i < FIXTURES.length; i++) {
+					for (let i = 0; i < suite.length; i++) {
 						for (let j = 0; j < ARMS.length; j++) {
 							abort.signal.throwIfAborted()
 							const arm = ARMS[(j + i + repeat) % ARMS.length]
 							const row = await runTrial(
-								FIXTURES[i],
+								suite[i],
 								arm,
 								repeat + 1,
 								label(profile),
@@ -145,6 +171,7 @@ export async function clarifyBenchmark(controller: Controller, request: ClarifyB
 								evaluate,
 								read,
 								abort.signal,
+								publicTerms,
 							)
 							if (abort.signal.aborted) break
 							report.trials.push(row)

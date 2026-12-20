@@ -47,4 +47,37 @@ describe("Clarify inspector", () => {
 		fireEvent.click(screen.getByText("Cancel benchmark"))
 		await waitFor(() => expect(screen.getByRole("status").textContent).toContain("cancelled"))
 	})
+	it("submits only the custom prompt, rubric and public terms for the custom run", async () => {
+		mocks.rpc.mockResolvedValue({ value: "null" })
+		mocks.profiles.mockResolvedValue({
+			activeId: "a",
+			profiles: [
+				{ id: "a", modelId: "a", name: "A" },
+				{ id: "j", modelId: "j", name: "J" },
+			],
+		})
+		render(<ClarifyInspector defaultOpen />)
+		await screen.findByText("A · a")
+		for (const [label, value] of [
+			["Benchmark task", "custom"],
+			["Benchmark prompt", "Write a haiku"],
+			["Judging criteria (one per line)", "Three lines\nWinter"],
+			["GitHub keywords", "haiku project"],
+			["Stack Overflow keywords", "poetry format"],
+			["Independent judge", "j"],
+		])
+			fireEvent.change(screen.getByLabelText(label), { target: { value } })
+		fireEvent.click(screen.getByText("Run benchmark"))
+		await waitFor(() =>
+			expect(mocks.rpc).toHaveBeenCalledWith(
+				expect.objectContaining({
+					action: "start",
+					customPrompt: "Write a haiku",
+					criteria: ["Three lines", "Winter"],
+					projectQuery: "haiku project",
+					solutionQuery: "poetry format",
+				}),
+			),
+		)
+	})
 })

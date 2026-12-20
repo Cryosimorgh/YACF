@@ -97,8 +97,18 @@ describe("prompt preparation", () => {
 		const notes = await research("task", terms, ask, read)
 		expect(notes).toContain(excerpt)
 		expect(ask).toHaveBeenCalledTimes(4)
-		expect(ask.mock.calls[1][1].correction).toContain("invalid")
+		expect(ask.mock.calls[1][1].correction).toMatch(/invalid/i)
+		expect(ask.mock.calls[3][2].type).toBe("json_schema")
 		expect(ask.mock.calls[3][1].correction).toContain("unsupported")
+	})
+	it("accepts structured lists and long reviews while retaining grounded citations", async () => {
+		const ask = vi
+			.fn()
+			.mockResolvedValueOnce(JSON.stringify(findings))
+			.mockResolvedValueOnce(
+				JSON.stringify({ ...decision, sourceIds: ["1"], risks: ["loss", "latency"], verification: "test ".repeat(200) }),
+			)
+		expect(await research("task", terms, ask, read)).toContain("loss\nlatency")
 	})
 	it("reports empty searches without fabricating a conclusion", async () => {
 		const ask = vi.fn()

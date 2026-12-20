@@ -5,7 +5,7 @@ export type Arm = (typeof ARMS)[number]
 export type Check = { name: string; pass: boolean }
 export type Usage = { input: number | null; output: number | null }
 export type Call = { text: string; usage: Usage; ms: number }
-export type ModelCall = (system: string, data: unknown, phase: "prepare" | "answer" | "judge") => Promise<Call>
+export type ModelCall = (system: string, data: unknown, phase: "prepare" | "answer" | "judge", format?: unknown) => Promise<Call>
 export type Trial = {
 	model: string
 	fixture: string
@@ -17,6 +17,8 @@ export type Trial = {
 	smokeChecks?: Check[]
 	researchError?: string
 	prompt?: string
+	finalPrompt?: string
+	criteria?: string[]
 	answer?: string
 	research?: string
 	queries?: { projectQuery: string; solutionQuery: string }
@@ -43,11 +45,12 @@ export function summarize(report: Report) {
 	return report.models.flatMap((model) =>
 		ARMS.map((arm) => {
 			const rows = report.trials.filter((t) => t.model === model && t.arm === arm)
+			const scored = rows.filter((t) => arm !== "clarify+research" || !!t.research)
 			const mean = (values: (number | null | undefined)[]) => {
 				const v = values.filter((x): x is number => typeof x === "number")
 				return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null
 			}
-			const tokens = (phase: "prepare" | "answer" | "judge") => {
+			const tokens = (phase: "prepare" | "answer" | "judge", format?: unknown) => {
 				const calls = rows.flatMap((t) => t.calls.filter((c) => c.phase === phase))
 				const known = calls.filter((c) => c.usage.input !== null && c.usage.output !== null)
 				return {
@@ -68,7 +71,7 @@ export function summarize(report: Report) {
 							),
 						] as const,
 				)
-				.filter((p) => !!p[1])
+				.filter(([a, b]) => !!b && a.checks.length > 0 && b.checks.length > 0)
 			const deltas = paired.map(([a, b]) => (rate(a.checks) ?? 0) - (rate(b!.checks) ?? 0))
 			return {
 				model,
@@ -77,15 +80,20 @@ export function summarize(report: Report) {
 				failures: rows.filter((t) => t.error).length,
 				researchFailures: rows.filter((t) => t.arm === "clarify+research" && !t.research).length,
 				researchExact: mean(
-					rows.filter((t) => t.research).map((t) => (t.checks.length && t.checks.every((c) => c.pass) ? 1 : 0)),
+					rows
+						.filter((t) => t.research && t.checks.length)
+						.map((t) => (t.checks.length && t.checks.every((c) => c.pass) ? 1 : 0)),
 				),
 				judgeFailures: rows.filter((t) => t.judgeError).length,
-				objective: mean(rows.map((t) => rate(t.checks))),
-				exact: mean(rows.map((t) => (t.checks.length && t.checks.every((c) => c.pass) ? 1 : 0))),
-				intentCoverage: rows.filter((t) => t.fidelity).length,
-				answerCoverage: rows.filter((t) => t.evaluation).length,
-				fidelity: mean(rows.map((t) => t.fidelity && rate(t.fidelity.checks))),
-				judge: mean(rows.map((t) => t.evaluation && rate(t.evaluation.checks))),
+				scored: scored.length,
+				objective: mean(scored.map((t) => rate(t.checks))),
+				exact: mean(
+					scored.filter((t) => t.checks.length).map((t) => (t.checks.length && t.checks.every((c) => c.pass) ? 1 : 0)),
+				),
+				intentCoverage: scored.filter((t) => t.fidelity).length,
+				answerCoverage: scored.filter((t) => t.evaluation).length,
+				fidelity: mean(scored.map((t) => t.fidelity && rate(t.fidelity.checks))),
+				judge: mean(scored.map((t) => t.evaluation && rate(t.evaluation.checks))),
 				pairedDelta: mean(deltas),
 				wins: deltas.filter((d) => d > 0).length,
 				ties: deltas.filter((d) => d === 0).length,
