@@ -1,4 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { createHash, randomBytes } from "node:crypto"
+import { family, randomStream, shuffledArms } from "@shared/ClarifyBenchmark"
 import { String as ProtoString } from "@shared/proto/cline/common"
 import type { ClarifyBenchmarkRequest } from "@shared/proto/cline/models"
 import { fetch } from "@/shared/net"
@@ -66,10 +68,24 @@ function caller(profile: YacfStoredProfile, signal: AbortSignal, outputLimit: nu
 
 export async function clarifyBenchmark(controller: Controller, request: ClarifyBenchmarkRequest): Promise<ProtoString> {
 	const previous = jobs.get(controller)
-	const snapshot = () =>
+	const snapshot = (full = false) =>
 		ProtoString.create({
-			value: JSON.stringify(previous ? { ...previous.report, summary: summarize(previous.report) } : null),
+			value: JSON.stringify(
+				previous
+					? {
+							...previous.report,
+							trials: full
+								? previous.report.trials
+								: previous.report.trials.map((t) => ({
+										...t,
+										calls: t.calls.map(({ request, response, ...rest }) => rest),
+									})),
+							summary: summarize(previous.report),
+						}
+					: null,
+			),
 		})
+	if (request.action === "export") return snapshot(true)
 	if (request.action === "status") return snapshot()
 	if (request.action === "cancel") {
 		previous?.abort.abort()
@@ -113,7 +129,13 @@ export async function clarifyBenchmark(controller: Controller, request: ClarifyB
 	const label = (p: YacfStoredProfile) => p.name + " (" + p.modelId + ") [" + p.id.slice(0, 8) + "]"
 	const abort = new AbortController()
 	const report: Report = {
-		schema: 2,
+		schema: 3,
+		seed: randomBytes(4).readUInt32LE(),
+		suiteHash: createHash("sha256").update(JSON.stringify(suite)).digest("hex"),
+		judgeWarning:
+			!family(judge.modelId) || profiles.some((p) => !family(p.modelId) || family(p.modelId) === family(judge.modelId))
+				? "Judge family overlaps or is unknown. Treat judge scores as advisory."
+				: undefined,
 		created: new Date().toISOString(),
 		status: "running",
 		repeats: request.repeats,
@@ -127,7 +149,7 @@ export async function clarifyBenchmark(controller: Controller, request: ClarifyB
 			research: "Live GitHub/Stack Overflow; public keywords only; successful identical URL responses cached per run.",
 			scope: custom
 				? "Custom prompt with independent criteria. No executable tests."
-				: "Starter repositories; changed files executed in isolated QuickJS with hidden behavioral tests and one public smoke repair. Research fallback recorded separately. Independent judge assesses rewrite and answer separately. Arm order rotates. No hidden answer key sent.",
+				: "Starter repositories; changed files executed in isolated QuickJS with hidden behavioral tests and one public smoke repair. Research fallback recorded separately. Independent judge assesses rewrite and answer separately. Arm order is shuffled with the exported seed. No hidden answer key sent.",
 		},
 	}
 	const job = { abort, report }
@@ -155,14 +177,15 @@ export async function clarifyBenchmark(controller: Controller, request: ClarifyB
 	}
 	void (async () => {
 		try {
+			const random = randomStream(report.seed!)
 			const evaluate = caller(judge, abort.signal, outputLimit)
 			for (const profile of profiles) {
 				const call = caller(profile, abort.signal, outputLimit)
 				for (let repeat = 0; repeat < request.repeats; repeat++) {
 					for (let i = 0; i < suite.length; i++) {
-						for (let j = 0; j < ARMS.length; j++) {
+						for (const arm of shuffledArms(random)) {
 							abort.signal.throwIfAborted()
-							const arm = ARMS[(j + i + repeat) % ARMS.length]
+							const started = Date.now()
 							const row = await runTrial(
 								suite[i],
 								arm,
@@ -175,6 +198,7 @@ export async function clarifyBenchmark(controller: Controller, request: ClarifyB
 								publicTerms,
 							)
 							if (abort.signal.aborted) break
+							row.elapsedMs = Date.now() - started
 							report.trials.push(row)
 						}
 					}

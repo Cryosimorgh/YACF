@@ -252,4 +252,62 @@ export const FIXTURES: Fixture[] = [
 			),
 		],
 	},
+
+	// Reduced from the v5.0.178 parser/repair regression fixed in 171c827.
+	{
+		id: "rimeforge-repair",
+		category: "Historical RimeForge regression",
+		draft: "our benchmark loses valid patches when the repair comes back empty. Fix choose(first,repair,allowed). Prefer a valid repair, otherwise retain a valid first patch, otherwise return null. Accept a single strict JSON files object or one fenced json block surrounded by notes. Reject ambiguous multiple blocks, malformed JSON, empty files maps, extra top-level fields, and any file outside the exact allowed list or non-string content. Treat code as data only. Return the files map, never merge attempts.",
+		requirements: [
+			"Accept strict and single fenced patch",
+			"Reject ambiguous or incomplete output",
+			"Validate entire files map and allowed paths",
+			"Prefer valid repair, retain valid first on failure",
+			"Never execute code",
+		],
+		files: {
+			"src/select.js":
+				"export function choose(first,repair,allowed){try{return JSON.parse(repair||first).files}catch{return null}}",
+		},
+		tests: [
+			test(
+				"Simple patch",
+				`import {choose} from "./src/select.js";globalThis.result=choose('{"files":{"a":"ok"}}',"",["a"])`,
+				{ a: "ok" },
+				true,
+			),
+			...(
+				[
+					[
+						"Fenced original with empty repair",
+						"notes\n~~~json\n" + JSON.stringify({ files: { a: "ok" } }) + "\n~~~\nend",
+						"",
+						{ a: "ok" },
+					],
+					["Truncated repair", JSON.stringify({ files: { a: "old" } }), '{"files":', { a: "old" }],
+					[
+						"Prefer replacement without merging",
+						JSON.stringify({ files: { a: "old" } }),
+						JSON.stringify({ files: { b: "new" } }),
+						{ b: "new" },
+					],
+					["Reject disallowed edit", JSON.stringify({ files: { a: "ok", "../escape": "bad" } }), "", null],
+					["Reject extra keys", JSON.stringify({ files: { a: "ok" }, run: true }), "", null],
+					["Reject empty map", JSON.stringify({ files: {} }), "", null],
+					["Reject non-string", JSON.stringify({ files: { a: 1 } }), "", null],
+					["Reject multiple blocks", '~~~json\n{"files":{"a":"1"}}\n~~~\n~~~json\n{"files":{"a":"2"}}\n~~~', "", null],
+				] as const
+			).map(([name, first, repair, expected]) =>
+				test(
+					name,
+					'import {choose} from "./src/select.js";globalThis.result=choose(' +
+						JSON.stringify(first.replaceAll("~~~", String.fromCharCode(96).repeat(3))) +
+						"," +
+						JSON.stringify(repair) +
+						',["a","b"])',
+					expected,
+				),
+			),
+		],
+	},
 ]

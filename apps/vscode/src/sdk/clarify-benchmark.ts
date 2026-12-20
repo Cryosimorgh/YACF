@@ -147,10 +147,22 @@ export async function runTrial(
 		const started = Date.now()
 		try {
 			const result = await fn(system, data, phase, format)
-			t.calls.push({ phase, usage: result.usage, ms: result.ms, finishReason: result.finishReason })
+			t.calls.push({
+				request: { system, data, format },
+				response: result.text,
+				phase,
+				usage: result.usage,
+				ms: result.ms,
+				finishReason: result.finishReason,
+			})
 			return result.text
 		} catch (error) {
-			t.calls.push({ phase, usage: { input: null, output: null }, ms: Date.now() - started })
+			t.calls.push({
+				request: { system, data, format },
+				phase,
+				usage: { input: null, output: null },
+				ms: Date.now() - started,
+			})
 			throw error
 		}
 	}
@@ -222,6 +234,7 @@ export async function runTrial(
 				}
 			}
 			if (!selected) throw Error(t.outputIssue ?? "No executable patch")
+			t.applied = readPatch(f, t.answer)
 			t.normalized = selected.wrapped
 			t.checks = await objective(f, t.answer)
 		}

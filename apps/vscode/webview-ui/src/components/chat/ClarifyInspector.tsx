@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react"
 import { ClarifyBenchmarkRequest, YacfProfileRequest, type YacfApiProfile } from "@shared/proto/cline/models"
 import { ModelsServiceClient } from "@/services/grpc-client"
-import { FIXTURE_COUNT, type Report, type Trial, type Check, type summarize } from "@shared/ClarifyBenchmark"
+import { family, FIXTURE_COUNT, type Report, type Trial, type Check, type summarize } from "@shared/ClarifyBenchmark"
 
 type Snapshot = Report & { summary: ReturnType<typeof summarize> }
 const button =
@@ -110,6 +110,22 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 	const [profiles, setProfiles] = useState<YacfApiProfile[]>([])
 	const [ids, setIds] = useState<string[]>([])
 	const [judge, setJudge] = useState("")
+	const [strictFamily, setStrictFamily] = useState(false)
+	const compatible = (id: string) => {
+		const candidate = profiles.find((p) => p.id === id)
+		return (
+			candidate &&
+			!profiles.some(
+				(p) =>
+					ids.includes(p.id) &&
+					(p.modelId.trim().toLowerCase() === candidate.modelId.trim().toLowerCase() ||
+						(strictFamily &&
+							(!family(p.modelId) ||
+								!family(candidate.modelId) ||
+								family(p.modelId) === family(candidate.modelId)))),
+			)
+		)
+	}
 	const [custom, setCustom] = useState(false)
 	const [customPrompt, setCustomPrompt] = useState("")
 	const [criteriaText, setCriteria] = useState("")
@@ -125,7 +141,7 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 	const [error, setError] = useState("")
 	const [pending, setPending] = useState(false)
 	const [selected, setSelected] = useState(0)
-	const [showRaw, setShowRaw] = useState(false)
+	const [audit, setAudit] = useState("")
 	const rpc = async (action: string) => {
 		const result = await ModelsServiceClient.clarifyBenchmark(
 			ClarifyBenchmarkRequest.create({
@@ -172,7 +188,10 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 		setError("")
 		try {
 			await rpc(action)
-			if (action === "start") setSelected(0)
+			if (action === "start") {
+				setSelected(0)
+				setAudit("")
+			}
 		} catch (e) {
 			setError(e instanceof Error ? e.message : "Benchmark request failed")
 		} finally {
@@ -205,7 +224,7 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 							className={field}
 							value={custom ? "custom" : "suite"}
 							onChange={(e) => setCustom(e.target.value === "custom")}>
-							<option value="suite">Built-in coding suite · 4 projects</option>
+							<option value="suite">Built-in coding suite · 5 projects</option>
 							<option value="custom">Custom prompt</option>
 						</select>
 						{custom && (
@@ -267,16 +286,22 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 							</label>
 						))}
 						<label>
+							<input
+								type="checkbox"
+								checked={strictFamily}
+								onChange={(e) => {
+									setStrictFamily(e.target.checked)
+									setJudge("")
+								}}
+							/>{" "}
+							Require a different recognized judge family (model ID heuristic)
+						</label>
+						<label>
 							Independent judge
 							<select className={field} value={judge} onChange={(e) => setJudge(e.target.value)}>
 								<option value="">Choose a separate model</option>
 								{profiles
-									.filter(
-										(p) =>
-											!profiles.some(
-												(q) => ids.includes(q.id) && q.modelId.toLowerCase() === p.modelId.toLowerCase(),
-											),
-									)
+									.filter((p) => compatible(p.id))
 									.map((p) => (
 										<option key={p.id} value={p.id}>
 											{p.name} · {p.modelId}
@@ -313,7 +338,7 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 								pending ||
 								!ids.length ||
 								!judge ||
-								ids.includes(judge)
+								!compatible(judge)
 							}
 							onClick={() => void act("start")}
 							type="button">
@@ -330,6 +355,10 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 							<div role="status">
 								{report.status} · {report.trials.length}/{report.total} trials · Judge: {report.judge}
 							</div>
+							{(report.status !== "completed" || report.trials.length !== report.total) && (
+								<strong>Incomplete run · provisional results only</strong>
+							)}
+							{report.judgeWarning && <p>{report.judgeWarning}</p>}
 							<progress className="w-full" max={report.total} value={report.trials.length} />
 							<p className="m-0 text-description">
 								Temperature {report.settings.temperature} · output cap {report.settings.outputLimit} tokens per
@@ -391,6 +420,29 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 									</tbody>
 								</table>
 							</div>
+							<details open>
+								<summary>Reliability and cost</summary>
+								{report.summary.map((s) => (
+									<p key={s.model + s.arm}>
+										<b>
+											{s.model} · {s.arm}
+										</b>{" "}
+										· {s.tokensPerSolve ?? "—"} non-judge tokens per exact solve
+										{s.arm !== "raw" && (
+											<>
+												{" "}
+												· {s.unchanged} unchanged rewrites · {s.pairs} matched pairs across {s.distinct}{" "}
+												tasks · regressions {pct(s.regressionRate)} · 95% Δ interval{" "}
+												{s.interval ? s.interval.map(pct).join(" to ") : "unavailable"}
+											</>
+										)}
+									</p>
+								))}
+								<p>
+									Exploratory task bootstrap requires all pairs and at least five tasks. Repeats of a task
+									remain grouped. Small suites give uncertain estimates.
+								</p>
+							</details>
 							<details>
 								<summary>Token totals and latency</summary>
 								{report.summary.map((s) => (
@@ -436,16 +488,33 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 									<TrialDetails trial={trial} />
 								</>
 							)}
-							<button type="button" className={button} onClick={() => setShowRaw(!showRaw)}>
-								{showRaw ? "Hide JSON" : "Export report (JSON)"}
+							<p>Audit export contains prompts, sources, code and model responses. Review before sharing.</p>
+							<button
+								type="button"
+								className={button}
+								onClick={async () => {
+									if (audit) {
+										setAudit("")
+										return
+									}
+									try {
+										const result = await ModelsServiceClient.clarifyBenchmark(
+											ClarifyBenchmarkRequest.create({ action: "export" }),
+										)
+										setAudit(result.value)
+									} catch (e) {
+										setError(String(e))
+									}
+								}}>
+								{audit ? "Hide snapshot" : "Export audit snapshot (JSON)"}
 							</button>
-							{showRaw && (
+							{audit && (
 								<textarea
 									aria-label="Benchmark JSON report"
 									readOnly
 									className={field + " h-32"}
 									onFocus={(e) => e.target.select()}
-									value={JSON.stringify(report, null, 2)}
+									value={audit}
 								/>
 							)}
 						</>

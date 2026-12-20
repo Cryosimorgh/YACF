@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { describe, expect, it, vi } from "vitest"
-import { FIXTURE_COUNT } from "@shared/ClarifyBenchmark"
+import { randomStream, shuffledArms, taskInterval, FIXTURE_COUNT } from "@shared/ClarifyBenchmark"
 import { ARMS, FIXTURES, objective, runTrial, summarize, type ModelCall, type Report } from "./clarify-benchmark"
 import { clarifyBenchmark } from "@/core/controller/models/clarifyBenchmark"
 import { ClarifyBenchmarkRequest } from "@shared/proto/cline/models"
@@ -237,7 +237,7 @@ describe("clarify benchmark regression (simulated transport)", () => {
 		expect(row.evaluation?.checks.every((c) => c.pass)).toBe(true)
 		expect(row.checks[0].pass).toBe(true)
 	})
-	it("runs every fixture twice in rotated order with isolated calls and caches identical research URLs", async () => {
+	it("runs every fixture twice in reproducibly shuffled order with isolated calls and caches identical research URLs", async () => {
 		const profile = (id: string) => ({
 			id,
 			name: id,
@@ -300,8 +300,13 @@ describe("clarify benchmark regression (simulated transport)", () => {
 				await vi.waitFor(async () => expect((await status()).status).toBe("completed"), { timeout: 10000 })
 				const report = await status()
 				expect(report.trials).toHaveLength(FIXTURES.length * 8)
-				expect(report.trials.slice(0, 4).map((r: { arm: string }) => r.arm)).toEqual(ARMS)
-				expect(report.trials.slice(4, 8).map((r: { arm: string }) => r.arm)).toEqual([...ARMS.slice(1), ARMS[0]])
+				const random = randomStream(report.seed)
+				for (let i = 0; i < report.trials.length; i += 4)
+					expect(report.trials.slice(i, i + 4).map((r: { arm: string }) => r.arm)).toEqual(shuffledArms(random))
+				const full = JSON.parse((await clarifyBenchmark(controller, req("export"))).value)
+				expect(full.trials[0].calls[0].request.system).toBeTruthy()
+				expect(JSON.stringify(full)).not.toContain("Bearer test")
+				expect(report.trials[0].calls[0].request).toBeUndefined()
 				expect(
 					report.summary.every(
 						(r: { trials: number; failures: number }) => r.trials === FIXTURES.length * 2 && r.failures === 0,
@@ -345,4 +350,36 @@ describe("clarify benchmark regression (simulated transport)", () => {
 			},
 		)
 	})
+})
+
+it("groups repeats, suppresses incomplete intervals and counts regressions", () => {
+	const rows = FIXTURES.flatMap((f) =>
+		[1, 2].flatMap((repeat) =>
+			ARMS.map((arm) => ({
+				fixture: f.id,
+				model: "test",
+				arm,
+				repeat,
+				original: f.draft,
+				calls: [],
+				checks: [{ name: "check", pass: arm === "raw" }],
+			})),
+		),
+	)
+	const report: Report = {
+		schema: 3,
+		created: "test",
+		judge: "other",
+		settings: { temperature: 0.2, outputLimit: 1024, research: "mock", scope: "test" },
+		trials: rows,
+		models: ["test"],
+		total: rows.length,
+		repeats: 2,
+		status: "completed",
+		seed: 16,
+	}
+	expect(summarize(report)[1]).toMatchObject({ pairs: 10, distinct: 5, interval: [-1, -1], regressionRate: 1, pairedDelta: -1 })
+	expect(summarize({ ...report, status: "cancelled" })[1].interval).toBeNull()
+	expect(taskInterval([1, 1, 1, 1], 5)).toBeNull()
+	expect(summarize(report)[3].interval).toBeNull()
 })
