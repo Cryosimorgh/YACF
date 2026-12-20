@@ -90,7 +90,7 @@ export function summarize(report: Report) {
 	return report.models.flatMap((model) =>
 		ARMS.map((arm) => {
 			const rows = report.trials.filter((t) => t.model === model && t.arm === arm)
-			const scored = rows.filter((t) => arm !== "clarify+research" || !!t.research)
+			const scored = rows // End-to-end scores include fallback and failed preparation.
 			const mean = (values: (number | null | undefined)[]) => {
 				const v = values.filter((x): x is number => typeof x === "number")
 				return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null
@@ -106,7 +106,7 @@ export function summarize(report: Report) {
 				}
 			}
 			const paired = rows
-				.filter((r) => r.arm !== "raw" && (r.arm !== "clarify+research" || !!r.research))
+				.filter((r) => r.arm !== "raw")
 				.map(
 					(r) =>
 						[
@@ -133,7 +133,7 @@ export function summarize(report: Report) {
 			const usage = rows.flatMap((t) => t.calls.filter((c) => c.phase !== "judge"))
 			const cost = usage.reduce((sum, c) => sum + (c.usage.input ?? 0) + (c.usage.output ?? 0), 0)
 			const solves = rows.filter(
-				(t) => t.checks.length && t.checks.every((c) => c.pass) && (arm !== "clarify+research" || t.research),
+				(t) => t.checks.length && t.checks.every((c) => c.pass),
 			).length
 			return {
 				pairs: paired.length,
@@ -172,7 +172,7 @@ export function summarize(report: Report) {
 				ties: deltas.filter((d) => d === 0).length,
 				losses: deltas.filter((d) => d < 0).length,
 				tokens: { prepare: tokens("prepare"), answer: tokens("answer"), judge: tokens("judge") },
-				meanMs: mean(rows.map((t) => t.calls.filter((c) => c.phase !== "judge").reduce((sum, c) => sum + c.ms, 0))),
+				meanMs: mean(rows.map((t) => t.elapsedMs ?? t.calls.filter((c) => c.phase !== "judge").reduce((sum, c) => sum + c.ms, 0))),
 			}
 		}),
 	)
