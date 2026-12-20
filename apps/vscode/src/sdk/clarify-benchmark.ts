@@ -168,8 +168,14 @@ export async function runTrial(
 	}
 	const ask: Ask = (system, data, format) => invoke(call, "prepare", system, data, format)
 	try {
-		t.prompt =
-			arm === "raw" ? f.draft : arm === "generic" ? await ask(generic, { draft: f.draft }) : await clarify(f.draft, ask)
+		t.prompt = f.draft
+		if (arm === "generic") t.prompt = await ask(generic, { draft: f.draft })
+		if (arm === "clarify" || arm === "clarify+research") {
+			const plan = await clarify(f.draft, ask)
+			t.questions = plan.questions
+			t.clarificationNotice = plan.notice
+			if (plan.text) t.prompt += "\n\n" + plan.text
+		}
 		if (arm === "clarify+research") {
 			try {
 				const terms = publicTerms ?? (await planResearch(t.prompt, ask))

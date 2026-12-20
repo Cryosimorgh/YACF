@@ -100,7 +100,7 @@ export async function preparePrompt(
 		return accept === "application/json" ? JSON.parse(body) : body
 	}
 	try {
-		if (action === "clarify") return PromptPreparationResponse.create({ text: await clarify(draft, ask) })
+		if (action === "clarify") return PromptPreparationResponse.create(await clarify(draft, ask))
 		if (action === "plan") return PromptPreparationResponse.create(await planResearch(draft, ask))
 		if (action === "research") return PromptPreparationResponse.create({ text: await research(draft, request, ask, read) })
 		throw new Error("Unknown preparation action.")

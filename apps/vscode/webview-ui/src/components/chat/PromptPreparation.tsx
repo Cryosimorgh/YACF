@@ -31,6 +31,9 @@ export default function PromptPreparation({
 	const [busy, setBusy] = useState<Action>()
 	const [terms, setTerms] = useState<Terms>()
 	const [preview, setPreview] = useState<{ action: Action; text: string }>()
+	const [questions, setQuestions] = useState<string[]>([])
+	const [answers, setAnswers] = useState<string[]>([])
+	const [notice, setNotice] = useState("")
 	const [error, setError] = useState("")
 	const [changes, setChanges] = useState<Change[]>([])
 	const previous = changes.at(-1)
@@ -47,6 +50,9 @@ export default function PromptPreparation({
 	const reset = () => {
 		cancel()
 		setError("")
+		setNotice("")
+		setQuestions([])
+		setAnswers([])
 		setTerms(undefined)
 		setPreview(undefined)
 		setBusy(undefined)
@@ -63,6 +69,9 @@ export default function PromptPreparation({
 		active.current = requestId
 		setBusy(action)
 		setError("")
+		setNotice("")
+		setQuestions([])
+		setAnswers([])
 		setPreview(undefined)
 		if (action !== "research") setTerms(undefined)
 		try {
@@ -73,7 +82,9 @@ export default function PromptPreparation({
 			if (action === "plan") setTerms({ projectQuery: result.projectQuery, solutionQuery: result.solutionQuery })
 			else {
 				setTerms(undefined)
-				setPreview({ action, text: result.text })
+				setNotice(result.notice ?? "")
+				setQuestions(result.questions ?? [])
+				if (result.text || result.questions?.length) setPreview({ action, text: result.text ?? "" })
 			}
 		} catch (e) {
 			if (active.current === requestId) setError(e instanceof Error ? e.message : "Preparation failed. Try again.")
@@ -84,11 +95,15 @@ export default function PromptPreparation({
 			}
 		}
 	}
+	const answered = questions.flatMap((q, i) => (answers[i]?.trim() ? [q + "\n" + answers[i].trim()] : []))
+	const addition = [preview?.text.trim(), answered.length ? "[User clarifications]\n" + answered.join("\n\n") : ""]
+		.filter(Boolean)
+		.join("\n\n")
 	const apply = () => {
-		if (!preview?.text.trim()) return
+		if (!preview || !addition) return
 		const research = preview.action === "research"
 		const suffix = research ? "\n\n" + preview.text.trim() : notes
-		const after = (research ? task : preview.text.trim()) + suffix
+		const after = task + (research ? "" : "\n\n" + addition) + suffix
 		setChanges((history) => [...history.slice(-4), { before: draft, after, notes: suffix }])
 		onChange(after)
 		reset()
@@ -110,7 +125,7 @@ export default function PromptPreparation({
 					disabled={!!busy || !task.trim()}
 					onClick={() => run("clarify")}
 					aria-label="Clarify"
-					title="Rewrite the draft for clarity and flag ambiguous terms"
+					title="Clarify · highlight constraints and ask about important gaps"
 					type="button">
 					<span aria-hidden className="codicon codicon-wand" />
 				</button>
@@ -126,12 +141,12 @@ export default function PromptPreparation({
 					</button>
 				)}
 			</div>
-			{(busy || preview || terms || error) &&
+			{(busy || preview || terms || error || notice) &&
 				(panelTarget || panelTarget === undefined) &&
 				(() => {
 					const panel = (
 						<div className="mx-3 mb-1 text-xs">
-							{(busy || preview || terms || error) && (
+							{(busy || preview || terms || error || notice) && (
 								<button className={button + " ml-auto"} type="button" onClick={reset}>
 									{busy ? "Cancel" : "Dismiss"}
 								</button>
@@ -142,6 +157,7 @@ export default function PromptPreparation({
 									{labels[busy]}
 								</div>
 							)}
+							{notice && <p role="status">{notice}</p>}
 							{error && (
 								<div className="text-[var(--vscode-errorForeground)] break-words" role="alert">
 									{error}
@@ -187,21 +203,54 @@ export default function PromptPreparation({
 							)}
 							{preview && (
 								<div className="grid gap-1 p-1">
-									<label>
-										{preview.action === "research" ? "Research findings" : "Rewritten prompt"}
-										<textarea
-											className={field + " resize-y"}
-											style={{ height: "min(24vh, 190px)" }}
-											value={preview.text}
-											onChange={(e) => setPreview({ ...preview, text: e.target.value })}
-										/>
-									</label>
+									{questions.length > 0 && (
+										<>
+											<b>Optional questions</b>
+											<span>Answer any that matter. Blank answers are omitted.</span>
+											{questions.map((q, i) => (
+												<label key={q}>
+													{q}
+													<textarea
+														className={field}
+														rows={2}
+														value={answers[i] ?? ""}
+														onChange={(e) => {
+															const copy = [...answers]
+															copy[i] = e.target.value
+															setAnswers(copy)
+														}}
+													/>
+												</label>
+											))}
+											<button
+												className={button}
+												type="button"
+												onClick={() => {
+													setQuestions([])
+													setAnswers([])
+													if (!preview.text.trim()) reset()
+												}}>
+												Skip questions
+											</button>
+										</>
+									)}
+									{(preview.action === "research" || preview.text || !questions.length) && (
+										<label>
+											{preview.action === "research" ? "Research findings" : "Clarifications to append"}
+											<textarea
+												className={field + " resize-y"}
+												style={{ height: "min(24vh, 190px)" }}
+												value={preview.text}
+												onChange={(e) => setPreview({ ...preview, text: e.target.value })}
+											/>
+										</label>
+									)}
 									<button
 										className="rounded border-0 py-1 cursor-pointer bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)]"
 										type="button"
-										disabled={!preview.text.trim()}
+										disabled={!addition}
 										onClick={apply}>
-										{preview.action === "research" ? "Add findings to prompt" : "Use rewrite"}
+										{preview.action === "research" ? "Add findings to prompt" : "Append clarifications"}
 									</button>
 								</div>
 							)}

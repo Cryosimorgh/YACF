@@ -39,6 +39,15 @@ function TrialDetails({ trial }: { trial: Trial }) {
 			<pre className="whitespace-pre-wrap break-words p-1 bg-[var(--vscode-input-background)]">
 				{trial.prompt ?? "Unavailable"}
 			</pre>
+			{trial.clarificationNotice && <p>{trial.clarificationNotice}</p>}
+			{trial.questions?.length ? (
+				<details>
+					<summary>Questions left unanswered in the benchmark</summary>
+					{trial.questions.map((q) => (
+						<p key={q}>{q}</p>
+					))}
+				</details>
+			) : null}
 			{trial.finalPrompt && (
 				<details>
 					<summary>Final task sent to model</summary>

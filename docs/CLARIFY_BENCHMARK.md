@@ -2,6 +2,12 @@
 
 Open **Settings → Benchmark**. Save one to three tested API profiles and a judge with a different model ID. Select 2–5 repeats. The composer globe and wand icons launch Research and Clarify; the benchmark is separate.
 
+## Clarify and Research
+
+Clarify keeps the original input and optionally appends a short checklist of literal passages selected by ID. It may ask up to three questions. The composer adds only answered questions after approval. Skip or dismiss to leave questions out. A malformed response leaves the draft untouched. Research requires the critical reviewer to mark an evidence-backed recommendation both useful and compatible. This is a model judgment, not a guarantee. Research notes are separately labeled and subordinate to the user request.
+
+Automated trials record optional questions without answering them. An unchanged prompt can therefore be a legitimate outcome. Inspect the notice and request trace. The score measures unattended use only. Do not pool runs from before this change with the new preprocessing policy.
+
 ## Custom prompt
 
 Select **Benchmark task → Custom prompt**. Enter any user task and one acceptance criterion per line. Enter public GitHub and Stack Overflow keywords for Research. Only those keywords or their shortened variants are used for searches. The selected model and judge receive the task. Run uses the same prompt for all four arms and repeats. Custom tasks have no starter repository, automated tests or smoke repair. Objective, Exact and paired executable deltas remain unavailable. Inspect the final task and independent rubric coverage. Export before closing to retain your inputs and results.

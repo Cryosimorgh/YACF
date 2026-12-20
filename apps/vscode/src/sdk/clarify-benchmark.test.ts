@@ -177,6 +177,8 @@ describe("clarify benchmark regression (simulated transport)", () => {
 			if (system.includes("Independently challenge"))
 				return result(
 					JSON.stringify({
+						useful: true,
+						compatible: true,
 						recommendation: "Use bounded queue",
 						alternative: "Retry",
 						risks: "Latency",
@@ -280,6 +282,8 @@ describe("clarify benchmark regression (simulated transport)", () => {
 					text = JSON.stringify({ findings: [{ id: 1, quote, technique: "FIFO", limitation: "Latency" }] })
 				else if (system.includes("Independently challenge"))
 					text = JSON.stringify({
+						useful: true,
+						compatible: true,
 						recommendation: "Use bounded queue",
 						alternative: "Retry",
 						risks: "Latency",
@@ -382,4 +386,22 @@ it("groups repeats, suppresses incomplete intervals and counts regressions", () 
 	expect(summarize({ ...report, status: "cancelled" })[1].interval).toBeNull()
 	expect(taskInterval([1, 1, 1, 1], 5)).toBeNull()
 	expect(summarize(report)[3].interval).toBeNull()
+})
+
+it("preserves the exact draft and records but never answers follow-ups", async () => {
+	const draft = "  Add a task scheduler. No retries. Keep the existing configuration format.  "
+	const call: ModelCall = async (_, data, phase) =>
+		phase === "prepare" ? result(JSON.stringify({ highlights: [2], questions: ["Which timezone?"] })) : result(String(data))
+	const row = await runTrial(
+		{ ...fixture, draft, tests: [], files: {}, id: "custom" },
+		"clarify",
+		1,
+		"test",
+		call,
+		async () => result("invalid"),
+		read,
+		signal,
+	)
+	expect(row.answer).toBe(draft + "\n\n[Clarify · original excerpts]\n- No retries.")
+	expect(row.questions).toEqual(["Which timezone?"])
 })

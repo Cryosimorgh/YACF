@@ -913,6 +913,8 @@ message PromptPreparationResponse {
   string text = 1;
   string project_query = 2;
   string solution_query = 3;
+  repeated string questions = 4;
+  string notice = 5;
 }
 
 message ClarifyBenchmarkRequest {

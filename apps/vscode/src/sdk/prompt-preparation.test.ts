@@ -19,6 +19,8 @@ const request = (action: string) =>
 const excerpt = "Serialize writes through one worker to avoid conflicting transactions."
 const findings = { findings: [{ id: 1, quote: excerpt, technique: "Serialize writes", limitation: "Adds latency" }] }
 const decision = {
+	useful: true,
+	compatible: true,
 	sourceIds: [1],
 	recommendation: "Queue writes",
 	alternative: "Retry with jitter",
@@ -123,14 +125,36 @@ describe("prompt preparation", () => {
 			async (input, init) => {
 				expect(String(input)).toBe("http://localhost:9000/v1/chat/completions")
 				expect(String(init?.body)).toContain("negations")
-				return Response.json({ choices: [{ message: { content: "<think>private</think>Rewritten" } }] })
+				return Response.json({
+					choices: [
+						{ message: { content: '<think>private</think>{"highlights":[],"questions":["Which environment?"]}' } },
+					],
+				})
 			},
-			async () => expect((await preparePrompt(controller, request("clarify"))).text).toBe("Rewritten"),
+			async () => expect((await preparePrompt(controller, request("clarify"))).questions).toEqual(["Which environment?"]),
 		)
 	})
-	it("retains a trailing code block inside the rewrite", async () => {
-		const prompt = "Preserve this example\n```go\nfunc main() {}\n```"
-		expect(await clarify("draft", async () => prompt)).toBe(prompt)
+	it("extracts only exact passages, never model-invented requirements", async () => {
+		const draft = "Fix the delivery worker. No retries. Keep the original service interface."
+		const plan = await clarify(draft, async () => JSON.stringify({ highlights: [2], questions: [] }))
+		expect(plan.text).toBe("[Clarify · original excerpts]\n- No retries.")
+		for (const output of [
+			"Rewrite with retries",
+			JSON.stringify({ highlights: [99], questions: [] }),
+			JSON.stringify({ highlights: [], questions: [] }),
+			JSON.stringify({ highlights: [1], questions: ["a?", "b?", "c?", "d?"] }),
+		]) {
+			expect((await clarify(draft, async () => output)).text).toBe("")
+		}
+	})
+	it("withholds incompatible or unhelpful research", async () => {
+		for (const flags of [{ useful: false }, { compatible: false }]) {
+			const ask = vi
+				.fn()
+				.mockResolvedValueOnce(JSON.stringify(findings))
+				.mockResolvedValueOnce(JSON.stringify({ ...decision, ...flags }))
+			await expect(research("task", terms, ask, read)).rejects.toThrow("withheld")
+		}
 	})
 	it("aborts an in-flight model request", async () => {
 		await mockFetchForTesting(

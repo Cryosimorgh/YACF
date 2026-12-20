@@ -22,6 +22,8 @@ export type Trial = {
 	smokeChecks?: Check[]
 	researchError?: string
 	prompt?: string
+	questions?: string[]
+	clarificationNotice?: string
 	finalPrompt?: string
 	criteria?: string[]
 	answer?: string
