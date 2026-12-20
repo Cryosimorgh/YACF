@@ -21,6 +21,7 @@ export type Trial = {
 	normalized?: boolean
 	smokeChecks?: Check[]
 	researchError?: string
+	researchSkipped?: boolean
 	prompt?: string
 	questions?: string[]
 	clarificationNotice?: string
@@ -149,7 +150,8 @@ export function summarize(report: Report) {
 				arm,
 				trials: rows.length,
 				failures: rows.filter((t) => t.error).length,
-				researchFailures: rows.filter((t) => t.arm === "clarify+research" && !t.research).length,
+				researchFailures: rows.filter((t) => t.arm === "clarify+research" && !t.research && !t.researchSkipped).length,
+				researchSkipped: rows.filter((t) => t.researchSkipped).length,
 				researchExact: mean(
 					rows
 						.filter((t) => t.research && t.fixture !== "custom")
@@ -176,4 +178,21 @@ export function summarize(report: Report) {
 			}
 		}),
 	)
+}
+
+/** Compare historical exports only on matched model, task, repeat, arm and original prompt. */
+export function compareHistorical(current: Report, baseline: Report) {
+	if (!current.suiteHash || current.suiteHash !== baseline.suiteHash ||
+		current.settings.temperature !== baseline.settings.temperature ||
+		current.settings.outputLimit !== baseline.settings.outputLimit) {
+		throw Error("Incompatible benchmark suite or inference settings")
+	}
+	return current.models.flatMap((model) => ARMS.map((arm) => {
+		const deltas = current.trials.filter(t => t.model === model && t.arm === arm && t.fixture !== "custom").flatMap(t => {
+			const old = baseline.trials.find(b => b.model === model && b.arm === arm && b.fixture === t.fixture && b.repeat === t.repeat && b.original === t.original)
+			return old ? [(rate(t.checks) ?? 0) - (rate(old.checks) ?? 0)] : []
+		})
+		return { model, arm, pairs: deltas.length, delta: deltas.length ? deltas.reduce((a,b) => a+b, 0) / deltas.length : null,
+			wins: deltas.filter(d => d > 0).length, losses: deltas.filter(d => d < 0).length, ties: deltas.filter(d => d === 0).length }
+	}))
 }
