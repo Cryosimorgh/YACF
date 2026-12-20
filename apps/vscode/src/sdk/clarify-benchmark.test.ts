@@ -144,7 +144,9 @@ describe("clarify benchmark regression (simulated transport)", () => {
 				phase === "answer"
 					? result(JSON.stringify({ files: fixture.files }))
 					: result(
-							system.includes("generalize")
+							system.includes("Decide whether public research")
+								? JSON.stringify({ needed: true, reason: "External queue behavior" })
+								: system.includes("generalize")
 								? JSON.stringify({ projectQuery: "queue worker", solutionQuery: "queue retry" })
 								: fixture.draft,
 						),
@@ -157,9 +159,9 @@ describe("clarify benchmark regression (simulated transport)", () => {
 		expect(row.error).toBeUndefined()
 		expect(summarize({ models: ["test"], trials: [row] } as Report)[3]).toMatchObject({
 			researchFailures: 1,
-			objective: null,
-			exact: null,
-			judge: null,
+			objective: expect.any(Number),
+			exact: 0,
+			judge: 1,
 			pairedDelta: null,
 			researchExact: null,
 		})
@@ -168,6 +170,7 @@ describe("clarify benchmark regression (simulated transport)", () => {
 		const makeCall = (): ModelCall => async (system, data, phase) => {
 			expect(JSON.stringify(data)).not.toContain("Snapshot mutation cannot corrupt either worker")
 			if (phase === "answer") return result(JSON.stringify({ files: fixture.files }))
+			if (system.includes("Decide whether public research")) return result(JSON.stringify({ needed: true, reason: "External queue behavior" }))
 			if (system.includes("generalize"))
 				return result(JSON.stringify({ projectQuery: "sqlite queue", solutionQuery: "sqlite contention" }))
 			if (system.includes("Evaluate the sources"))
@@ -190,15 +193,28 @@ describe("clarify benchmark regression (simulated transport)", () => {
 		}
 		const rows = []
 		for (const arm of ARMS) rows.push(await runTrial(fixture, arm, 1, "test", makeCall(), judge, read, signal))
-		expect(rows.map((r) => r.calls.filter((c) => c.phase === "prepare").length)).toEqual([0, 1, 1, 4])
+		expect(rows.map((r) => r.calls.filter((c) => c.phase === "prepare").length)).toEqual([0, 1, 1, 5])
 		expect(rows.map((r) => r.calls.filter((c) => c.phase === "judge").length)).toEqual([2, 2, 2, 2])
 		expect(rows.every((r) => r.checks[0].pass && r.checks.some((c) => !c.pass))).toBe(true)
 		expect(rows[3].research).toContain("https://github.com/example/queue")
 		expect(rows[3].queries?.projectQuery).toBe("sqlite queue")
 		const report = { models: ["test"], trials: rows } as Report
 		const summary = summarize(report)
-		expect(summary[3].tokens.prepare).toEqual({ input: 40, output: 20, known: 4, calls: 4 })
+		expect(summary[3].tokens.prepare).toEqual({ input: 50, output: 25, known: 5, calls: 5 })
 		expect(summary[3]).toMatchObject({ pairedDelta: 0, ties: 1, exact: 0 })
+	})
+	it("skips unnecessary research without losing end-to-end scores", async () => {
+		const publicRead = vi.fn(read)
+		const row = await runTrial(fixture, "clarify+research", 1, "test", async (system, _, phase) =>
+			phase === "answer" ? result(JSON.stringify({ files: fixture.files })) :
+			system.includes("Decide whether public research") ? result('{"needed":false,"reason":"Self-contained"}') :
+			result('{"highlights":[],"questions":[]}'), judge, publicRead, signal)
+		expect(publicRead).not.toHaveBeenCalled()
+		expect(row.researchSkipped).toBe(true)
+		expect(row.researchError).toBeUndefined()
+		expect(summarize({ models: ["test"], trials: [row] } as Report)[3]).toMatchObject({
+			researchSkipped: 1, researchFailures: 0, scored: 1, objective: expect.any(Number),
+		})
 	})
 	it("counts a failed preparation as zero and unknown usage, never fabricates a judge score", async () => {
 		const failed = await runTrial(
@@ -276,7 +292,9 @@ describe("clarify benchmark regression (simulated transport)", () => {
 					const d = JSON.parse(content)
 					expect(d.arm).toBeUndefined()
 					text = JSON.stringify({ passes: d.requirements.map(() => true), explanation: "Simulated" })
-				} else if (system.includes("generalize"))
+				} else if (system.includes("Decide whether public research"))
+					text = JSON.stringify({ needed: true, reason: "External queue behavior" })
+				else if (system.includes("generalize"))
 					text = JSON.stringify({ projectQuery: "sqlite queue", solutionQuery: "sqlite contention" })
 				else if (system.includes("Evaluate the sources"))
 					text = JSON.stringify({ findings: [{ id: 1, quote, technique: "FIFO", limitation: "Latency" }] })
@@ -317,7 +335,7 @@ describe("clarify benchmark regression (simulated transport)", () => {
 					),
 				).toBe(true)
 				expect(publicCalls).toBe(3)
-				expect(modelCalls).toBe(FIXTURES.length * 2 * 18)
+				expect(modelCalls).toBe(FIXTURES.length * 2 * 19)
 			},
 		)
 	})
@@ -385,7 +403,7 @@ it("groups repeats, suppresses incomplete intervals and counts regressions", () 
 	expect(summarize(report)[1]).toMatchObject({ pairs: 10, distinct: 5, interval: [-1, -1], regressionRate: 1, pairedDelta: -1 })
 	expect(summarize({ ...report, status: "cancelled" })[1].interval).toBeNull()
 	expect(taskInterval([1, 1, 1, 1], 5)).toBeNull()
-	expect(summarize(report)[3].interval).toBeNull()
+	expect(summarize(report)[3].interval).toEqual([-1, -1])
 })
 
 it("preserves the exact draft and records but never answers follow-ups", async () => {
