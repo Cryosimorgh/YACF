@@ -73,3 +73,22 @@ describe("prompt controls", () => {
 		expect(draft()).toBe("Original")
 	})
 })
+
+describe("acceptance criteria control", () => {
+	beforeEach(() => rpc.mockReset())
+	it("selects verification depth and appends criteria only after review", async () => {
+		rpc.mockResolvedValue({text: "AC-01: normal input\n  Expected: valid result\n  Verify: run test"})
+		render(<Editor />)
+		fireEvent.click(screen.getByRole("button", {name: "Acceptance criteria"}))
+		fireEvent.click(screen.getByRole("radio", {name: /Adversarial/}))
+		fireEvent.click(screen.getByRole("button", {name: "Generate criteria"}))
+		await screen.findByLabelText("Acceptance criteria to apply")
+		expect(rpc.mock.calls[0][0]).toMatchObject({action: "acceptance", acceptanceLevel: "adversarial"})
+		expect(draft()).toBe("Original")
+		fireEvent.click(screen.getByText("Apply acceptance criteria"))
+		expect(draft()).toContain("[RimeForge AC v1: adversarial]")
+		expect(draft()).toContain("AC-01: normal input")
+		fireEvent.click(screen.getByText("Undo"))
+		expect(draft()).toBe("Original")
+	})
+})

@@ -60,7 +60,7 @@ jobs:
         run: bun run test src/agent-runtime.test.ts
       - name: Verify YACF graph, memory and queue
         working-directory: sdk/packages/core
-        run: bun run test:unit src/extensions/context/yacf-memory.test.ts src/extensions/context/yacf-compaction-policy.test.ts src/runtime/turn-queue/pending-prompt-service.test.ts src/extensions/tools/presets.test.ts src/extensions/tools/definitions.test.ts src/runtime/orchestration/session-runtime-orchestrator.test.ts src/extensions/mcp/manager.test.ts
+        run: bun run test:unit src/extensions/context/yacf-memory.test.ts src/extensions/context/yacf-compaction-policy.test.ts src/runtime/turn-queue/pending-prompt-service.test.ts src/extensions/tools/presets.test.ts src/extensions/tools/definitions.test.ts src/runtime/orchestration/session-runtime-orchestrator.test.ts src/runtime/safety/acceptance-evidence.test.ts src/extensions/mcp/manager.test.ts
       - name: Verify VS Code task completion notifications
         working-directory: apps/vscode
         run: |
@@ -85,7 +85,7 @@ jobs:
         run: bun run test:vitest src/sdk/prompt-preparation.test.ts src/sdk/clarify-benchmark.test.ts
       - name: Verify prompt preparation inspector
         working-directory: apps/vscode/webview-ui
-        run: bun run test src/components/chat/PromptPreparation.test.tsx src/components/chat/ClarifyInspector.test.tsx
+        run: bun run test src/components/chat/PromptPreparation.test.tsx src/components/chat/ClarifyInspector.test.tsx src/components/chat/chat-view/components/messages/ToolGroupRenderer.test.ts
       - name: Stamp numbered extension version
         working-directory: apps/vscode
         run: node -e "const fs=require('node:fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.RIMEFORGE_VERSION;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"

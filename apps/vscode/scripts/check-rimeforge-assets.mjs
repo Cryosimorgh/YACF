@@ -22,6 +22,9 @@ for (const file of files) {
 }
 if (!files.includes(root + "assets/RimeForgeMark.tsx")) failures.push("Canonical RimeForgeMark.tsx missing");
 if (!files.includes(root + "assets/RimeForgeLogo.tsx")) failures.push("Canonical RimeForgeLogo.tsx missing");
+const extension = JSON.parse(fs.readFileSync("apps/vscode/package.json", "utf8"));
+const commitIcon = extension.contributes.commands.find(command => command.command === "rimeforge.generateGitCommitMessage")?.icon;
+if (!commitIcon || typeof commitIcon !== "object" || !["light", "dark"].every(theme => typeof commitIcon[theme] === "string" && commitIcon[theme].includes("rimeforge-") && fs.existsSync("apps/vscode/" + commitIcon[theme]))) failures.push("Git commit command must use RimeForge icons");
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exitCode = 1;

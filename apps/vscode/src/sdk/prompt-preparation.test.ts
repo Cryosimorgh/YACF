@@ -4,7 +4,7 @@ import { PromptPreparationRequest } from "@shared/proto/cline/models"
 import { mockFetchForTesting } from "@/shared/net"
 import { preparePrompt } from "@/core/controller/models/preparePrompt"
 import type { Controller } from "@/core/controller"
-import { research, planResearch, clarify } from "@/sdk/prompt-preparation"
+import { research, planResearch, clarify, acceptanceCriteria } from "@/sdk/prompt-preparation"
 
 const controller = {
 	stateManager: { getGlobalSettingsKey: () => "plan" },
@@ -165,5 +165,23 @@ describe("prompt preparation", () => {
 				await expect(running).rejects.toThrow("cancelled")
 			},
 		)
+	})
+})
+
+describe("acceptance criteria generation", () => {
+	it("assigns stable criterion IDs and uses requested level", async () => {
+		const criteria = Array.from({length: 5}, (_, i) => ({ scenario: "Scenario " + i, expected: "Expected result " + i, verification: "Execute check " + i }))
+		const ask = vi.fn().mockResolvedValue(JSON.stringify({ criteria }))
+		const result = await acceptanceCriteria("Implement input validation", "thorough", ask)
+		expect(result.text).toContain("AC-01: Scenario 0")
+		expect(result.text).toContain("AC-05: Scenario 4")
+		expect(ask.mock.calls[0][1]).toMatchObject({ level: "thorough", minimum: 5, maximum: 8 })
+		expect(result.notice).toContain("not test results")
+	})
+	it("rejects malformed or insufficient criteria rather than inventing output", async () => {
+		const ask = vi.fn().mockResolvedValue('{"criteria":[]}')
+		await expect(acceptanceCriteria("Implement", "adversarial", ask)).rejects.toThrow("Acceptance criteria")
+		expect(ask).toHaveBeenCalledTimes(2)
+		await expect(acceptanceCriteria("Implement", "unknown", ask)).rejects.toThrow("Choose")
 	})
 })

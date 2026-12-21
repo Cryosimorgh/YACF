@@ -2631,6 +2631,27 @@ describe("AgentRuntime", () => {
 		expect(model.requests).toHaveLength(2);
 	});
 
+	it("rejects unsupported acceptance reports on both completion paths", async () => {
+		const execute = vi.fn(async (input: { summary: string }) => input.summary);
+		const submit: AgentTool<{ summary: string }, string> = {
+			name: "submit", description: "Submit result", inputSchema: { type: "object" },
+			lifecycle: { completesRun: true }, execute,
+		};
+		const model = new ScriptedModel([
+			() => [{ type: "text-delta", text: "Done" }, { type: "finish", reason: "stop" }],
+			() => [{ type: "tool-call-delta", toolCallId: "bad_submit", toolName: "submit", inputText: '{"summary":"Everything works"}' }, { type: "finish", reason: "tool-calls" }],
+			() => [{ type: "tool-call-delta", toolCallId: "good_submit", toolName: "submit", inputText: '{"summary":"AC-01: UNVERIFIED — no runtime"}' }, { type: "finish", reason: "tool-calls" }],
+		]);
+		const runtime = new AgentRuntime({
+			model, tools: [submit],
+			completionPolicy: { verificationGuard: report => report.includes("AC-01: UNVERIFIED") ? undefined : "[SYSTEM] Acceptance report required" },
+		});
+		const result = await runtime.run("Start");
+		expect(result.status).toBe("completed");
+		expect(execute).toHaveBeenCalledTimes(1);
+		expect(result.outputText).toContain("AC-01: UNVERIFIED");
+	});
+
 	it("announces and enforces required completion tools from tool lifecycle metadata", async () => {
 		const submitTool: AgentTool<{ summary: string }, string> = {
 			name: "custom_finish",

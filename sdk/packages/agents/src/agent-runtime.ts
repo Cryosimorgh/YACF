@@ -569,6 +569,12 @@ function textFromMessage(message: AgentMessage | undefined): string {
 		.join("");
 }
 
+function completionReportText(value: unknown): string {
+	if (typeof value === "string") return value;
+	if (value && typeof value === "object") return Object.values(value).map(completionReportText).join("\n");
+	return "";
+}
+
 function textFromToolMessage(message: AgentMessage | undefined): string {
 	const result = message?.content.find(
 		(part): part is Extract<AgentMessagePart, { type: "tool-result" }> =>
@@ -831,10 +837,11 @@ export class AgentRuntime {
 		)}. Continue working if requirements are not met. If the task is complete, call the appropriate terminal completion tool now.`;
 	}
 
-	private getCompletionReminderMessages(): string[] {
+	private getCompletionReminderMessages(report = ""): string[] {
 		return [
 			this.getCompletionToolReminderMessage(),
 			this.config.completionPolicy?.completionGuard?.(),
+			this.config.completionPolicy?.verificationGuard?.(report),
 		].filter((message): message is string => Boolean(message));
 	}
 
@@ -1036,7 +1043,7 @@ export class AgentRuntime {
 					// to this run. Consume it before declaring completion.
 					if (await this.consumePendingUserMessage()) continue;
 					const completionReminderMessages =
-						this.getCompletionReminderMessages();
+						this.getCompletionReminderMessages(textFromMessage(finalAssistantMessage));
 					if (completionReminderMessages.length > 0) {
 						for (const reminderMessage of completionReminderMessages) {
 							await this.addUserReminderMessage(reminderMessage);
@@ -1089,6 +1096,12 @@ export class AgentRuntime {
 					toolMessages,
 				);
 				if (terminalToolMessage) {
+					const report = textFromMessage(finalAssistantMessage) + "\n" + toolCalls.filter(call => this.tools.get(call.toolName)?.lifecycle?.completesRun === true).map(call => completionReportText(call.input)).join("\n");
+					const verification = this.config.completionPolicy?.verificationGuard?.(report);
+					if (verification) {
+						await this.addUserReminderMessage(verification);
+						continue;
+					}
 					const result = this.finishRun(
 						"completed",
 						finalAssistantMessage,
@@ -2555,6 +2568,11 @@ export class AgentRuntime {
 			input = normalizeJsonLikeStringsForSchema(input, tool.inputSchema);
 		}
 
+		if (tool?.lifecycle?.completesRun === true && !skipReason) {
+			skipReason = this.config.completionPolicy?.verificationGuard?.(
+				textFromMessage(this.findLastAssistantMessage()) + "\n" + completionReportText(input),
+			);
+		}
 		let policyOverride: ToolPolicy | undefined;
 		if (tool && !skipReason) {
 			for (const hook of this.hooks.beforeTool) {

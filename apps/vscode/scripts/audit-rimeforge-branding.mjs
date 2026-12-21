@@ -8,13 +8,15 @@ const paths = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8", maxBuf
 const legacy = /(?:\bcline\b|Cline[A-Z][A-Za-z0-9_]*|CLINE[A-Z_][A-Z0-9_]*|\bcline[A-Z][A-Za-z0-9_]*|@cline\/)/gi
 const isText = /\.(?:[cm]?[jt]sx?|mts|cts|jsonc?|jsonl|mdx?|ya?ml|toml|proto|sh|ps1|css|html|xml|svg|lock|txt)$/i
 const active = /^(apps\/vscode\/(?:src|webview-ui\/src)\/|sdk\/packages\/(?:core|shared|agents)\/src\/)/
-const selfReference = /\b(?:You are Cline|Cline ran into|give Cline guidance|Cline wants to|Cline loaded the skill|Cline is having trouble)\b/
+const selfReference = /\b(?:You are Cline|Cline ran into|give Cline guidance|Cline wants to|Cline loaded the skill|Cline is having trouble|Cline read|Cline automatically proceeded)\b/
 const records = []
 const regressions = []
 const checked = new Set([
   "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
   "apps/vscode/src/sdk/cline-session-factory.ts",
   "apps/vscode/webview-ui/src/components/chat/ChatRow.tsx",
+  "apps/vscode/webview-ui/src/components/chat/chat-view/components/messages/ToolGroupRenderer.tsx",
+  "apps/vscode/src/sdk/vscode-run-commands-tool.ts",
   "sdk/packages/shared/src/prompt/system/act.ts",
   "sdk/packages/shared/src/prompt/system/yolo.ts",
 ])

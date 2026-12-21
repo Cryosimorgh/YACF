@@ -3,7 +3,7 @@ import { PromptPreparationResponse, type PromptPreparationRequest } from "@share
 import { fetch } from "@/shared/net"
 import { parseProviderId } from "@/sdk/model-catalog/provider-id"
 import { validateDiscoveryEndpoint } from "@/sdk/yacf-profile-policy"
-import { clarify, planResearch, research, type Ask, type ReadPublic } from "@/sdk/prompt-preparation"
+import { acceptanceCriteria, clarify, planResearch, research, type Ask, type ReadPublic } from "@/sdk/prompt-preparation"
 import type { Controller } from ".."
 
 const running = new WeakMap<Controller, Map<string, AbortController>>()
@@ -100,6 +100,7 @@ export async function preparePrompt(
 		return accept === "application/json" ? JSON.parse(body) : body
 	}
 	try {
+		if (action === "acceptance") return PromptPreparationResponse.create(await acceptanceCriteria(draft, request.acceptanceLevel, ask))
 		if (action === "clarify") return PromptPreparationResponse.create(await clarify(draft, ask))
 		if (action === "plan") return PromptPreparationResponse.create(await planResearch(draft, ask))
 		if (action === "research") return PromptPreparationResponse.create({ text: await research(draft, request, ask, read) })

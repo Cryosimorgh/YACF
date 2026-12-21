@@ -899,6 +899,8 @@ export interface AgentConfig {
 	completionPolicy?: {
 		requireCompletionTool?: boolean;
 		completionGuard?: () => string | undefined;
+		/** Validate a task-specific evidence report before either completion path. */
+		verificationGuard?: (report: string) => string | undefined;
 	};
 
 	// -------------------------------------------------------------------------

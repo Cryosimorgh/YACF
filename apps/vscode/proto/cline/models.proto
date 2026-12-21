@@ -907,6 +907,7 @@ message PromptPreparationRequest {
   string draft = 3;
   string project_query = 4;
   string solution_query = 5;
+  string acceptance_level = 6;
 }
 
 message PromptPreparationResponse {

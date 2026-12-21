@@ -111,24 +111,21 @@ export default function YacfComposerControls({
 	return (
 		<div className="flex shrink-0 items-center gap-0.5">
 			<ClineRulesToggleModal compact onUseSkill={onUseSkill} />
-			<ComposerIconMenu icon="codicon-server" label={`API profile: ${active?.name || "none"}`}>
+			<ComposerIconMenu icon="codicon-settings-gear" label={`Reasoning effort: ${active?.reasoningEffort || "default"} · model settings`}>
+				<div className="font-medium">Model settings</div>
 				<label className="flex flex-col gap-1">API profile
 					<select aria-label="Switch API profile in this chat" className={selectClass} disabled={busy || !data?.profiles.length} value={data?.activeId || ""} onChange={event => void activateProfile(event.target.value)}>
 						{!active && <option value="">Select a saved profile</option>}
 						{data?.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.name} — {profile.modelId}</option>)}
 					</select>
 				</label>
-				{profileStatus}
-			</ComposerIconMenu>
-			<ComposerIconMenu icon="codicon-dashboard" label={`Reasoning effort: ${active?.reasoningEffort || "default"}`}>
+
 				<label className="flex flex-col gap-1">Reasoning effort
 					<select aria-label="Reasoning effort" className={selectClass} disabled={busy || !active} value={active?.reasoningEffort || "default"} onChange={(event) => void change("reasoningEffort", event.target.value)}>
 						{effortOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
 					</select>
 				</label>
-				{profileStatus}
-			</ComposerIconMenu>
-			<ComposerIconMenu icon="codicon-symbol-method" label={`Reasoning style: ${active?.reasoningStyle || "native"}`}>
+
 				<label className="flex flex-col gap-1">Reasoning style
 					<select aria-label="Reasoning style" className={selectClass} disabled={busy || !active} value={active?.reasoningStyle || "native"} onChange={(event) => void change("reasoningStyle", event.target.value)}>
 						{styleOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}

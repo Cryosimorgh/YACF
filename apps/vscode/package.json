@@ -43,15 +43,6 @@
 	],
 	"main": "./dist/extension.js",
 	"contributes": {
-		"icons": {
-			"rimeforge-icon": {
-				"description": "RimeForge",
-				"default": {
-					"fontPath": "assets/icons/cline-bot.woff",
-					"fontCharacter": "\\e900"
-				}
-			}
-		},
 		"walkthroughs": [
 			{
 				"id": "ClineWalkthrough",
@@ -210,7 +201,10 @@
 				"command": "rimeforge.generateGitCommitMessage",
 				"title": "Generate Commit Message with RimeForge",
 				"category": "RimeForge",
-				"icon": "$(rimeforge-icon)"
+				"icon": {
+					"light": "assets/icons/rimeforge-command-light.svg",
+					"dark": "assets/icons/rimeforge-activity.svg"
+				}
 			},
 			{
 				"command": "rimeforge.abortGitCommitMessage",

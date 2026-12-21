@@ -90,6 +90,7 @@ import {
 	normalizeConnectionUpdate,
 } from "../config/connection-update";
 import { LoopDetectionTracker } from "../safety/loop-detection";
+import { AcceptanceEvidence } from "../safety/acceptance-evidence";
 import { MistakeTracker } from "../safety/mistake-tracker";
 import { RuntimeEventAdapter } from "./runtime-event-adapter";
 
@@ -1071,6 +1072,8 @@ export class SessionRuntime {
 		const initialMessages = messagesToAgentMessages(
 			this.conversation.getMessages(),
 		);
+		const priorUser = initialMessages.filter(message => message.role === "user").at(-1);
+		const acceptance = AcceptanceEvidence.fromDraft(effectiveUserMessage ?? (input.isContinue ? priorUser?.content.flatMap(part => part.type === "text" ? [part.text] : []).join("\n") : undefined));
 		this.cacheableToolNames = new Set(
 			tools
 				.filter((tool) => tool.resultPolicy === "cache-oversized")
@@ -1102,10 +1105,10 @@ export class SessionRuntime {
 				...this.config.toolContextMetadata,
 				toolResultCache: this.toolResultCache,
 			},
-			hooks: this.createRuntimeHooks(),
+			hooks: this.createRuntimeHooks(acceptance),
 			prepareTurn: this.createRuntimePrepareTurn(modelInfo, tools),
 			initialMessages,
-			completionPolicy: toolCallingDisabled ? null : undefined,
+			completionPolicy: acceptance ? { ...(toolCallingDisabled ? {} : this.config.completionPolicy), verificationGuard: report => acceptance.guard(report) } : toolCallingDisabled ? null : undefined,
 			systemPrompt,
 		});
 		const runtime = this.createAgentRuntimeImpl(runtimeConfig);
@@ -1251,7 +1254,7 @@ export class SessionRuntime {
 		this.extensionsInitialized = true;
 	}
 
-	private createRuntimeHooks(): Partial<AgentRuntimeHooks> {
+	private createRuntimeHooks(acceptance?: AcceptanceEvidence): Partial<AgentRuntimeHooks> {
 		const hooks = mergeRuntimeHooks([
 			this.config.hooks,
 			...this.contributionRegistry
@@ -1277,6 +1280,7 @@ export class SessionRuntime {
 				const stopped = await trackerSettled();
 				if (stopped) return stopped;
 				const control = await hooks.beforeTool?.(ctx);
+				if (!control?.stop && !control?.skip) acceptance?.beforeTool(ctx.toolCall.toolName, ctx.toolCall.toolCallId);
 				if (control?.stop || control?.skip || !this.yacfMemory) return control;
 				const name = ctx.toolCall.toolName.toLowerCase().replace(/-/g, "_");
 				const input = ctx.input as { op?: unknown } | undefined;
@@ -1296,6 +1300,7 @@ export class SessionRuntime {
 				if (stopped) return stopped;
 				const control = await hooks.afterTool?.(ctx);
 				const result = control?.result ?? ctx.result;
+				acceptance?.afterTool(ctx.toolCall.toolName, ctx.toolCall.toolCallId, ctx.result);
 				if (this.yacfMemory && ctx.toolCall.toolName !== "context_memory") {
 					try {
 						const { text } = prepareToolResultRecovery(result.output);

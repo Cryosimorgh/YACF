@@ -90,6 +90,42 @@ export async function clarify(draft: string, ask: Ask) {
 	return { text, questions, notice: text || questions.length ? "" : "No additional guidance needed. Original retained." }
 }
 
+export const acceptanceLevels = {
+	basic: { min: 3, max: 5, focus: "core behavior, one realistic smoke test, regression of the main path" },
+	thorough: { min: 5, max: 8, focus: "all explicit requirements, happy paths, invalid inputs, edge and boundary cases, integration and regression" },
+	adversarial: { min: 7, max: 12, focus: "thorough coverage plus adversarial counterexamples, partial failures, recovery, concurrency, compatibility, resource limits and security where applicable" },
+} as const
+export type AcceptanceLevel = keyof typeof acceptanceLevels
+
+const acceptanceItem = z.object({
+	scenario: z.string().trim().min(5).max(300),
+	expected: z.string().trim().min(5).max(350),
+	verification: z.string().trim().min(5).max(350),
+}).strict()
+
+export async function acceptanceCriteria(draft: string, level: string, ask: Ask) {
+	if (!Object.prototype.hasOwnProperty.call(acceptanceLevels, level)) throw Error("Choose Basic, Thorough or Adversarial.")
+	const selected = acceptanceLevels[level as AcceptanceLevel]
+	const schema = z.object({ criteria: z.array(acceptanceItem).min(selected.min).max(selected.max) }).strict()
+	const criteria = await retry("Acceptance criteria", async (feedback) => {
+		const response = await ask(
+			instruction + " Generate testable acceptance criteria BEFORE implementation. Derive them from the user draft, not an imagined solution. Coverage: " + selected.focus +
+			". Each criterion needs a concrete scenario/input, an observable expected result, and a practical verification procedure with a clear pass/fail oracle. Include foreseeable failure cases appropriate to the requested level. Do not invent requirements, dependencies, file paths, thresholds or tests already run. If environment or input is unknown, describe the prerequisite and how to verify it. Avoid vague assertions such as 'works correctly'. Never claim verification has occurred. Return JSON only." +
+			(feedback ? " Correct the previous invalid response: " + feedback : ""),
+			{ draft, level, minimum: selected.min, maximum: selected.max },
+			objectFormat("acceptance_criteria", { criteria: { type: "array", minItems: selected.min, maxItems: selected.max,
+				items: { type: "object", additionalProperties: false, required: ["scenario", "expected", "verification"],
+					properties: { scenario: { type: "string" }, expected: { type: "string" }, verification: { type: "string" } } } } }),
+		)
+		const result = parse(schema, response).criteria
+		if (new Set(result.map(item => compact(item.scenario).toLowerCase())).size !== result.length) throw Error("Duplicate scenarios")
+		return result
+	})
+	const text = criteria.map((item, i) => "AC-" + String(i + 1).padStart(2, "0") + ": " + compact(item.scenario) +
+		"\n  Expected: " + compact(item.expected) + "\n  Verify: " + compact(item.verification)).join("\n\n")
+	return { text, notice: "Review the criteria before applying. These are verification requirements, not test results." }
+}
+
 async function retry<T>(stage: string, run: (feedback: string) => Promise<T>): Promise<T> {
 	let feedback = ""
 	for (let i = 0; i < 2; i++) {
