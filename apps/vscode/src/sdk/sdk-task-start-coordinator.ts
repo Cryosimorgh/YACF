@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { stageReference } from "./task-reference"
-import { getProviderAuthStorageId, withTaskReference } from "@rimeforge/core"
+import { ChatDigestStore, getProviderAuthStorageId, withTaskReference } from "@rimeforge/core"
 import { createSessionId } from "@rimeforge/shared"
 import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
 import type { ClineMessage } from "@shared/ExtensionMessage"
@@ -69,6 +69,7 @@ export class SdkTaskStartCoordinator {
 		files?: string[],
 		historyItem?: HistoryItem,
 		taskSettings?: Partial<Settings>,
+		crossChatMemory = false,
 	): Promise<string | undefined> {
 		Logger.log(`[SdkController] initTask called: "${prompt?.substring(0, 50)}"`)
 		let taskSessionId: string | undefined
@@ -110,6 +111,7 @@ export class SdkTaskStartCoordinator {
 				}
 
 				taskSessionId = config.sessionId?.trim() || createSessionId()
+				if (crossChatMemory) new ChatDigestStore().setEnabled(taskSessionId, true)
 				const configWithSessionId = {
 					...config,
 					sessionId: taskSessionId,
@@ -143,6 +145,7 @@ export class SdkTaskStartCoordinator {
 					)
 					task.taskId = startResult.sessionId
 					taskSessionId = startResult.sessionId
+					if (crossChatMemory) new ChatDigestStore().setEnabled(taskSessionId, true)
 				}
 
 				const newHistoryItem = this.options.createHistoryItemFromSession(

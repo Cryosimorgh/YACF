@@ -28,7 +28,7 @@ export default function PermanentMemorySection({renderSectionHeader}:{renderSect
  return <div>
   {renderSectionHeader("permanent-memory")}
   <Section>
-   <p className="text-sm text-description">Stored on this PC, shared across projects, chats and model profiles. Standing instructions and relevant facts or lessons are supplied to the agent automatically. Learned lessons are evidence, not instructions.</p>
+   <p className="text-sm text-description">Stored on this PC, shared across projects, chats and model profiles. Standing instructions are supplied automatically. Facts, lessons and saved chat digests are available only when the composer’s cross-chat memory access is enabled. Learned lessons are evidence, not instructions.</p>
    {page&&<><div className="font-semibold">{page.total} saved records</div><p className="text-xs text-description break-all">{page.directory}</p></>}
    <h3 className="text-sm font-semibold">Add to permanent memory</h3>
    <select aria-label="Memory type" value={category} onChange={e=>setCategory(e.target.value==="fact"?"fact":"instruction")} disabled={busy} className="p-2 bg-[var(--vscode-input-background)] text-foreground border border-[var(--vscode-input-border,transparent)] rounded">

@@ -48,6 +48,7 @@ vi.mock("@/services/grpc-client", () => ({
 		openImage: vi.fn(async () => ({})),
 		openFile: vi.fn(async () => ({})),
 	},
+	UiServiceClient: { manageYacfUpdates: vi.fn(async () => ({ value: JSON.stringify({ enabled: false, saved: false }) })) },
 	ModelsServiceClient: { manageYacfProfiles: vi.fn(async () => ({ profiles: [], activeId: "" })) },
 	StateServiceClient: {
 		togglePlanActModeProto: vi.fn(async () => ({})),

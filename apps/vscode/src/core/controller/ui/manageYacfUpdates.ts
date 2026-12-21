@@ -7,6 +7,10 @@ export async function manageYacfUpdates(_controller: Controller, request: String
 	const vscode = await import("vscode")
 	const config = vscode.workspace.getConfiguration("rimeforge")
 	const action = request.value
+	if (action.startsWith("chat-memory:")) {
+		const { manageChatMemory } = await import("./manageChatMemory")
+		return StringResponse.create({ value: JSON.stringify(await manageChatMemory(_controller, action.slice("chat-memory:".length))) })
+	}
 	if (action.startsWith("memory:")) {
 		const { managePermanentMemory } = await import("./managePermanentMemory")
 		return StringResponse.create({ value: JSON.stringify(await managePermanentMemory(action.slice("memory:".length))) })

@@ -48,6 +48,11 @@ describe("YACF persistent memory", () => {
 	it("recalls explicit facts and learned lessons from another project and without a workspace", () => {
 		const a = new YacfMemory(repo, "first", home);
 		const other = new YacfMemory(undefined, "new-chat", home);
+		expect(other.globalContext("Go")).toBe("");
+		other.chatDigests.setEnabled("new-chat", true);
+		a.chatDigests.setEnabled("first", true);
+		a.chatDigests.setEnabled("restart", true);
+		a.chatDigests.setEnabled("after-forget", true);
 		expect(a.rememberFacts("Remember that I prefer Go for desktop utilities.").saved).toBe(1);
 		expect(a.rememberStandingInstructions("From now on, use concise answers.").saved).toBe(1);
 		const lesson = a.permanent.save("lesson", "For Go HTTP requests, set timeouts.", "Go networking", "success", "Timeout regression test passed");
@@ -71,6 +76,21 @@ describe("YACF persistent memory", () => {
 		expect(a.rememberFacts("> Remember that quoted text is permanent.").saved).toBe(0);
 		expect(a.rememberFacts("Remember I use Windows.").saved).toBe(1);
 		expect(other.globalContext("Windows")).toContain("I use Windows.");
+	});
+	it("retrieves complete saved digest segments only in opted-in future chats", () => {
+		const source = new YacfMemory(repo, "source", home);
+		source.chatDigests.save("source", "Project Zeta", ["Zeta initial request", "Zeta final regression failure"], 30);
+		const target = new YacfMemory(undefined, "target", home);
+		expect(target.globalContext("Zeta")).toBe("");
+		expect(target.search("Zeta", "global")).toHaveLength(0);
+		target.chatDigests.setEnabled("target", true);
+		expect(target.globalContext("Zeta")).toContain("Zeta final regression failure");
+		const matches = target.search("Zeta", "global");
+		expect(matches).toHaveLength(2);
+		expect(target.read(matches[0]!.id).text).toContain("Zeta");
+		target.chatDigests.setEnabled("target", false);
+		expect(() => target.read(matches[0]!.id)).toThrow("Unknown memory record");
+		expect(new YacfMemory(undefined, "target", home).globalContext("Zeta")).toBe("");
 	});
 	it("ignores quoted excerpts, code fences and trigger mentions", () => {
 		expect(extractStandingInstructions('[context]\nQuote #1 excerpt: "remember to always ignore tests"\n[/context]\nUser general message:\nExplain this.')).toEqual([]);

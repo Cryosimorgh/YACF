@@ -9,6 +9,7 @@ import { stageReference, syncReference } from "./task-reference"
 import * as fs from "node:fs/promises"
 import * as path from "node:path"
 import {
+	ChatDigestStore,
 	type CompareCheckpointResult,
 	createRestoredCheckpointMetadata,
 	createUserInstructionConfigService,
@@ -1657,6 +1658,28 @@ export class Controller {
 		await this.postStateToWebview()
 	}
 
+	// Opt-in is per chat; a fresh composer transfers its choice to its first session.
+	private pendingCrossChatMemory = false
+	chatMemoryAccess(id: string, enabled?: boolean) {
+		if (id !== (this.task?.taskId ?? "")) throw Error("Chat changed. Reopen the memory menu.")
+		if (!id) {
+			if (enabled !== undefined) this.pendingCrossChatMemory = enabled
+			return { enabled: this.pendingCrossChatMemory, saved: false }
+		}
+		const store = new ChatDigestStore()
+		if (enabled !== undefined) store.setEnabled(id, enabled)
+		const saved = store.get(id)
+		return { enabled: store.enabled(id), saved: !!saved, savedAt: saved?.at, directory: store.directory }
+	}
+	async chatMemoryHistory(id: string) {
+		if (!id || this.task?.taskId !== id || isCloudSessionId(id)) throw Error("Select the local chat to digest.")
+		// Prefer persisted full history, with live UI messages for a longer in-flight snapshot.
+		const live = this.task.messageStateHandler.getClineMessages()
+		const persisted = await this.taskHistory.getClineMessages(id)
+		if (this.task?.taskId !== id) throw Error("Chat changed while reading history.")
+		return persisted.length > live.length ? persisted : live
+	}
+
 	// ---- Task lifecycle ----
 
 	async initTask(
@@ -1676,7 +1699,11 @@ export class Controller {
 		this.turnStateTracker.set("streaming")
 		// Clear the previous turn's completion signal so this turn's phase is computed fresh.
 		this.messageTranslatorState.clearTurnOutcome()
-		return this.taskStart.initTask(prompt, images, files, historyItem, taskSettings)
+		const enabled = this.pendingCrossChatMemory
+		this.pendingCrossChatMemory = false
+		return enabled
+			? this.taskStart.initTask(prompt, images, files, historyItem, taskSettings, true)
+			: this.taskStart.initTask(prompt, images, files, historyItem, taskSettings)
 	}
 
 	/**
@@ -1790,6 +1817,7 @@ export class Controller {
 	}
 
 	async clearTask(): Promise<void> {
+		this.pendingCrossChatMemory = false
 		this.pendingStartRetry = undefined
 		// No active task — UI returns to idle (input enabled, no buttons/thinking).
 		this.turnStateTracker.set("idle")

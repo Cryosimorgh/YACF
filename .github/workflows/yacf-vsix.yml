@@ -77,6 +77,7 @@ jobs:
         run: |
           bun run test src/components/chat/draft-markdown.test.ts src/components/chat/markdown-continuation.test.ts
           bun run test src/components/chat/ChatTextArea.test.tsx -t "RimeForge draft Markdown"
+          bun run test src/components/chat/useComposerFocusRetention.test.tsx
       - name: Verify selection quoting
         working-directory: apps/vscode/webview-ui
         run: bun run test src/components/chat/SelectionQuote.test.tsx src/components/chat/CompletionOutputRow.test.tsx

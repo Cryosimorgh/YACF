@@ -54,6 +54,8 @@ import {
 import YacfComposerControls from "./YacfComposerControls"
 import CompactAutoApprove from "./auto-approve-menu/CompactAutoApprove"
 import PromptPreparation from "./PromptPreparation"
+import ChatMemoryMenu from "./ChatMemoryMenu"
+import { useComposerFocusRetention } from "./useComposerFocusRetention"
 import { getModeToggleDraftAction } from "./chat-textarea-mode-toggle"
 import { continueMarkdown } from "./markdown-continuation"
 import ServersToggleModal from "./ServersToggleModal"
@@ -272,6 +274,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 		const [cursorPosition, setCursorPosition] = useState(0)
 		const [searchQuery, setSearchQuery] = useState("")
 		const textAreaRef = useRef<HTMLTextAreaElement | null>(null)
+		useComposerFocusRetention(textAreaRef)
 		const [isMouseDownOnMenu, setIsMouseDownOnMenu] = useState(false)
 		const highlightLayerRef = useRef<HTMLDivElement>(null)
 		const [selectedMenuIndex, setSelectedMenuIndex] = useState(-1)
@@ -1719,6 +1722,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							{!cloudActOnly && <>
 								<CompactAutoApprove />
 								<PromptPreparation key={currentTaskItem?.id ?? "new"} draft={inputValue} onChange={setInputValue} panelTarget={preparationPanel} />
+								<ChatMemoryMenu key={currentTaskItem?.id ?? "new"} id={currentTaskItem?.id ?? ""} />
 								<YacfComposerControls gitCompletionControls={gitCompletionControls} graphizeDisabled={graphizeDisabled} onGraphize={onGraphize} onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)} />
 							</>}
 						</ButtonGroup>
