@@ -51,6 +51,7 @@ import YacfComposerControls from "./YacfComposerControls"
 import CompactAutoApprove from "./auto-approve-menu/CompactAutoApprove"
 import PromptPreparation from "./PromptPreparation"
 import { getModeToggleDraftAction } from "./chat-textarea-mode-toggle"
+import { continueMarkdown } from "./markdown-continuation"
 import ServersToggleModal from "./ServersToggleModal"
 
 const { MAX_IMAGES_AND_FILES_PER_MESSAGE } = CHAT_CONSTANTS
@@ -614,6 +615,17 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 
 				// Safari does not support InputEvent.isComposing (always false), so we need to fallback to keyCode === 229 for it
 				const isComposing = isSafari ? event.nativeEvent.keyCode === 229 : (event.nativeEvent?.isComposing ?? false)
+				if (event.key === "Enter" && event.shiftKey && !isComposing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+					const field = event.currentTarget
+					const continued = continueMarkdown(field.value, field.selectionStart, field.selectionEnd)
+					if (continued) {
+						event.preventDefault()
+						setInputValue(continued.text)
+						setCursorPosition(continued.cursor)
+						setIntendedCursorPosition(continued.cursor)
+						return
+					}
+				}
 				if (event.key === "Enter" && !event.shiftKey && !isComposing) {
 					event.preventDefault()
 

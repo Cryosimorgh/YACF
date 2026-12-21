@@ -16,7 +16,11 @@ import android.text.InputType
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
-import android.view.WindowInsets
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.InputMethodManager
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import android.widget.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -38,6 +42,11 @@ class MainActivity : Activity() {
     private lateinit var messages:LinearLayout
     private lateinit var scroll:ScrollView
     private lateinit var composer:EditText
+    private lateinit var richMarkdown:RichMarkdown
+    private lateinit var composerExtras:LinearLayout
+    private lateinit var header:LinearLayout
+    private lateinit var chatInfo:LinearLayout
+    private var keyboardVisible=false
     private lateinit var chatStatus:TextView
     private lateinit var older:TextView
     private var screen="projects"
@@ -95,21 +104,23 @@ class MainActivity : Activity() {
         voice=OfflineVoice(applicationContext)
         speech=LocalSpeech(applicationContext)
         window.statusBarColor=bg;window.navigationBarColor=bg
-        root=col().apply{
-            setBackgroundColor(bg);pad(this,14)
-            setOnApplyWindowInsetsListener{v,insets->
-                if(android.os.Build.VERSION.SDK_INT>=30){
-                    val bars=insets.getInsets(WindowInsets.Type.systemBars())
-                    v.setPadding(dp(14)+bars.left,dp(10)+bars.top,dp(14)+bars.right,dp(10)+bars.bottom)
-                };insets
-            }
+        WindowCompat.setDecorFitsSystemWindows(window,false)
+        richMarkdown=RichMarkdown(this,fg,surface,accent,Color.rgb(68,78,91))
+        root=col().apply{setBackgroundColor(bg);pad(this,14)}
+        ViewCompat.setOnApplyWindowInsetsListener(root){v,insets->
+            val safe=insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime=insets.getInsets(WindowInsetsCompat.Type.ime())
+            keyboardVisible=insets.isVisible(WindowInsetsCompat.Type.ime())
+            v.setPadding(dp(14)+maxOf(safe.left,ime.left),dp(10)+safe.top,dp(14)+maxOf(safe.right,ime.right),dp(8)+maxOf(safe.bottom,ime.bottom))
+            updateKeyboardLayout()
+            insets
         }
-        val top=row()
+        val top=row();header=top
         back=button("‹"){navigateBack()};top.addView(back);top.addView(View(this),LinearLayout.LayoutParams(dp(10),1))
         val headings=col();title=text("RimeForge",21f,fg,true);subtitle=text("",12f,muted)
         headings.addView(title);headings.addView(subtitle);top.addView(headings,LinearLayout.LayoutParams(0,-2,1f))
         settingsBtn=button("Settings"){settings()};top.addView(settingsBtn);root.addView(top);space(root,14)
-        body=col();root.addView(body,LinearLayout.LayoutParams(-1,0,1f));setContentView(root)
+        body=col();root.addView(body,LinearLayout.LayoutParams(-1,0,1f));setContentView(root);ViewCompat.requestApplyInsets(root)
         if(android.os.Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),12)
         Live.restore(this)
@@ -130,7 +141,19 @@ class MainActivity : Activity() {
         Updates.schedule(this)
     }
     private fun startMonitor(){startForegroundService(Intent(this,MonitorService::class.java))}
-    private fun resetBody(){body.removeAllViews();listKey="";transcriptKey="";back.visibility=if(screen=="projects")View.GONE else View.VISIBLE}
+    private fun updateKeyboardLayout(){
+        val compact=screen=="chat"&&keyboardVisible&&resources.configuration.screenHeightDp<480
+        if(::header.isInitialized)header.visibility=if(compact)View.GONE else View.VISIBLE
+        if(screen=="chat"){
+            if(::chatInfo.isInitialized)chatInfo.visibility=if(compact)View.GONE else View.VISIBLE
+            if(::composerExtras.isInitialized)composerExtras.visibility=if(keyboardVisible)View.GONE else View.VISIBLE
+            if(::composer.isInitialized){
+                composer.minLines=if(compact)1 else 2
+                composer.maxLines=if(compact)2 else 4
+            }
+        }
+    }
+    private fun resetBody(){body.removeAllViews();updateKeyboardLayout();listKey="";transcriptKey="";back.visibility=if(screen=="projects")View.GONE else View.VISIBLE}
     private fun listScroll():LinearLayout {
         val list=col();val sv=ScrollView(this).apply{isFillViewport=true;addView(list)}
         body.addView(sv,LinearLayout.LayoutParams(-1,0,1f));return list
@@ -207,27 +230,148 @@ class MainActivity : Activity() {
         speechDialog?.dismiss();speech.stop();modeKey=""
         screen="chat";Live.visible=resumed;chatId=id;draft=isDraft;pendingNew=false;oldActive="";Live.selected=projectId;Live.selectedChat=chatId
         historyEpoch++;history=JSONArray();historyOffset=0;historyTotal=0;historyLoading=false;historyError="";collapsed.clear();resetBody()
-        val info=row();chatStatus=text("",12f,muted);info.addView(chatStatus,LinearLayout.LayoutParams(0,-2,1f));if(!isBot(project()))info.addView(button("Controls"){desktopControls()});body.addView(info);space(body,6)
+        val info=row();chatInfo=info;chatStatus=text("",12f,muted);info.addView(chatStatus,LinearLayout.LayoutParams(0,-2,1f));if(!isBot(project()))info.addView(button("Controls"){desktopControls()});body.addView(info);space(body,6)
         older=button("Load earlier messages"){loadHistory()};body.addView(older);older.visibility=View.GONE
         messages=col();scroll=ScrollView(this).apply{addView(messages)};body.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         space(body,8)
-        composer=EditText(this).apply{
-            hint=if(isBot(project()))"Message OpenBot" else "Message RimeForge";setTextColor(fg);setHintTextColor(muted);textSize=15f;minLines=2;maxLines=5
-            inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE;background=shape(surface);pad(this,12)
-        };body.addView(composer);space(body,8)
+        composerExtras=col()
+        modeBar=row();composerExtras.addView(modeBar);space(composerExtras,6)
+        composerExtras.addView(button(if(isBot(project()))"Reference AI chat" else "Reference OpenBot chat"){referenceChat()});space(composerExtras,6)
+        body.addView(composerExtras)
+        body.addView(createComposer());space(body,6)
         val actions=row()
         mic=button("Dictate"){dictate()};actions.addView(mic);actions.addView(View(this),LinearLayout.LayoutParams(dp(6),1))
-        actions.addView(button("Send",true){send("send")},LinearLayout.LayoutParams(0,-2,1f))
         for((label,action) in if(isBot(project()))listOf("Stop" to "stop") else listOf("Shove" to "shove","Stop" to "stop")){
-            actions.addView(View(this),LinearLayout.LayoutParams(dp(8),1))
             actions.addView(button(label){send(action)},LinearLayout.LayoutParams(0,-2,1f))
+            actions.addView(View(this),LinearLayout.LayoutParams(dp(6),1))
         }
-        modeBar=row();body.addView(modeBar);space(body,6)
-        body.addView(button(if(isBot(project()))"Reference AI chat" else "Reference OpenBot chat"){referenceChat()});space(body,6)
+        actions.addView(button("Send",true){send("send")},LinearLayout.LayoutParams(0,-2,1f))
         body.addView(actions)
+        updateKeyboardLayout()
         if(!draft&&chatId!=active(project()))loadHistory()
         render()
     }
+    /** Markdown stays editable as source; Preview uses the exact transcript renderer. */
+    private fun createComposer():LinearLayout {
+        val panel=col().apply{background=shape(surface,14,Color.rgb(56,61,70))}
+        composer=EditText(this).apply{
+            hint=if(isBot(project()))"Message OpenBot" else "Message RimeForge"
+            setTextColor(fg);setHintTextColor(muted);textSize=15f
+            inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            imeOptions=android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            minLines=2;maxLines=4;gravity=Gravity.TOP or Gravity.START
+            background=null;pad(this,12)
+        }
+        val preview=text("",15f,fg).apply{pad(this,12)}
+        val previewScroll=ScrollView(this).apply{addView(preview);visibility=View.GONE}
+        panel.addView(composer)
+        panel.addView(previewScroll,LinearLayout.LayoutParams(-1,dp(132)))
+        val rule=View(this).apply{setBackgroundColor(Color.rgb(56,61,70))}
+        panel.addView(rule,LinearLayout.LayoutParams(-1,dp(1)))
+        val toolbar=row()
+        val formats=row()
+        val scroller=HorizontalScrollView(this).apply{
+            isHorizontalScrollBarEnabled=true
+            addView(formats)
+        }
+        toolbar.addView(scroller,LinearLayout.LayoutParams(0,-2,1f))
+        fun formatButton(label:String,description:String,style:Int=Typeface.NORMAL,action:()->Unit):TextView {
+            return text(label,13f,accent,true).apply{
+                gravity=Gravity.CENTER;minWidth=dp(48);minHeight=dp(48)
+                setPadding(dp(10),0,dp(10),0)
+                setTypeface(typeface,style)
+                contentDescription=description
+                val highlight=android.util.TypedValue()
+                if(theme.resolveAttribute(android.R.attr.selectableItemBackground,highlight,true))setBackgroundResource(highlight.resourceId)
+                isFocusable=true;setOnClickListener{action()}
+            }
+        }
+        val ime=getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+        var showingPreview=false
+        fun selection():Triple<String,Int,Int>{
+            val source=composer.text.toString()
+            val a=composer.selectionStart.takeIf{it>=0}?:source.length
+            val b=composer.selectionEnd.takeIf{it>=0}?:a
+            return Triple(source,minOf(a,b),maxOf(a,b))
+        }
+        fun applyEdit(edit:MarkdownEditing.Edit){
+            composer.text.replace(edit.start,edit.end,edit.replacement)
+            composer.requestFocus()
+            composer.setSelection(edit.selectionStart,edit.selectionEnd)
+        }
+        fun wrap(left:String,right:String){
+            val (source,a,b)=selection();applyEdit(MarkdownEditing.wrap(source,a,b,left,right))
+        }
+        fun prefix(value:String){
+            val (source,a,b)=selection();applyEdit(MarkdownEditing.prefixLines(source,a,b,value))
+        }
+        fun block(value:(String)->Pair<String,Int>){
+            val (source,a,b)=selection()
+            val (insert,cursor)=value(source.substring(a,b))
+            applyEdit(MarkdownEditing.insertBlock(source,a,b,insert,cursor))
+        }
+        fun add(label:String,description:String,style:Int=Typeface.NORMAL,action:()->Unit){
+            formats.addView(formatButton(label,description,style,action))
+        }
+        add("B","Bold",Typeface.BOLD){wrap("**","**")}
+        add("Italic","Italic",Typeface.ITALIC){wrap("*","*")}
+        add("Strike","Strikethrough"){wrap("~~","~~")}
+        add("Code","Inline code"){wrap("`","`")}
+        add("Code block","Fenced code block"){block{selected->"```\n"+selected+"\n```" to 4}}
+        add("List","Bulleted list"){prefix("- ")}
+        add("1.","Numbered list"){prefix("1. ")}
+        add("Task","Checklist"){prefix("- [ ] ")}
+        add("Quote","Block quote"){prefix("> ")}
+        add("Heading","Heading"){prefix("## ")}
+        add("Link","Markdown link"){wrap("[","](https://)")}
+        add("Table","Insert Markdown table"){block{selected->
+            val header=selected.lineSequence().firstOrNull().orEmpty().ifBlank{"Column 1"}.replace("|","\\|")
+            // Preserve a multi-line selection rather than silently dropping it.
+            val rest=selected.lineSequence().drop(1).joinToString("\n")
+            "| "+header+" | Column 2 |\n| --- | --- |\n|  |  |"+(if(rest.isBlank())"" else "\n\n"+rest) to 2
+        }}
+        lateinit var toggle:TextView
+        toggle=formatButton("Preview","Preview formatted message"){
+            showingPreview=!showingPreview
+            if(showingPreview){
+                ime.hideSoftInputFromWindow(composer.windowToken,0)
+                composer.visibility=View.GONE;scroller.visibility=View.INVISIBLE
+                previewScroll.visibility=View.VISIBLE
+                richMarkdown.render(preview,composer.text.toString().ifBlank{"Nothing to preview"})
+            }else{
+                previewScroll.visibility=View.GONE;composer.visibility=View.VISIBLE;scroller.visibility=View.VISIBLE
+                composer.requestFocus();ime.showSoftInput(composer,InputMethodManager.SHOW_IMPLICIT)
+            }
+            toggle.text=if(showingPreview)"Edit" else "Preview"
+            toggle.contentDescription=if(showingPreview)"Edit message source" else "Preview formatted message"
+        }
+        toolbar.addView(toggle);panel.addView(toolbar)
+        composer.addTextChangedListener(object:TextWatcher{
+            private var newline=-1
+            private var editing=false
+            override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){}
+            override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){
+                newline=if(!editing&&before==0&&count==1&&s?.getOrNull(start)=='\n')start else -1
+            }
+            override fun afterTextChanged(s:Editable?){
+                if(s==null||editing)return
+                val at=newline;newline=-1
+                if(at>=0&&BaseInputConnection.getComposingSpanStart(s)<0){
+                    val edit=MarkdownEditing.continuation(s.toString(),at)
+                    if(edit!=null){
+                        editing=true
+                        try{
+                            s.replace(edit.start,edit.end,edit.replacement)
+                            composer.setSelection(edit.selectionStart)
+                        }finally{editing=false}
+                    }
+                }
+                if(showingPreview)richMarkdown.render(preview,s.toString().ifBlank{"Nothing to preview"})
+            }
+        })
+        return panel
+    }
+
     private fun loadHistory(){
         val p=project() ?: return
         if(draft||chatId.isBlank()||historyLoading)return
@@ -287,7 +431,7 @@ class MainActivity : Activity() {
                     val q=runCatching{JSONObject(raw)}.getOrNull()
                     if(q!=null){
                         box.addView(text(if(pending)"AWAITING YOUR ANSWER" else "QUESTION",11f,accent,true));space(box,6)
-                        box.addView(text(q.optString("question",raw),15f,fg,true))
+                        box.addView(text("",15f,fg,true).apply{richMarkdown.render(this,q.optString("question",raw))})
                         val opts=q.optJSONArray("options")
                         if(opts!=null)for(j in 0 until opts.length()){
                             val option=opts.optString(j);space(box,7)
@@ -317,7 +461,8 @@ class MainActivity : Activity() {
                 if(!isUser&&isText&&kind!="error"&&Settings.prefs(this).getBoolean("tts-enabled",false))heading.addView(button("Listen"){readAloud(raw)})
                 box.addView(heading);space(box,5)
                 val message=text(raw,14f,fg).apply{setTextIsSelectable(true)}
-                if(!isUser&&isText&&Settings.prefs(this).getBoolean("tts-enabled",false))attachSpeechSelection(message,raw)
+                if(isText)richMarkdown.render(message,raw)
+                if(!isUser&&isText&&Settings.prefs(this).getBoolean("tts-enabled",false))attachSpeechSelection(message,message.text.toString())
                 if(!isText){
                     message.visibility=if(id in collapsed)View.VISIBLE else View.GONE
                     head.text=statusName(kind)+(if(id in collapsed)"  ▴" else "  ▾")
