@@ -59,26 +59,28 @@ vi.mock("./ServersToggleModal", () => ({ default: () => <div data-testid="mcp-to
 
 const PNG_DATA_URL = "data:image/png;base64,iVBORw0KGgo="
 
-function renderTextArea(selectedImages: string[] = []) {
+function renderTextArea(selectedImages: string[] = [], draft = "") {
+	const onSend = vi.fn()
+	const setInputValue = vi.fn()
 	const setSelectedImages = vi.fn()
 	const setSelectedFiles = vi.fn()
 	render(
 		<ChatTextArea
 			activeQuote={null}
-			inputValue=""
+			inputValue={draft}
 			onSelectFilesAndImages={vi.fn()}
-			onSend={vi.fn()}
+			onSend={onSend}
 			placeholderText="Type a message"
 			selectedFiles={[]}
 			selectedImages={selectedImages}
 			sendingDisabled={false}
-			setInputValue={vi.fn()}
+			setInputValue={setInputValue}
 			setSelectedFiles={setSelectedFiles}
 			setSelectedImages={setSelectedImages}
 			shouldDisableFilesAndImages={false}
 		/>,
 	)
-	return { textarea: screen.getByPlaceholderText("Type a message"), setSelectedImages, setSelectedFiles }
+	return { textarea: screen.getByPlaceholderText("Type a message"), setSelectedImages, setSelectedFiles, onSend, setInputValue }
 }
 
 function pasteImage(target: HTMLElement) {
@@ -270,5 +272,33 @@ describe("RimeForge drag and drop", () => {
 		fireEvent.drop(textarea, { dataTransfer: { files: [new File(["txt"], "note.txt")], getData: () => "" } })
 		await waitFor(() => expect(screen.getByText(/20-file limit/)).toBeInTheDocument())
 		expect(FileServiceClient.attachDroppedFile).not.toHaveBeenCalled()
+	})
+})
+
+describe("RimeForge draft Markdown", () => {
+	it("highlights a pasted fenced block without changing raw source", () => {
+		const draft = "Explain:\n```ts\nconst a = 1\n```"
+		const { textarea } = renderTextArea([], draft)
+		expect(textarea).toHaveValue(draft)
+		expect(screen.getByTestId("draft-highlight-layer").querySelector(".draft-markdown-code")).toHaveTextContent("const a = 1")
+		fireEvent.click(screen.getByRole("button", { name: "Preview" }))
+		expect(screen.getByRole("region", { name: "Formatted draft preview" }).querySelector("pre code")).toHaveTextContent("const a = 1")
+	})
+	it("does not send when Enter is pressed inside a fence", () => {
+		const draft = "```\nhello\n```\nnormal"
+		const { textarea, onSend } = renderTextArea([], draft)
+		const field = textarea as HTMLTextAreaElement
+		field.setSelectionRange(8, 8)
+		fireEvent.keyDown(field, { key: "Enter" })
+		expect(onSend).not.toHaveBeenCalled()
+		field.setSelectionRange(draft.length, draft.length)
+		fireEvent.keyDown(field, { key: "Enter" })
+		expect(onSend).toHaveBeenCalledTimes(1)
+	})
+	it("wraps selected text using the Code block button", () => {
+		const { textarea, setInputValue } = renderTextArea([], "hello")
+		;(textarea as HTMLTextAreaElement).setSelectionRange(0, 5)
+		fireEvent.click(screen.getByRole("button", { name: "Code block" }))
+		expect(setInputValue).toHaveBeenCalledWith("```\nhello\n```\n")
 	})
 })

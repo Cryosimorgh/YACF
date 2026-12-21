@@ -13,6 +13,10 @@ import { AtSignIcon, PlusIcon, TriangleAlertIcon } from "lucide-react"
 import type React from "react"
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import DynamicTextArea from "react-textarea-autosize"
+import ReactMarkdown from "react-markdown"
+import remarkGfm from "remark-gfm"
+import rehypeHighlight from "rehype-highlight"
+import { insertDraftFence, isInDraftCode, renderDraftHighlights } from "./draft-markdown"
 import styled from "styled-components"
 import ContextMenu from "@/components/chat/ContextMenu"
 import { CHAT_CONSTANTS } from "@/components/chat/chat-view/constants"
@@ -254,6 +258,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 		const mode = cloudActOnly ? "act" : selectedMode
 		const [preparationPanel, setPreparationPanel] = useState<HTMLDivElement | null>(null)
 		const [isTextAreaFocused, setIsTextAreaFocused] = useState(false)
+		const [showDraftPreview, setShowDraftPreview] = useState(false)
 		const [isDraggingOver, setIsDraggingOver] = useState(false)
 		const [gitCommits, setGitCommits] = useState<GitCommit[]>([])
 		const [showSlashCommandsMenu, setShowSlashCommandsMenu] = useState(false)
@@ -501,6 +506,18 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 					textArea.setSelectionRange(0, textArea.value.length)
 					setCursorPosition(0)
 					return
+				}
+
+				// Ordinary Enter inserts a literal newline in fenced/inline code, rather than sending.
+				const field = event.currentTarget
+				const composing = isSafari ? event.nativeEvent.keyCode === 229 : (event.nativeEvent?.isComposing ?? false)
+				if (isInDraftCode(field.value, field.selectionStart)) {
+					if (event.key === "Enter" && !composing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+						// The browser's native default preserves the undo stack.
+						setShowSlashCommandsMenu(false)
+						setShowContextMenu(false)
+					}
+					if (!event.ctrlKey && !event.metaKey && !event.altKey) return
 				}
 
 				if (showSlashCommandsMenu) {
@@ -770,8 +787,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 				setInputValue(newValue)
 				setCursorPosition(newCursorPosition)
 				// The context menu searches the local workspace, which a cloud sandbox cannot see.
-				let showMenu = !cloudActOnly && shouldShowContextMenu(newValue, newCursorPosition)
-				const showSlashCommandsMenu = shouldShowSlashCommandsMenu(newValue, newCursorPosition)
+				const inCode = isInDraftCode(newValue, newCursorPosition)
+				let showMenu = !inCode && !cloudActOnly && shouldShowContextMenu(newValue, newCursorPosition)
+				const showSlashCommandsMenu = !inCode && shouldShowSlashCommandsMenu(newValue, newCursorPosition)
 
 				// we do not allow both menus to be shown at the same time
 				// the slash commands menu has precedence bc its a narrower component
@@ -899,7 +917,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 				const pastedText = e.clipboardData.getData("text")
 				// Check if the pasted content is a URL, add space after so user can easily delete if they don't want it
 				const urlRegex = /^\S+:\/\/\S+$/
-				if (urlRegex.test(pastedText.trim())) {
+				if (!isInDraftCode(inputValue, cursorPosition) && urlRegex.test(pastedText.trim())) {
 					e.preventDefault()
 					const trimmedUrl = pastedText.trim()
 					const newValue = inputValue.slice(0, cursorPosition) + trimmedUrl + " " + inputValue.slice(cursorPosition)
@@ -1007,40 +1025,19 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 				return
 			}
 
-			let processedText = textAreaRef.current.value
-
-			processedText = processedText
-				.replace(/\n$/, "\n\n")
-				.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c] || c)
-				// highlight @mentions
-				.replace(mentionRegexGlobal, '<mark class="mention-context-textarea-highlight">$&</mark>')
-
-			// Highlight only the FIRST valid /slash-command in the text
-			// Only one slash command is processed per message, so we only highlight the first one
-			slashCommandRegexGlobal.lastIndex = 0
 			let hasHighlightedSlashCommand = false
-			processedText = processedText.replace(slashCommandRegexGlobal, (match, prefix, command) => {
-				// Only highlight the first valid slash command
-				if (hasHighlightedSlashCommand) {
-					return match
-				}
-
-				// Extract just the command name (without the slash)
-				const commandName = command.substring(1)
-				const isValidCommand = validateSlashCommand(
-					commandName,
-					localWorkflowToggles,
-					globalWorkflowToggles,
-					remoteWorkflowToggles,
-					remoteConfigSettings?.remoteGlobalWorkflows,
-				)
-
-				if (isValidCommand) {
+			const processedText = renderDraftHighlights(textAreaRef.current.value, (escaped) => {
+				// Process mentions and command markup only outside code.
+				const mentions = escaped.replace(mentionRegexGlobal, '<mark class="mention-context-textarea-highlight">$&</mark>')
+				slashCommandRegexGlobal.lastIndex = 0
+				return mentions.replace(slashCommandRegexGlobal, (match, prefix, command) => {
+					if (hasHighlightedSlashCommand || !validateSlashCommand(
+						command.substring(1), localWorkflowToggles, globalWorkflowToggles, remoteWorkflowToggles,
+						remoteConfigSettings?.remoteGlobalWorkflows,
+					)) return match
 					hasHighlightedSlashCommand = true
-					// Keep the prefix (whitespace or empty) and wrap the command in highlight
 					return `${prefix}<mark class="mention-context-textarea-highlight">${command}</mark>`
-				}
-				return match
+				})
 			})
 
 			highlightLayerRef.current.innerHTML = processedText
@@ -1470,6 +1467,8 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							"absolute bottom-2.5 top-2.5 whitespace-pre-wrap break-words rounded-xs overflow-hidden bg-input-background",
 							isTextAreaFocused ? "left-3.5 right-3.5" : "left-3.5 right-3.5 border border-input-border",
 						)}
+						aria-hidden="true"
+						data-testid="draft-highlight-layer"
 						ref={highlightLayerRef}
 						style={{
 							position: "absolute",
@@ -1604,6 +1603,30 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						</div>
 					</div>
 				</div>
+				<div className="mx-3 mb-1 flex items-center gap-2 text-xs">
+					<button type="button" className="draft-format-button" title="Wrap selection in a fenced code block" onClick={() => {
+						const field = textAreaRef.current
+						if (!field) return
+						const edit = insertDraftFence(field.value, field.selectionStart, field.selectionEnd)
+						setInputValue(edit.text)
+						setCursorPosition(edit.cursor)
+						setIntendedCursorPosition(edit.cursor)
+						setShowContextMenu(false)
+						setShowSlashCommandsMenu(false)
+						field.focus()
+					}}>Code block</button>
+					<button type="button" className="draft-format-button" aria-pressed={showDraftPreview} onClick={() => setShowDraftPreview((previous) => !previous)}>
+						{showDraftPreview ? "Hide preview" : "Preview"}
+					</button>
+				</div>
+				{showDraftPreview && inputValue.trim() && (
+					<div role="region" aria-label="Formatted draft preview" className="draft-markdown-preview inline-markdown-block mx-3 mb-2">
+						<ReactMarkdown skipHtml remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}
+							components={{ img: ({ alt }) => <span>{alt}</span>, a: ({ children }) => <span>{children}</span> }}>
+							{inputValue}
+						</ReactMarkdown>
+					</div>
+				)}
 				{!cloudActOnly && <div ref={setPreparationPanel} />}
 				{dropError && <p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">{dropError}</p>}
 				<p className="mx-3 my-0 text-[10px] text-description">Drop files here (hold Shift if needed), or right-click files in VS Code Explorer → Attach to RimeForge.</p>

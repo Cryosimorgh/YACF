@@ -72,6 +72,11 @@ jobs:
       - name: Verify composer drag and drop
         working-directory: apps/vscode/webview-ui
         run: bun run test src/components/chat/ChatTextArea.test.tsx -t "RimeForge drag and drop"
+      - name: Verify draft Markdown formatting and continuation
+        working-directory: apps/vscode/webview-ui
+        run: |
+          bun run test src/components/chat/draft-markdown.test.ts src/components/chat/markdown-continuation.test.ts
+          bun run test src/components/chat/ChatTextArea.test.tsx -t "RimeForge draft Markdown"
       - name: Verify selection quoting
         working-directory: apps/vscode/webview-ui
         run: bun run test src/components/chat/SelectionQuote.test.tsx src/components/chat/CompletionOutputRow.test.tsx

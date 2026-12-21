@@ -252,3 +252,59 @@ vscode-dropdown::part(listbox) {
 	animation: none !important;
 	transition: none !important;
 }
+
+/* Draft highlighting uses the native textarea's metrics: no padding, font,
+   borders or layout changes on overlay spans, so the caret remains aligned. */
+.draft-markdown-fence,
+.draft-markdown-code,
+.draft-markdown-inline {
+	background-color: color-mix(in srgb, var(--vscode-textCodeBlock-background, var(--vscode-editor-background)) 72%, var(--vscode-input-foreground) 14%);
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+	border-radius: 2px;
+	color: transparent;
+}
+.draft-markdown-fence {
+	background-color: color-mix(in srgb, var(--vscode-focusBorder) 23%, transparent);
+}
+.draft-format-button {
+	background: transparent;
+	color: var(--vscode-descriptionForeground);
+	border: 1px solid transparent;
+	border-radius: 4px;
+	padding: 3px 6px;
+	cursor: pointer;
+}
+.draft-format-button:hover,
+.draft-format-button[aria-pressed="true"] {
+	color: var(--vscode-foreground);
+	background: var(--vscode-toolbar-hoverBackground, var(--vscode-editor-background));
+}
+.draft-format-button:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+}
+.draft-markdown-preview {
+	max-height: 240px;
+	overflow: auto;
+	padding: 10px;
+	border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+	border-radius: 5px;
+	background: var(--vscode-editor-background);
+}
+.draft-markdown-preview pre {
+	padding: 10px;
+	overflow: auto;
+	white-space: pre;
+	border: 1px solid var(--vscode-panel-border);
+	border-radius: 5px;
+	background: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));
+}
+.draft-markdown-preview pre code {
+	font-family: var(--vscode-editor-font-family, monospace);
+	white-space: pre;
+}
+.draft-markdown-preview table { border-collapse: collapse; }
+.draft-markdown-preview th, .draft-markdown-preview td {
+	border: 1px solid var(--vscode-panel-border);
+	padding: 4px 8px;
+}
