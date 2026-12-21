@@ -1,7 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { PromptPreparationRequest } from "@shared/proto/cline/models"
 import { createPortal } from "react-dom"
-import ComposerIconMenu, { toolbarIconClass } from "./ComposerIconMenu"
+import ComposerIconMenu, { menuItemClass, toolbarIconClass } from "./ComposerIconMenu"
 import { useEffect, useRef, useState } from "react"
 import { ModelsServiceClient } from "@/services/grpc-client"
 
@@ -29,10 +29,14 @@ export default function PromptPreparation({
 	draft,
 	onChange,
 	panelTarget,
+	overflowTarget,
+	onOverflowAction,
 }: {
 	draft: string
 	onChange: (text: string) => void
 	panelTarget?: HTMLElement | null
+	overflowTarget?: HTMLElement | null
+	onOverflowAction?: () => void
 }) {
 	const active = useRef("")
 	const [busy, setBusy] = useState<Action>()
@@ -122,9 +126,12 @@ export default function PromptPreparation({
 		onChange(after)
 		reset()
 	}
+	const clarifyButton = <button className={overflowTarget === undefined ? toolbarIconClass : menuItemClass} disabled={!!busy || !task.trim()} onClick={() => { onOverflowAction?.(); void run("clarify") }} aria-label="Clarify" title="Clarify · highlight constraints and ask about important gaps" type="button">
+		<span aria-hidden="true" className="codicon codicon-wand" />{overflowTarget !== undefined && <span>Clarify prompt</span>}
+	</button>
 	return (
 		<>
-			<div className="inline-flex items-center gap-1 shrink-0">
+			<div className="inline-flex items-center gap-0.5 shrink-0">
 				<button
 					className={toolbarIconClass}
 					disabled={!!busy || !task.trim()}
@@ -137,16 +144,8 @@ export default function PromptPreparation({
 						<circle cx="16.8" cy="16.8" r="4.1" fill="var(--vscode-editor-background)"/><path d="m20 20 3 3"/>
 					</svg>
 				</button>
-				<button
-					className={toolbarIconClass}
-					disabled={!!busy || !task.trim()}
-					onClick={() => run("clarify")}
-					aria-label="Clarify"
-					title="Clarify · highlight constraints and ask about important gaps"
-					type="button">
-					<span aria-hidden className="codicon codicon-wand" />
-				</button>
-				<ComposerIconMenu icon="codicon-checklist" label="Acceptance criteria" active={/\[RimeForge AC v1:/.test(draft)}>
+				{overflowTarget === undefined ? clarifyButton : overflowTarget ? createPortal(clarifyButton, overflowTarget) : null}
+				<ComposerIconMenu icon="codicon-checklist" label="Acceptance criteria" closeWhen={!!busy} active={/\[RimeForge AC v1:/.test(draft)}>
 					<div className="font-medium">Acceptance criteria</div>
 					<fieldset className="border-0 m-0 p-0 flex flex-col gap-2" disabled={!!busy}>
 						<legend className="text-description mb-2">Verification depth</legend>

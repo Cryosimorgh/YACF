@@ -2,40 +2,37 @@
 import { useRef, useState } from "react"
 import { useAutoApproveActions } from "@/hooks/useAutoApproveActions"
 import { ACTION_METADATA } from "./constants"
+import ComposerIconMenu from "../ComposerIconMenu"
 
 export default function CompactAutoApprove() {
 	const { isChecked, updateAction } = useAutoApproveActions()
 	const pending = useRef(false)
 	const [busy, setBusy] = useState(false)
 	const [error, setError] = useState("")
+	const permissions = ACTION_METADATA.filter(action => action.id !== "taskReference")
+	const enabledCount = permissions.filter(isChecked).length
 	return (
-		<div aria-label="Auto-approve permissions" className="flex shrink-0 items-center gap-0.5" role="group">
-			{ACTION_METADATA.map((action) => {
-				const enabled = isChecked(action)
-				const label = action.id === "taskReference" ? `Task reference: ${enabled ? "on" : "off"}. Keep prompts and work notes locally for this chat across compression and restarts. Turn off to clear this chat’s sheet.` : `Auto-approve ${action.label}: ${enabled ? "on" : "off"}`
-				return (
-					<button
-						aria-label={label}
-						aria-pressed={enabled}
-						className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-0 p-0 cursor-pointer hover:bg-[var(--vscode-toolbar-hoverBackground)] focus-visible:outline focus-visible:outline-1 ${enabled ? "text-[var(--vscode-testing-iconPassed,#73c991)]" : "text-description opacity-60"}`}
-						disabled={busy}
-						key={action.id}
-						onClick={async () => {
+		<ComposerIconMenu icon="codicon-shield" label="Auto-approve & task reference" displayLabel={`Auto-approve · ${enabledCount}/${permissions.length}`}>
+			<div aria-label="Auto-approve permissions" className="flex flex-col gap-1 pl-3 py-1" role="group">
+				{[...permissions, ...ACTION_METADATA.filter(action => action.id === "taskReference")].map(action => {
+					const enabled = isChecked(action)
+					const label = action.id === "taskReference" ? "Task reference" : "Auto-approve " + action.label
+					return <label key={action.id} className="flex items-start gap-2 rounded px-1.5 py-1 cursor-pointer hover:bg-[var(--vscode-toolbar-hoverBackground)]">
+						<input aria-label={label} checked={enabled} disabled={busy} type="checkbox" onChange={async event => {
 							if (pending.current) return
-							pending.current = true
-							setBusy(true)
-							setError("")
-							try { await updateAction(action, !enabled) }
+							const value = event.target.checked
+							pending.current = true; setBusy(true); setError("")
+							try { await updateAction(action, value) }
 							catch (err) { setError(err instanceof Error ? err.message : "Could not update auto-approve.") }
 							finally { pending.current = false; setBusy(false) }
-						}}
-						title={label}
-						type="button">
-						<span aria-hidden="true" className={`codicon ${action.icon}`} />
-					</button>
-				)
-			})}
-			{error && <span aria-label={error} className="codicon codicon-error text-[var(--vscode-errorForeground)]" role="alert" title={error} />}
-		</div>
+						}} />
+						<span className="flex-1">{action.label}{action.id === "taskReference" && <span className="block text-description">Keep a local task-reference sheet across compression and restarts.</span>}</span>
+						<span className={enabled ? "text-[var(--vscode-testing-iconPassed,#73c991)]" : "text-description"}>{enabled ? "On" : "Off"}</span>
+					</label>
+				})}
+				{busy && <span role="status" className="text-description">Saving…</span>}
+				{error && <span role="alert" className="text-[var(--vscode-errorForeground)]">{error}</span>}
+			</div>
+		</ComposerIconMenu>
 	)
 }

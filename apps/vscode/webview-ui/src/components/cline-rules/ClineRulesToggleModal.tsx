@@ -17,6 +17,7 @@ import { VSCodeButton, VSCodeLink } from "@vscode/webview-ui-toolkit/react"
 import React, { useEffect, useRef, useState } from "react"
 import { useClickAway, useWindowSize } from "react-use"
 import styled from "styled-components"
+import { useComposerMenuOpen } from "@/components/chat/ComposerIconMenu"
 import PopupModalContainer from "@/components/common/PopupModalContainer"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import useRemoteConfigSettings from "@/hooks/useRemoteConfigSettings"
@@ -27,7 +28,7 @@ import NewRuleRow from "./NewRuleRow"
 import RuleRow from "./RuleRow"
 import RulesToggleList from "./RulesToggleList"
 
-const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void; compact?: boolean }> = ({ onUseSkill, compact = false }) => {
+const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void; compact?: boolean; embedded?: boolean }> = ({ onUseSkill, compact = false, embedded = false }) => {
 	const {
 		globalClineRulesToggles = {},
 		localClineRulesToggles = {},
@@ -89,6 +90,8 @@ const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void; com
 
 	const isWindows = !isMacOSOrLinux()
 	const [isVisible, setIsVisible] = useState(false)
+	const parentOpen = useComposerMenuOpen()
+	useEffect(() => { if (embedded && parentOpen === false) setIsVisible(false) }, [embedded, parentOpen])
 	const buttonRef = useRef<HTMLDivElement>(null)
 	const modalRef = useRef<HTMLDivElement>(null)
 	const { width: viewportWidth, height: viewportHeight } = useWindowSize()
@@ -428,7 +431,7 @@ const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void; com
 	}, [isVisible, viewportWidth, viewportHeight])
 
 	return (
-		<div className="inline-flex min-w-0 max-w-full items-center" ref={modalRef}>
+		<div className={embedded ? "flex flex-col min-w-0 w-full" : "inline-flex min-w-0 max-w-full items-center"} ref={modalRef}>
 			<div className="inline-flex w-full items-center" ref={buttonRef}>
 				<VSCodeButton
 					appearance={compact ? "icon" : "secondary"}
@@ -439,12 +442,12 @@ const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void; com
 						setIsVisible(!isVisible)
 					}}>
 					<span className="codicon codicon-library" slot={compact ? undefined : "start"} />
-					{!compact && "Skills"}
+					{!compact && (embedded ? "Skills, rules & workflows" : "Skills")}
 				</VSCodeButton>
 			</div>
 
 			{isVisible && (
-				<PopupModalContainer $arrowPosition={arrowPosition} $menuPosition={menuPosition}>
+				<PopupModalContainer $embedded={embedded} $arrowPosition={arrowPosition} $menuPosition={menuPosition}>
 					{/* Fixed header section - tabs and description */}
 					<div className="flex-shrink-0 px-3 pt-2">
 						{/* Tabs container */}
@@ -499,7 +502,7 @@ const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void; com
 						<div className="text-xs text-description mb-4">
 							{currentView === "rules" ? (
 								<p>
-									Rules allow you to provide Cline with system-level guidance. Think of them as a persistent way
+									Rules allow you to provide RimeForge with system-level guidance. Think of them as a persistent way
 									to include context and preferences for your projects or globally for every conversation.{" "}
 									<VSCodeLink
 										className="text-xs"
@@ -510,7 +513,7 @@ const ClineRulesToggleModal: React.FC<{ onUseSkill?: (name: string) => void; com
 								</p>
 							) : currentView === "workflows" ? (
 								<p>
-									Workflows allow you to define a series of steps to guide Cline through a repetitive set of
+									Workflows allow you to define a series of steps to guide RimeForge through a repetitive set of
 									tasks, such as deploying a service or submitting a PR. To invoke a workflow, type{" "}
 									<span className="text-foreground font-bold">/workflow-name</span> in the chat.{" "}
 									<VSCodeLink

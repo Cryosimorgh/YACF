@@ -55,6 +55,7 @@ import YacfComposerControls from "./YacfComposerControls"
 import CompactAutoApprove from "./auto-approve-menu/CompactAutoApprove"
 import PromptPreparation from "./PromptPreparation"
 import ChatMemoryMenu from "./ChatMemoryMenu"
+import ComposerIconMenu, { menuItemClass } from "./ComposerIconMenu"
 import { useComposerFocusRetention } from "./useComposerFocusRetention"
 import { getModeToggleDraftAction } from "./chat-textarea-mode-toggle"
 import { continueMarkdown } from "./markdown-continuation"
@@ -125,6 +126,7 @@ const SwitchContainer = styled.div`
 	transform: scale(1);
 	transform-origin: right center;
 	margin-left: 0;
+	flex-shrink: 0;
 	user-select: none; // Prevent text selection
 `
 
@@ -161,7 +163,7 @@ const ModelContainer = styled.div`
 	position: relative;
 	display: flex;
 	flex: 1 1 72px;
-	min-width: 60px;
+	min-width: 0;
 `
 
 const ModelButtonWrapper = styled.div`
@@ -170,9 +172,12 @@ const ModelButtonWrapper = styled.div`
 	max-width: 100%; // Don't overflow parent
 `
 
-const ModelDisplayButton = styled.a<{ isActive?: boolean; disabled?: boolean }>`
+const ModelDisplayButton = styled.button<{ isActive?: boolean; disabled?: boolean }>`
 	padding: 0px 0px;
-	height: 20px;
+	border: 0;
+	background: transparent;
+	text-align: left;
+	height: 24px;
 	width: 100%;
 	min-width: 0;
 	cursor: ${(props) => (props.disabled ? "not-allowed" : "pointer")};
@@ -259,6 +264,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 			!!currentCloudTask || (clineMessages.length === 0 && !!cloudSessionsEnabled && cloudTaskTarget?.target === "cloud")
 		const mode = cloudActOnly ? "act" : selectedMode
 		const [preparationPanel, setPreparationPanel] = useState<HTMLDivElement | null>(null)
+		const [overflowTarget, setOverflowTarget] = useState<HTMLDivElement | null>(null)
+		const [moreOpen, setMoreOpen] = useState(false)
+		useEffect(() => setMoreOpen(false), [currentTaskItem?.id])
 		const [isTextAreaFocused, setIsTextAreaFocused] = useState(false)
 		const [showDraftPreview, setShowDraftPreview] = useState(false)
 		const [isDraggingOver, setIsDraggingOver] = useState(false)
@@ -1606,22 +1614,6 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						</div>
 					</div>
 				</div>
-				<div className="mx-3 mb-1 flex items-center gap-2 text-xs">
-					<button type="button" className="draft-format-button" title="Wrap selection in a fenced code block" onClick={() => {
-						const field = textAreaRef.current
-						if (!field) return
-						const edit = insertDraftFence(field.value, field.selectionStart, field.selectionEnd)
-						setInputValue(edit.text)
-						setCursorPosition(edit.cursor)
-						setIntendedCursorPosition(edit.cursor)
-						setShowContextMenu(false)
-						setShowSlashCommandsMenu(false)
-						field.focus()
-					}}>Code block</button>
-					<button type="button" className="draft-format-button" aria-pressed={showDraftPreview} onClick={() => setShowDraftPreview((previous) => !previous)}>
-						{showDraftPreview ? "Hide preview" : "Preview"}
-					</button>
-				</div>
 				{showDraftPreview && inputValue.trim() && (
 					<div role="region" aria-label="Formatted draft preview" className="draft-markdown-preview inline-markdown-block mx-3 mb-2">
 						<ReactMarkdown skipHtml remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}
@@ -1632,7 +1624,6 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 				)}
 				{!cloudActOnly && <div ref={setPreparationPanel} />}
 				{dropError && <p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">{dropError}</p>}
-				<p className="mx-3 my-0 text-[10px] text-description">Drop files here (hold Shift if needed), or right-click files in VS Code Explorer → Attach to RimeForge.</p>
 				{unsupportedImagesAttached && (
 					<div
 						className="flex items-center gap-1.5 px-3.5 pb-1.5 text-xs"
@@ -1655,11 +1646,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						</span>
 					</div>
 				)}
-				<div className="flex flex-wrap justify-between items-center gap-x-1 gap-y-1 -mt-[2px] px-3 pb-2">
-					{/* Always render both components, but control visibility with CSS */}
+				<div className="flex items-center gap-1 -mt-[2px] px-3 pb-2" data-testid="composer-toolbar">
 					<div className="relative flex-1 min-w-0">
-						{/* ButtonGroup - always in DOM but visibility controlled */}
-						<ButtonGroup className="w-full flex flex-wrap items-center gap-y-1">
+						<ButtonGroup className="w-full flex items-center min-w-0">
 							{!cloudActOnly && (
 								<Tooltip>
 									<TooltipContent>Add Context</TooltipContent>
@@ -1699,32 +1688,49 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 								</TooltipTrigger>
 							</Tooltip>
 
-							{/* MCP servers and rules/workflows/hooks/skills configure this machine, not the cloud sandbox. */}
-							{!cloudActOnly && (
-								<>
-									<ServersToggleModal />
-
-								</>
-							)}
-
 							<ModelContainer>
 								<ModelButtonWrapper>
 									<ModelDisplayButton
 										disabled={false}
 										onClick={handleModelButtonClick}
-										role="button"
-										tabIndex={0}
+										type="button"
 										title={opensLocalModels ? "Open Local Models" : "Open API Settings"}>
 										<ModelButtonContent className="text-xs">{modelDisplayName}</ModelButtonContent>
 									</ModelDisplayButton>
 								</ModelButtonWrapper>
 							</ModelContainer>
 							{!cloudActOnly && <>
-								<CompactAutoApprove />
-								<PromptPreparation key={currentTaskItem?.id ?? "new"} draft={inputValue} onChange={setInputValue} panelTarget={preparationPanel} />
-								<ChatMemoryMenu key={currentTaskItem?.id ?? "new"} id={currentTaskItem?.id ?? ""} />
-								<YacfComposerControls gitCompletionControls={gitCompletionControls} graphizeDisabled={graphizeDisabled} onGraphize={onGraphize} onUseSkill={(name) => setInputValue(`/${name} ${inputValue.trim()}`)} />
+								<PromptPreparation key={"prep:" + (currentTaskItem?.id ?? "new")} draft={inputValue} onChange={setInputValue} panelTarget={preparationPanel} overflowTarget={overflowTarget} onOverflowAction={() => setMoreOpen(false)} />
+								<ChatMemoryMenu key={"memory:" + (currentTaskItem?.id ?? "new")} id={currentTaskItem?.id ?? ""} />
 							</>}
+							<ComposerIconMenu icon="codicon-ellipsis" label="More composer tools" keepMounted open={moreOpen} onOpenChange={setMoreOpen}>
+								<div className="font-medium px-1.5 py-1">Composer tools</div>
+								<div className="flex flex-col gap-0.5">
+									<button type="button" className={menuItemClass} title="Wrap selection in a fenced code block" onClick={() => {
+										const field = textAreaRef.current
+										if (!field) return
+										const edit = insertDraftFence(field.value, field.selectionStart, field.selectionEnd)
+										setInputValue(edit.text)
+										setCursorPosition(edit.cursor)
+										setIntendedCursorPosition(edit.cursor)
+										setShowContextMenu(false)
+										setShowSlashCommandsMenu(false)
+										setMoreOpen(false)
+										field.focus()
+									}}><span aria-hidden="true" className="codicon codicon-code" /> Code block</button>
+									<button type="button" className={menuItemClass} aria-pressed={showDraftPreview} onClick={() => { setShowDraftPreview(previous => !previous); setMoreOpen(false) }}>
+										<span aria-hidden="true" className="codicon codicon-preview" />{showDraftPreview ? "Hide preview" : "Preview"}
+									</button>
+								</div>
+								{!cloudActOnly && <>
+									<div ref={setOverflowTarget} />
+									<div className="border-t border-[var(--vscode-widget-border,transparent)] mt-1 pt-1">
+										<CompactAutoApprove />
+										<YacfComposerControls gitCompletionControls={gitCompletionControls} graphizeDisabled={graphizeDisabled} onGraphize={onGraphize} onUseSkill={(name) => { setInputValue(`/${name} ${inputValue.trim()}`); setMoreOpen(false) }} />
+										<ServersToggleModal embedded />
+									</div>
+								</>}
+							</ComposerIconMenu>
 						</ButtonGroup>
 					</div>
 					{!cloudActOnly && (

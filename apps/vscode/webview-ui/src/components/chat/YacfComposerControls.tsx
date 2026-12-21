@@ -5,7 +5,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import ClineRulesToggleModal from "@/components/cline-rules/ClineRulesToggleModal"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { ModelsServiceClient } from "@/services/grpc-client"
-import ComposerIconMenu, { toolbarIconClass } from "./ComposerIconMenu"
+import ComposerIconMenu, { menuItemClass } from "./ComposerIconMenu"
 
 const effortOptions = [
 	["default", "Default"],
@@ -109,9 +109,9 @@ export default function YacfComposerControls({
 		{(!active || error) && <VSCodeButton appearance="secondary" disabled={busy} onClick={() => void refresh()}>Refresh</VSCodeButton>}
 	</div>
 	return (
-		<div className="flex shrink-0 items-center gap-0.5">
-			<ClineRulesToggleModal compact onUseSkill={onUseSkill} />
-			<ComposerIconMenu icon="codicon-settings-gear" label={`Reasoning effort: ${active?.reasoningEffort || "default"} · model settings`}>
+		<div className="flex flex-col min-w-0 gap-1">
+			<ClineRulesToggleModal embedded onUseSkill={onUseSkill} />
+			<ComposerIconMenu icon="codicon-settings-gear" displayLabel="Model settings" label={`Reasoning effort: ${active?.reasoningEffort || "default"} · model settings`}>
 				<div className="font-medium">Model settings</div>
 				<label className="flex flex-col gap-1">API profile
 					<select aria-label="Switch API profile in this chat" className={selectClass} disabled={busy || !data?.profiles.length} value={data?.activeId || ""} onChange={event => void activateProfile(event.target.value)}>
@@ -133,8 +133,8 @@ export default function YacfComposerControls({
 				</label>
 				{profileStatus}
 			</ComposerIconMenu>
-			{onGraphize && <button aria-label="Graphize this project" className={toolbarIconClass} disabled={graphizeDisabled} onClick={onGraphize} title="Graphize this project — build or refresh the repository graph" type="button">
-				<span className="codicon codicon-type-hierarchy" aria-hidden="true" />
+			{onGraphize && <button aria-label="Graphize this project" className={menuItemClass} disabled={graphizeDisabled} onClick={onGraphize} title="Graphize this project — build or refresh the repository graph" type="button">
+				<span className="codicon codicon-type-hierarchy" aria-hidden="true" /><span>Graphize project</span>
 			</button>}
 			{gitCompletionControls}
 		</div>

@@ -1,4 +1,4 @@
-import styled from "styled-components"
+import styled, { css } from "styled-components"
 import { CODE_BLOCK_BG_COLOR } from "./CodeBlock"
 
 interface PopupModalContainerProps {
@@ -6,6 +6,7 @@ interface PopupModalContainerProps {
 	$arrowPosition: number
 	$bottomOffset?: number
 	$maxHeight?: string
+	$embedded?: boolean
 }
 
 /**
@@ -26,6 +27,17 @@ const PopupModalContainer = styled.div<PopupModalContainerProps>`
 	border-radius: 6px 6px 0 0;
 	z-index: 49;
 	overscroll-behavior: contain;
+
+	${props => props.$embedded && css`
+		position: static;
+		width: 100%;
+		max-height: 320px;
+		border: 1px solid var(--vscode-widget-border, transparent);
+		border-radius: 4px;
+		margin-top: 4px;
+		box-sizing: border-box;
+		&::before, &::after { display: none; }
+	`}
 
 	&::before {
 		content: "";

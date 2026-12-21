@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import ChatTextArea from "./ChatTextArea"
-import { FileServiceClient } from "@/services/grpc-client"
+import { FileServiceClient, ModelsServiceClient, StateServiceClient } from "@/services/grpc-client"
 
 const mocks = vi.hoisted(() => ({
 	supportsImages: true as boolean | undefined,
@@ -49,9 +49,10 @@ vi.mock("@/services/grpc-client", () => ({
 		openFile: vi.fn(async () => ({})),
 	},
 	UiServiceClient: { manageYacfUpdates: vi.fn(async () => ({ value: JSON.stringify({ enabled: false, saved: false }) })) },
-	ModelsServiceClient: { manageYacfProfiles: vi.fn(async () => ({ profiles: [], activeId: "" })) },
+	ModelsServiceClient: { manageYacfProfiles: vi.fn(async () => ({ profiles: [], activeId: "" })), preparePrompt: vi.fn(async () => ({ text: "reviewed", projectQuery: "project", solutionQuery: "solution" })) },
 	StateServiceClient: {
 		togglePlanActModeProto: vi.fn(async () => ({})),
+		updateAutoApprovalSettings: vi.fn(async () => ({})),
 	},
 }))
 
@@ -65,10 +66,10 @@ function renderTextArea(selectedImages: string[] = [], draft = "") {
 	const setInputValue = vi.fn()
 	const setSelectedImages = vi.fn()
 	const setSelectedFiles = vi.fn()
-	render(
+	const element = (value = draft) => (
 		<ChatTextArea
 			activeQuote={null}
-			inputValue={draft}
+			inputValue={value}
 			onSelectFilesAndImages={vi.fn()}
 			onSend={onSend}
 			placeholderText="Type a message"
@@ -79,9 +80,10 @@ function renderTextArea(selectedImages: string[] = [], draft = "") {
 			setSelectedFiles={setSelectedFiles}
 			setSelectedImages={setSelectedImages}
 			shouldDisableFilesAndImages={false}
-		/>,
+		/>
 	)
-	return { textarea: screen.getByPlaceholderText("Type a message"), setSelectedImages, setSelectedFiles, onSend, setInputValue }
+	const view = render(element())
+	return { rerender: (value = draft) => view.rerender(element(value)), textarea: screen.getByPlaceholderText("Type a message"), setSelectedImages, setSelectedFiles, onSend, setInputValue }
 }
 
 function pasteImage(target: HTMLElement) {
@@ -112,9 +114,14 @@ describe("ChatTextArea model label", () => {
 		const { textarea } = renderTextArea()
 		expect(screen.getByTitle("Open API Settings")).toHaveTextContent("anthropic:text-only-model")
 		expect(screen.getByTestId("context-button")).toBeInTheDocument()
-		expect(screen.getByTestId("mcp-toggle")).toBeInTheDocument()
-		expect(screen.getByTestId("rules-toggle")).toBeInTheDocument()
-		expect(screen.getByRole("button", { name: "Auto-approve Read files: on" })).toHaveAttribute("aria-pressed", "true")
+		expect(screen.getByTestId("mcp-toggle")).not.toBeVisible()
+		expect(screen.getByTestId("rules-toggle")).not.toBeVisible()
+		expect(screen.queryByRole("checkbox", { name: "Auto-approve Read files" })).not.toBeInTheDocument()
+		fireEvent.click(screen.getByRole("button", { name: "More composer tools" }))
+		expect(screen.getByTestId("mcp-toggle")).toBeVisible()
+		expect(screen.getByTestId("rules-toggle")).toBeVisible()
+		fireEvent.click(screen.getByRole("button", { name: "Auto-approve & task reference" }))
+		expect(screen.getByRole("checkbox", { name: "Auto-approve Read files" })).toBeChecked()
 		expect(screen.queryByRole("combobox", { name: "Reasoning effort" })).not.toBeInTheDocument()
 		fireEvent.click(screen.getByRole("button", { name: /Reasoning effort:/ }))
 		expect(screen.getByRole("combobox", { name: "Reasoning effort" })).toBeInTheDocument()
@@ -282,6 +289,7 @@ describe("RimeForge draft Markdown", () => {
 		const { textarea } = renderTextArea([], draft)
 		expect(textarea).toHaveValue(draft)
 		expect(screen.getByTestId("draft-highlight-layer").querySelector(".draft-markdown-code")).toHaveTextContent("const a = 1")
+		fireEvent.click(screen.getByRole("button", { name: "More composer tools" }))
 		fireEvent.click(screen.getByRole("button", { name: "Preview" }))
 		expect(screen.getByRole("region", { name: "Formatted draft preview" }).querySelector("pre code")).toHaveTextContent("const a = 1")
 	})
@@ -299,7 +307,51 @@ describe("RimeForge draft Markdown", () => {
 	it("wraps selected text using the Code block button", () => {
 		const { textarea, setInputValue } = renderTextArea([], "hello")
 		;(textarea as HTMLTextAreaElement).setSelectionRange(0, 5)
+		fireEvent.click(screen.getByRole("button", { name: "More composer tools" }))
 		fireEvent.click(screen.getByRole("button", { name: "Code block" }))
 		expect(setInputValue).toHaveBeenCalledWith("```\nhello\n```\n")
+	})
+})
+
+describe("RimeForge compact composer", () => {
+	beforeEach(() => {
+		mocks.cloudState = {}
+		mocks.supportsImages = true
+		vi.mocked(ModelsServiceClient.preparePrompt).mockClear()
+		vi.mocked(StateServiceClient.updateAutoApprovalSettings).mockClear()
+	})
+	it("never duplicates toolbar controls across new, active and switched chats", async () => {
+		const { rerender } = renderTextArea([], "test draft")
+		for (const id of ["first", "second", "", "third", "", "first"]) {
+			mocks.cloudState = id ? { currentTaskItem: { id } } : {}
+			rerender("draft " + id)
+			expect(screen.getAllByRole("button", { name: "Research" })).toHaveLength(1)
+			expect(screen.getAllByRole("button", { name: "Acceptance criteria" })).toHaveLength(1)
+			expect(screen.getAllByRole("button", { name: "Cross-chat memory" })).toHaveLength(1)
+			expect(screen.getAllByRole("button", { name: "More composer tools" })).toHaveLength(1)
+			expect(screen.queryByRole("button", { name: "Clarify" })).not.toBeInTheDocument()
+			expect(screen.queryByRole("checkbox", { name: "Auto-approve Read files" })).not.toBeInTheDocument()
+		}
+		fireEvent.click(screen.getByRole("button", { name: "Research" }))
+		await waitFor(() => expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledTimes(1))
+		expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledWith(expect.objectContaining({action: "plan"}))
+	})
+	it("runs clarification once from the overflow and keeps the results panel visible", async () => {
+		renderTextArea([], "Clarify this")
+		fireEvent.click(screen.getByRole("button", { name: "More composer tools" }))
+		fireEvent.click(screen.getByRole("button", { name: "Clarify" }))
+		await waitFor(() => expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledTimes(1))
+		expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledWith(expect.objectContaining({action: "clarify"}))
+		expect(screen.getByRole("button", {name: "More composer tools"})).toHaveAttribute("aria-expanded", "false")
+		expect(await screen.findByLabelText("Clarifications to append")).toBeInTheDocument()
+	})
+	it("opens labeled permissions and sends a real settings update", async () => {
+		renderTextArea()
+		fireEvent.click(screen.getByRole("button", { name: "More composer tools" }))
+		fireEvent.click(screen.getByRole("button", { name: "Auto-approve & task reference" }))
+		fireEvent.click(screen.getByRole("checkbox", { name: "Auto-approve Edit files" }))
+		await waitFor(() => expect(StateServiceClient.updateAutoApprovalSettings).toHaveBeenCalledWith(expect.objectContaining({actions: expect.objectContaining({editFiles: true})})))
+		fireEvent.click(screen.getByRole("button", { name: "More composer tools" }))
+		expect(screen.queryByRole("checkbox", { name: "Auto-approve Edit files" })).not.toBeInTheDocument()
 	})
 })

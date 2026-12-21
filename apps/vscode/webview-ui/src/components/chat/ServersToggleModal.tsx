@@ -4,15 +4,18 @@ import { convertProtoMcpServersToMcpServers } from "@shared/proto-conversions/mc
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import React, { useEffect, useRef, useState } from "react"
 import { useClickAway, useWindowSize } from "react-use"
+import { useComposerMenuOpen } from "./ComposerIconMenu"
 import PopupModalContainer from "@/components/common/PopupModalContainer"
 import ServersToggleList from "@/components/mcp/configuration/tabs/installed/ServersToggleList"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { McpServiceClient } from "@/services/grpc-client"
 
-const ServersToggleModal: React.FC = () => {
+const ServersToggleModal: React.FC<{ embedded?: boolean }> = ({embedded = false}) => {
 	const { mcpServers, navigateToMcp, setMcpServers } = useExtensionState()
 	const [isVisible, setIsVisible] = useState(false)
+	const parentOpen = useComposerMenuOpen()
+	useEffect(() => { if (embedded && parentOpen === false) setIsVisible(false) }, [embedded, parentOpen])
 	const buttonRef = useRef<HTMLDivElement>(null)
 	const modalRef = useRef<HTMLDivElement>(null)
 	const { width: viewportWidth, height: viewportHeight } = useWindowSize()
@@ -52,24 +55,24 @@ const ServersToggleModal: React.FC = () => {
 	}, [isVisible, viewportWidth, viewportHeight])
 
 	return (
-		<div className="inline-flex min-w-0 max-w-full items-center" ref={modalRef}>
+		<div className={embedded ? "flex flex-col min-w-0 w-full" : "inline-flex min-w-0 max-w-full items-center"} ref={modalRef}>
 			<div className="inline-flex w-full items-center" ref={buttonRef}>
 				<Tooltip>
 					{!isVisible && <TooltipContent>Manage MCP Servers</TooltipContent>}
 					<TooltipTrigger>
 						<VSCodeButton
-							appearance="icon"
+							appearance={embedded ? "secondary" : "icon"}
 							aria-label={isVisible ? "Hide MCP Servers" : "Show MCP Servers"}
 							className="p-0 m-0 flex items-center"
 							onClick={() => setIsVisible(!isVisible)}>
-							<i className="codicon codicon-server" style={{ fontSize: "12.5px" }} />
+							<i className="codicon codicon-server" style={{ fontSize: "12.5px" }} />{embedded && " MCP servers"}
 						</VSCodeButton>
 					</TooltipTrigger>
 				</Tooltip>
 			</div>
 
 			{isVisible && (
-				<PopupModalContainer $arrowPosition={arrowPosition} $menuPosition={menuPosition}>
+				<PopupModalContainer $embedded={embedded} $arrowPosition={arrowPosition} $menuPosition={menuPosition}>
 					<div className="flex-shrink-0 px-3 pt-2">
 						<div className="flex justify-between items-center mb-2.5">
 							<div className="m-0 text-sm font-medium">MCP Servers</div>
