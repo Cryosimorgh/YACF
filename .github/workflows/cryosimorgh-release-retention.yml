@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/cryosimorgh-release-retention.yml'
   workflow_run:
-    workflows: ['RimeForge VSIX', 'Rimeforge VSIX', 'Cryosimorgh VSIX', 'YACF VSIX']
+    workflows: ['RimeForge VSIX', 'Rimeforge VSIX', 'Cryosimorgh VSIX', 'YACF VSIX', 'RimeForge Remote Android']
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
     steps:
-      - name: Keep current and previous downloadable prereleases
+      - name: Keep latest Android and stable plus desktop prereleases
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -32,6 +32,59 @@ jobs:
               return subprocess.check_output(["gh", "api", endpoint, *args], text=True)
           def pages(endpoint):
               return json.loads(api(endpoint, "--paginate", "--slurp"))
+          # Promote already verified builds immediately; future version-series builds
+          # publish their first successful release as stable.
+          def promote(tag, latest):
+              try:
+                  r = json.loads(api(f"repos/{repo}/releases/tags/{tag}"))
+              except subprocess.CalledProcessError:
+                  return
+              if r["prerelease"] and not r["draft"]:
+                  print("Promoting verified release:", tag)
+                  api(f"repos/{repo}/releases/{r['id']}", "--method", "PATCH",
+                      "-F", "prerelease=false", "-f", f"make_latest={str(latest).lower()}")
+          promote("remote-v1.0.61", False)
+          promote("rimeforge-v5.0.189", True)
+
+          def android_order(r):
+              m = re.fullmatch(r"remote-(?:dev-)?v(\d+)\.(\d+)\.(\d+)", r["tag_name"])
+              if not m:
+                  return -1
+              major, minor, patch = map(int, m.groups())
+              return patch if major == 1 and minor == 0 else major * 1000000 + minor * 1000 + patch
+
+          def android_candidates():
+              return [r for page in pages(f"repos/{repo}/releases?per_page=100") for r in page
+                      if not r["draft"] and android_order(r) >= 0
+                      and any(a["name"].endswith(".apk") and a["size"] > 0 for a in r["assets"])]
+
+          # Never prune the stable fallback or the latest installable release.
+          # Keep the temporary legacy bridge as the second release when the
+          # stable build is also latest; subsequent builds replace the bridge.
+          while True:
+              candidates = android_candidates()
+              signed = [r for r in candidates if not r["tag_name"].startswith("remote-dev-")]
+              stable = [r for r in signed if not r["prerelease"]]
+              if not stable or not signed:
+                  print("Android retention deferred until a signed stable exists")
+                  break
+              order = lambda r: (android_order(r), not r["prerelease"], r["id"])
+              current = max(candidates, key=order)
+              fallback = max(stable, key=order)
+              keep = {current["id"], fallback["id"]}
+              if len(keep) == 1:
+                  bridges = [r for r in candidates if r["tag_name"].startswith("remote-v1.0.") and r["prerelease"]
+                             and android_order(r) == android_order(fallback) and android_order(r) >= 2000000]
+                  if bridges:
+                      keep.add(max(bridges, key=order)["id"])
+              victims = [r for r in candidates if r["id"] not in keep]
+              if not victims:
+                  print("Android retained:", [r["tag_name"] for r in candidates])
+                  break
+              victim = min(victims, key=order)
+              print("Deleting obsolete Android release:", victim["tag_name"])
+              api(f"repos/{repo}/releases/{victim['id']}", "--method", "DELETE")
+
           def release_order(r):
               version = re.fullmatch(r"rimeforge-v(\d+)\.(\d+)\.(\d+)", r["tag_name"])
               return (1, tuple(map(int, version.groups())), "", r["id"]) if version else (0, (0, 0, 0), r["published_at"] or "", r["id"])

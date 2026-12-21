@@ -24,7 +24,7 @@ import (
 var gatewayVersion = "dev"
 const gatewayReleaseAPI = "https://api.github.com/repos/Cryosimorgh/YACF/releases?per_page=100"
 const gatewayUpdateLimit = 64 * 1024 * 1024
-var gatewayTag = regexp.MustCompile("^remote-v1\\.0\\.([1-9][0-9]*)$")
+var gatewayTag = regexp.MustCompile("^remote-v([0-9]+)\\.([0-9]+)\\.([0-9]+)$")
 var gatewayDigest = regexp.MustCompile("^[a-f0-9]{64}$")
 
 type gatewayAsset struct {
@@ -52,8 +52,15 @@ type gatewayUpdater struct {
 
 func gatewayBuildNumber(tag string) int64 {
  m:=gatewayTag.FindStringSubmatch(tag)
- if len(m)!=2{return 0}
- n,e:=strconv.ParseInt(m[1],10,64);if e!=nil{return 0};return n
+ if len(m)!=4{return 0}
+ major,e:=strconv.ParseInt(m[1],10,64);if e!=nil{return 0}
+ minor,e:=strconv.ParseInt(m[2],10,64);if e!=nil{return 0}
+ patch,e:=strconv.ParseInt(m[3],10,64);if e!=nil{return 0}
+ if major==1&&minor==0&&patch>0&&patch<=2100000000{return patch}
+ if major<2||major>2100||minor>999||patch>999{return 0}
+ n:=major*1000000+minor*1000+patch
+ if n>2100000000{return 0}
+ return n
 }
 
 func gatewayAssetName() string {

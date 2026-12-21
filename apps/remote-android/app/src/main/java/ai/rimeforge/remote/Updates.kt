@@ -21,7 +21,17 @@ internal object Updates {
     private val executor = Executors.newSingleThreadExecutor()
     private val checking = AtomicBoolean(false)
     @Volatile var status = "Automatic update checks enabled"
-    private val tag = Regex("remote-v1\\.0\\.(\\d+)")
+    private val tag = Regex("remote-v(\\d+)\\.(\\d+)\\.(\\d+)")
+    // Legacy 1.0 tags used versionCode directly. Modern tags encode major/minor/patch.
+    internal fun releaseCode(name: String): Long? {
+        val parts=tag.matchEntire(name)?.groupValues ?: return null
+        val major=parts[1].toLongOrNull() ?: return null
+        val minor=parts[2].toLongOrNull() ?: return null
+        val patch=parts[3].toLongOrNull() ?: return null
+        if(major==1L && minor==0L) return patch.takeIf{it in 1L..2_100_000_000L}
+        if(major !in 2L..2100L || minor !in 0L..999L || patch !in 0L..999L) return null
+        return (major*1_000_000+minor*1000+patch).takeIf{it<=2_100_000_000}
+    }
     private const val repo = "Cryosimorgh/YACF"
     private fun dir(c: Context) = File(c.filesDir,"updates").apply { mkdirs() }
     private fun apk(c: Context) = File(dir(c),"remote.apk")
@@ -54,48 +64,49 @@ internal object Updates {
         // Do not use /latest: desktop VSIX and Android releases share this repository.
         val conn=open("https://api.github.com/repos/"+repo+"/releases?per_page=100")
         val releases=try { JSONArray(conn.inputStream.bufferedReader().use{it.readText()}) } finally {conn.disconnect()}
-        var newest=0L; var asset: org.json.JSONObject?=null
+        var newest=0L; var asset: org.json.JSONObject?=null; var selectedTag=""
         var latestPreview=0L; var latestSigned=0L
-        val previewTag = Regex("remote-dev-v1\\.0\\.(\\d+)")
         for(i in 0 until releases.length()){
             val r=releases.getJSONObject(i)
             if(r.optBoolean("draft")) continue
             val name=r.optString("tag_name")
-            val preview=previewTag.matchEntire(name)?.groupValues?.get(1)?.toLongOrNull()
-            if(preview!=null && (r.optJSONArray("assets")?.let { a -> (0 until a.length()).any { a.getJSONObject(it).optString("name")=="rimeforge-remote-dev-1.0."+preview+".apk" } } == true)) latestPreview=maxOf(latestPreview,preview)
-            val n=tag.matchEntire(name)?.groupValues?.get(1)?.toLongOrNull() ?: continue
+            if(name.startsWith("remote-dev-v")){
+                val preview=releaseCode(name.replace("remote-dev-v","remote-v"))
+                if(preview!=null && (r.optJSONArray("assets")?.let { a -> (0 until a.length()).any { a.getJSONObject(it).optString("name")=="rimeforge-remote-dev-"+name.removePrefix("remote-dev-v")+".apk" } } == true)) latestPreview=maxOf(latestPreview,preview)
+            }
+            val n=releaseCode(name) ?: continue
             latestSigned=maxOf(latestSigned,n)
             if(n<=newest || n<=current) continue
             val assets=r.optJSONArray("assets") ?: continue
             for(j in 0 until assets.length()){
                 val a=assets.getJSONObject(j)
-                if(a.optString("name")=="rimeforge-remote-1.0."+n+".apk" && a.optString("digest").matches(Regex("sha256:[a-f0-9]{64}"))){
-                    newest=n;asset=a;break
+                if(a.optString("name")=="rimeforge-remote-"+name.removePrefix("remote-v")+".apk" && a.optString("digest").matches(Regex("sha256:[a-f0-9]{64}"))){
+                    newest=n;asset=a;selectedTag=name;break
                 }
             }
         }
         val selected=asset ?: run {
             status=when {
-                latestSigned==0L && latestPreview>current -> "New preview 1.0.$latestPreview available. Permanent signing required for in-place updates."
+                latestSigned==0L && latestPreview>current -> "New preview available. Permanent signing required for in-place updates."
                 latestSigned==0L -> "Development preview · no signed update channel configured"
-                latestSigned>current -> "Signed release 1.0.$latestSigned exists, but its verified APK is unavailable"
-                latestPreview>current -> "Newer development preview 1.0.$latestPreview; signed channel unchanged"
-                else -> "Up to date on signed channel (1.0.$current)"
+                latestSigned>current -> "New signed release exists, but its verified APK is unavailable"
+                latestPreview>current -> "Newer development preview available; signed channel unchanged"
+                else -> "Up to date on signed channel (${installed(c).versionName})"
             }
             return
         }
         val file=apk(c)
         if(verified(c,file)) {
             val cached=c.packageManager.getPackageArchiveInfo(file.absolutePath,0)
-            if(cached!=null && version(cached)==newest){announce(c,newest);return}
+            if(cached!=null && version(cached)==newest){announce(c,cached.versionName ?: selectedTag.removePrefix("remote-v"));return}
         }
         val url=selected.getString("browser_download_url")
-        require(url=="https://github.com/"+repo+"/releases/download/remote-v1.0."+newest+"/rimeforge-remote-1.0."+newest+".apk") { "Unexpected release URL" }
+        require(url=="https://github.com/"+repo+"/releases/download/"+selectedTag+"/rimeforge-remote-"+selectedTag.removePrefix("remote-v")+".apk") { "Unexpected release URL" }
         val size=selected.getLong("size")
         require(size in 1..150_000_000) { "Invalid APK size" }
         val expected=selected.getString("digest").removePrefix("sha256:")
         val temp=File(dir(c),"remote-download.apk")
-        status="Downloading version 1.0."+newest
+        status="Downloading signed update…"
         val download=open(url); val digest=MessageDigest.getInstance("SHA-256")
         try {
             download.inputStream.use { input -> temp.outputStream().use { out ->
@@ -108,15 +119,15 @@ internal object Updates {
             require(version(candidate)==newest){"APK version mismatch"}
             if(file.exists())file.delete()
             require(temp.renameTo(file)){"Could not save update"}
-            announce(c,newest)
+            announce(c,candidate.versionName ?: selectedTag.removePrefix("remote-v"))
         }finally{ download.disconnect();temp.delete() }
     }
-    private fun announce(c: Context,v: Long){
-        status="Version 1.0."+v+" downloaded. Install update."
+    private fun announce(c: Context,v: String){
+        status="Version "+v+" downloaded. Install update."
         val nm=c.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("updates","Application updates",NotificationManager.IMPORTANCE_DEFAULT))
         if(nm.areNotificationsEnabled())nm.notify(2,Notification.Builder(c,"updates").setSmallIcon(R.drawable.ic_remote)
-            .setContentTitle("RimeForge Remote update ready").setContentText("Tap to install version 1.0."+v)
+            .setContentTitle("RimeForge Remote update ready").setContentText("Tap to install version "+v)
             .setContentIntent(MonitorService.openApp(c,"",2)).setAutoCancel(true).build())
     }
     fun install(c: Context){

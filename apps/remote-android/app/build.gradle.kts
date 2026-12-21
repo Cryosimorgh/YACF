@@ -10,7 +10,7 @@ android {
         minSdk = 28
         targetSdk = 35
         versionCode = providers.gradleProperty("remoteVersionCode").orElse("1").get().toInt()
-        versionName = "1.0." + versionCode
+        versionName = providers.gradleProperty("remoteVersionName").orElse("1.0." + versionCode).get()
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

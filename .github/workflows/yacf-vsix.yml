@@ -19,13 +19,18 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 35
     env:
-      RIMEFORGE_VERSION: 5.0.${{ github.run_number }}
       CLINE_ENVIRONMENT: production
       OTEL_TELEMETRY_ENABLED: 'false'
       OTEL_LOGS_EXPORTER: none
       OTEL_METRICS_EXPORTER: none
       OTEL_TRACES_EXPORTER: none
     steps:
+      - name: Calculate release version
+        shell: bash
+        run: |
+          n=$((GITHUB_RUN_NUMBER - 190))
+          test "$n" -ge 0
+          echo "RIMEFORGE_VERSION=6.$((n / 100)).$((n % 100))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -108,7 +113,7 @@ jobs:
           name: rimeforge-${{ env.RIMEFORGE_VERSION }}-vsix
           path: apps/vscode/rimeforge-${{ env.RIMEFORGE_VERSION }}.vsix
           if-no-files-found: error
-      - name: Publish downloadable prerelease
+      - name: Publish downloadable release
         if: github.ref == 'refs/heads/main'
         shell: bash
         env:
@@ -119,7 +124,10 @@ jobs:
             echo "Version $RIMEFORGE_VERSION already published; keeping immutable release."
             exit 0
           fi
-          gh release create "$TAG" "apps/vscode/rimeforge-${RIMEFORGE_VERSION}.vsix" --target "$GITHUB_SHA" --title "RimeForge ${RIMEFORGE_VERSION}" --notes "Windows VS Code extension; custom API only. Prerelease; targeted SDK regression tests passed before packaging." --prerelease
+          stable="$(gh release list --limit 100 --json tagName,isPrerelease,isDraft --jq '.[] | select(.tagName | startswith("rimeforge-v6.")) | select(.isPrerelease == false and .isDraft == false) | .tagName')"
+          flags=(--prerelease --latest=false)
+          if [[ -z "$stable" ]]; then flags=(--latest=true); fi
+          gh release create "$TAG" "apps/vscode/rimeforge-${RIMEFORGE_VERSION}.vsix" --target "$GITHUB_SHA" --title "RimeForge ${RIMEFORGE_VERSION}" --notes "Windows VS Code extension; custom API only. Targeted SDK regression tests passed before packaging." "${flags[@]}"
   marketplace:
     name: Publish tested VSIX to Marketplace
     needs: package
@@ -129,9 +137,13 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    env:
-      RIMEFORGE_VERSION: 5.0.${{ github.run_number }}
     steps:
+      - name: Calculate release version
+        shell: bash
+        run: |
+          n=$((GITHUB_RUN_NUMBER - 190))
+          test "$n" -ge 0
+          echo "RIMEFORGE_VERSION=6.$((n / 100)).$((n % 100))" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

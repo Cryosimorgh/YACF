@@ -68,3 +68,9 @@ func TestAlreadyStagedUpdateRemainsVisible(t *testing.T){
  tag,err:=u.checkAndStage(context.Background())
  if err!=nil||tag!=p.Tag{t.Fatalf("staged update hidden: %q %v",tag,err)}
 }
+
+func TestMajorVersionMigration(t *testing.T) {
+ for tag,want:=range map[string]int64{"remote-v1.0.61":61,"remote-v1.0.2000000":2000000,"remote-v2.0.0":2000000,"remote-v2.0.1":2000001,"remote-v2.1.0":2001000,"remote-dev-v2.0.1":0,"remote-v2.1000.0":0}{
+  if got:=gatewayBuildNumber(tag);got!=want{t.Errorf("%s: got %d want %d",tag,got,want)}
+ }
+}
