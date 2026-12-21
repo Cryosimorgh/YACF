@@ -1,5 +1,10 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { describe, expect, it, vi } from "vitest"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { execFileSync } from "node:child_process"
+import { collectAcceptanceProjectContext, type AcceptanceProjectContext } from "@/sdk/acceptance-project-context"
 import { PromptPreparationRequest } from "@shared/proto/cline/models"
 import { mockFetchForTesting } from "@/shared/net"
 import { preparePrompt } from "@/core/controller/models/preparePrompt"
@@ -183,5 +188,66 @@ describe("acceptance criteria generation", () => {
 		await expect(acceptanceCriteria("Implement", "adversarial", ask)).rejects.toThrow("Acceptance criteria")
 		expect(ask).toHaveBeenCalledTimes(2)
 		await expect(acceptanceCriteria("Implement", "unknown", ask)).rejects.toThrow("Choose")
+	})
+})
+
+describe("project-aware acceptance criteria", () => {
+	it("reads current project evidence, relevant tests, commands and guidance without sending ignored files or credentials", () => {
+		const root = fs.mkdtempSync(path.join(os.tmpdir(),"rimeforge-ac-project-"))
+		try {
+			execFileSync("git",["init",root],{stdio:"ignore"})
+			fs.mkdirSync(path.join(root,"src"))
+			fs.mkdirSync(path.join(root,"tests"))
+			fs.writeFileSync(path.join(root,"AGENTS.md"),"Run tests before acceptance.")
+			fs.writeFileSync(path.join(root,"package.json"),JSON.stringify({ packageManager:"bun@1",scripts:{"test:auth":"vitest tests/auth.test.ts"} }))
+			fs.writeFileSync(path.join(root,"src","auth.ts"),"export function login() { return true };\nconst password = 'DO_NOT_INCLUDE_SECRET'")
+			fs.writeFileSync(path.join(root,"tests","auth.test.ts"),"test('login',()=>assert(true))")
+			fs.writeFileSync(path.join(root,".gitignore"),"ignored.ts\n")
+			fs.writeFileSync(path.join(root,"ignored.ts"),"login forbidden")
+			fs.writeFileSync(path.join(root,".env"),"SECRET=bad")
+			const context = collectAcceptanceProjectContext(root,"Fix auth login")
+			expect(context.inventory).toBe("git")
+			expect(context.files.map(file=>file.path)).toEqual(expect.arrayContaining(["AGENTS.md","package.json","src/auth.ts","tests/auth.test.ts"]))
+			expect(context.testCommands).toContainEqual(expect.objectContaining({command:"bun run test:auth",cwd:"."}))
+			expect(JSON.stringify(context)).not.toContain("DO_NOT_INCLUDE_SECRET")
+			expect(context.files.some(file=>[".env","ignored.ts"].includes(file.path))).toBe(false)
+		} finally { fs.rmSync(root,{recursive:true,force:true}) }
+	})
+	const project: AcceptanceProjectContext = {project:"test",inventory:"git",files:[{id:"P01",path:"package.json",kind:"config",lines:"package metadata",excerpt:'{"scripts":{"test":"vitest"}}'},{id:"P02",path:"tests/login.test.ts",kind:"test",lines:"1-10",excerpt:"existing login test"}],testCommands:[{source:"P01",command:"bun run test",cwd:"."}]}
+	const items = Array.from({length:3},(_,i)=>({scenario:"Scenario "+i,expected:"Expected "+i,verification:"Verify using actual frontend state",sources:["P01","P02"],check:"C01"}))
+	it("passes actual evidence to the model, renders cited paths and selects only real project commands",async()=>{
+		const ask = vi.fn().mockResolvedValue(JSON.stringify({criteria:items}))
+		const result = await acceptanceCriteria("Fix login","basic",ask,project)
+		expect(ask.mock.calls[0][1]).toMatchObject({project:{files:project.files,testCommands:[{id:"C01",command:"bun run test",source:"P01"}]}})
+		expect(result.text).toContain("tests/login.test.ts (1-10)")
+		expect(result.text).toContain("Existing project check (working directory: .): bun run test")
+		expect(result.notice).toContain("Grounded in 2 local project files")
+	})
+	it("rejects invented evidence or commands instead of silently generating ungrounded AC",async()=>{
+		const ask = vi.fn().mockResolvedValue(JSON.stringify({criteria:items.map(item=>({...item,sources:["P99"],check:"C99"}))}))
+		await expect(acceptanceCriteria("Fix login","basic",ask,project)).rejects.toThrow("actual project evidence")
+		expect(ask).toHaveBeenCalledTimes(2)
+	})
+	it("rejects an unknown command even when the cited project file exists", async () => {
+		const ask = vi.fn().mockResolvedValue(JSON.stringify({criteria:items.map(item=>({...item,check:"C99"}))}))
+		await expect(acceptanceCriteria("Fix login","basic",ask,project)).rejects.toThrow("supplied project check ID")
+	})
+	it("sends the project evidence through the actual preparation RPC", async () => {
+		const root = fs.mkdtempSync(path.join(os.tmpdir(),"rimeforge-ac-rpc-"))
+		try {
+			fs.writeFileSync(path.join(root,"package.json"),JSON.stringify({scripts:{test:"vitest"}}))
+			const scoped = {...controller, getAcceptanceWorkspaceRoot: async()=>root} as unknown as Controller
+			await mockFetchForTesting(async (_input, init)=>{
+				const body=JSON.parse(String(init?.body))
+				const data=JSON.parse(body.messages[1].content)
+				expect(data.project.files).toContainEqual(expect.objectContaining({path:"package.json"}))
+				expect(data.project.testCommands).toContainEqual(expect.objectContaining({command:"npm run test"}))
+				return Response.json({choices:[{message:{content:JSON.stringify({criteria:items.map(item=>({...item,sources:["P01"]}))})}}]})
+			},async()=>{
+				const response=await preparePrompt(scoped,PromptPreparationRequest.create({action:"acceptance",requestId:"project-aware",draft:"Fix login",acceptanceLevel:"basic"}))
+				expect(response.text).toContain("package.json")
+				expect(response.notice).toContain("Grounded in 1 local project files")
+			})
+		} finally { fs.rmSync(root,{recursive:true,force:true}) }
 	})
 })

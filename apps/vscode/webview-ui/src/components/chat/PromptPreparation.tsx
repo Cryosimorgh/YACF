@@ -147,6 +147,7 @@ export default function PromptPreparation({
 				{overflowTarget === undefined ? clarifyButton : overflowTarget ? createPortal(clarifyButton, overflowTarget) : null}
 				<ComposerIconMenu icon="codicon-checklist" label="Acceptance criteria" closeWhen={!!busy} active={/\[RimeForge AC v1:/.test(draft)}>
 					<div className="font-medium">Acceptance criteria</div>
+					<p className="m-0 text-description">Uses relevant files, tests and project configuration from the open workspace. Bounded excerpts are sent to your configured model.</p>
 					<fieldset className="border-0 m-0 p-0 flex flex-col gap-2" disabled={!!busy}>
 						<legend className="text-description mb-2">Verification depth</legend>
 						{acceptanceOptions.map(option => <label key={option.value} className="flex gap-2 items-start cursor-pointer">

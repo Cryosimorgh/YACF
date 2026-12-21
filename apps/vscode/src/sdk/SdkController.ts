@@ -1680,6 +1680,20 @@ export class Controller {
 		return persisted.length > live.length ? persisted : live
 	}
 
+	/** Resolve the workspace for acceptance planning without falling back to the user's home directory. */
+	async getAcceptanceWorkspaceRoot(): Promise<string | undefined> {
+		const roots = await getWindowWorkspaceRoots()
+		if (!roots.length) return undefined
+		const current = this.task?.taskId ? await this.taskHistory.findHistoryItem(this.task.taskId).catch(() => undefined) : undefined
+		const root = current?.cwdOnTaskInitialization || await this.getWorkspaceRoot()
+		if (!roots.some(folder => {
+			const relative = path.relative(folder,root)
+			return !relative.startsWith("..") && !path.isAbsolute(relative)
+		})) throw Error("Open the project workspace for this chat before generating acceptance criteria.")
+		if (!isWorkspaceTrusted(root)) throw Error("Trust the project workspace before inspecting source files.")
+		return root
+	}
+
 	// ---- Task lifecycle ----
 
 	async initTask(

@@ -29,6 +29,11 @@ describe("acceptance evidence gate", () => {
 		gate.afterTool("edit_file", "write", { output: "edited" });
 		expect(gate.guard(passed)).toContain("Unsupported PASS");
 	});
+	it("recognizes an observed project end-to-end test script", () => {
+		const gate = AcceptanceEvidence.fromDraft(draft)!;
+		shell(gate, "bun run e2e:login");
+		expect(gate.guard(passed.replace("go test ./...", "bun run e2e:login"))).toBeUndefined();
+	});
 	it("rejects failure, detached output, no tests, and success claims from echo", () => {
 		const gate = AcceptanceEvidence.fromDraft(draft)!;
 		for (const [command, ok, output] of [

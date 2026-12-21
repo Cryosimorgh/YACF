@@ -6,7 +6,7 @@ const editTool = /^(?:edit_file|apply_patch|write_file|write_to_file|replace_in_
 const shellTool = /^(?:run_commands|execute_command|bash|shell)$/
 const detached = /partial output|still (?:starting|running)|no exit code|completion (?:was )?not observed|unobserved completion|command (?:was )?detached|no tests (?:found|collected|to run)|\b0 tests? (?:run|passed|collected)\b|\ball tests (?:were )?skipped\b/i
 // Only an actual test/verification invocation counts; builds and echo do not.
-const check = /^(?:go\s+test\b|cargo\s+test\b|(?:bun|npm|pnpm|yarn)\s+(?:run\s+)?(?:test(?::[\w:-]+)?)\b|(?:npx|bunx|pnpm\s+exec)\s+(?:vitest|jest|playwright\s+test)\b|(?:vitest|jest|pytest|ctest)(?:\s|$)|python(?:3)?\s+-m\s+(?:pytest|unittest)\b|node\s+--test\b|dotnet\s+test\b|(?:\.\/)?gradlew?(?:\.bat)?\s+(?:[^\n]*\s)?(?:test|check|connected\w+|:\S+:test\S*)\b|mvn\s+(?:test|verify)\b|make\s+(?:test|check)\b)/i
+const check = /^(?:go\s+test\b|cargo\s+test\b|(?:bun|npm|pnpm|yarn)\s+(?:run\s+)?(?:test|e2e)(?::[\w:-]+)?\b|(?:npx|bunx|pnpm\s+exec)\s+(?:vitest|jest|playwright\s+test)\b|(?:vitest|jest|pytest|ctest)(?:\s|$)|python(?:3)?\s+-m\s+(?:pytest|unittest)\b|node\s+--test\b|dotnet\s+test\b|(?:\.\/)?gradlew?(?:\.bat)?\s+(?:[^\n]*\s)?(?:test|check|connected\w+|:\S+:test\S*)\b|mvn\s+(?:test|verify)\b|make\s+(?:test|check)\b)/i
 const readOnly = /^(?:git\s+(?:status|diff|log|show|rev-parse)\b|(?:rg|grep|cat|head|tail|ls|pwd|find|wc|sed\s+-n)\b)/i
 const simpleCommand = (query: string) => !/[;&|>\n\r]|(?:\$\(|`)/.test(query)
 const normalized = (query: string) => query.trim().replace(/\s+/g, " ")

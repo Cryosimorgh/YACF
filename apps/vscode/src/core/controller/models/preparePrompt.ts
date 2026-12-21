@@ -3,6 +3,7 @@ import { PromptPreparationResponse, type PromptPreparationRequest } from "@share
 import { fetch } from "@/shared/net"
 import { parseProviderId } from "@/sdk/model-catalog/provider-id"
 import { validateDiscoveryEndpoint } from "@/sdk/yacf-profile-policy"
+import { collectAcceptanceProjectContext } from "@/sdk/acceptance-project-context"
 import { acceptanceCriteria, clarify, planResearch, research, type Ask, type ReadPublic } from "@/sdk/prompt-preparation"
 import type { Controller } from ".."
 
@@ -105,7 +106,11 @@ export async function preparePrompt(
 			if (!text.trim() || text.length > 12000) throw Error("Invalid digest response.")
 			return PromptPreparationResponse.create({ text })
 		}
-		if (action === "acceptance") return PromptPreparationResponse.create(await acceptanceCriteria(draft, request.acceptanceLevel, ask))
+		if (action === "acceptance") {
+			const project = collectAcceptanceProjectContext(await controller.getAcceptanceWorkspaceRoot(), draft)
+			if (job.signal.aborted) throw Error("Prompt preparation cancelled.")
+			return PromptPreparationResponse.create(await acceptanceCriteria(draft, request.acceptanceLevel, ask, project))
+		}
 		if (action === "clarify") return PromptPreparationResponse.create(await clarify(draft, ask))
 		if (action === "plan") return PromptPreparationResponse.create(await planResearch(draft, ask))
 		if (action === "research") return PromptPreparationResponse.create({ text: await research(draft, request, ask, read) })
