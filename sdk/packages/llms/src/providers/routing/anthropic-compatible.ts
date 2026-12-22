@@ -7,7 +7,7 @@ import {
 	type GatewayProviderMetadata,
 	type GatewayStreamRequest,
 	resolveReasoningBudgetFromRatio,
-} from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
 import {
 	getModelReasoningControls,
 	isAnthropicCompatibleModel,

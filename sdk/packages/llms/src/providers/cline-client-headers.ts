@@ -2,7 +2,7 @@
 import {
 	type ClineClientIdentity,
 	getClineClientIdentity,
-} from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
 import { DEFAULT_CLINE_REQUEST_HEADERS } from "./request-headers";
 
 function trimNonEmpty(value: string | undefined): string | undefined {

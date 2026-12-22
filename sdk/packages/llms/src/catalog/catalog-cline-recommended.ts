@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { getClineEnvironmentConfig } from "@rimeforge/shared";
+import { getClineEnvironmentConfig } from "@rimeforge/shared/browser";
 import { buildClineClientHeaders } from "../providers/cline-client-headers";
 import type { ModelInfo } from "./types";
 

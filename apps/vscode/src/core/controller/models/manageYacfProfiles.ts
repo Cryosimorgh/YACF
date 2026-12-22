@@ -1,9 +1,8 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto"
-import axios from "axios"
-import { getAxiosSettings } from "@/shared/net"
 import type { YacfProfileRequest } from "@shared/proto/cline/models"
 import { YacfProfileResponse } from "@shared/proto/cline/models"
+import axios from "axios"
 import { parseProviderId } from "@/sdk/model-catalog/provider-id"
 import { createProviderConfigStore } from "@/sdk/model-catalog/store"
 import {
@@ -12,10 +11,11 @@ import {
 	parseDiscoveredModels,
 	redactYacfProfile,
 	validateYacfProfile,
-	yacfReasoningPatch,
 	type YacfStoredProfile,
+	yacfReasoningPatch,
 } from "@/sdk/yacf-profile-policy"
 import { normalizeYacfReasoningStyle } from "@/sdk/yacf-reasoning-style"
+import { getAxiosSettings } from "@/shared/net"
 import type { Controller } from ".."
 
 interface ProfileData {
@@ -149,18 +149,28 @@ async function manage(controller: Controller, request: YacfProfileRequest): Prom
 		if (!profile || !request.profile) throw new Error("The active API profile changed. Refresh and try again.")
 		const store = createProviderConfigStore()
 		const current = store.read(providerId)
-		if (current.baseUrl?.replace(/\/+$/, "") !== profile.baseUrl || current.apiKey !== profile.apiKey ||
+		if (
+			current.baseUrl?.replace(/\/+$/, "") !== profile.baseUrl ||
+			current.apiKey !== profile.apiKey ||
 			store.readSelection(providerId, "act")?.modelId !== profile.modelId ||
-			store.readSelection(providerId, "plan")?.modelId !== profile.modelId) {
+			store.readSelection(providerId, "plan")?.modelId !== profile.modelId
+		) {
 			throw new Error("Active model settings no longer match the profile. Re-select it in API Configuration.")
 		}
-		const updated = validateYacfProfile({
-			...profile,
-			reasoningEffort: request.action === "setReasoningEffort"
-				? normalizeYacfReasoningEffort(request.profile.reasoningEffort) : profile.reasoningEffort,
-			reasoningStyle: request.action === "setReasoningStyle"
-				? normalizeYacfReasoningStyle(request.profile.reasoningStyle) : profile.reasoningStyle,
-		}, profile.apiKey)
+		const updated = validateYacfProfile(
+			{
+				...profile,
+				reasoningEffort:
+					request.action === "setReasoningEffort"
+						? normalizeYacfReasoningEffort(request.profile.reasoningEffort)
+						: profile.reasoningEffort,
+				reasoningStyle:
+					request.action === "setReasoningStyle"
+						? normalizeYacfReasoningStyle(request.profile.reasoningStyle)
+						: profile.reasoningStyle,
+			},
+			profile.apiKey,
+		)
 		// Only change reasoning configuration. Never replace endpoint, key or model
 		// during a task. Rebuild at the existing safe idle boundary.
 		if (request.action === "setReasoningEffort") {
@@ -169,16 +179,18 @@ async function manage(controller: Controller, request: YacfProfileRequest): Prom
 			if (updated.reasoningEffort !== "default") {
 				for (const mode of ["plan", "act"] as const) {
 					const selection = store.readSelection(providerId, mode)
-					if (selection) store.commitSelection(providerId, mode, {
-						providerId, modelId: selection.modelId,
-						overrides: { ...selection.overrides, supportsReasoning: true },
-					})
+					if (selection)
+						store.commitSelection(providerId, mode, {
+							providerId,
+							modelId: selection.modelId,
+							overrides: { ...selection.overrides, supportsReasoning: true },
+						})
 				}
 			}
 		} else {
 			store.write(providerId, { extras: { ...current.extras, yacfReasoningStyle: updated.reasoningStyle } })
 		}
-		data.profiles = data.profiles.map((p) => p.id === profile.id ? updated : p)
+		data.profiles = data.profiles.map((p) => (p.id === profile.id ? updated : p))
 		await controller.stateManager.setYacfProfileData(JSON.stringify(data))
 		await controller.stateManager.flushPendingState()
 		controller.handleYacfReasoningChanged()

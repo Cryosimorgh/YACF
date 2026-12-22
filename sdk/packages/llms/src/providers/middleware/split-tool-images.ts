@@ -62,7 +62,7 @@ import {
 	type MediaBudgetState,
 	reserveImageMediaBytes,
 	validateAndReserveImageMedia,
-} from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
 
 const IMAGE_PLACEHOLDER = "(see following user message for image)";
 

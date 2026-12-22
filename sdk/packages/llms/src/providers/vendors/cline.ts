@@ -9,11 +9,11 @@ import { createProviderDefinedToolFactory } from "@ai-sdk/provider-utils";
 import type {
 	GatewayProviderContext,
 	GatewayResolvedProviderConfig,
-} from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
 import {
 	modelProducesImages,
 	usesImageGenerationOperation,
-} from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { wrapLanguageModel } from "ai";
 import { z } from "zod";

@@ -14,7 +14,7 @@ import {
 	Loader2,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ClineLogo } from "@/components/cline-logo";
+import { RimeForgeLogo } from "@/components/rimeforge-logo";
 import { ImportSessionsDialog } from "@/components/import-sessions-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -303,10 +303,10 @@ function WelcomeStep({ onContinue }: { onContinue: () => void }) {
 				<div className="w-full">
 					<AgentWelcomeHero variant="bot-only" />
 				</div>
-				<h1 className="mt-5 text-4xl font-semibold text-foreground">Cline</h1>
+				<h1 className="mt-5 text-4xl font-semibold text-foreground">RimeForge</h1>
 				<p className="mt-2 text-lg text-foreground">Build software your way</p>
 				<p className="mt-6 text-md text-muted-foreground">
-					Cline is an AI coding agent. It reads your code, edits files, runs
+					RimeForge is an AI coding agent. It reads your code, edits files, runs
 					commands, and works through tasks with you — in any project on your
 					machine.
 				</p>
@@ -508,10 +508,10 @@ function ConnectStep({
 					<ArrowLeft className="size-4" />
 				</IconButton>
 				<h1 className="mt-6 text-2xl font-semibold tracking-tight text-foreground">
-					Set up Cline
+					Set up RimeForge
 				</h1>
 				<p className="mt-4 text-sm text-muted-foreground">
-					Choose how Cline connects to models. You can add more providers
+					Choose how RimeForge connects to models. You can add more providers
 					anytime in Settings.
 				</p>
 			</div>
@@ -520,7 +520,7 @@ function ConnectStep({
 				<SetupOptionCard
 					id="cline"
 					onSelect={() => setSelectedMethod("cline")}
-					selectLabel="Sign in with Cline"
+					selectLabel="Sign in with RimeForge"
 					selected={selectedMethod === "cline"}
 				>
 					<SetupOptionHeader
@@ -545,8 +545,8 @@ function ConnectStep({
 								))}
 							</ul>
 						}
-						icon={<ClineLogo className="size-5" />}
-						title="Sign in with Cline"
+						icon={<RimeForgeLogo className="size-5" />}
+						title="Sign in with RimeForge"
 					/>
 					{user ? (
 						<div className="mt-6 flex flex-wrap items-center justify-end gap-6">
@@ -637,7 +637,7 @@ function ConnectStep({
 								type="button"
 								variant="ghost"
 							>
-								Use a Cline API key
+								Use a RimeForge API key
 								<ChevronDown aria-hidden="true" className="size-3.5" />
 							</Button>
 							<ExpandablePanel
@@ -648,7 +648,7 @@ function ConnectStep({
 								<div className="flex flex-col gap-2 pt-3 ml-2 max-[720px]:ml-0">
 									<div className="flex flex-wrap items-center gap-2">
 										<Input
-											aria-label="Cline API key"
+											aria-label="RimeForge API key"
 											autoComplete="off"
 											className="min-w-52 flex-1 bg-background"
 											disabled={clineKeySaving}
@@ -665,7 +665,7 @@ function ConnectStep({
 													void connectWithClineApiKey();
 												}
 											}}
-											placeholder="Cline API key"
+											placeholder="RimeForge API key"
 											type="password"
 											value={clineApiKey}
 										/>
@@ -958,8 +958,8 @@ function ImportHistoryStep({
 				</h1>
 				<p className="mt-3 text-md text-muted-foreground">
 					{imported
-						? "Your sessions are in Cline's history now. You can import more anytime from the Sessions page."
-						: `Cline found ${found.count} session${found.count === 1 ? "" : "s"} from ${toolList} on this machine. Import them to keep your past conversations — and continue them here.`}
+						? "Your sessions are in RimeForge's history now. You can import more anytime from the Sessions page."
+						: `RimeForge found ${found.count} session${found.count === 1 ? "" : "s"} from ${toolList} on this machine. Import them to keep your past conversations — and continue them here.`}
 				</p>
 				{imported ? (
 					<Button
@@ -1096,7 +1096,7 @@ function DoneStep({
 				<p className="mt-3 text-md text-muted-foreground">
 					{connection?.kind === "provider"
 						? `${connection.providerName} is connected.`
-						: "Your Cline account is connected."}
+						: "Your RimeForge account is connected."}
 				</p>
 				{connection?.kind === "cline" ? <ClineModelsSummary /> : null}
 				<Button

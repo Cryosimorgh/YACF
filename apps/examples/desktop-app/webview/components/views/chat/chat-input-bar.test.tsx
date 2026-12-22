@@ -935,7 +935,7 @@ describe("ChatInputBar", () => {
 		expect(withCloudHandoffSlashCommand(commands, true)).toEqual([
 			{
 				name: "cloud",
-				description: "Continue this local session in Cline Cloud",
+				description: "Continue this local session in RimeForge Cloud",
 			},
 			{ name: "fork", description: "Fork" },
 		]);

@@ -114,7 +114,10 @@ const bundleDesktopBackend = async (): Promise<void> => {
 	});
 	const defines = telemetryDefineArgs();
 	const metafile = inputListPath("backend").replace(/\.json$/, ".meta.json");
-	await $`bun build ./sidecar/index.ts --target bun --minify ${defines} --outfile ${DESKTOP_BACKEND_BUNDLE} --metafile=${metafile}`;
+	// Quote the absolute metafile path: unquoted backslashes are eaten by the
+	// template shell on Windows, so bun would write it to a mangled relative
+	// path and the readFileSync below would ENOENT.
+	await $`bun build ./sidecar/index.ts --target bun --minify ${defines} --outfile ${DESKTOP_BACKEND_BUNDLE} --metafile='${metafile}'`;
 	const { inputs } = JSON.parse(readFileSync(metafile, "utf8")) as {
 		inputs: Record<string, unknown>;
 	};

@@ -1,10 +1,10 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import fs from "node:fs/promises"
 import path from "node:path"
-import { URI } from "vscode-uri"
-import { DroppedFileRequest, DroppedFileResponse } from "@shared/proto/cline/file"
 import { attachmentKind, MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
+import { DroppedFileRequest, DroppedFileResponse } from "@shared/proto/cline/file"
 import { resolveDataDirFromEnv } from "@shared/storage/storage-context"
+import { URI } from "vscode-uri"
 import { prepareAttachment } from "@/integrations/misc/process-files"
 import type { Controller } from ".."
 
@@ -21,15 +21,25 @@ export async function attachDroppedFile(_controller: Controller, request: Droppe
 			if ((await fs.stat(target)).isDirectory()) return DroppedFileResponse.create({ directory: true })
 		} else {
 			const name = request.name
-			if (!name || name.length > 240 || /[\\/:*?"<>|\x00-\x1f]/.test(name) || /[. ]$/.test(name) ||
-				/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(name) || !attachmentKind(name)) {
+			if (
+				!name ||
+				name.length > 240 ||
+				/[\\/:*?"<>|\x00-\x1f]/.test(name) ||
+				/[. ]$/.test(name) ||
+				/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(name) ||
+				!attachmentKind(name)
+			) {
 				throw new Error("Unsupported attachment or invalid filename.")
 			}
-			if (request.base64.length > Math.ceil(MAX_ATTACHMENT_BYTES / 3) * 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(request.base64)) {
+			if (
+				request.base64.length > Math.ceil(MAX_ATTACHMENT_BYTES / 3) * 4 ||
+				!/^[A-Za-z0-9+/]*={0,2}$/.test(request.base64)
+			) {
 				throw new Error("Attachment is invalid or exceeds 20 MB.")
 			}
 			const bytes = Buffer.from(request.base64, "base64")
-			if (bytes.length > MAX_ATTACHMENT_BYTES || bytes.toString("base64") !== request.base64) throw new Error("Invalid or oversized attachment.")
+			if (bytes.length > MAX_ATTACHMENT_BYTES || bytes.toString("base64") !== request.base64)
+				throw new Error("Invalid or oversized attachment.")
 			const root = path.join(resolveDataDirFromEnv(), "attachments")
 			await fs.mkdir(root, { recursive: true, mode: 0o700 })
 			stagingDir = await fs.mkdtemp(path.join(root, "drop-"))

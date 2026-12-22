@@ -15,7 +15,7 @@ export type CloudSessionError = {
 	connectUrl?: string;
 };
 
-/** Trust only Cline app origins from pod-controlled error envelopes. */
+/** Trust only RimeForge app origins from pod-controlled error envelopes. */
 function trustedConnectUrl(value: unknown): string | undefined {
 	if (typeof value !== "string" || !value.trim()) {
 		return undefined;

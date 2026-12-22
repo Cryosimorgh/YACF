@@ -2,13 +2,13 @@
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { gzipSync, deflateRawSync } from "node:zlib"
+import { deflateRawSync, gzipSync } from "node:zlib"
+import { attachmentKind, DOCUMENT_EXTENSIONS, IMAGE_EXTENSIONS } from "@shared/attachment-types"
+import { DroppedFileRequest } from "@shared/proto/cline/file"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { URI } from "vscode-uri"
 import { archiveAttachmentPreview } from "@/integrations/misc/archive-attachment"
 import { extractTextFromFile } from "@/integrations/misc/extract-text"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { DroppedFileRequest } from "@shared/proto/cline/file"
-import { attachmentKind, DOCUMENT_EXTENSIONS, IMAGE_EXTENSIONS } from "@shared/attachment-types"
-import { URI } from "vscode-uri"
 import { attachDroppedFile } from "./attachDroppedFile"
 
 describe("dropped file attachment import", () => {
@@ -45,14 +45,32 @@ describe("dropped file attachment import", () => {
 		// filesystem identity, not the spelling of the drive prefix.
 		expect(path.relative(file, result.file)).toBe("")
 		expect(await fs.readFile(result.file, "utf8")).toBe("hello")
-		expect((await attachDroppedFile(controller, DroppedFileRequest.create({ uri: URI.file(root).toString() }))).directory).toBe(true)
+		expect(
+			(await attachDroppedFile(controller, DroppedFileRequest.create({ uri: URI.file(root).toString() }))).directory,
+		).toBe(true)
 	})
-	it.each(["../evil.pdf", "file.exe", "CON.txt"])("rejects unsafe or unsupported filename %s", async name => {
+	it.each(["../evil.pdf", "file.exe", "CON.txt"])("rejects unsafe or unsupported filename %s", async (name) => {
 		const result = await attachDroppedFile(controller, DroppedFileRequest.create({ name, base64: "aGVsbG8=" }))
 		expect(result.error).not.toBe("")
 		expect(result.file).toBe("")
 	})
-	it.each(["logs.jsonl", "data.ndjson", "main.py", "script.ps1", "run.sh", "code.ts", "main.cs", "main.rs", "main.go", "Dockerfile", "Makefile", "project.R", "archive.rar", "archive.7z", "archive.tar.xz"])("attaches %s without altering its bytes", async name => {
+	it.each([
+		"logs.jsonl",
+		"data.ndjson",
+		"main.py",
+		"script.ps1",
+		"run.sh",
+		"code.ts",
+		"main.cs",
+		"main.rs",
+		"main.go",
+		"Dockerfile",
+		"Makefile",
+		"project.R",
+		"archive.rar",
+		"archive.7z",
+		"archive.tar.xz",
+	])("attaches %s without altering its bytes", async (name) => {
 		const bytes = Buffer.from("test data\n")
 		const result = await attachDroppedFile(controller, DroppedFileRequest.create({ name, base64: bytes.toString("base64") }))
 		expect(result.error).toBe("")
@@ -77,23 +95,43 @@ describe("dropped file attachment import", () => {
 	it("reads a deflated ZIP member and omits traversal names", async () => {
 		const file = path.join(root, "source.zip")
 		// Build a minimal two-entry ZIP fixture without external binaries.
-		const entries = [["main.py", "print(42)"], ["../escape.py", "do not include"]]
-		const locals: Buffer[] = [], central: Buffer[] = []
+		const entries = [
+			["main.py", "print(42)"],
+			["../escape.py", "do not include"],
+		]
+		const locals: Buffer[] = [],
+			central: Buffer[] = []
 		let offset = 0
 		for (const [name, text] of entries) {
-			const filename = Buffer.from(name), raw = Buffer.from(text), packed = deflateRawSync(raw)
-			const local = Buffer.alloc(30), directory = Buffer.alloc(46)
-			local.writeUInt32LE(0x04034b50); local.writeUInt16LE(20, 4); local.writeUInt16LE(8, 8)
-			local.writeUInt32LE(packed.length, 18); local.writeUInt32LE(raw.length, 22); local.writeUInt16LE(filename.length, 26)
-			directory.writeUInt32LE(0x02014b50); directory.writeUInt16LE(20, 6); directory.writeUInt16LE(8, 10)
-			directory.writeUInt32LE(packed.length, 20); directory.writeUInt32LE(raw.length, 24)
-			directory.writeUInt16LE(filename.length, 28); directory.writeUInt32LE(offset, 42)
-			locals.push(local, filename, packed); central.push(directory, filename)
+			const filename = Buffer.from(name),
+				raw = Buffer.from(text),
+				packed = deflateRawSync(raw)
+			const local = Buffer.alloc(30),
+				directory = Buffer.alloc(46)
+			local.writeUInt32LE(0x04034b50)
+			local.writeUInt16LE(20, 4)
+			local.writeUInt16LE(8, 8)
+			local.writeUInt32LE(packed.length, 18)
+			local.writeUInt32LE(raw.length, 22)
+			local.writeUInt16LE(filename.length, 26)
+			directory.writeUInt32LE(0x02014b50)
+			directory.writeUInt16LE(20, 6)
+			directory.writeUInt16LE(8, 10)
+			directory.writeUInt32LE(packed.length, 20)
+			directory.writeUInt32LE(raw.length, 24)
+			directory.writeUInt16LE(filename.length, 28)
+			directory.writeUInt32LE(offset, 42)
+			locals.push(local, filename, packed)
+			central.push(directory, filename)
 			offset += local.length + filename.length + packed.length
 		}
-		const dir = Buffer.concat(central), end = Buffer.alloc(22)
-		end.writeUInt32LE(0x06054b50); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10)
-		end.writeUInt32LE(dir.length, 12); end.writeUInt32LE(offset, 16)
+		const dir = Buffer.concat(central),
+			end = Buffer.alloc(22)
+		end.writeUInt32LE(0x06054b50)
+		end.writeUInt16LE(entries.length, 8)
+		end.writeUInt16LE(entries.length, 10)
+		end.writeUInt32LE(dir.length, 12)
+		end.writeUInt32LE(offset, 16)
 		await fs.writeFile(file, Buffer.concat([...locals, dir, end]))
 		const preview = await archiveAttachmentPreview(file)
 		expect(preview).toContain("main.py")
@@ -104,7 +142,11 @@ describe("dropped file attachment import", () => {
 	})
 
 	it("rejects malformed base64 and remote URIs", async () => {
-		expect((await attachDroppedFile(controller, DroppedFileRequest.create({ name: "file.txt", base64: "!!!" }))).error).not.toBe("")
-		expect((await attachDroppedFile(controller, DroppedFileRequest.create({ uri: "https://example.com/file.txt" }))).error).not.toBe("")
+		expect(
+			(await attachDroppedFile(controller, DroppedFileRequest.create({ name: "file.txt", base64: "!!!" }))).error,
+		).not.toBe("")
+		expect(
+			(await attachDroppedFile(controller, DroppedFileRequest.create({ uri: "https://example.com/file.txt" }))).error,
+		).not.toBe("")
 	})
 })

@@ -32,11 +32,16 @@ describe("updateAutoApprovalSettings", () => {
 	it("round trips task reference independently of file access", async () => {
 		const controller = makeController()
 		const request = AutoApprovalSettingsRequest.create({
-			version: 2, actions: { taskReference: true },
+			version: 2,
+			actions: { taskReference: true },
 		})
-		await updateAutoApprovalSettings(controller, AutoApprovalSettingsRequest.decode(AutoApprovalSettingsRequest.encode(request).finish()))
+		await updateAutoApprovalSettings(
+			controller,
+			AutoApprovalSettingsRequest.decode(AutoApprovalSettingsRequest.encode(request).finish()),
+		)
 		assert.deepEqual(controller.stateManager.setGlobalState.mock.calls[0][1].actions, {
-			...DEFAULT_AUTO_APPROVAL_SETTINGS.actions, taskReference: true,
+			...DEFAULT_AUTO_APPROVAL_SETTINGS.actions,
+			taskReference: true,
 		})
 	})
 

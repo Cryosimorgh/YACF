@@ -15,7 +15,7 @@ import type {
 	ModelToolExecution,
 	ModelToolName,
 	ProviderErrorClass,
-} from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
 import {
 	type AiSdkFormatterMessage,
 	type AiSdkFormatterPart,
@@ -32,7 +32,7 @@ import {
 	validateAndReserveBase64Media,
 	validateAndReserveImageMedia,
 	validateImageMedia,
-} from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
 import {
 	type CallSettings,
 	generateImage,

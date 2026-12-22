@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export function ClineLogo({ className }: { className?: string }) {
+export function RimeForgeLogo({ className }: { className?: string }) {
 	return (
 		<span
 			aria-hidden="true"

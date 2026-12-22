@@ -2,7 +2,14 @@
 import { execFileSync } from "node:child_process"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { buildNotificationChatUri, buildWindowsToastCommand, notificationFailure, notificationWorkspaceKey, parseNotificationTarget, type NotificationKind } from "./rimeforge-desktop-notifications"
+import {
+	buildNotificationChatUri,
+	buildWindowsToastCommand,
+	type NotificationKind,
+	notificationFailure,
+	notificationWorkspaceKey,
+	parseNotificationTarget,
+} from "./rimeforge-desktop-notifications"
 
 describe("RimeForge native desktop notifications", () => {
 	it.each([
@@ -27,7 +34,10 @@ describe("RimeForge native desktop notifications", () => {
 		const workspace = notificationWorkspaceKey(undefined, ["file:///repo"])
 		const uri = buildNotificationChatUri("vscode-insiders", "Cryosimorgh.rimeforge", "task-123", workspace)
 		expect(uri).toBe("vscode-insiders://Cryosimorgh.rimeforge/notification-chat?task=task-123&workspace=" + workspace)
-		expect(parseNotificationTarget(new URL(uri).search + "&windowId=14")).toEqual({ taskId: "task-123", workspaceKey: workspace })
+		expect(parseNotificationTarget(new URL(uri).search + "&windowId=14")).toEqual({
+			taskId: "task-123",
+			workspaceKey: workspace,
+		})
 		const command = buildWindowsToastCommand("task", uri + "&windowId=14")
 		expect(command).toContain('launch="' + uri.replace("&", "&amp;") + '&amp;windowId=14"')
 	})
@@ -44,8 +54,13 @@ describe("RimeForge native desktop notifications", () => {
 		expect(command).toContain("x=&apos;&amp;y=&quot;&lt;")
 	})
 	it("reports concise notification failures without encoded commands or CLIXML", () => {
-		expect(notificationFailure({ stdout: "RIMEFORGE_TOAST_ERROR: toast submission: Access denied\r\n", message: "EncodedCommand SECRET", stderr: "CLIXML" }))
-			.toBe("Desktop notification failed: toast submission: Access denied")
+		expect(
+			notificationFailure({
+				stdout: "RIMEFORGE_TOAST_ERROR: toast submission: Access denied\r\n",
+				message: "EncodedCommand SECRET",
+				stderr: "CLIXML",
+			}),
+		).toBe("Desktop notification failed: toast submission: Access denied")
 		expect(notificationFailure({ message: "EncodedCommand SECRET", stderr: "CLIXML" })).not.toContain("SECRET")
 		expect(notificationFailure({ killed: true })).toContain("timed out")
 	})
@@ -59,10 +74,22 @@ describe("RimeForge native desktop notifications", () => {
 			"if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Output $_.Message }; exit 1 }",
 			"Write-Output 'PARSE_OK'",
 		].join("\n")
-		const executable = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
-		const result = execFileSync(executable, ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(parser, "utf16le").toString("base64")], {
-			encoding: "utf8", windowsHide: true, timeout: 15000,
-		})
+		const executable = path.join(
+			process.env.SystemRoot || "C:\\Windows",
+			"System32",
+			"WindowsPowerShell",
+			"v1.0",
+			"powershell.exe",
+		)
+		const result = execFileSync(
+			executable,
+			["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(parser, "utf16le").toString("base64")],
+			{
+				encoding: "utf8",
+				windowsHide: true,
+				timeout: 15000,
+			},
+		)
 		expect(result).toContain("PARSE_OK")
 	})
 	it("rejects arbitrary input instead of interpolating it into PowerShell", () => {

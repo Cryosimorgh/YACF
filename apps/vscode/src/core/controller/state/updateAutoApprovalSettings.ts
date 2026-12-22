@@ -1,6 +1,6 @@
-import { syncReference } from "@/sdk/task-reference"
 import { Empty } from "@shared/proto/cline/common"
 import { AutoApprovalSettingsRequest } from "@shared/proto/cline/state"
+import { syncReference } from "@/sdk/task-reference"
 import { Controller } from ".."
 
 /**
@@ -33,7 +33,11 @@ export async function updateAutoApprovalSettings(controller: Controller, request
 		if (controller.task?.taskId) {
 			controller.stateManager.setTaskSettings(controller.task.taskId, "autoApprovalSettings", settings)
 			if (!!settings.actions.taskReference !== !!currentSettings.actions.taskReference) {
-				syncReference(controller.task.taskId, !!settings.actions.taskReference, controller.task.messageStateHandler.getClineMessages())
+				syncReference(
+					controller.task.taskId,
+					!!settings.actions.taskReference,
+					controller.task.messageStateHandler.getClineMessages(),
+				)
 			}
 		}
 

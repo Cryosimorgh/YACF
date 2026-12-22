@@ -85,6 +85,7 @@ import { RoutineSchedulesContent } from "./routine-view";
 import type { SettingsSection } from "./sections";
 import { toSettingsPatch } from "./settings-patch";
 import { VoiceInputContent } from "./voice-input-view";
+import { YacfProfilesContent } from "./yacf-profiles-view";
 
 // Nav categories live in ./sections so the always-mounted sidebar can import
 // them without pulling this module graph into the initial bundle.
@@ -643,6 +644,8 @@ export function SettingsView({
 			/>
 		) : activeNav === "Keybindings" ? (
 			<KeybindingsContent />
+		) : activeNav === "YACF Profiles" ? (
+			<YacfProfilesContent />
 		) : activeNav === "Customize" ? (
 			<CustomizeView
 				onOpenModelProviders={() => onNavigateSection("Providers")}

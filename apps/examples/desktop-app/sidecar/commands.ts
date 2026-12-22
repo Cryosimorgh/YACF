@@ -145,6 +145,13 @@ import {
 	writeKeybindings,
 } from "./keybindings";
 import {
+	readYacfProfiles,
+	redactYacfProfile,
+	validateYacfProfile,
+	writeYacfProfiles,
+	YacfProfileFields,
+} from "./yacf-profiles";
+import {
 	handleLocalModelsCommand,
 	LOCAL_MODELS_COMMANDS,
 } from "./local-models";
@@ -3387,6 +3394,57 @@ export async function handleCommand(
 		}
 		openFileInEditor(filePath);
 		return { path: filePath };
+	}
+	if (command === "get_yacf_profiles") {
+		const { profiles } = readYacfProfiles();
+		return Object.fromEntries(
+			Object.entries(profiles).map(([id, profile]) => [
+				id,
+				redactYacfProfile(profile),
+			]),
+		);
+	}
+	if (command === "save_yacf_profile") {
+		const { profiles } = readYacfProfiles();
+		const rawProfile = args?.profile;
+		if (!rawProfile || typeof rawProfile !== "object") {
+			throw new Error("profile is required");
+		}
+		const id =
+			typeof args?.id === "string" ? args.id : undefined;
+		const old = id ? profiles[id] : undefined;
+		const profile = validateYacfProfile(
+			rawProfile as YacfProfileFields,
+			typeof args?.apiKey === "string" ? args.apiKey : undefined,
+			old,
+		);
+		profiles[profile.id] = profile;
+		const saved = writeYacfProfiles({ version: 1, profiles });
+		broadcastEvent(ctx, "yacf_profiles_changed", {
+			profiles: Object.fromEntries(
+				Object.entries(saved.profiles).map(([pid, p]) => [
+					pid,
+					redactYacfProfile(p),
+				]),
+			),
+		});
+		return redactYacfProfile(profile);
+	}
+	if (command === "delete_yacf_profile") {
+		const { profiles } = readYacfProfiles();
+		const id = typeof args?.id === "string" ? args.id : undefined;
+		if (!id) throw new Error("id is required");
+		delete profiles[id];
+		const saved = writeYacfProfiles({ version: 1, profiles });
+		broadcastEvent(ctx, "yacf_profiles_changed", {
+			profiles: Object.fromEntries(
+				Object.entries(saved.profiles).map(([pid, p]) => [
+					pid,
+					redactYacfProfile(p),
+				]),
+			),
+		});
+		return { deleted: id };
 	}
 	if (command === "export_diagnostics") {
 		const sessionIds = Array.isArray(args?.sessionIds)

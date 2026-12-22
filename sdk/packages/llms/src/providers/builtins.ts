@@ -12,7 +12,7 @@ import {
 	type JsonValue,
 	type ProviderCapability,
 	type ProviderConfigField,
-} from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
 import { getGeneratedModelsForProvider } from "../catalog/catalog.generated-access";
 import { withInterleavedReasoningOverlay } from "../catalog/catalog-live";
 import { GENERATED_CLINE_RECOMMENDED_MODELS } from "../catalog/cline-recommended.generated";

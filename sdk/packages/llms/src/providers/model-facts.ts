@@ -7,8 +7,8 @@ import type {
 	ModelOperation,
 	ModelReasoningOption,
 	ReasoningEffort,
-} from "@rimeforge/shared";
-import { REASONING_LEVELS } from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
+import { REASONING_LEVELS } from "@rimeforge/shared/browser";
 
 const ACTIVE_REASONING_EFFORTS = REASONING_LEVELS.filter(
 	(level): level is ReasoningEffort => level !== "none",
@@ -340,7 +340,7 @@ export function modelRouteMatches(
 		family?: string;
 		capabilities?: readonly string[];
 		operation?: ModelOperation;
-		modalities?: import("@rimeforge/shared").ModelModalities;
+		modalities?: import("@rimeforge/shared/browser").ModelModalities;
 	},
 ): boolean {
 	if (

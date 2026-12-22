@@ -1,8 +1,8 @@
 {
 	"$schema": "https://schema.tauri.app/config/2",
-	"productName": "Cline",
+	"productName": "RimeForge",
 	"version": "0.0.51",
-	"identifier": "bot.cline.app",
+	"identifier": "io.rimeforge.app",
 	"build": {
 		"beforeDevCommand": "bun run build:runtime && bun run dev:web",
 		"devUrl": "http://localhost:3125",
@@ -21,7 +21,7 @@
 		"windows": [
 			{
 				"label": "main",
-				"title": "Cline",
+				"title": "RimeForge",
 				"width": 1500,
 				"height": 980,
 				"resizable": true,
@@ -38,8 +38,8 @@
 		"active": true,
 		"targets": "all",
 		"category": "DeveloperTool",
-		"shortDescription": "Cline AI coding agent",
-		"longDescription": "Cline is an AI coding agent. It reads your code, edits files, runs commands, and works through tasks with you in any project on your machine.",
+		"shortDescription": "RimeForge AI coding agent",
+		"longDescription": "RimeForge is an AI coding agent. It reads your code, edits files, runs commands, and works through tasks with you in any project on your machine.",
 		"homepage": "https://cline.bot",
 		"externalBin": ["bin/cline-cli"],
 		"resources": [

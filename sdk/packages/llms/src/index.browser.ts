@@ -5,7 +5,7 @@ export {
 	CLINE_DEFAULT_MODEL_ID,
 	type ProviderLocalCli,
 	resolveProviderLocalCli,
-} from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
 export type {
 	GetModelsForProviderOptions,
 	ModelCollection,

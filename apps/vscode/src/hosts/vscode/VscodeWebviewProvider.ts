@@ -173,7 +173,11 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 				const speech = message.rimeforge_speech
 				if (speech?.action === "stop") this.speech.stop()
 				else if (speech?.action === "speak" && typeof speech.text === "string") {
-					try { this.speech.speak(speech.text) } catch { void vscode.window.showWarningMessage("RimeForge: local speech synthesis unavailable.") }
+					try {
+						this.speech.speak(speech.text)
+					} catch {
+						void vscode.window.showWarningMessage("RimeForge: local speech synthesis unavailable.")
+					}
 				}
 				break
 			}

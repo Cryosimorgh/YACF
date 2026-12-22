@@ -84,7 +84,7 @@ export function GitHubConnectStep({ onContinue }: { onContinue: () => void }) {
 					// arrive, so stop polling instead of spinning forever.
 					stop();
 					setConnectError(
-						"Your Cline account session ended. Sign in again to connect GitHub.",
+						"Your RimeForge account session ended. Sign in again to connect GitHub.",
 					);
 					setPhase("connect");
 					return;
@@ -201,7 +201,7 @@ export function GitHubConnectStep({ onContinue }: { onContinue: () => void }) {
 					<div className="mt-3 flex flex-wrap items-center gap-3">
 						<p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
 							<Loader2 className="size-4 animate-spin" />
-							Finish installing the Cline GitHub App in your browser...
+							Finish installing the RimeForge GitHub App in your browser...
 						</p>
 						<button
 							className="text-sm text-muted-foreground transition-colors hover:text-foreground"

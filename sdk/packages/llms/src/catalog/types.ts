@@ -32,10 +32,10 @@ export {
 	ModelStatusSchema,
 	type ThinkingConfig,
 	ThinkingConfigSchema,
-} from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
 
 // Re-import for use in local schemas
-import { ModelInfoSchema, ProviderCapabilitySchema } from "@rimeforge/shared";
+import { ModelInfoSchema, ProviderCapabilitySchema } from "@rimeforge/shared/browser";
 
 export const ModelEntrySchema = z.object({
 	id: z.string(),

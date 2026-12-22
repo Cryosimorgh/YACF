@@ -18,7 +18,9 @@ const messages: Record<NotificationKind, string> = {
 export const NOTIFICATION_CHAT_PATH = "/notification-chat"
 
 export function notificationWorkspaceKey(workspaceFile: string | undefined, folders: readonly string[]): string {
-	return createHash("sha256").update(JSON.stringify(workspaceFile ? [workspaceFile] : [...folders].sort())).digest("hex")
+	return createHash("sha256")
+		.update(JSON.stringify(workspaceFile ? [workspaceFile] : [...folders].sort()))
+		.digest("hex")
 }
 
 function validTaskId(value: string | null): value is string {
@@ -29,21 +31,36 @@ export function parseNotificationTarget(query: string): { taskId: string; worksp
 	const params = new URLSearchParams(query)
 	const taskId = params.get("task")
 	const workspaceKey = params.get("workspace")
-	if (params.getAll("task").length !== 1 || params.getAll("workspace").length !== 1 ||
-		!validTaskId(taskId) || !workspaceKey || !/^[a-f0-9]{64}$/.test(workspaceKey)) return undefined
+	if (
+		params.getAll("task").length !== 1 ||
+		params.getAll("workspace").length !== 1 ||
+		!validTaskId(taskId) ||
+		!workspaceKey ||
+		!/^[a-f0-9]{64}$/.test(workspaceKey)
+	)
+		return undefined
 	return { taskId, workspaceKey }
 }
 
 export function buildNotificationChatUri(scheme: string, extensionId: string, taskId: string, workspaceKey: string): string {
 	const query = new URLSearchParams({ task: taskId, workspace: workspaceKey }).toString()
-	if (!parseNotificationTarget(query) || !/^[a-z][a-z0-9+.-]*$/i.test(scheme) || !/^[a-z0-9-]+\.[a-z0-9-]+$/i.test(extensionId)) {
+	if (
+		!parseNotificationTarget(query) ||
+		!/^[a-z][a-z0-9+.-]*$/i.test(scheme) ||
+		!/^[a-z0-9-]+\.[a-z0-9-]+$/i.test(extensionId)
+	) {
 		throw new Error("Invalid notification chat target.")
 	}
 	return scheme + "://" + extensionId + NOTIFICATION_CHAT_PATH + "?" + query
 }
 
 function xmlAttribute(value: string): string {
-	return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;")
+	return value
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&apos;")
 }
 
 export function buildWindowsToastCommand(kind: NotificationKind, activationUri = "vscode:"): string {
@@ -68,7 +85,11 @@ export function buildWindowsToastCommand(kind: NotificationKind, activationUri =
 		"[Windows.UI.Notifications.ToastNotification, Windows.UI.Notifications, ContentType=WindowsRuntime] | Out-Null",
 		"[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType=WindowsRuntime] | Out-Null",
 		"$xml = New-Object Windows.Data.Xml.Dom.XmlDocument",
-		"$xml.LoadXml('<toast activationType=\"protocol\" launch=\"" + launch + "\"><visual><binding template=\"ToastGeneric\"><text>RimeForge</text><text>" + message + "</text></binding></visual></toast>')",
+		'$xml.LoadXml(\'<toast activationType="protocol" launch="' +
+			launch +
+			'"><visual><binding template="ToastGeneric"><text>RimeForge</text><text>' +
+			message +
+			"</text></binding></visual></toast>')",
 		"$stage = 'notifier creation'",
 		"$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId)",
 		"if ($null -eq $notifier) { throw 'Windows did not return a toast notifier.' }",
@@ -93,7 +114,7 @@ export function buildWindowsToastCommand(kind: NotificationKind, activationUri =
 export function notificationFailure(error: unknown): string {
 	const details = error as { stdout?: unknown; code?: unknown; killed?: boolean } | null
 	if (typeof details?.stdout === "string") {
-		const line = details.stdout.split(/\r?\n/).find(value => value.startsWith("RIMEFORGE_TOAST_ERROR: "))
+		const line = details.stdout.split(/\r?\n/).find((value) => value.startsWith("RIMEFORGE_TOAST_ERROR: "))
 		if (line) return "Desktop notification failed: " + line.slice("RIMEFORGE_TOAST_ERROR: ".length, 240)
 	}
 	if (details?.killed) return "Desktop notification timed out."
@@ -106,18 +127,32 @@ export async function notifyTaskCompletion(kind: NotificationKind, activationUri
 	if (!message) throw new Error("Invalid notification type.")
 	const options = { windowsHide: true, timeout: 15000, maxBuffer: 64 * 1024 }
 	if (process.platform === "win32") {
-		const powershell = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+		const powershell = path.join(
+			process.env.SystemRoot || "C:\\Windows",
+			"System32",
+			"WindowsPowerShell",
+			"v1.0",
+			"powershell.exe",
+		)
 		const encoded = Buffer.from(buildWindowsToastCommand(kind, activationUri), "utf16le").toString("base64")
 		try {
-			const result = await run(powershell, ["-NoLogo", "-NoProfile", "-NonInteractive", "-STA", "-OutputFormat", "Text", "-EncodedCommand", encoded], options)
-			if (!result.stdout.split(/\r?\n/).some(line => line.trim() === "RIMEFORGE_TOAST_SUBMITTED")) {
+			const result = await run(
+				powershell,
+				["-NoLogo", "-NoProfile", "-NonInteractive", "-STA", "-OutputFormat", "Text", "-EncodedCommand", encoded],
+				options,
+			)
+			if (!result.stdout.split(/\r?\n/).some((line) => line.trim() === "RIMEFORGE_TOAST_SUBMITTED")) {
 				throw new Error("Windows did not confirm toast submission.")
 			}
 		} catch (error) {
 			throw new Error(notificationFailure(error))
 		}
 	} else if (process.platform === "darwin") {
-		await run("/usr/bin/osascript", ["-e", "display notification " + JSON.stringify(message) + " with title \"RimeForge\""], options)
+		await run(
+			"/usr/bin/osascript",
+			["-e", "display notification " + JSON.stringify(message) + ' with title "RimeForge"'],
+			options,
+		)
 	} else if (process.platform === "linux") {
 		await run("notify-send", ["--app-name=RimeForge", "RimeForge", message], options)
 	} else {

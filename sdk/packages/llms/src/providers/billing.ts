@@ -2,7 +2,7 @@
 import {
 	type GatewayUsageCostDisplay,
 	USAGE_COST_DISPLAYS,
-} from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
 import { normalizeProviderId } from "./ids";
 import { getProviderCollectionSync } from "./model-registry";
 

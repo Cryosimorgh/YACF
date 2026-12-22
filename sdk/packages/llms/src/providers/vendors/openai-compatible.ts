@@ -5,8 +5,8 @@ import type { LanguageModelV4 } from "@ai-sdk/provider";
 import type {
 	GatewayProviderContext,
 	GatewayResolvedProviderConfig,
-} from "@rimeforge/shared";
-import { modelProducesImages } from "@rimeforge/shared";
+} from "@rimeforge/shared/browser";
+import { modelProducesImages } from "@rimeforge/shared/browser";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { wrapLanguageModel } from "ai";
 import { ensureFetch, resolveApiKey } from "../http";

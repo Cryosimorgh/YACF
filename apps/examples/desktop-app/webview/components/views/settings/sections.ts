@@ -16,6 +16,7 @@ const ALL_SETTINGS_SECTIONS = [
 	"Providers",
 	"Voice",
 	"Keybindings",
+	"YACF Profiles",
 	"Channels",
 	"Schedules",
 	"Import",

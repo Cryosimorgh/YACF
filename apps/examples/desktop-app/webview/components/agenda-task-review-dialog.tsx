@@ -75,7 +75,7 @@ export function AgendaTaskReviewDialog({
 									value={
 										task.modelSelection
 											? `${task.modelSelection.providerId}/${task.modelSelection.modelId ?? "default"}`
-											: "Cline default"
+											: "RimeForge default"
 									}
 								/>
 								{task.cwd ? (

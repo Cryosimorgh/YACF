@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { isChatCompatibleModel } from "@rimeforge/shared";
+import { isChatCompatibleModel } from "@rimeforge/shared/browser";
 import type {
 	ModelCollection,
 	ModelInfo,

@@ -16,7 +16,7 @@ import { desktopClient } from "@/lib/desktop-client";
 export const ACCOUNT_IDENTITY_STORAGE_KEY = "cline.code.account-identity.v1";
 
 const SIGNED_OUT_ERROR_MARKERS = [
-	"No Cline account auth token found",
+	"No RimeForge account auth token found",
 	"no longer valid",
 ];
 

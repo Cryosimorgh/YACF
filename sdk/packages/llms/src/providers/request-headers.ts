@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { decodeJwtPayload } from "@rimeforge/shared";
+import { decodeJwtPayload } from "@rimeforge/shared/browser";
 
 export interface ProviderRequestHeaderClientContext {
 	name?: string;

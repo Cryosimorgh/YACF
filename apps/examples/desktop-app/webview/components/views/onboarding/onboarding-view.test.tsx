@@ -349,7 +349,7 @@ describe("OnboardingView", () => {
 		).toBeNull();
 
 		const clineCardAction = container.querySelector<HTMLButtonElement>(
-			'button[aria-label="Sign in with Cline"]',
+			'button[aria-label="Sign in with RimeForge"]',
 		);
 		expect(clineCardAction).not.toBeNull();
 		await act(async () => {
@@ -683,7 +683,7 @@ describe("OnboardingView", () => {
 			buttonByText("Skip for now").click();
 		});
 		expect(container.textContent).toContain("You're all set");
-		expect(container.textContent).toContain("Your Cline account is connected");
+		expect(container.textContent).toContain("Your RimeForge account is connected");
 		expect(
 			parseModelSelectionStorage(
 				window.localStorage.getItem(MODEL_SELECTION_STORAGE_KEY),
@@ -760,11 +760,11 @@ describe("OnboardingView", () => {
 		expect(container.textContent).toContain("Choose a provider");
 
 		// Expanding bring-your-own-key changes the selected card, but the user can
-		// still switch back and finish through the Cline OAuth path.
+		// still switch back and finish through the RimeForge OAuth path.
 		await act(async () => {
 			container
 				.querySelector<HTMLButtonElement>(
-					'button[aria-label="Sign in with Cline"]',
+					'button[aria-label="Sign in with RimeForge"]',
 				)
 				?.click();
 		});

@@ -138,11 +138,7 @@ import {
 import { createLatestSuccessfulRequestGate } from "@/lib/latest-successful-request";
 import { createLocalEnvironmentSelection } from "@/lib/local-environment-selection";
 import { writeExecutionTargetToWindow } from "@/lib/model-selection";
-import {
-	hasCompletedOnboarding,
-	markOnboardingCompleted,
-	ONBOARDING_RESET_EVENT,
-} from "@/lib/onboarding";
+import { markOnboardingCompleted, ONBOARDING_RESET_EVENT } from "@/lib/onboarding";
 import { requestPromptInputFocus } from "@/lib/prompt-input-focus";
 import { isProviderConnected } from "@/lib/provider-connection";
 import {
@@ -578,13 +574,13 @@ function App() {
 	useAppUpdate();
 
 	useEffect(() => {
-		const onboarded = hasCompletedOnboarding();
-		setShowOnboarding(!onboarded);
-		// Returning users get the catch-up once; first-run users see onboarding
-		// instead, and completing it marks the catch-up as seen.
-		if (onboarded) {
-			setWhatsNew(pendingWhatsNew());
-		}
+		// First-run users land straight in the chat view; provider setup stays
+		// reachable from the welcome screen and Settings. The onboarding flow
+		// still replays when the user triggers it (replay setting / "Connect a
+		// model").
+		setShowOnboarding(false);
+		markOnboardingCompleted();
+		setWhatsNew(pendingWhatsNew());
 		const handleReset = () => setShowOnboarding(true);
 		window.addEventListener(ONBOARDING_RESET_EVENT, handleReset);
 		return () =>
@@ -2437,7 +2433,7 @@ function ChatThreadPane({
 			if (isCloudSession) {
 				setPromptInput(commandDraft);
 				toast({
-					title: "Already in Cline Cloud",
+					title: "Already in RimeForge Cloud",
 					description: "Handoff is available from local sessions.",
 				});
 				return;

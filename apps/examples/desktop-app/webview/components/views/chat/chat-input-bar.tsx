@@ -628,7 +628,7 @@ function ChatInputBarImpl({
 			toast({
 				title: "Add a message to go with your attachments",
 				description:
-					"Describe what you want Cline to do with the attached files before sending.",
+					"Describe what you want RimeForge to do with the attached files before sending.",
 			});
 			return;
 		}
@@ -890,7 +890,7 @@ function ChatInputBarImpl({
 			variant: "destructive",
 			title: "Speech input failed",
 			description: isMicrophoneError
-				? "Check the microphone permission for Cline and try again."
+				? "Check the microphone permission for RimeForge and try again."
 				: message,
 		});
 	}, []);
@@ -1519,7 +1519,7 @@ function ChatInputBarImpl({
 														? "Agent is working... submit to queue another message, or Enter to send the first message from the queue"
 														: "Agent is working... submit to queue another message"
 												: executionTarget === "cloud"
-													? "Describe what Cline should do in this repository."
+													? "Describe what RimeForge should do in this repository."
 													: variant === "welcome"
 														? "Ask to make changes, @mention files, reference #PRs, or run /commands."
 														: "Enter your question or type / for commands or @ for context"))
