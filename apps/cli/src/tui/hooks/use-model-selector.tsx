@@ -1,13 +1,13 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
-	fetchClineRecommendedModels,
+	fetchRimeforgeRecommendedModels,
 	getProviderConfigFields,
 	Llms,
 	ProviderSettingsManager,
 	refreshProviderModelsFromSource,
 	resolveProviderConfig,
 } from "@rimeforge/core";
-import { isClineProvider } from "@rimeforge/shared";
+import { isRimeforgeProvider } from "@rimeforge/shared";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import type { DialogActions } from "@opentui-ui/dialog/react";
 import { useCallback } from "react";
@@ -20,7 +20,7 @@ import {
 import type { Config } from "../../utils/types";
 import { withLoadingDialog } from "../components/dialogs/loading-dialog";
 import {
-	ClinePassSubscriptionContent,
+	RimeforgePassSubscriptionContent,
 	type ExistingProviderOption,
 	LocalCliStatusContent,
 	OAuthApiKeyInputContent,
@@ -30,11 +30,11 @@ import {
 	ProviderPickerContent,
 	UseExistingOrReconfigureContent,
 } from "../components/dialogs/provider-picker";
-import { buildFeaturedModelEntries } from "../components/model-selector/cline-model-picker";
+import { buildFeaturedModelEntries } from "../components/model-selector/rimeforge-model-picker";
 import {
 	BROWSE_ALL_ACTION,
-	ClineModelSelectorDialogContent,
-} from "../components/model-selector/cline-model-selector";
+	RimeforgeModelSelectorDialogContent,
+} from "../components/model-selector/rimeforge-model-selector";
 import {
 	buildModelOptions,
 	CHANGE_PROVIDER_ACTION,
@@ -135,7 +135,7 @@ function providerToExistingProviderOptions(input: {
 	dialog: DialogActions;
 	termHeight: number;
 }): ExistingProviderOption[] {
-	if (input.providerId !== "cline-pass") {
+	if (input.providerId !== "rimeforge-pass") {
 		return [];
 	}
 
@@ -148,7 +148,7 @@ function providerToExistingProviderOptions(input: {
 					style: { maxHeight: input.termHeight - 2 },
 					closeOnEscape: false,
 					content: (ctx: ChoiceContext<boolean>) => (
-						<ClinePassSubscriptionContent
+						<RimeforgePassSubscriptionContent
 							{...ctx}
 							providerName={input.providerName}
 						/>
@@ -227,8 +227,8 @@ async function runProviderChange(
 	const localCliProvider = getLocalCliInfo(newProviderId);
 
 	// Manual API key entry is the escape hatch for when OAuth login isn't
-	// working; only the Cline providers accept a dashboard API key.
-	const supportsManualApiKey = isClineProvider(newProviderId);
+	// working; only the Rimeforge providers accept a dashboard API key.
+	const supportsManualApiKey = isRimeforgeProvider(newProviderId);
 	const openManualApiKeyDialog = async (): Promise<boolean | undefined> =>
 		await dialog.choice<boolean>({
 			style: { maxHeight: termHeight - 2 },
@@ -444,37 +444,37 @@ export function useModelSelector(opts: {
 				}
 
 				if (
-					config.providerId === "cline" ||
-					config.providerId === "cline-pass"
+					config.providerId === "rimeforge" ||
+					config.providerId === "rimeforge-pass"
 				) {
-					// ClinePass gets the same sectioned picker with Subscribed/Free
-					// sections — free models are selectable while staying on ClinePass
+					// RimeforgePass gets the same sectioned picker with Subscribed/Free
+					// sections — free models are selectable while staying on RimeforgePass
 					const featuredProviderId = config.providerId;
-					const clineResult = await dialog.choice<string>({
+					const rimeforgeResult = await dialog.choice<string>({
 						style: { maxHeight: termHeight - 2 },
 						content: (ctx: ChoiceContext<string>) => (
-							<ClineModelSelectorDialogContent
+							<RimeforgeModelSelectorDialogContent
 								{...ctx}
 								currentModel={config.modelId}
 								currentProviderName={providerDisplayName}
 								loadEntries={async () =>
 									buildFeaturedModelEntries(
 										featuredProviderId,
-										await fetchClineRecommendedModels(),
+										await fetchRimeforgeRecommendedModels(),
 									)
 								}
 							/>
 						),
 					});
-					if (!clineResult) {
+					if (!rimeforgeResult) {
 						await handleCancel();
 						return;
 					}
-					if (clineResult === CHANGE_PROVIDER_ACTION) {
+					if (rimeforgeResult === CHANGE_PROVIDER_ACTION) {
 						await changeProvider();
 						continue;
 					}
-					if (clineResult === BROWSE_ALL_ACTION) {
+					if (rimeforgeResult === BROWSE_ALL_ACTION) {
 						const browseResult = await dialog.choice<string>({
 							style: { maxHeight: termHeight - 2 },
 							content: (ctx: ChoiceContext<string>) => (
@@ -483,7 +483,7 @@ export function useModelSelector(opts: {
 									currentModel={config.modelId}
 									currentProviderName={providerDisplayName}
 									models={modelOptions}
-									showCustomModelId={config.providerId !== "cline-pass"}
+									showCustomModelId={config.providerId !== "rimeforge-pass"}
 								/>
 							),
 						});
@@ -529,9 +529,9 @@ export function useModelSelector(opts: {
 						continue;
 					}
 
-					config.modelId = clineResult;
+					config.modelId = rimeforgeResult;
 					const selectedModel = modelOptions.find(
-						(m: ModelOption) => m.key === clineResult,
+						(m: ModelOption) => m.key === rimeforgeResult,
 					);
 					if (selectedModel?.supportsReasoning) {
 						const currentLevel: ThinkingLevel = config.reasoningEffort
@@ -574,7 +574,7 @@ export function useModelSelector(opts: {
 							currentModel={config.modelId}
 							currentProviderName={providerDisplayName}
 							models={modelOptions}
-							showCustomModelId={config.providerId !== "cline-pass"}
+							showCustomModelId={config.providerId !== "rimeforge-pass"}
 						/>
 					),
 				});

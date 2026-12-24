@@ -13,7 +13,7 @@ import { Switch } from "../components/switch";
 import { CompactDocsPage } from "./compact-docs-page";
 
 const settingsPath =
-	"/Users/example/.cline/data/settings/cline_mcp_settings.json";
+	"/Users/example/.rimeforge/data/settings/rimeforge_mcp_settings.json";
 
 const meta = {
 	title: "Components/Detail List",
@@ -75,7 +75,7 @@ function ResizableList({
 		<div className="grid grid-cols-1 gap-4">
 			<div className="grid gap-2">
 				<label
-					className="text-cline-ui-muted-foreground text-cline-ui-xs"
+					className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs"
 					htmlFor={sliderId}
 				>
 					List width: {width}px (limited to available space)
@@ -129,7 +129,7 @@ export const LongContent: Story = {
 				/>
 				<DetailListItem
 					title="Path"
-					trailingText="/Users/example/.cline/plugins/_installed/official/agent-browser-b96ba1011a40/package/index.ts"
+					trailingText="/Users/example/.rimeforge/plugins/_installed/official/agent-browser-b96ba1011a40/package/index.ts"
 					actions={<IconButton icon={Copy} aria-label="Copy path" size="xs" />}
 				/>
 			</DetailList>
@@ -212,7 +212,7 @@ function WorkspaceList(args: DetailListProps) {
 					/>
 				))}
 			</DetailList>
-			<output className="text-cline-ui-muted-foreground text-cline-ui-xs">
+			<output className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 				{message}
 			</output>
 		</div>

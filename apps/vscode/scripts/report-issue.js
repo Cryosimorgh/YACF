@@ -9,11 +9,11 @@ const rl = readline.createInterface({
 
 const ask = (question) => new Promise((resolve) => rl.question(`\n${question}`, resolve))
 
-const getClineVersion = () => {
+const getRimeforgeVersion = () => {
 	try {
 		const extensions = execSync("code --list-extensions --show-versions").toString()
-		const clineMatch = extensions.match(/claude-dev@(\d+\.\d+\.\d+)/)
-		return clineMatch ? clineMatch[1] : "Not installed"
+		const rimeforgeMatch = extensions.match(/claude-dev@(\d+\.\d+\.\d+)/)
+		return rimeforgeMatch ? rimeforgeMatch[1] : "Not installed"
 	} catch (_err) {
 		return "Error getting version"
 	}
@@ -44,7 +44,7 @@ const collectSystemInfo = () => {
 		os: `${os.arch()}; ${os.version()}`,
 		nodeVersion: execSync("node -v").toString().trim(),
 		npmVersion: execSync("npm -v").toString().trim(),
-		clineVersion: getClineVersion(),
+		rimeforgeVersion: getRimeforgeVersion(),
 	}
 }
 
@@ -63,10 +63,10 @@ const checkGitHubAuth = async () => {
 
 const createIssueUrl = (systemInfo, issueTitle) => {
 	return (
-		`https://github.com/cline/cline/issues/new?template=bug_report.yml` +
+		`https://github.com/rimeforge/rimeforge/issues/new?template=bug_report.yml` +
 		`&title=${issueTitle}` +
 		`&operating-system=${systemInfo.os}` +
-		`&cline-version=${systemInfo.clineVersion}` +
+		`&rimeforge-version=${systemInfo.rimeforgeVersion}` +
 		`&system-info=${
 			`Node: ${systemInfo.nodeVersion}\n` +
 			`npm: ${systemInfo.npmVersion}\n` +

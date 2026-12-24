@@ -263,7 +263,7 @@ describe("discordConnector", () => {
 				cwd: "/tmp/work",
 				workspaceRoot: "/tmp/work",
 				systemPrompt: "system",
-				provider: "cline",
+				provider: "rimeforge",
 				model: "test-model",
 				mode: "act",
 			},
@@ -379,15 +379,15 @@ describe("discordConnector", () => {
 	it("resolves outbound Discord mention names to user mention ids", async () => {
 		const fetchMock = vi.fn(async (url: string | URL) => {
 			expect(String(url)).toContain(
-				"/guilds/guild-123/members/search?query=cline-test-bot&limit=10",
+				"/guilds/guild-123/members/search?query=rimeforge-test-bot&limit=10",
 			);
 			return new Response(
 				JSON.stringify([
 					{
-						nick: "cline-test-bot",
+						nick: "rimeforge-test-bot",
 						user: {
 							id: "1509620637721821224",
-							username: "clinetestbot",
+							username: "rimeforgetestbot",
 							bot: true,
 						},
 					},
@@ -401,7 +401,7 @@ describe("discordConnector", () => {
 			__test__.resolveDiscordOutboundMentions({
 				botToken: "token",
 				threadId: "discord:guild-123:channel-123:thread-123",
-				text: "@cline-test-bot how is your day?",
+				text: "@rimeforge-test-bot how is your day?",
 			}),
 		).resolves.toBe("<@1509620637721821224> how is your day?");
 		expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -409,14 +409,14 @@ describe("discordConnector", () => {
 
 	it("repairs adapter-split hyphenated Discord mention names before resolving", async () => {
 		const fetchMock = vi.fn(async (url: string | URL) => {
-			expect(String(url)).toContain("query=cline-test-bot");
+			expect(String(url)).toContain("query=rimeforge-test-bot");
 			return new Response(
 				JSON.stringify([
 					{
-						nick: "cline-test-bot",
+						nick: "rimeforge-test-bot",
 						user: {
 							id: "1509620637721821224",
-							username: "clinetestbot",
+							username: "rimeforgetestbot",
 							bot: true,
 						},
 					},
@@ -430,7 +430,7 @@ describe("discordConnector", () => {
 			__test__.resolveDiscordOutboundMentions({
 				botToken: "token",
 				threadId: "discord:guild-123:channel-123:thread-123",
-				text: "<@cline>-test-bot how is your day?",
+				text: "<@rimeforge>-test-bot how is your day?",
 			}),
 		).resolves.toBe("<@1509620637721821224> how is your day?");
 	});

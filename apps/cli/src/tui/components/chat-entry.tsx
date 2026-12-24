@@ -1,27 +1,27 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
-	type ClineSubscriptionPlan,
-	extractClineFreeModelLimitResetTime,
+	type RimeforgeSubscriptionPlan,
+	extractRimeforgeFreeModelLimitResetTime,
 } from "@rimeforge/core";
 import { useTerminalDimensions } from "@opentui/react";
 import type React from "react";
 import { useEffect, useState } from "react";
 import "opentui-spinner/react";
 import {
-	getClineOrgIndividualInferenceSubscriptionMessage,
-	getClinePassLimitDetailMessage,
+	getRimeforgeOrgIndividualInferenceSubscriptionMessage,
+	getRimeforgePassLimitDetailMessage,
 	getCliSubscriptionUrl,
 	getIndividualPlanFeatures,
-	isClineFreeModelLimitErrorMessage,
-	isClineFreePromotionEndedErrorMessage,
-	isClineOrgIndividualInferenceSubscriptionErrorMessage,
-	isClinePassLimitErrorMessage,
-	isClinePassSubscriptionError,
-} from "../../utils/cline-pass-errors";
+	isRimeforgeFreeModelLimitErrorMessage,
+	isRimeforgeFreePromotionEndedErrorMessage,
+	isRimeforgeOrgIndividualInferenceSubscriptionErrorMessage,
+	isRimeforgePassLimitErrorMessage,
+	isRimeforgePassSubscriptionError,
+} from "../../utils/rimeforge-pass-errors";
 import {
-	CLINE_CREDITS_DASHBOARD_URL,
-	isClineAccountCreditsErrorMessage,
-} from "../cline-account";
+	RIMEFORGE_CREDITS_DASHBOARD_URL,
+	isRimeforgeAccountCreditsErrorMessage,
+} from "../rimeforge-account";
 import { getUserMessageBackground } from "../palette";
 import type { ResolvedTheme } from "../themes";
 import type { ChatEntry } from "../types";
@@ -273,7 +273,7 @@ function ToolCallView(props: {
 	);
 }
 
-function ClineCreditsClinePassErrorView(props: {
+function RimeforgeCreditsRimeforgePassErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
@@ -289,32 +289,32 @@ function ClineCreditsClinePassErrorView(props: {
 				borderColor="red"
 				paddingX={1}
 			>
-				<text fg="red">Cline Credits depleted</text>
+				<text fg="red">Rimeforge Credits depleted</text>
 				<text
 					fg={props.defaultFg}
 					selectable
 					content={
-						"You have run out of Cline credits. Add credits in the dashboard or purchase and switch to ClinePass to continue."
+						"You have run out of Rimeforge credits. Add credits in the dashboard or purchase and switch to RimeforgePass to continue."
 					}
 				/>
 				<box flexDirection="row">
 					<text fg="gray">Purchase Credits: </text>
 					<text fg={linkColor} selectable>
-						<a href={CLINE_CREDITS_DASHBOARD_URL}>
-							{CLINE_CREDITS_DASHBOARD_URL}
+						<a href={RIMEFORGE_CREDITS_DASHBOARD_URL}>
+							{RIMEFORGE_CREDITS_DASHBOARD_URL}
 						</a>
 					</text>
 				</box>
 				<box flexDirection="row">
-					<text fg="gray">Purchase ClinePass: </text>
+					<text fg="gray">Purchase RimeforgePass: </text>
 					<text fg={linkColor} selectable>
 						<a href={subscriptionUrl}>{subscriptionUrl}</a>
 					</text>
 				</box>
 				<box flexDirection="row">
-					<text fg="gray">Switch to ClinePass: </text>
+					<text fg="gray">Switch to RimeforgePass: </text>
 					<text fg="gray">
-						type /settings in CLI and switch provider to ClinePass
+						type /settings in CLI and switch provider to RimeforgePass
 					</text>
 				</box>
 			</box>
@@ -322,21 +322,21 @@ function ClineCreditsClinePassErrorView(props: {
 	);
 }
 
-function ClineCreditsErrorView(props: {
+function RimeforgeCreditsErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
 	return (
-		<ClineCreditsClinePassErrorView
+		<RimeforgeCreditsRimeforgePassErrorView
 			defaultFg={props.defaultFg}
 			theme={props.theme}
 		/>
 	);
 }
 
-function ClinePassSubscriptionErrorView(props: {
+function RimeforgePassSubscriptionErrorView(props: {
 	defaultFg?: string;
-	loadIndividualSubscriptionPlans?: () => Promise<ClineSubscriptionPlan[]>;
+	loadIndividualSubscriptionPlans?: () => Promise<RimeforgeSubscriptionPlan[]>;
 	theme: ResolvedTheme;
 }) {
 	const subscriptionUrl = getCliSubscriptionUrl();
@@ -374,15 +374,15 @@ function ClinePassSubscriptionErrorView(props: {
 				borderColor={planAccent}
 				paddingX={1}
 			>
-				<text fg={planAccent}>ClinePass subscription required</text>
+				<text fg={planAccent}>RimeforgePass subscription required</text>
 				<text
 					fg={props.defaultFg}
 					selectable
-					content="No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan."
+					content="No access to RimeforgePass subscription models yet. Subscribe to RimeforgePass, the low cost open weights model coding plan."
 				/>
 				{planFeatures.length > 0 && (
 					<box flexDirection="column" marginTop={1}>
-						<text fg={props.defaultFg}>ClinePass includes:</text>
+						<text fg={props.defaultFg}>RimeforgePass includes:</text>
 						{planFeatures.map((feature) => (
 							<text key={feature} fg={props.defaultFg} selectable>
 								<span fg="green">✓ </span>
@@ -408,7 +408,7 @@ function ClinePassSubscriptionErrorView(props: {
 	);
 }
 
-function ClineOrgIndividualInferenceSubscriptionErrorView(props: {
+function RimeforgeOrgIndividualInferenceSubscriptionErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
@@ -424,11 +424,11 @@ function ClineOrgIndividualInferenceSubscriptionErrorView(props: {
 				borderColor={planAccent}
 				paddingX={1}
 			>
-				<text fg={planAccent}>Personal ClinePass required</text>
+				<text fg={planAccent}>Personal RimeforgePass required</text>
 				<text
 					fg={props.defaultFg}
 					selectable
-					content={getClineOrgIndividualInferenceSubscriptionMessage()}
+					content={getRimeforgeOrgIndividualInferenceSubscriptionMessage()}
 				/>
 			</box>
 		</box>
@@ -467,12 +467,12 @@ function CompactionDividerRow(props: {
 	);
 }
 
-function ClinePassLimitErrorView(props: {
+function RimeforgePassLimitErrorView(props: {
 	message: string;
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
-	const detail = getClinePassLimitDetailMessage(props.message) ?? props.message;
+	const detail = getRimeforgePassLimitDetailMessage(props.message) ?? props.message;
 	const accent = props.theme.accents.act;
 
 	return (
@@ -485,18 +485,18 @@ function ClinePassLimitErrorView(props: {
 				borderColor={accent}
 				paddingX={1}
 			>
-				<text fg={props.theme.accents.error}>ClinePass limit reached</text>
+				<text fg={props.theme.accents.error}>RimeforgePass limit reached</text>
 				<text fg={props.defaultFg} selectable content={detail} />
 				<text
 					fg={props.defaultFg}
 					selectable
-					content="Switch to Cline usage-based billing and retry with the Cline provider."
+					content="Switch to Rimeforge usage-based billing and retry with the Rimeforge provider."
 				/>
 				<box flexDirection="row">
 					<text fg="gray">Headless CLI: </text>
 					<text fg={props.defaultFg} selectable content="rerun with " />
 					<code
-						content="--provider cline"
+						content="--provider rimeforge"
 						filetype="bash"
 						syntaxStyle={getSyntaxStyle(props.theme)}
 						selectable
@@ -508,12 +508,12 @@ function ClinePassLimitErrorView(props: {
 	);
 }
 
-function ClineFreeModelLimitErrorView(props: {
+function RimeforgeFreeModelLimitErrorView(props: {
 	message: string;
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
-	const resetTime = extractClineFreeModelLimitResetTime(props.message);
+	const resetTime = extractRimeforgeFreeModelLimitResetTime(props.message);
 	const accent = props.theme.accents.act;
 
 	return (
@@ -549,7 +549,7 @@ function ClineFreeModelLimitErrorView(props: {
 	);
 }
 
-function ClineFreePromotionEndedErrorView(props: {
+function RimeforgeFreePromotionEndedErrorView(props: {
 	defaultFg?: string;
 	theme: ResolvedTheme;
 }) {
@@ -586,7 +586,7 @@ export function ChatEntryView(props: {
 	accent?: string;
 	/** Mode the entry was produced in (resolved with the current-mode fallback). */
 	mode?: SyntaxAccentMode;
-	loadIndividualSubscriptionPlans?: () => Promise<ClineSubscriptionPlan[]>;
+	loadIndividualSubscriptionPlans?: () => Promise<RimeforgeSubscriptionPlan[]>;
 	theme: ResolvedTheme;
 }) {
 	const { entry, mode = "act", theme } = props;
@@ -708,20 +708,20 @@ export function ChatEntryView(props: {
 			);
 
 		case "error":
-			if (isClineAccountCreditsErrorMessage(entry.text)) {
-				return <ClineCreditsErrorView defaultFg={defaultFg} theme={theme} />;
+			if (isRimeforgeAccountCreditsErrorMessage(entry.text)) {
+				return <RimeforgeCreditsErrorView defaultFg={defaultFg} theme={theme} />;
 			}
-			if (isClineOrgIndividualInferenceSubscriptionErrorMessage(entry.text)) {
+			if (isRimeforgeOrgIndividualInferenceSubscriptionErrorMessage(entry.text)) {
 				return (
-					<ClineOrgIndividualInferenceSubscriptionErrorView
+					<RimeforgeOrgIndividualInferenceSubscriptionErrorView
 						defaultFg={defaultFg}
 						theme={theme}
 					/>
 				);
 			}
-			if (isClinePassSubscriptionError(entry.text)) {
+			if (isRimeforgePassSubscriptionError(entry.text)) {
 				return (
-					<ClinePassSubscriptionErrorView
+					<RimeforgePassSubscriptionErrorView
 						defaultFg={defaultFg}
 						loadIndividualSubscriptionPlans={
 							props.loadIndividualSubscriptionPlans
@@ -730,27 +730,27 @@ export function ChatEntryView(props: {
 					/>
 				);
 			}
-			if (isClinePassLimitErrorMessage(entry.text)) {
+			if (isRimeforgePassLimitErrorMessage(entry.text)) {
 				return (
-					<ClinePassLimitErrorView
+					<RimeforgePassLimitErrorView
 						message={entry.text}
 						defaultFg={defaultFg}
 						theme={theme}
 					/>
 				);
 			}
-			if (isClineFreeModelLimitErrorMessage(entry.text)) {
+			if (isRimeforgeFreeModelLimitErrorMessage(entry.text)) {
 				return (
-					<ClineFreeModelLimitErrorView
+					<RimeforgeFreeModelLimitErrorView
 						defaultFg={defaultFg}
 						message={entry.text}
 						theme={theme}
 					/>
 				);
 			}
-			if (isClineFreePromotionEndedErrorMessage(entry.text)) {
+			if (isRimeforgeFreePromotionEndedErrorMessage(entry.text)) {
 				return (
-					<ClineFreePromotionEndedErrorView
+					<RimeforgeFreePromotionEndedErrorView
 						defaultFg={defaultFg}
 						theme={theme}
 					/>

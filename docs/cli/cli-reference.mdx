@@ -1,27 +1,27 @@
 ---
 title: "CLI Reference"
-description: "Complete command reference for Cline CLI including all commands, flags, and configuration options."
+description: "Complete command reference for Rimeforge CLI including all commands, flags, and configuration options."
 ---
 
 ```bash
-cline --help           # Show all commands
-cline <command> --help # Show help for a specific command
+rimeforge --help           # Show all commands
+rimeforge <command> --help # Show help for a specific command
 ```
 
 ## Synopsis
 
 ```bash
-cline [options] [command] [prompt]
+rimeforge [options] [command] [prompt]
 ```
 
 ## Help Menu
 
-This is the output of `cline --help`. Run it to see the options in your version.
+This is the output of `rimeforge --help`. Run it to see the options in your version.
 
 ```text
-Usage: cline [options] [command] [prompt]
+Usage: rimeforge [options] [command] [prompt]
 
-Cline CLI - AI coding assistant in your terminal
+Rimeforge CLI - AI coding assistant in your terminal
 
 Arguments:
   prompt                        Your prompt. Runs in yolo mode by default; pass --auto-approve false (or --act/--plan) to opt out.
@@ -36,7 +36,7 @@ Options:
   --compaction <mode>           Context compaction mode: agentic|basic|off (default: agentic)
   -i, --tui                     Open the terminal user interface (TUI) for interactive sessions
   --id <session-id>             Resume an existing session by ID
-  -P, --provider <id>           Provider id (default: cline)
+  -P, --provider <id>           Provider id (default: rimeforge)
   -k, --key <api-key>           API key for this run, also saved as the provider's key
   -m, --model <model-id>        Model to use for the session with the selected provider
   -s, --system <system-prompt>  Override the default system prompt
@@ -44,10 +44,10 @@ Options:
   --retries <count>             Number of maximum consecutive mistakes (retries) before exiting (default: 3)
   -t, --timeout <seconds>       Optional timeout in seconds (default: 0 for no timeout)
   --acp                         Run in Agent Client Protocol (ACP) mode for editor integration
-  --config <path>               Configuration directory (default: ~/.cline)
-  --data-dir <path>             Use isolated local state at this directory path (default: ~/.cline/data)
-  --hooks-dir <path>            Directory path to additional hooks for runtime hook injection (default: ~/.cline/hooks)
-  --worktree                    Auto-create a detached git worktree under ~/.cline/worktrees/ and run the task there
+  --config <path>               Configuration directory (default: ~/.rimeforge)
+  --data-dir <path>             Use isolated local state at this directory path (default: ~/.rimeforge/data)
+  --hooks-dir <path>            Directory path to additional hooks for runtime hook injection (default: ~/.rimeforge/hooks)
+  --worktree                    Auto-create a detached git worktree under ~/.rimeforge/worktrees/ and run the task there
   --update                      Check for updates and install if available
   --kanban                      Run the kanban app
   -v, --verbose                 Show verbose output
@@ -56,8 +56,8 @@ Options:
 Commands:
   auth [options] [provider]     Authenticate a provider and configure what model is used
   config [options]              Show current configuration
-  plugin                        Manage Cline Plugins
-  skill [args...]               Manage Cline Skills via the open skills CLI (npx skills)
+  plugin                        Manage Rimeforge Plugins
+  skill [args...]               Manage Rimeforge Skills via the open skills CLI (npx skills)
   connect [options] [channel]   Connect to an external channel
   mcp                           Manage MCP servers
   doctor                        Diagnose and fix configuration issues
@@ -67,7 +67,7 @@ Commands:
   schedule                      Manage scheduled tasks
   hub                           Manage the local hub daemon
   update [options]              Check for updates and install if available
-  version                       Show Cline CLI version number
+  version                       Show Rimeforge CLI version number
   kanban                        Run the kanban app
 ```
 
@@ -83,44 +83,44 @@ Commands:
 | `-m, --model <model-id>` | Model to use for the session with the selected provider |
 | `-v, --verbose` | Show verbose output |
 | `-c, --cwd <path>` | Working directory |
-| `--config <path>` | Configuration directory (default: `~/.cline`) |
-| `--data-dir <path>` | Use isolated local state at this directory path (default: `~/.cline/data`) |
-| `--thinking <level>` | Set reasoning effort: `none\|low\|medium\|high\|xhigh`. Bare `--thinking` uses `medium`. Without the flag, Cline uses the level you last chose with `/model`, or else the provider's default |
+| `--config <path>` | Configuration directory (default: `~/.rimeforge`) |
+| `--data-dir <path>` | Use isolated local state at this directory path (default: `~/.rimeforge/data`) |
+| `--thinking <level>` | Set reasoning effort: `none\|low\|medium\|high\|xhigh`. Bare `--thinking` uses `medium`. Without the flag, Rimeforge uses the level you last chose with `/model`, or else the provider's default |
 | `--compaction <mode>` | Context compaction mode: `agentic`, `basic` or `off` (default: `agentic`) |
 | `--retries <count>` | Maximum consecutive mistakes (retries) before exiting (default: `3`) |
-| `--hooks-dir <path>` | Directory path to additional hooks for runtime hook injection (default: `~/.cline/hooks`) |
+| `--hooks-dir <path>` | Directory path to additional hooks for runtime hook injection (default: `~/.rimeforge/hooks`) |
 | `--acp` | Run in Agent Client Protocol (ACP) mode for [editor integration](/usage/acp) |
 | `-i, --tui` | Open the terminal user interface (TUI) for interactive sessions |
 | `--id <session-id>` | Resume an existing session by ID |
 | `-k, --key <api-key>` | API key for this run. The CLI also saves it as the provider's key |
-| `-P, --provider <id>` | Provider id (default: `cline`) |
+| `-P, --provider <id>` | Provider id (default: `rimeforge`) |
 | `-s, --system <system-prompt>` | Override the default system prompt |
 | `-z, --zen` | Start a session that runs in the background hub |
-| `--worktree` | Create a detached git worktree under `~/.cline/worktrees/` and run the task there |
+| `--worktree` | Create a detached git worktree under `~/.rimeforge/worktrees/` and run the task there |
 | `--update` | Check for updates and install if available |
 | `--kanban` | Run the Kanban app |
 | `-h, --help` | Display help for command |
 
 ## Commands
 
-### `cline` (default)
+### `rimeforge` (default)
 
 Start a task or enter interactive mode.
 
 ```bash
-cline
-cline "your prompt here"
-cline "Run tests and fix failures"
-echo "prompt" | cline
+rimeforge
+rimeforge "your prompt here"
+rimeforge "Run tests and fix failures"
+echo "prompt" | rimeforge
 ```
 
 ### `auth [options] [provider]`
 
-Configure authentication with an AI provider. Without options, `cline auth` opens an interactive setup. To set up without prompts, pass the provider, key and model:
+Configure authentication with an AI provider. Without options, `rimeforge auth` opens an interactive setup. To set up without prompts, pass the provider, key and model:
 
 ```bash
-cline auth
-cline auth -p anthropic -k "$ANTHROPIC_API_KEY" -m claude-sonnet-5-5
+rimeforge auth
+rimeforge auth -p anthropic -k "$ANTHROPIC_API_KEY" -m claude-sonnet-5-5
 ```
 
 | Option | Description |
@@ -133,12 +133,12 @@ cline auth -p anthropic -k "$ANTHROPIC_API_KEY" -m claude-sonnet-5-5
 
 ### `config [options] [target]`
 
-`cline config` opens the configuration view in your terminal. To print one part of the configuration instead, for example in a script, name a target: `workflows`, `rules`, `skills`, `agents`, `plugins`, `hooks`, `mcp` or `tools`.
+`rimeforge config` opens the configuration view in your terminal. To print one part of the configuration instead, for example in a script, name a target: `workflows`, `rules`, `skills`, `agents`, `plugins`, `hooks`, `mcp` or `tools`.
 
 ```bash
-cline config
-cline config mcp
-cline config tools --json
+rimeforge config
+rimeforge config mcp
+rimeforge config tools --json
 ```
 
 | Option | Description |
@@ -147,12 +147,12 @@ cline config tools --json
 
 ### `connect [options] [channel]`
 
-Connect Cline to a messaging channel: `telegram`, `slack`, `discord`, `gchat`, `whatsapp` or `linear`. Without a channel, `cline connect` opens a setup wizard. See [Connectors](/cli/connectors).
+Connect Rimeforge to a messaging channel: `telegram`, `slack`, `discord`, `gchat`, `whatsapp` or `linear`. Without a channel, `rimeforge connect` opens a setup wizard. See [Connectors](/cli/connectors).
 
 ```bash
-cline connect
-cline connect telegram -k <BOT-TOKEN>
-cline connect telegram --help    # Options for one channel
+rimeforge connect
+rimeforge connect telegram -k <BOT-TOKEN>
+rimeforge connect telegram --help    # Options for one channel
 ```
 
 | Option | Description |
@@ -160,40 +160,40 @@ cline connect telegram --help    # Options for one channel
 | `--stop` | Stop every connector, or only the named channel's |
 | `--restart` | Restart the named channel's connector. Pass the same options you started it with |
 
-Put `--stop` and `--restart` before the channel, as in `cline connect --stop telegram`. Options after the channel go to the channel's connector.
+Put `--stop` and `--restart` before the channel, as in `rimeforge connect --stop telegram`. Options after the channel go to the channel's connector.
 
 ### `mcp`
 
-Manage MCP servers. `cline mcp` opens a menu in your terminal to list, add, edit, enable or disable, authorize and delete servers. See [MCP](/mcp/mcp-overview).
+Manage MCP servers. `rimeforge mcp` opens a menu in your terminal to list, add, edit, enable or disable, authorize and delete servers. See [MCP](/mcp/mcp-overview).
 
 ```bash
-cline mcp
-cline mcp add files --yes -- npx -y @modelcontextprotocol/server-filesystem .
-cline mcp add docs https://example.com/mcp --transport http --header "Authorization: Bearer TOKEN" --yes
-cline mcp remove docs
+rimeforge mcp
+rimeforge mcp add files --yes -- npx -y @modelcontextprotocol/server-filesystem .
+rimeforge mcp add docs https://example.com/mcp --transport http --header "Authorization: Bearer TOKEN" --yes
+rimeforge mcp remove docs
 ```
 
-`cline mcp add` (or `install`) saves a server: a command and its arguments after `--` for a local server, or a URL for a remote one. Without `--yes`, it opens the add wizard with those fields filled in. `cline mcp remove` (or `uninstall`) deletes a server by name.
+`rimeforge mcp add` (or `install`) saves a server: a command and its arguments after `--` for a local server, or a URL for a remote one. Without `--yes`, it opens the add wizard with those fields filled in. `rimeforge mcp remove` (or `uninstall`) deletes a server by name.
 
 ### `doctor`
 
 Diagnose and fix configuration issues.
 
 ```bash
-cline doctor
-cline doctor fix    # Kill all running Cline processes
-cline doctor log    # Open the CLI log file
+rimeforge doctor
+rimeforge doctor fix    # Kill all running Rimeforge processes
+rimeforge doctor log    # Open the CLI log file
 ```
 
 ### `history|h [options]`
 
-List session history or manage saved sessions. `cline history` opens a session picker in your terminal. When its output goes to a script or a file, it prints the list instead.
+List session history or manage saved sessions. `rimeforge history` opens a session picker in your terminal. When its output goes to a script or a file, it prints the list instead.
 
 ```bash
-cline history
-cline history --json --limit 10
-cline history export <session-id> -o session.html
-cline history delete --session-id <session-id>
+rimeforge history
+rimeforge history --json --limit 10
+rimeforge history export <session-id> -o session.html
+rimeforge history delete --session-id <session-id>
 ```
 
 | Option or command | Description |
@@ -206,26 +206,26 @@ cline history delete --session-id <session-id>
 
 ### `local [options]`
 
-Run models on this machine with Ollama or LM Studio. `cline local` opens a screen that shows your hardware, which runtimes are installed and running, the models you have downloaded, and recommended models with how well each fits your machine. When its output goes to a script or a file, it prints the same information instead.
+Run models on this machine with Ollama or LM Studio. `rimeforge local` opens a screen that shows your hardware, which runtimes are installed and running, the models you have downloaded, and recommended models with how well each fits your machine. When its output goes to a script or a file, it prints the same information instead.
 
 The same screen opens inside a session from `/settings` → **Local models**, where choosing a model switches the session to it right away. On first run, **Run local model** in the welcome menu opens it too.
 
 ```bash
-cline local
-cline local --runtime lmstudio
-cline local --json
+rimeforge local
+rimeforge local --runtime lmstudio
+rimeforge local --json
 ```
 
 | Option | Description |
 |--------|-------------|
-| `--runtime <runtime>` | Runtime to show: `ollama` or `lmstudio`. Defaults to the one Cline already uses, then whichever is running |
+| `--runtime <runtime>` | Runtime to show: `ollama` or `lmstudio`. Defaults to the one Rimeforge already uses, then whichever is running |
 | `--json` | Print the hardware, runtimes and models as JSON |
 
 | Key | Action |
 |-----|--------|
 | `↑` / `↓` | Select a model. Moving up past the first model selects a runtime |
 | `←` / `→` | Change the context length a downloaded model is loaded with |
-| `Enter` | Use the model with Cline. Downloads it first if needed, unloads the local model Cline was using, loads the new one, and saves it as your provider and model with the context length shown. The model stays in memory until you unload it with `L`. On a runtime, shows that runtime's models |
+| `Enter` | Use the model with Rimeforge. Downloads it first if needed, unloads the local model Rimeforge was using, loads the new one, and saves it as your provider and model with the context length shown. The model stays in memory until you unload it with `L`. On a runtime, shows that runtime's models |
 | `P` | Download the model without switching to it |
 | `C` | Cancel the download (Ollama only) |
 | `L` | Load the model into memory, or unload it |
@@ -241,16 +241,16 @@ cline local --json
 Handle a hook payload from stdin.
 
 ```bash
-cat payload.json | cline hook
+cat payload.json | rimeforge hook
 ```
 
 ### `plugin`
 
-Manage Cline plugins. Install plugins from file URLs, npm, git repositories, or local paths. See [Plugins](/customization/plugins) for full details and the plugin manifest format.
+Manage Rimeforge plugins. Install plugins from file URLs, npm, git repositories, or local paths. See [Plugins](/customization/plugins) for full details and the plugin manifest format.
 
 ```bash
-cline plugin install <source>  # Install a plugin
-cline plugin i <source>        # Shorthand alias
+rimeforge plugin install <source>  # Install a plugin
+rimeforge plugin i <source>        # Shorthand alias
 ```
 
 | Option | Description |
@@ -259,12 +259,12 @@ cline plugin i <source>        # Shorthand alias
 | `--git` | Treat source as a git repository |
 | `--force` | Replace an existing install for the same source |
 | `--json` | Output result as JSON |
-| `--cwd <path>` | Install to `<path>/.cline/plugins` instead of the global directory |
+| `--cwd <path>` | Install to `<path>/.rimeforge/plugins` instead of the global directory |
 
-Try it with the [TypeScript Navigation Plugin](https://github.com/cline/typescript-lsp-plugin):
+Try it with the [TypeScript Navigation Plugin](https://github.com/rimeforge/typescript-lsp-plugin):
 
 ```bash
-cline plugin install https://github.com/cline/typescript-lsp-plugin.git
+rimeforge plugin install https://github.com/rimeforge/typescript-lsp-plugin.git
 ```
 
 ### `schedule`
@@ -272,41 +272,41 @@ cline plugin install https://github.com/cline/typescript-lsp-plugin.git
 Manage scheduled agents. See [Scheduling](/cli/scheduling).
 
 ```bash
-cline schedule
+rimeforge schedule
 ```
 
 ### `skill [args...]`
 
-Manage skills through the open [skills CLI](https://www.npmjs.com/package/skills) (`npx skills`). `add` and `remove` install into Cline unless you pass your own `--agent`. See [Skills](/customization/skills).
+Manage skills through the open [skills CLI](https://www.npmjs.com/package/skills) (`npx skills`). `add` and `remove` install into Rimeforge unless you pass your own `--agent`. See [Skills](/customization/skills).
 
 ```bash
-cline skill add <owner/repo>
-cline skill list
-cline skill remove
+rimeforge skill add <owner/repo>
+rimeforge skill list
+rimeforge skill remove
 ```
 
 ### `hub`
 
-Manage the local hub daemon. The hub starts automatically when Cline needs it. Running `cline hub` without a subcommand prints help.
+Manage the local hub daemon. The hub starts automatically when Rimeforge needs it. Running `rimeforge hub` without a subcommand prints help.
 
 ```bash
-cline hub status     # Show whether the hub is running
-cline hub ensure     # Start the hub if it isn't running and print its URL
-cline hub start      # Same as ensure
-cline hub stop       # Stop the hub and the sessions running in it
-cline hub drain      # Refuse new work while accepted runs finish (--off lifts it)
-cline hub upgrade    # Drain the hub and restart it; does not wait for --zen or scheduled tasks
-cline hub dashboard  # Open the hub dashboard in a browser
+rimeforge hub status     # Show whether the hub is running
+rimeforge hub ensure     # Start the hub if it isn't running and print its URL
+rimeforge hub start      # Same as ensure
+rimeforge hub stop       # Stop the hub and the sessions running in it
+rimeforge hub drain      # Refuse new work while accepted runs finish (--off lifts it)
+rimeforge hub upgrade    # Drain the hub and restart it; does not wait for --zen or scheduled tasks
+rimeforge hub dashboard  # Open the hub dashboard in a browser
 ```
 
 #### `hub dashboard [options]`
 
-Start the Cline Hub browser dashboard to view connected clients and sessions, send messages, and restart the hub. The command opens your default browser and stays running until you press Ctrl+C.
+Start the Rimeforge Hub browser dashboard to view connected clients and sessions, send messages, and restart the hub. The command opens your default browser and stays running until you press Ctrl+C.
 
 ```bash
-cline hub dashboard
-cline hub dashboard --port 9090 --no-open
-cline hub dashboard --help
+rimeforge hub dashboard
+rimeforge hub dashboard --port 9090 --no-open
+rimeforge hub dashboard --help
 ```
 
 | Option | Description |
@@ -322,23 +322,23 @@ cline hub dashboard --help
 
 Anyone with access to the dashboard can drive sessions and restart the hub. For LAN or tunnel access, use a strong room secret and share the printed invite URL only with trusted people.
 
-The old `cline dashboard` invocation remains a hidden compatibility alias. Use `cline hub dashboard` in new scripts.
+The old `rimeforge dashboard` invocation remains a hidden compatibility alias. Use `rimeforge hub dashboard` in new scripts.
 
 ### `update [options]`
 
 Check for updates and install if available.
 
 ```bash
-cline update
+rimeforge update
 ```
 
 ### `version`
 
-Show Cline CLI version number.
+Show Rimeforge CLI version number.
 
 ```bash
-cline version
-cline -V
+rimeforge version
+rimeforge -V
 ```
 
 ### `kanban`
@@ -346,31 +346,31 @@ cline -V
 Run the Kanban app. See [Kanban](/usage/kanban).
 
 ```bash
-cline kanban
+rimeforge kanban
 ```
 
 ## Environment Variables
 
 | Variable | Description |
 |----------|-------------|
-| `CLINE_DIR` | Custom configuration directory (replaces `~/.cline/`), like `--config` |
-| `CLINE_DATA_DIR` | Custom data directory (replaces `~/.cline/data/`) |
-| `CLINE_TRUST_WORKSPACE` | Set to `1` to run in a folder that is not on the trusted list. Non-interactive runs (CI, scripts) in such a folder are refused without it |
-| `CLINE_HUB_PORT` | Port of the local hub (default: `25463`) |
-| `CLINE_HUB_ADDRESS` | Hub address for `cline schedule` commands, like their `--address` option |
-| `CLINE_SESSION_BACKEND_MODE` | Force backend mode (`local`, `hub`, `remote`, `auto`) |
-| `CLINE_SANDBOX_DATA_DIR` | Sandbox session storage directory |
-| `CLINE_SANDBOX` | Enable sandbox mode |
-| `CLINE_HOOKS_DIR` | Additional hooks directory |
-| `CLINE_LOG_PATH` | CLI log file (default: `~/.cline/data/logs/cline.log`). `cline doctor log` opens it |
-| `CLINE_BUILD_ENV` | Set to `development` for debug features |
-| `CLINE_DEBUG_PORT_BASE` | Base port for Node.js inspector |
+| `RIMEFORGE_DIR` | Custom configuration directory (replaces `~/.rimeforge/`), like `--config` |
+| `RIMEFORGE_DATA_DIR` | Custom data directory (replaces `~/.rimeforge/data/`) |
+| `RIMEFORGE_TRUST_WORKSPACE` | Set to `1` to run in a folder that is not on the trusted list. Non-interactive runs (CI, scripts) in such a folder are refused without it |
+| `RIMEFORGE_HUB_PORT` | Port of the local hub (default: `25463`) |
+| `RIMEFORGE_HUB_ADDRESS` | Hub address for `rimeforge schedule` commands, like their `--address` option |
+| `RIMEFORGE_SESSION_BACKEND_MODE` | Force backend mode (`local`, `hub`, `remote`, `auto`) |
+| `RIMEFORGE_SANDBOX_DATA_DIR` | Sandbox session storage directory |
+| `RIMEFORGE_SANDBOX` | Enable sandbox mode |
+| `RIMEFORGE_HOOKS_DIR` | Additional hooks directory |
+| `RIMEFORGE_LOG_PATH` | CLI log file (default: `~/.rimeforge/data/logs/rimeforge.log`). `rimeforge doctor log` opens it |
+| `RIMEFORGE_BUILD_ENV` | Set to `development` for debug features |
+| `RIMEFORGE_DEBUG_PORT_BASE` | Base port for Node.js inspector |
 
-The CLI has no allow or deny list for shell commands. To block commands, use a `PreToolUse` hook that cancels `run_commands` calls you don't allow. [.clineignore](/customization/clineignore#enforcing-clineignore-with-a-hook) shows a hook that blocks tool calls this way.
+The CLI has no allow or deny list for shell commands. To block commands, use a `PreToolUse` hook that cancels `run_commands` calls you don't allow. [.rimeforgeignore](/customization/rimeforgeignore#enforcing-rimeforgeignore-with-a-hook) shows a hook that blocks tool calls this way.
 
 ## JSON Output for Agent Runs
 
-When you give Cline a task with `--json`, the CLI prints one JSON object per line. Every line has a `type` and a `ts` (an ISO 8601 timestamp). Other commands print their own JSON shapes: for example, `cline history --json` prints one array of sessions, and `cline config <target> --json` prints that target's entries.
+When you give Rimeforge a task with `--json`, the CLI prints one JSON object per line. Every line has a `type` and a `ts` (an ISO 8601 timestamp). Other commands print their own JSON shapes: for example, `rimeforge history --json` prints one array of sessions, and `rimeforge config <target> --json` prints that target's entries.
 
 ```json
 {"ts":"2026-10-07T04:49:43.041Z","type":"agent_event","event":{"type":"done","reason":"completed","text":"Hello!","iterations":1}}
@@ -389,33 +389,33 @@ Errors, including a `--timeout` that stops the run, are printed to stderr as `{"
 To print only the final answer:
 
 ```bash
-cline --json "summarize this changelog" | jq -r 'select(.type == "run_result") | .text'
+rimeforge --json "summarize this changelog" | jq -r 'select(.type == "run_result") | .text'
 ```
 
 ## Configuration Files
 
 ```
-~/.cline/
+~/.rimeforge/
   data/
     settings/
       providers.json             # API keys and provider config
       global-settings.json       # Global settings
-      cline_mcp_settings.json    # MCP server config (override with CLINE_MCP_SETTINGS_PATH)
+      rimeforge_mcp_settings.json    # MCP server config (override with RIMEFORGE_MCP_SETTINGS_PATH)
     teams/                       # Team state
     sessions/                    # One folder of messages per session
     db/
       sessions.db                # Session index (SQLite)
     logs/
-      cline.log                  # CLI log (open with `cline doctor log`)
+      rimeforge.log                  # CLI log (open with `rimeforge doctor log`)
       hub-daemon.log             # Hub logs
   rules/                         # Global rules
   skills/                        # Global skills
   hooks/                         # Global hooks
   agents/                        # Global agent definitions
   plugins/                       # Global plugins
-    _installed/                  # Managed by `cline plugin install`
+    _installed/                  # Managed by `rimeforge plugin install`
 
-.cline/                          # Project root
+.rimeforge/                          # Project root
   rules/                         # Project rules
   skills/                        # Project skills
   hooks/                         # Lifecycle hooks
@@ -423,4 +423,4 @@ cline --json "summarize this changelog" | jq -r 'select(.type == "run_result") |
   plugins/                       # Project plugins
 ```
 
-[Config](/getting-started/config#configuration-directory-layout) lists every location Cline reads.
+[Config](/getting-started/config#configuration-directory-layout) lists every location Rimeforge reads.

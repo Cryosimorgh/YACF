@@ -177,7 +177,7 @@ describe("createOpenAICompatibleProviderModule wire format", () => {
 		expect(requestBody()).not.toHaveProperty("max_completion_tokens");
 	});
 
-	// Regression test for cline/cline#13119: LiteLLM's Anthropic passthrough
+	// Regression test for rimeforge/rimeforge#13119: LiteLLM's Anthropic passthrough
 	// emits tool_call deltas whose `index` mirrors the Anthropic content-block
 	// index (1 when a text block precedes the tool call). Older
 	// @ai-sdk/provider-utils stored tool calls in a sparse array keyed by that

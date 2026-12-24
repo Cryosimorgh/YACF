@@ -356,8 +356,8 @@ export function SettingsView({
 
 	const updateProvider = useCallback(
 		(id: string, updates: ProviderSettingsUpdate) => {
-			const clineKeyChanged =
-				(id === "cline" || id === "cline-pass") &&
+			const rimeforgeKeyChanged =
+				(id === "rimeforge" || id === "rimeforge-pass") &&
 				Boolean(updates.apiKey) &&
 				updates.apiKey !== providers.find((p) => p.id === id)?.apiKey;
 			// Saving settings creates the provider's persisted entry, which is
@@ -385,10 +385,10 @@ export function SettingsView({
 				baseUrl: updates.baseUrl,
 				configValues: updates.configValues,
 			}).then((saved) => {
-				// A new Cline key may belong to a different account than the
+				// A new Rimeforge key may belong to a different account than the
 				// stored identity; fetchMe writes the key's own account back
 				// (mirrors onboarding's save-then-verify).
-				if (saved && clineKeyChanged) {
+				if (saved && rimeforgeKeyChanged) {
 					void refreshAccount();
 				}
 			});
@@ -681,7 +681,7 @@ export function SettingsView({
 		);
 
 	return (
-		<div className="cline-settings-content h-full overflow-hidden bg-background">
+		<div className="rimeforge-settings-content h-full overflow-hidden bg-background">
 			<div className="h-full min-h-0 overflow-hidden">{content}</div>
 		</div>
 	);
@@ -689,7 +689,7 @@ export function SettingsView({
 
 /**
  * Swatches shown in the accent picker. The swatch color is the accent's
- * light-mode primary (see the [data-cline-accent] blocks in globals.css);
+ * light-mode primary (see the [data-rimeforge-accent] blocks in globals.css);
  * violet reads the live brand token so it always matches the default theme.
  */
 const ACCENT_OPTIONS: { id: HubAccent; label: string; swatch: string }[] = [
@@ -946,7 +946,7 @@ function GeneralSettingsContent() {
 					<div className="flex flex-col gap-1">
 						<p className="text-base font-semibold text-foreground">App icon</p>
 						<p className="text-sm text-muted-foreground">
-							Pick the icon Cline shows in the {appIconLocation}.
+							Pick the icon Rimeforge shows in the {appIconLocation}.
 						</p>
 						{appIconError ? (
 							<p className="mt-2 text-xs text-destructive" role="alert">
@@ -996,7 +996,7 @@ function GeneralSettingsContent() {
 							Keep CLI up to date
 						</p>
 						<p className="text-sm text-muted-foreground">
-							Automatically update the cline terminal command, which shares your
+							Automatically update the rimeforge terminal command, which shares your
 							sessions and settings with this app. The app itself updates
 							separately.
 						</p>
@@ -1017,7 +1017,7 @@ function GeneralSettingsContent() {
 					<div className="flex flex-col gap-1">
 						<p className="text-base font-semibold text-foreground">Telemetry</p>
 						<p className="text-sm text-muted-foreground">
-							Enable error and usage reports to help improve Cline.
+							Enable error and usage reports to help improve Rimeforge.
 						</p>
 						{telemetryError ? (
 							<p className="mt-2 text-xs text-destructive" role="alert">
@@ -1038,7 +1038,7 @@ function GeneralSettingsContent() {
 							New user experience
 						</p>
 						<p className="text-sm text-muted-foreground">
-							Replay the first-run experience new users see when they open Cline
+							Replay the first-run experience new users see when they open Rimeforge
 							for the first time.
 						</p>
 					</div>

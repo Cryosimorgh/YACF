@@ -223,7 +223,7 @@ describe("runScheduleCommand create", () => {
 
 	it("uses an explicit provider with that provider's configured model", async () => {
 		mockProviderSettings.lastUsed = {
-			provider: "cline",
+			provider: "rimeforge",
 			model: "openai/gpt-5.3-codex",
 		};
 		mockProviderSettings.providers.anthropic = {
@@ -745,7 +745,7 @@ describe("runScheduleCommand import", () => {
 		});
 		const sourcePath = join(
 			tmpdir(),
-			`cline-schedule-import-delivery-${Date.now()}.json`,
+			`rimeforge-schedule-import-delivery-${Date.now()}.json`,
 		);
 		await writeFile(
 			sourcePath,
@@ -794,7 +794,7 @@ describe("runScheduleCommand import", () => {
 
 		const sourcePath = join(
 			tmpdir(),
-			`cline-schedule-import-${Date.now()}.json`,
+			`rimeforge-schedule-import-${Date.now()}.json`,
 		);
 		await writeFile(
 			sourcePath,
@@ -864,7 +864,7 @@ describe("runScheduleCommand export", () => {
 
 		const targetPath = join(
 			tmpdir(),
-			`cline-schedule-export-${Date.now()}-${Math.random()
+			`rimeforge-schedule-export-${Date.now()}-${Math.random()
 				.toString(36)
 				.slice(2)}.json`,
 		);
@@ -922,7 +922,7 @@ describe("runScheduleCommand export", () => {
 
 		const targetPath = join(
 			tmpdir(),
-			`cline-schedule-export-${Date.now()}-${Math.random()
+			`rimeforge-schedule-export-${Date.now()}-${Math.random()
 				.toString(36)
 				.slice(2)}.yaml`,
 		);

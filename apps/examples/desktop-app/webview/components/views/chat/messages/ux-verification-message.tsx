@@ -57,7 +57,7 @@ export function UxVerificationMessage({ message }: { message: ChatMessage }) {
 				sessionId={message.sessionId}
 				artifactId={check.screenshot.source.artifactId}
 				iconOnly
-				className="cline-ui-ux-evidence-download"
+				className="rimeforge-ui-ux-evidence-download"
 			>
 				{(control) => viewer(check, control)}
 			</ArtifactDownload>

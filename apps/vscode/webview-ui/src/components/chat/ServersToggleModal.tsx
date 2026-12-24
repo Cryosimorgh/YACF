@@ -1,21 +1,23 @@
-import { EmptyRequest } from "@shared/proto/cline/common"
-import { McpServers } from "@shared/proto/cline/mcp"
+import { EmptyRequest } from "@shared/proto/rimeforge/common"
+import { McpServers } from "@shared/proto/rimeforge/mcp"
 import { convertProtoMcpServersToMcpServers } from "@shared/proto-conversions/mcp/mcp-server-conversion"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import React, { useEffect, useRef, useState } from "react"
 import { useClickAway, useWindowSize } from "react-use"
-import { useComposerMenuOpen } from "./ComposerIconMenu"
 import PopupModalContainer from "@/components/common/PopupModalContainer"
 import ServersToggleList from "@/components/mcp/configuration/tabs/installed/ServersToggleList"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { McpServiceClient } from "@/services/grpc-client"
+import { useComposerMenuOpen } from "./ComposerIconMenu"
 
-const ServersToggleModal: React.FC<{ embedded?: boolean }> = ({embedded = false}) => {
+const ServersToggleModal: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
 	const { mcpServers, navigateToMcp, setMcpServers } = useExtensionState()
 	const [isVisible, setIsVisible] = useState(false)
 	const parentOpen = useComposerMenuOpen()
-	useEffect(() => { if (embedded && parentOpen === false) setIsVisible(false) }, [embedded, parentOpen])
+	useEffect(() => {
+		if (embedded && parentOpen === false) setIsVisible(false)
+	}, [embedded, parentOpen])
 	const buttonRef = useRef<HTMLDivElement>(null)
 	const modalRef = useRef<HTMLDivElement>(null)
 	const { width: viewportWidth, height: viewportHeight } = useWindowSize()
@@ -65,14 +67,15 @@ const ServersToggleModal: React.FC<{ embedded?: boolean }> = ({embedded = false}
 							aria-label={isVisible ? "Hide MCP Servers" : "Show MCP Servers"}
 							className="p-0 m-0 flex items-center"
 							onClick={() => setIsVisible(!isVisible)}>
-							<i className="codicon codicon-server" style={{ fontSize: "12.5px" }} />{embedded && " MCP servers"}
+							<i className="codicon codicon-server" style={{ fontSize: "12.5px" }} />
+							{embedded && " MCP servers"}
 						</VSCodeButton>
 					</TooltipTrigger>
 				</Tooltip>
 			</div>
 
 			{isVisible && (
-				<PopupModalContainer $embedded={embedded} $arrowPosition={arrowPosition} $menuPosition={menuPosition}>
+				<PopupModalContainer $arrowPosition={arrowPosition} $embedded={embedded} $menuPosition={menuPosition}>
 					<div className="flex-shrink-0 px-3 pt-2">
 						<div className="flex justify-between items-center mb-2.5">
 							<div className="m-0 text-sm font-medium">MCP Servers</div>
@@ -83,7 +86,7 @@ const ServersToggleModal: React.FC<{ embedded?: boolean }> = ({embedded = false}
 									setIsVisible(false)
 									navigateToMcp("configure")
 								}}>
-								<span className="codicon codicon-gear text-[10px]"></span>
+								<span className="codicon codicon-gear text-[10px]" />
 							</VSCodeButton>
 						</div>
 					</div>

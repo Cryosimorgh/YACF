@@ -1,5 +1,10 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { isPrivateModelCatalogProvider, listLocalProviders, type ModelCatalogConfig, resolveProviderConfig } from "@rimeforge/core"
+import {
+	isPrivateModelCatalogProvider,
+	listLocalProviders,
+	type ModelCatalogConfig,
+	resolveProviderConfig,
+} from "@rimeforge/core"
 import { type ProviderConfig, resolveProviderUsageCostDisplay } from "@rimeforge/llms"
 import { type ProviderListItem } from "@rimeforge/shared"
 import { getProviderSettingsManager } from "../provider-migration"
@@ -192,7 +197,7 @@ function toProviderListing(provider: ProviderListItem): ProviderListing {
 async function listSdkProviderListings(): Promise<ReadonlyArray<ProviderListing>> {
 	const manager = getProviderSettingsManager()
 	const { providers } = await listLocalProviders(manager, {
-		isClinePassEnabled: false,
+		isRimeforgePassEnabled: false,
 	})
 	return providers.filter((provider) => toSdkProviderId(provider.id) === "openai-compatible").map(toProviderListing)
 }

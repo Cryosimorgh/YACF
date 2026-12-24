@@ -1,4 +1,4 @@
-import type { ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
+import type { RimeforgeMessage, TurnPhase } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
 import { Logger } from "@/shared/services/Logger"
 import type { SdkInteractionCoordinator } from "./sdk-interaction-coordinator"
@@ -67,9 +67,9 @@ export class SdkTaskControlCoordinator {
 		return () => generation !== this.taskViewGeneration
 	}
 
-	async cancelClineTaskOnSignOut(isClineManagedProvider: boolean): Promise<void> {
+	async cancelRimeforgeTaskOnSignOut(isRimeforgeManagedProvider: boolean): Promise<void> {
 		const activeSession = this.options.sessions.getActiveSession()
-		if (!isClineManagedProvider || !activeSession?.isRunning || "isCloud" in activeSession.sdkHost) {
+		if (!isRimeforgeManagedProvider || !activeSession?.isRunning || "isCloud" in activeSession.sdkHost) {
 			return
 		}
 
@@ -109,7 +109,7 @@ export class SdkTaskControlCoordinator {
 		if (this.options.sessions.getActiveSession() !== activeSession) return
 		this.options.sessions.setRunning(false)
 
-		const resumeMessage: ClineMessage = {
+		const resumeMessage: RimeforgeMessage = {
 			ts: Date.now(),
 			type: "ask",
 			ask: "resume_task",
@@ -240,7 +240,7 @@ export class SdkTaskControlCoordinator {
 				// postStateToWebview() caller never sees the new id with empty messages.
 				const isLegacyTask = await this.options.taskHistory.isLegacyTask(taskId)
 				const sessionStatus = isLegacyTask ? undefined : await this.options.taskHistory.getSessionStatus(taskId)
-				const rawMessages = await this.options.taskHistory.getClineMessages(taskId)
+				const rawMessages = await this.options.taskHistory.getRimeforgeMessages(taskId)
 				if (isSuperseded()) {
 					return historyItem
 				}
@@ -280,7 +280,7 @@ export class SdkTaskControlCoordinator {
 					Logger.log(`[SdkController] No messages found for task: ${taskId}`)
 				}
 
-				// The final state update below includes the loaded clineMessages. Avoid pushing
+				// The final state update below includes the loaded rimeforgeMessages. Avoid pushing
 				// each historical message through the partial-message stream one-by-one; for
 				// long tasks that serial loop can dominate history-open latency.
 				await this.options.postStateToWebview()
@@ -293,7 +293,7 @@ export class SdkTaskControlCoordinator {
 		return historyItem
 	}
 
-	private appendFreshResumeMessage(messages: ClineMessage[], sessionStatus?: string): ClineMessage[] {
+	private appendFreshResumeMessage(messages: RimeforgeMessage[], sessionStatus?: string): RimeforgeMessage[] {
 		// The persisted session status is the only reliable completion signal:
 		// SDK conversations do not record a completion tool call in the
 		// transcript (a completed turn and a turn interrupted mid-stream both
@@ -314,7 +314,7 @@ export class SdkTaskControlCoordinator {
 		return cleanedMessages
 	}
 
-	private appendLegacyTaskWarningAndResumeMessage(messages: ClineMessage[]): ClineMessage[] {
+	private appendLegacyTaskWarningAndResumeMessage(messages: RimeforgeMessage[]): RimeforgeMessage[] {
 		const cleanedMessages = messages.filter((m) => m.ask !== "resume_task" && m.ask !== "resume_completed_task")
 		const now = Date.now()
 		cleanedMessages.push(

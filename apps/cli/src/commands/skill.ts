@@ -7,18 +7,18 @@ export interface SkillCommandIo {
 	writeErr: (text: string) => void;
 }
 
-// `cline skill` is a thin wrapper around the open skills CLI
+// `rimeforge skill` is a thin wrapper around the open skills CLI
 // (https://www.npmjs.com/package/skills). We run it through `npx` so users
 // don't need a separate global install. The release is pinned in @rimeforge/core
 // (sdk/packages/core/package.json) and bumped by Dependabot.
 const SKILLS_PACKAGE = SKILLS_CLI_PACKAGE;
 
 // Subcommands that write skill files into an agent's skills directory. For a
-// `cline skill` command we default these to Cline unless the user picked their
+// `rimeforge skill` command we default these to Rimeforge unless the user picked their
 // own agent. `use` is intentionally excluded: without --agent it prints the
 // generated prompt to stdout, whereas adding --agent would launch that agent
-// interactively instead — not what someone scoping to Cline would expect.
-const CLINE_SCOPED_SUBCOMMANDS = new Set([
+// interactively instead — not what someone scoping to Rimeforge would expect.
+const RIMEFORGE_SCOPED_SUBCOMMANDS = new Set([
 	"add",
 	"install",
 	"i",
@@ -73,7 +73,7 @@ function normalizeSkillsSubcommandAliases(args: string[]): void {
 }
 
 /**
- * Build the argument list passed to `npx`, injecting `--agent cline` for
+ * Build the argument list passed to `npx`, injecting `--agent rimeforge` for
  * install-style subcommands unless the user already targeted an agent.
  */
 export function buildSkillsArgs(userArgs: readonly string[]): string[] {
@@ -82,10 +82,10 @@ export function buildSkillsArgs(userArgs: readonly string[]): string[] {
 	normalizeSkillsSubcommandAliases(args);
 	if (
 		subcommand &&
-		CLINE_SCOPED_SUBCOMMANDS.has(subcommand) &&
+		RIMEFORGE_SCOPED_SUBCOMMANDS.has(subcommand) &&
 		!hasAgentFlag(args)
 	) {
-		args.push("--agent", "cline");
+		args.push("--agent", "rimeforge");
 	}
 	return ["-y", SKILLS_PACKAGE, ...args];
 }
@@ -147,7 +147,7 @@ export async function runSkillCommand(
 			cleanup();
 			if (error.code === "ENOENT") {
 				io.writeErr(
-					'npx was not found. Install Node.js (which includes npx) to use "cline skill".',
+					'npx was not found. Install Node.js (which includes npx) to use "rimeforge skill".',
 				);
 			} else {
 				io.writeErr(`Failed to run npx ${SKILLS_PACKAGE}: ${error.message}`);

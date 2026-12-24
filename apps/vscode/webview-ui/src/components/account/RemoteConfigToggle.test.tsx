@@ -1,4 +1,4 @@
-import type { UserOrganization } from "@shared/proto/index.cline"
+import type { UserOrganization } from "@shared/proto/index.rimeforge"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { RemoteConfigToggle } from "./RemoteConfigToggle"

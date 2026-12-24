@@ -1,19 +1,19 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	buildRemoteConfigSessionBlobUploadMetadata,
-	ClineAccountService,
-	type ClineCoreStartInput,
+	RimeforgeAccountService,
+	type RimeforgeCoreStartInput,
 	createRemoteConfigSessionMessagesArtifactUploader,
 	ProviderSettingsManager,
 	prepareRemoteConfigCoreIntegration,
 	REMOTE_CONFIG_SESSION_BLOB_UPLOAD_METADATA_KEY,
 	readRemoteConfigSessionBlobUploadMetadata,
 	registerRemoteConfigSessionBlobUpload,
-	resolveLocalClineAuthToken,
+	resolveLocalRimeforgeAuthToken,
 	type SessionMessagesArtifactUploader,
 } from "@rimeforge/core";
 import {
-	getClineEnvironmentConfig,
+	getRimeforgeEnvironmentConfig,
 	type RemoteConfigBundle,
 	RemoteConfigSchema,
 } from "@rimeforge/shared";
@@ -39,15 +39,15 @@ async function loadCliRemoteConfigBundleUncached(): Promise<
 	RemoteConfigBundle | undefined
 > {
 	const manager = new ProviderSettingsManager();
-	const settings = manager.getProviderSettings("cline");
-	const authToken = resolveLocalClineAuthToken(settings)?.trim();
+	const settings = manager.getProviderSettings("rimeforge");
+	const authToken = resolveLocalRimeforgeAuthToken(settings)?.trim();
 	if (!authToken) {
 		return undefined;
 	}
 
-	const service = new ClineAccountService({
+	const service = new RimeforgeAccountService({
 		apiBaseUrl:
-			settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+			settings?.baseUrl?.trim() || getRimeforgeEnvironmentConfig().apiBaseUrl,
 		getAuthToken: async () => authToken,
 	});
 	const response = await service.fetchRemoteConfig().catch(() => null);
@@ -67,7 +67,7 @@ async function loadCliRemoteConfigBundleUncached(): Promise<
 	}
 
 	return {
-		source: "cline-account",
+		source: "rimeforge-account",
 		version: response.organizationId?.trim() || "remote-config",
 		remoteConfig: remoteConfigResult.data,
 	};
@@ -140,7 +140,7 @@ function captureRemoteConfigInitialized(bundle: RemoteConfigBundle): void {
 }
 
 export async function prepareCliEnterpriseIntegration(
-	input: ClineCoreStartInput,
+	input: RimeforgeCoreStartInput,
 ) {
 	const workspacePath =
 		input.config.workspaceRoot?.trim() || input.config.cwd?.trim();
@@ -156,7 +156,7 @@ export async function prepareCliEnterpriseIntegration(
 		workspacePath,
 		pluginName: "enterprise",
 		controlPlane: {
-			name: "cline-account",
+			name: "rimeforge-account",
 			async fetchBundle() {
 				return bundle;
 			},

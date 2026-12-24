@@ -7,25 +7,25 @@
 
 export * as Llms from "@rimeforge/llms";
 export {
-	buildClineClientHeaders,
-	ClineFreeModelLimitError,
-	ClineNotSubscribedError,
-	ClineOrgIndividualInferenceSubscriptionError,
-	ClinePassLimitError,
-	extractClineFreeModelLimitResetTime,
-	extractClinePassLimitMessage,
-	getClineNotSubscribedMessage,
-	getClineOrgIndividualInferenceSubscriptionMessage,
-	getClinePassSubscriptionUrl,
-	isClineFreeModelLimitError,
-	isClineFreeModelLimitMessage,
-	isClineModelNotFoundMessage,
-	isClineNotSubscribedError,
-	isClineNotSubscribedMessage,
-	isClineOrgIndividualInferenceSubscriptionError,
-	isClineOrgIndividualInferenceSubscriptionMessage,
-	isClinePassLimitError,
-	isClinePassLimitMessage,
+	buildRimeforgeClientHeaders,
+	RimeforgeFreeModelLimitError,
+	RimeforgeNotSubscribedError,
+	RimeforgeOrgIndividualInferenceSubscriptionError,
+	RimeforgePassLimitError,
+	extractRimeforgeFreeModelLimitResetTime,
+	extractRimeforgePassLimitMessage,
+	getRimeforgeNotSubscribedMessage,
+	getRimeforgeOrgIndividualInferenceSubscriptionMessage,
+	getRimeforgePassSubscriptionUrl,
+	isRimeforgeFreeModelLimitError,
+	isRimeforgeFreeModelLimitMessage,
+	isRimeforgeModelNotFoundMessage,
+	isRimeforgeNotSubscribedError,
+	isRimeforgeNotSubscribedMessage,
+	isRimeforgeOrgIndividualInferenceSubscriptionError,
+	isRimeforgeOrgIndividualInferenceSubscriptionMessage,
+	isRimeforgePassLimitError,
+	isRimeforgePassLimitMessage,
 } from "@rimeforge/llms";
 // Shared contracts and path helpers re-exported for app consumers.
 export type {
@@ -52,7 +52,7 @@ export type {
 	ChatStartSessionArtifacts,
 	ChatStartSessionRequest,
 	ChatTurnResult,
-	ClineAccountActionRequest,
+	RimeforgeAccountActionRequest,
 	ConnectorHookEvent,
 	ContentBlock,
 	FeatureFlagPayload,
@@ -100,12 +100,12 @@ export type {
 	WorkspaceManifestSchema,
 } from "@rimeforge/shared";
 export {
-	buildRimeForgeSystemPrompt as getClineDefaultSystemPrompt,
+	buildRimeForgeSystemPrompt as getRimeforgeDefaultSystemPrompt,
 	buildSdkErrorProperties,
 	ContributionRegistry,
 	captureSdkError,
-	createClineTelemetryServiceConfig,
-	createClineTelemetryServiceMetadata,
+	createRimeforgeTelemetryServiceConfig,
+	createRimeforgeTelemetryServiceMetadata,
 	createContributionRegistry,
 	createTool,
 	emptyWorkspaceManifest,
@@ -123,26 +123,26 @@ export {
 } from "@rimeforge/shared";
 export * from "@rimeforge/shared/storage";
 export {
-	type ClineAccountBalance,
-	type ClineAccountOperations,
-	type ClineAccountOrganization,
-	type ClineAccountOrganizationBalance,
-	type ClineAccountOrganizationUsageTransaction,
-	type ClineAccountPaymentTransaction,
-	ClineAccountService,
-	type ClineAccountServiceOptions,
-	type ClineAccountTelemetryIdentity,
-	type ClineAccountUsageTransaction,
-	type ClineAccountUser,
-	type ClineOrganization,
-	type ClineSubscriptionPlan,
-	executeClineAccountAction,
+	type RimeforgeAccountBalance,
+	type RimeforgeAccountOperations,
+	type RimeforgeAccountOrganization,
+	type RimeforgeAccountOrganizationBalance,
+	type RimeforgeAccountOrganizationUsageTransaction,
+	type RimeforgeAccountPaymentTransaction,
+	RimeforgeAccountService,
+	type RimeforgeAccountServiceOptions,
+	type RimeforgeAccountTelemetryIdentity,
+	type RimeforgeAccountUsageTransaction,
+	type RimeforgeAccountUser,
+	type RimeforgeOrganization,
+	type RimeforgeSubscriptionPlan,
+	executeRimeforgeAccountAction,
 	type FeaturebaseTokenResponse,
-	isClineAccountActionRequest,
+	isRimeforgeAccountActionRequest,
 	type ProviderActionExecutor,
-	persistClineAccountTelemetryIdentity,
-	RpcClineAccountService,
-	resolveClineAccountTelemetryIdentity,
+	persistRimeforgeAccountTelemetryIdentity,
+	RpcRimeforgeAccountService,
+	resolveRimeforgeAccountTelemetryIdentity,
 	type UserCurrentPlan,
 	type UserRemoteConfigOrganization,
 	type UserRemoteConfigResponse,
@@ -152,12 +152,12 @@ export {
 	type OAuthClientCallbacksOptions,
 } from "./auth/client";
 export {
-	completeClineDeviceAuth,
-	getValidClineCredentials,
-	loginClineOAuth,
-	refreshClineToken,
-	startClineDeviceAuth,
-} from "./auth/cline";
+	completeRimeforgeDeviceAuth,
+	getValidRimeforgeCredentials,
+	loginRimeforgeOAuth,
+	refreshRimeforgeToken,
+	startRimeforgeDeviceAuth,
+} from "./auth/rimeforge";
 export {
 	getValidOpenAICodexCredentials,
 	loginOpenAICodex,
@@ -204,24 +204,24 @@ export type {
 	OcaOAuthProviderOptions,
 	OcaTokenResolution,
 } from "./auth/types";
-export { ClineCore } from "./ClineCore";
-export { toClineCoreStartInput } from "./cline-core/start-input";
+export { RimeforgeCore } from "./RimeforgeCore";
+export { toRimeforgeCoreStartInput } from "./rimeforge-core/start-input";
 export type {
-	ClineAutomationEventIngressResult,
-	ClineAutomationEventLog,
-	ClineAutomationEventSuppression,
-	ClineAutomationListEventsOptions,
-	ClineAutomationListRunsOptions,
-	ClineAutomationListSpecsOptions,
-	ClineAutomationRun,
-	ClineAutomationRunStatus,
-	ClineAutomationSpec,
-	ClineCoreAutomationApi,
-	ClineCoreAutomationOptions,
-	ClineCoreListHistoryOptions,
-	ClineCoreOptions,
-	ClineCoreSettingsApi,
-	ClineCoreStartInput,
+	RimeforgeAutomationEventIngressResult,
+	RimeforgeAutomationEventLog,
+	RimeforgeAutomationEventSuppression,
+	RimeforgeAutomationListEventsOptions,
+	RimeforgeAutomationListRunsOptions,
+	RimeforgeAutomationListSpecsOptions,
+	RimeforgeAutomationRun,
+	RimeforgeAutomationRunStatus,
+	RimeforgeAutomationSpec,
+	RimeforgeCoreAutomationApi,
+	RimeforgeCoreAutomationOptions,
+	RimeforgeCoreListHistoryOptions,
+	RimeforgeCoreOptions,
+	RimeforgeCoreSettingsApi,
+	RimeforgeCoreStartInput,
 	CompareCheckpointInput,
 	CompareCheckpointResult,
 	HubOptions,
@@ -229,7 +229,7 @@ export type {
 	RestoreInput,
 	RestoreOptions,
 	RestoreResult,
-} from "./cline-core/types";
+} from "./rimeforge-core/types";
 export type {
 	AgentPluginPackageDiagnostic,
 	AgentPluginPackageDiagnosticScope,
@@ -256,7 +256,7 @@ export type {
 export {
 	AGENT_PLUGINS_V1_MANIFEST_SCHEMA,
 	AGENT_PLUGINS_V1_MCP_SCHEMA,
-	CLINE_PLUGIN_BOOTSTRAP_PATH_ENV,
+	RIMEFORGE_PLUGIN_BOOTSTRAP_PATH_ENV,
 	discoverPluginModulePaths,
 	formatSessionPluginIssue,
 	getPluginDisplayName,
@@ -765,7 +765,7 @@ export {
 	markLocalProviderEnabled,
 	normalizeOAuthProvider,
 	refreshProviderModelsFromSource,
-	resolveLocalClineAuthToken,
+	resolveLocalRimeforgeAuthToken,
 	saveLocalProviderOAuthCredentials,
 	saveLocalProviderSettings,
 	saveVoiceInputSettings,
@@ -1011,7 +1011,7 @@ export {
 } from "./extensions/context/compaction";
 export { summarizeConversation } from "./extensions/context/summarize-conversation";
 export {
-	CLINE_PLUGIN_RUNTIME_DIR_ENV,
+	RIMEFORGE_PLUGIN_RUNTIME_DIR_ENV,
 	resolvePluginRuntimeDirectory,
 	setPluginSandboxLauncher,
 } from "./extensions/plugin/plugin-runtime";
@@ -1074,19 +1074,19 @@ export { createHubPluginCommandsApi } from "./hub/client/plugin-commands";
 export { createHubProvidersApi } from "./hub/client/providers";
 export * from "./remote/remote-environments";
 export { ensureLoginShellPath } from "./remote/shell-path";
-export { isClineAccountFeatureEnabled } from "./services/feature-flags/cline-account-feature-flags";
+export { isRimeforgeAccountFeatureEnabled } from "./services/feature-flags/rimeforge-account-feature-flags";
 export {
-	applyClineFeaturedModels,
-	type ClineRecommendedModel,
-	type ClineRecommendedModelsData,
-	FALLBACK_CLINE_RECOMMENDED_MODELS,
-	type FetchClineRecommendedModelsOptions,
-	fetchClineRecommendedModels,
-	getCachedClineRecommendedModels,
-	peekClineRecommendedModels,
-	resetClineRecommendedModelsCacheForTests,
-	resolveClineDefaultModelId,
-} from "./services/llms/cline-recommended-models";
+	applyRimeforgeFeaturedModels,
+	type RimeforgeRecommendedModel,
+	type RimeforgeRecommendedModelsData,
+	FALLBACK_RIMEFORGE_RECOMMENDED_MODELS,
+	type FetchRimeforgeRecommendedModelsOptions,
+	fetchRimeforgeRecommendedModels,
+	getCachedRimeforgeRecommendedModels,
+	peekRimeforgeRecommendedModels,
+	resetRimeforgeRecommendedModelsCacheForTests,
+	resolveRimeforgeDefaultModelId,
+} from "./services/llms/rimeforge-recommended-models";
 export {
 	clearLiveModelsCatalogCache,
 	clearPrivateModelsCatalogCache,
@@ -1177,7 +1177,7 @@ export type { RuntimeEnvironment } from "./types";
 export type { SessionStatus } from "./types/common";
 export { SESSION_STATUSES, SessionSource } from "./types/common";
 export type {
-	ClineCoreStartConfig,
+	RimeforgeCoreStartConfig,
 	CoreAgentMode,
 	CoreCheckpointConfig,
 	CoreCheckpointContext,

@@ -1,8 +1,9 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import RimeForgeMark from "@/assets/RimeForgeMark"
-import { BooleanRequest } from "@shared/proto/cline/common"
+
+import { BooleanRequest } from "@shared/proto/rimeforge/common"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import { memo, useState } from "react"
+import RimeForgeMark from "@/assets/RimeForgeMark"
 import ApiOptions from "@/components/settings/ApiOptions"
 import LocalModelsSection from "@/components/settings/sections/LocalModelsSection"
 import { useExtensionState } from "@/context/ExtensionStateContext"
@@ -21,7 +22,11 @@ const WelcomeView = memo(() => {
 			<VSCodeButton appearance="secondary" onClick={() => setShowLocalModels((visible) => !visible)}>
 				{showLocalModels ? "Configure API manually" : "Run local model"}
 			</VSCodeButton>
-			{showLocalModels ? <LocalModelsSection renderSectionHeader={() => null} /> : <ApiOptions currentMode={mode} showModelOptions={true} />}
+			{showLocalModels ? (
+				<LocalModelsSection renderSectionHeader={() => null} />
+			) : (
+				<ApiOptions currentMode={mode} showModelOptions={true} />
+			)}
 			{error && <p role="alert">{error}</p>}
 			<VSCodeButton
 				disabled={!!error}

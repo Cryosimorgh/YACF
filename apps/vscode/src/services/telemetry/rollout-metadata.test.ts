@@ -6,15 +6,15 @@ import {
 	ROLLOUT_ERROR_MESSAGE_LIMIT,
 } from "./rollout-metadata"
 
-const originalVariant = process.env.CLINE_ROLLOUT_VARIANT
+const originalVariant = process.env.RIMEFORGE_ROLLOUT_VARIANT
 
 afterEach(() => {
-	restoreEnv("CLINE_ROLLOUT_VARIANT", originalVariant)
+	restoreEnv("RIMEFORGE_ROLLOUT_VARIANT", originalVariant)
 })
 
 describe("rollout telemetry metadata", () => {
 	it("returns metadata for a rollout build", () => {
-		process.env.CLINE_ROLLOUT_VARIANT = "next"
+		process.env.RIMEFORGE_ROLLOUT_VARIANT = "next"
 
 		expect(getRolloutTelemetryMetadata()).toEqual({
 			extension_variant: "next",
@@ -22,24 +22,24 @@ describe("rollout telemetry metadata", () => {
 	})
 
 	it("omits metadata for ordinary or invalid builds", () => {
-		delete process.env.CLINE_ROLLOUT_VARIANT
+		delete process.env.RIMEFORGE_ROLLOUT_VARIANT
 		expect(getRolloutTelemetryMetadata()).toEqual({})
 
-		process.env.CLINE_ROLLOUT_VARIANT = "invalid"
+		process.env.RIMEFORGE_ROLLOUT_VARIANT = "invalid"
 		expect(getRolloutTelemetryMetadata()).toEqual({})
 	})
 
 	it("exposes the variant for rollout builds only", () => {
-		process.env.CLINE_ROLLOUT_VARIANT = "legacy"
+		process.env.RIMEFORGE_ROLLOUT_VARIANT = "legacy"
 		expect(getExtensionVariant()).toBe("legacy")
 
-		process.env.CLINE_ROLLOUT_VARIANT = "next"
+		process.env.RIMEFORGE_ROLLOUT_VARIANT = "next"
 		expect(getExtensionVariant()).toBe("next")
 
-		delete process.env.CLINE_ROLLOUT_VARIANT
+		delete process.env.RIMEFORGE_ROLLOUT_VARIANT
 		expect(getExtensionVariant()).toBeUndefined()
 
-		process.env.CLINE_ROLLOUT_VARIANT = "invalid"
+		process.env.RIMEFORGE_ROLLOUT_VARIANT = "invalid"
 		expect(getExtensionVariant()).toBeUndefined()
 	})
 
@@ -53,7 +53,7 @@ describe("rollout telemetry metadata", () => {
 	})
 })
 
-function restoreEnv(key: "CLINE_ROLLOUT_VARIANT", value: string | undefined): void {
+function restoreEnv(key: "RIMEFORGE_ROLLOUT_VARIANT", value: string | undefined): void {
 	if (value === undefined) {
 		delete process.env[key]
 	} else {

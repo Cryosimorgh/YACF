@@ -160,7 +160,7 @@ export interface EnterpriseStatusRequest {
 
 export type EnterpriseStatusResponse = EnterpriseSyncResponse;
 
-/** Which tier of the Cline recommended-models feed featured a model. */
+/** Which tier of the Rimeforge recommended-models feed featured a model. */
 export type ProviderModelFeaturedTier = "recommended" | "free" | "subscribed";
 
 export interface ProviderModelFeatured {
@@ -176,8 +176,8 @@ export interface ProviderModel {
 	name: string;
 	description?: string;
 	/**
-	 * Present when the Cline recommended-models feed features this model
-	 * (cline / cline-pass providers only), so pickers can lead with the
+	 * Present when the Rimeforge recommended-models feed features this model
+	 * (rimeforge / rimeforge-pass providers only), so pickers can lead with the
 	 * feed's tiers without fetching and joining the feed themselves.
 	 */
 	featured?: ProviderModelFeatured;
@@ -434,58 +434,58 @@ export type ProviderSettingsActionRequest =
 	| SaveProviderSettingsActionRequest
 	| AddProviderActionRequest;
 
-export type ClineAccountActionRequest =
+export type RimeforgeAccountActionRequest =
 	| {
-			action: "clineAccount";
+			action: "rimeforgeAccount";
 			operation: "fetchMe";
 	  }
 	| {
-			action: "clineAccount";
+			action: "rimeforgeAccount";
 			operation: "fetchBalance";
 			userId?: string;
 	  }
 	| {
-			action: "clineAccount";
+			action: "rimeforgeAccount";
 			operation: "fetchUsageTransactions";
 			userId?: string;
 	  }
 	| {
-			action: "clineAccount";
+			action: "rimeforgeAccount";
 			operation: "fetchPaymentTransactions";
 			userId?: string;
 	  }
 	| {
-			action: "clineAccount";
+			action: "rimeforgeAccount";
 			operation: "fetchUserOrganizations";
 	  }
 	| {
-			action: "clineAccount";
+			action: "rimeforgeAccount";
 			operation: "fetchOrganizationBalance";
 			organizationId: string;
 	  }
 	| {
-			action: "clineAccount";
+			action: "rimeforgeAccount";
 			operation: "fetchOrganizationUsageTransactions";
 			organizationId: string;
 			memberId?: string;
 	  }
 	| {
-			action: "clineAccount";
+			action: "rimeforgeAccount";
 			operation: "switchAccount";
 			organizationId?: string | null;
 	  }
 	| {
-			action: "clineAccount";
+			action: "rimeforgeAccount";
 			operation: "fetchFeaturebaseToken";
 	  }
 	| {
-			action: "clineAccount";
+			action: "rimeforgeAccount";
 			operation: "fetchCurrentUserPlan";
 	  };
 
 export type ProviderActionRequest =
 	| ProviderSettingsActionRequest
-	| ClineAccountActionRequest;
+	| RimeforgeAccountActionRequest;
 
 export interface ProviderOAuthLoginResponse {
 	provider: string;

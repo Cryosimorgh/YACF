@@ -9,7 +9,7 @@ export async function showMessage(request: ShowMessageRequest): Promise<Selected
 	// Normalize only product-name text; preserve external provider names,
 	// file paths, command identifiers and compatibility IDs.
 	const brand = (text: string) =>
-		text.replace(/\bRimeforge\b/g, "RimeForge").replace(/(?<![\w./@-])Cline(?![\w./-]|Pass\b|Bot\b)/g, "RimeForge")
+		text.replace(/\bRimeforge\b/g, "RimeForge").replace(/(?<![\w./@-])Rimeforge(?![\w./-]|Pass\b|Bot\b)/g, "RimeForge")
 	const message = brand(request.message)
 	const { modal, detail, items } = { ...DEFAULT_OPTIONS, ...options }
 	const option = { modal, detail }

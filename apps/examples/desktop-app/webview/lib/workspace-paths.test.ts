@@ -37,17 +37,17 @@ describe("workspace paths", () => {
 	});
 
 	it("normalizes trailing separators and Windows path casing", () => {
-		expect(normalizeWorkspacePath(" /workspace/cline/ ")).toBe(
-			"/workspace/cline",
+		expect(normalizeWorkspacePath(" /workspace/rimeforge/ ")).toBe(
+			"/workspace/rimeforge",
 		);
-		expect(normalizeWorkspacePath("C:\\Users\\Saoud\\Cline\\")).toBe(
-			"c:\\users\\saoud\\cline",
+		expect(normalizeWorkspacePath("C:\\Users\\Saoud\\Rimeforge\\")).toBe(
+			"c:\\users\\saoud\\rimeforge",
 		);
 		expect(normalizeWorkspacePath("/")).toBe("/");
 	});
 
 	it("detects absolute file paths across platforms", () => {
-		expect(isAbsoluteFilePath("/Users/renee/cline/docs/a.mdx")).toBe(true);
+		expect(isAbsoluteFilePath("/Users/renee/rimeforge/docs/a.mdx")).toBe(true);
 		expect(isAbsoluteFilePath("C:\\Users\\renee\\a.mdx")).toBe(true);
 		expect(isAbsoluteFilePath("C:/Users/renee/a.mdx")).toBe(true);
 		expect(isAbsoluteFilePath("\\\\server\\share\\a.mdx")).toBe(true);
@@ -56,15 +56,15 @@ describe("workspace paths", () => {
 	});
 
 	it("resolves relative diff paths against the session cwd", () => {
-		expect(resolveWorkspaceFilePath("docs/a.mdx", "/Users/renee/cline")).toBe(
-			"/Users/renee/cline/docs/a.mdx",
+		expect(resolveWorkspaceFilePath("docs/a.mdx", "/Users/renee/rimeforge")).toBe(
+			"/Users/renee/rimeforge/docs/a.mdx",
 		);
 		expect(
-			resolveWorkspaceFilePath("./docs/a.mdx", "/Users/renee/cline/"),
-		).toBe("/Users/renee/cline/docs/a.mdx");
+			resolveWorkspaceFilePath("./docs/a.mdx", "/Users/renee/rimeforge/"),
+		).toBe("/Users/renee/rimeforge/docs/a.mdx");
 		expect(
-			resolveWorkspaceFilePath("/Users/renee/cline/docs/a.mdx", "/elsewhere"),
-		).toBe("/Users/renee/cline/docs/a.mdx");
+			resolveWorkspaceFilePath("/Users/renee/rimeforge/docs/a.mdx", "/elsewhere"),
+		).toBe("/Users/renee/rimeforge/docs/a.mdx");
 		expect(resolveWorkspaceFilePath("docs/a.mdx", undefined)).toBe(
 			"docs/a.mdx",
 		);
@@ -256,17 +256,17 @@ describe("workspace paths", () => {
 		});
 	});
 
-	it("excludes .cline-internal paths from the workspace catalog", () => {
+	it("excludes .rimeforge-internal paths from the workspace catalog", () => {
 		expect(
-			isExcludedWorkspacePath("/Users/beatrix/.cline/worktrees/5e0b3/sdk-wip"),
+			isExcludedWorkspacePath("/Users/beatrix/.rimeforge/worktrees/5e0b3/sdk-wip"),
 		).toBe(true);
 		expect(
 			isExcludedWorkspacePath(
-				"/Users/beatrix/.cline/plugins/_installed/git/github.com/example-plugin",
+				"/Users/beatrix/.rimeforge/plugins/_installed/git/github.com/example-plugin",
 			),
 		).toBe(true);
 		expect(
-			isExcludedWorkspacePath("C:\\Users\\Saoud\\.cline\\worktrees\\abc"),
+			isExcludedWorkspacePath("C:\\Users\\Saoud\\.rimeforge\\worktrees\\abc"),
 		).toBe(true);
 	});
 
@@ -274,34 +274,34 @@ describe("workspace paths", () => {
 		try {
 			// Nothing is a task worktree until the sidecar has said where they live.
 			expect(
-				isTaskWorktreePath("/Users/beatrix/.cline/worktrees/5e0b3/sdk-wip"),
+				isTaskWorktreePath("/Users/beatrix/.rimeforge/worktrees/5e0b3/sdk-wip"),
 			).toBe(false);
 
-			// A custom CLINE_DIR moves the root away from ~/.cline.
-			registerTaskWorktreeRoot("/srv/cline-dir/worktrees/");
-			expect(isTaskWorktreePath("/srv/cline-dir/worktrees/5e0b3/sdk-wip")).toBe(
+			// A custom RIMEFORGE_DIR moves the root away from ~/.rimeforge.
+			registerTaskWorktreeRoot("/srv/rimeforge-dir/worktrees/");
+			expect(isTaskWorktreePath("/srv/rimeforge-dir/worktrees/5e0b3/sdk-wip")).toBe(
 				true,
 			);
 			expect(
-				isTaskWorktreePath("/Users/beatrix/.cline/worktrees/5e0b3/sdk-wip"),
+				isTaskWorktreePath("/Users/beatrix/.rimeforge/worktrees/5e0b3/sdk-wip"),
 			).toBe(false);
 			// Only the exact <root>/<id>/<repo> shape: not the <id> dir, not deeper.
-			expect(isTaskWorktreePath("/srv/cline-dir/worktrees/5e0b3")).toBe(false);
+			expect(isTaskWorktreePath("/srv/rimeforge-dir/worktrees/5e0b3")).toBe(false);
 			expect(
-				isTaskWorktreePath("/srv/cline-dir/worktrees/5e0b3/sdk-wip/packages"),
+				isTaskWorktreePath("/srv/rimeforge-dir/worktrees/5e0b3/sdk-wip/packages"),
 			).toBe(false);
-			expect(isTaskWorktreePath("/srv/cline-dir/worktrees-old/5e0b3/x")).toBe(
+			expect(isTaskWorktreePath("/srv/rimeforge-dir/worktrees-old/5e0b3/x")).toBe(
 				false,
 			);
 			// A real project that happens to contain the literal segments.
-			expect(isTaskWorktreePath("/projects/example/.cline/worktrees/app")).toBe(
+			expect(isTaskWorktreePath("/projects/example/.rimeforge/worktrees/app")).toBe(
 				false,
 			);
 			expect(isTaskWorktreePath("")).toBe(false);
 
-			registerTaskWorktreeRoot("C:\\Users\\Saoud\\.cline\\worktrees");
+			registerTaskWorktreeRoot("C:\\Users\\Saoud\\.rimeforge\\worktrees");
 			expect(
-				isTaskWorktreePath("C:\\Users\\Saoud\\.cline\\worktrees\\abc12\\app\\"),
+				isTaskWorktreePath("C:\\Users\\Saoud\\.rimeforge\\worktrees\\abc12\\app\\"),
 			).toBe(true);
 			expect(isTaskWorktreePath("C:\\Users\\Saoud\\projects\\app")).toBe(false);
 		} finally {
@@ -310,7 +310,7 @@ describe("workspace paths", () => {
 	});
 
 	it("excludes the SDK chat workspace from discovery and stored selections", () => {
-		const temporaryWorkspace = "/home/host/.cline/data/workspaces/chat";
+		const temporaryWorkspace = "/home/host/.rimeforge/data/workspaces/chat";
 
 		expect(isExcludedWorkspacePath(temporaryWorkspace)).toBe(true);
 		expect(
@@ -361,7 +361,7 @@ describe("workspace paths", () => {
 
 			expect(isExcludedWorkspacePath("d:\\homes\\bea\\")).toBe(true);
 			expect(isExcludedWorkspacePath("D:\\Homes\\Bea\\Desktop")).toBe(true);
-			expect(isExcludedWorkspacePath("D:\\Homes\\Bea\\cline")).toBe(false);
+			expect(isExcludedWorkspacePath("D:\\Homes\\Bea\\rimeforge")).toBe(false);
 		});
 	});
 
@@ -373,13 +373,13 @@ describe("workspace paths", () => {
 		expect(isExcludedWorkspacePath("C:\\Users\\Saoud")).toBe(true);
 		expect(isExcludedWorkspacePath("C:\\Users\\Saoud\\Desktop")).toBe(true);
 
-		expect(isExcludedWorkspacePath("/Users/beatrix/dev/cline")).toBe(false);
+		expect(isExcludedWorkspacePath("/Users/beatrix/dev/rimeforge")).toBe(false);
 		expect(isExcludedWorkspacePath("/Users/beatrix/Desktop/my-app")).toBe(
 			false,
 		);
 		expect(isExcludedWorkspacePath("/home/beatrix/projects")).toBe(false);
-		expect(isExcludedWorkspacePath("/workspace/cline")).toBe(false);
-		expect(isExcludedWorkspacePath("C:\\Users\\Saoud\\Cline")).toBe(false);
+		expect(isExcludedWorkspacePath("/workspace/rimeforge")).toBe(false);
+		expect(isExcludedWorkspacePath("C:\\Users\\Saoud\\Rimeforge")).toBe(false);
 	});
 
 	it("filters excluded paths out of session-derived workspaces", () => {
@@ -387,7 +387,7 @@ describe("workspace paths", () => {
 			[
 				{ workspaceRoot: "/projects/app", environmentId: "local" },
 				{
-					workspaceRoot: "/Users/beatrix/.cline/worktrees/97815/sdk-wip",
+					workspaceRoot: "/Users/beatrix/.rimeforge/worktrees/97815/sdk-wip",
 					environmentId: "local",
 				},
 				{ cwd: "/Users/beatrix/Desktop", environmentId: "local" },
@@ -409,7 +409,7 @@ describe("workspace paths", () => {
 							lastWorkspace: "/Users/beatrix/Desktop",
 							workspaces: [
 								"/projects/one",
-								"/Users/beatrix/.cline/worktrees/5e0b3/sdk-wip",
+								"/Users/beatrix/.rimeforge/worktrees/5e0b3/sdk-wip",
 								"/Users/beatrix",
 							],
 						},

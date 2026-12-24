@@ -101,7 +101,7 @@ describe("Button", () => {
 		expect(link?.dataset.slot).toBe("button");
 		expect(container.querySelector("button")).toBeNull();
 		expect(
-			link?.querySelectorAll(":scope > .cline-ui-button__icon"),
+			link?.querySelectorAll(":scope > .rimeforge-ui-button__icon"),
 		).toHaveLength(2);
 	});
 });
@@ -187,7 +187,7 @@ describe("managed button icons", () => {
 			"trailing",
 		]);
 		for (const icon of icons) {
-			expect(icon.classList.contains("cline-ui-button__icon")).toBe(true);
+			expect(icon.classList.contains("rimeforge-ui-button__icon")).toBe(true);
 			expect(icon.getAttribute("aria-hidden")).toBe("true");
 			expect(icon.getAttribute("focusable")).toBe("false");
 		}
@@ -215,7 +215,7 @@ describe("managed button icons", () => {
 			);
 			const action = container.querySelector("button");
 			expect(
-				action?.querySelector(":scope > .cline-ui-button__icon"),
+				action?.querySelector(":scope > .rimeforge-ui-button__icon"),
 			).not.toBeNull();
 			await act(async () => action?.click());
 			expect(onOpenChange).toHaveBeenCalledTimes(disabled ? 0 : 1);
@@ -285,7 +285,7 @@ describe("controlled button loading", () => {
 		expect(button?.getAttribute("aria-busy")).toBe("true");
 		expect(button?.textContent).toBe("Cancel upload");
 		expect(
-			button?.querySelectorAll(".cline-ui-button__icon--loading"),
+			button?.querySelectorAll(".rimeforge-ui-button__icon--loading"),
 		).toHaveLength(1);
 		expect(button?.querySelector(".lucide-plus")).toBeNull();
 		await act(async () => button?.click());
@@ -295,7 +295,7 @@ describe("controlled button loading", () => {
 		expect(container.querySelector("button")).toBe(button);
 		expect(button?.getAttribute("aria-busy")).toBeNull();
 		expect(button?.textContent).toBe("Upload");
-		expect(button?.querySelector(".cline-ui-button__icon--loading")).toBeNull();
+		expect(button?.querySelector(".rimeforge-ui-button__icon--loading")).toBeNull();
 		expect(button?.querySelector(".lucide-plus")).not.toBeNull();
 	});
 
@@ -370,7 +370,7 @@ describe("controlled button loading", () => {
 		const icon = link?.querySelector("svg");
 		expect(icon?.getAttribute("data-icon")).toBe("icon");
 		expect(icon?.getAttribute("aria-hidden")).toBe("true");
-		expect(icon?.classList.contains("cline-ui-button__icon--loading")).toBe(
+		expect(icon?.classList.contains("rimeforge-ui-button__icon--loading")).toBe(
 			true,
 		);
 		expect(icon?.querySelector("path")?.getAttribute("d")).toBe("M4 12h16");
@@ -407,9 +407,9 @@ describe("controlled button loading", () => {
 		const button = container.querySelector("button");
 		expect(button?.getAttribute("aria-label")).toBe("Fork session");
 		expect(button?.getAttribute("aria-busy")).toBe("true");
-		expect(button?.classList.contains("cline-ui-button-xs")).toBe(true);
+		expect(button?.classList.contains("rimeforge-ui-button-xs")).toBe(true);
 		expect(
-			button?.querySelector(".cline-ui-button__icon--loading"),
+			button?.querySelector(".rimeforge-ui-button__icon--loading"),
 		).not.toBeNull();
 		await act(async () => button?.click());
 		expect(onClick).not.toHaveBeenCalled();
@@ -598,7 +598,7 @@ describe("shared button press feedback", () => {
 			pressScale === false ? "false" : null,
 		);
 		expect(
-			button?.style.getPropertyValue("--cline-ui-button-press-scale"),
+			button?.style.getPropertyValue("--rimeforge-ui-button-press-scale"),
 		).toBe(typeof pressScale === "number" ? String(pressScale) : "");
 		expect(button?.style.color).toBe("red");
 		expect(button?.hasAttribute("pressscale")).toBe(false);
@@ -606,7 +606,7 @@ describe("shared button press feedback", () => {
 
 	it("preserves consumer style overrides and composed child styles", async () => {
 		const style = {
-			"--cline-ui-button-press-scale": 0.92,
+			"--rimeforge-ui-button-press-scale": 0.92,
 			color: "red",
 		} as CSSProperties;
 		await render(
@@ -617,7 +617,7 @@ describe("shared button press feedback", () => {
 			</Button>,
 		);
 		const link = container.querySelector("a");
-		expect(link?.style.getPropertyValue("--cline-ui-button-press-scale")).toBe(
+		expect(link?.style.getPropertyValue("--rimeforge-ui-button-press-scale")).toBe(
 			"0.92",
 		);
 		expect(link?.style.color).toBe("blue");

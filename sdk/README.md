@@ -6,25 +6,25 @@
 <table>
 <tbody>
 <td align="center">
-<a href="https://discord.gg/cline" target="_blank"><strong>Discord</strong></a>
+<a href="https://discord.gg/rimeforge" target="_blank"><strong>Discord</strong></a>
 </td>
 <td align="center">
-<a href="https://www.reddit.com/r/cline/" target="_blank"><strong>r/cline</strong></a>
+<a href="https://www.reddit.com/r/rimeforge/" target="_blank"><strong>r/rimeforge</strong></a>
 </td>
 <td align="center">
-<a href="https://github.com/cline/cline/discussions/categories/feature-requests?discussions_q=is%3Aopen+category%3A%22Feature+Requests%22+sort%3Atop" target="_blank"><strong>Feature Requests</strong></a>
+<a href="https://github.com/rimeforge/rimeforge/discussions/categories/feature-requests?discussions_q=is%3Aopen+category%3A%22Feature+Requests%22+sort%3Atop" target="_blank"><strong>Feature Requests</strong></a>
 </td>
 </tbody>
 </table>
 </div>
 
-The Cline SDK is a TypeScript framework for building AI agents that can edit files, run shell commands, browse the web, call APIs, and use any custom tool you give them. It's the same engine that powers [Cline](https://github.com/cline/cline), packaged as a library you can embed in your own applications.
+The Rimeforge SDK is a TypeScript framework for building AI agents that can edit files, run shell commands, browse the web, call APIs, and use any custom tool you give them. It's the same engine that powers [Rimeforge](https://github.com/rimeforge/rimeforge), packaged as a library you can embed in your own applications.
 
 ```typescript
 import { Agent } from "@rimeforge/sdk"
 
 const agent = new Agent({
-  providerId: "cline",
+  providerId: "rimeforge",
   modelId: "openai/gpt-5.5",
   systemPrompt: "You are a helpful coding assistant.",
   tools: [],
@@ -44,10 +44,10 @@ npm install @rimeforge/sdk
 
 ## SDK Skill
 
-If you use a coding agent (Claude Code, Codex, Cline, etc.), install the [Cline SDK skill](https://github.com/cline/sdk-skill) to give your agent context on the SDK's APIs and best practices to help you build with the Cline SDK.
+If you use a coding agent (Claude Code, Codex, Rimeforge, etc.), install the [Rimeforge SDK skill](https://github.com/rimeforge/sdk-skill) to give your agent context on the SDK's APIs and best practices to help you build with the Rimeforge SDK.
 
 ```bash
-npx skills add cline/sdk-skill
+npx skills add rimeforge/sdk-skill
 ```
 
 Prompt it to scaffold agents, create custom tools, wire up plugins, configure providers, and more.
@@ -89,7 +89,7 @@ Explore full working examples in [`examples/`](examples) and app examples in [`a
 | [Hooks](examples/hooks) | File-based and runtime hooks for logging, review gates, context injection, and lifecycle automation |
 | [Cron Automations](examples/cron) | Recurring and event-driven automation specs for scheduled quality checks and PR workflows |
 | [Desktop App](../apps/examples/desktop-app) | Tauri desktop shell with a Bun sidecar backend and Next.js UI |
-| [VS Code Extension App](../apps/examples/vscode) | VS Code extension example that runs Cline sessions over the RPC runtime |
+| [VS Code Extension App](../apps/examples/vscode) | VS Code extension example that runs Rimeforge sessions over the RPC runtime |
 
 ## Custom Tools
 
@@ -180,16 +180,16 @@ const metrics: AgentPlugin = {
 }
 ```
 
-## ClineCore: Full Runtime
+## RimeforgeCore: Full Runtime
 
-When you need session persistence, built-in tools, config discovery, and multi-process support, use `ClineCore`:
+When you need session persistence, built-in tools, config discovery, and multi-process support, use `RimeforgeCore`:
 
 ```typescript
-import { ClineCore } from "@rimeforge/sdk"
+import { RimeforgeCore } from "@rimeforge/sdk"
 
-const cline = await ClineCore.create({ clientName: "my-app" })
+const rimeforge = await RimeforgeCore.create({ clientName: "my-app" })
 
-const session = await cline.start({
+const session = await rimeforge.start({
   prompt: "Set up CI with GitHub Actions",
   config: {
     providerId: "anthropic",
@@ -205,19 +205,19 @@ console.log(session.result?.text)
 
 If both `cwd` and `workspaceRoot` are omitted, the execution host places the
 session in the shared chat workspace at
-`<cline-data-dir>/workspaces/chat` (by default
-`~/.cline/data/workspaces/chat`), seeded with an `AGENTS.md` rules file that
+`<rimeforge-data-dir>/workspaces/chat` (by default
+`~/.rimeforge/data/workspaces/chat`), seeded with an `AGENTS.md` rules file that
 tells the agent to treat the session as a chat and only create a named
 project folder when the user asks for one.
 The paths in `session.manifest` are the authoritative resolved workspace paths.
 
-`ClineCore` gives the agent built-in tools (`bash`, `editor`, `read_files`, `apply_patch`, `search`, `fetch_web`), persists sessions to SQLite, discovers config from `.cline/` directories, and optionally connects to an RPC sidecar for scheduled agents and cross-process session management.
+`RimeforgeCore` gives the agent built-in tools (`bash`, `editor`, `read_files`, `apply_patch`, `search`, `fetch_web`), persists sessions to SQLite, discovers config from `.rimeforge/` directories, and optionally connects to an RPC sidecar for scheduled agents and cross-process session management.
 
 ### Portable Agent Plugins
 
-`ClineCore` and Hub-backed SDK clients support [Agent Plugins v1](https://agent-plugins.org/specification) without a client-side loader. The execution host automatically discovers user-installed package directories under `~/.agents/plugins/*` on the Hub host. Automatic discovery intentionally does not scan workspace `.agents/plugins` directories, so opening a repository does not implicitly activate repository-controlled MCP servers. Hosts may explicitly opt in to additional roots through `agentPluginPaths`; those caller-provided paths are resolved against the session `cwd` and remain subject to the same package-boundary validation.
+`RimeforgeCore` and Hub-backed SDK clients support [Agent Plugins v1](https://agent-plugins.org/specification) without a client-side loader. The execution host automatically discovers user-installed package directories under `~/.agents/plugins/*` on the Hub host. Automatic discovery intentionally does not scan workspace `.agents/plugins` directories, so opening a repository does not implicitly activate repository-controlled MCP servers. Hosts may explicitly opt in to additional roots through `agentPluginPaths`; those caller-provided paths are resolved against the session `cwd` and remain subject to the same package-boundary validation.
 
-Each package is validated from its root `plugin.json`. Valid immediate-child Agent Skills under `skills/` are exposed through the `skills` tool as `plugin-name:skill-name`; valid servers from root `mcp.json` are connected without modifying `cline_mcp_settings.json`. Invalid packages, components, skills, and MCP entries fail at their specification-defined narrow boundaries.
+Each package is validated from its root `plugin.json`. Valid immediate-child Agent Skills under `skills/` are exposed through the `skills` tool as `plugin-name:skill-name`; valid servers from root `mcp.json` are connected without modifying `rimeforge_mcp_settings.json`. Invalid packages, components, skills, and MCP entries fail at their specification-defined narrow boundaries.
 
 Agent Plugin discovery is read-only: loading settings validates manifests and inspects skills and `mcp.json` without starting MCP processes or creating plugin data directories. For stdio MCP servers, the runtime creates the dedicated persistent `PLUGIN_DATA` directory immediately before launching the server, as required by the Agent Plugins MCP contract.
 
@@ -228,7 +228,7 @@ Agent Plugin contributions are part of a session's runtime snapshot. A client ma
 You can also provide package roots explicitly. Relative paths are resolved by the Hub against the session `cwd`:
 
 ```typescript
-const session = await cline.start({
+const session = await rimeforge.start({
   prompt: "Use the release plugin to prepare this repository",
   config: {
     providerId: "anthropic",
@@ -256,20 +256,20 @@ The SDK is a layered stack. Use as much or as little as you need:
 
 ## CLI
 
-The Cline CLI gives you terminal access to the full SDK:
+The Rimeforge CLI gives you terminal access to the full SDK:
 
 ```bash
 # Interactive agent
-cline
+rimeforge
 
 # Single prompt
-cline "Refactor the auth module to use JWT"
+rimeforge "Refactor the auth module to use JWT"
 
 # Schedule an agent to run daily
-cline schedule create "PR summary" --cron "0 9 * * MON-FRI" --prompt "Summarize open PRs"
+rimeforge schedule create "PR summary" --cron "0 9 * * MON-FRI" --prompt "Summarize open PRs"
 
 # Connect a Telegram bot created with @BotFather
-cline connect telegram -k "$TELEGRAM_BOT_TOKEN"
+rimeforge connect telegram -k "$TELEGRAM_BOT_TOKEN"
 # Then send /help or /start to the bot in Telegram
 ```
 
@@ -290,19 +290,19 @@ Works with every major LLM provider out of the box:
 
 ## Documentation
 
-Full documentation at [docs.cline.bot/sdk](https://docs.cline.bot/sdk/overview):
+Full documentation at [docs.rimeforge.bot/sdk](https://docs.rimeforge.bot/sdk/overview):
 
-- [Quickstart](https://docs.cline.bot/sdk/quickstart) -- zero to running agent in 5 minutes
-- [Core Concepts](https://docs.cline.bot/sdk/agents) -- agents, sessions, tools, events, extensions, hooks
-- [Guides](https://docs.cline.bot/sdk/guides/building-an-agent) -- end-to-end tutorials for common patterns
-- [Architecture](https://docs.cline.bot/sdk/architecture/overview) -- how the SDK is structured and why
-- [API Reference](https://docs.cline.bot/sdk/reference/cline-core) -- every method, type, and config option
+- [Quickstart](https://docs.rimeforge.bot/sdk/quickstart) -- zero to running agent in 5 minutes
+- [Core Concepts](https://docs.rimeforge.bot/sdk/agents) -- agents, sessions, tools, events, extensions, hooks
+- [Guides](https://docs.rimeforge.bot/sdk/guides/building-an-agent) -- end-to-end tutorials for common patterns
+- [Architecture](https://docs.rimeforge.bot/sdk/architecture/overview) -- how the SDK is structured and why
+- [API Reference](https://docs.rimeforge.bot/sdk/reference/rimeforge-core) -- every method, type, and config option
 
 
 ## Contributing
 
-To contribute to the project, start with our [Contributing Guide](CONTRIBUTING.md) to learn the basics. You can also join our [Discord](https://discord.gg/cline) to chat with other contributors in the `#contributors` channel. If you're looking for full-time work, check out our open positions on our [careers page](https://cline.bot/join-us)!
+To contribute to the project, start with our [Contributing Guide](CONTRIBUTING.md) to learn the basics. You can also join our [Discord](https://discord.gg/rimeforge) to chat with other contributors in the `#contributors` channel. If you're looking for full-time work, check out our open positions on our [careers page](https://rimeforge.bot/join-us)!
 
 ## License
 
-[Apache 2.0 © 2026 Cline Bot Inc.](../LICENSE)
+[Apache 2.0 © 2026 Rimeforge Bot Inc.](../LICENSE)

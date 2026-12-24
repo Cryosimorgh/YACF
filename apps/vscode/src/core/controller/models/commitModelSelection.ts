@@ -1,6 +1,6 @@
 import { toLegacyApiProvider } from "@/shared/model-catalog/provider-helpers"
-import { Empty } from "@/shared/proto/cline/common"
-import { CommitModelSelectionRequest } from "@/shared/proto/cline/models"
+import { Empty } from "@/shared/proto/rimeforge/common"
+import { CommitModelSelectionRequest } from "@/shared/proto/rimeforge/models"
 import { getProviderModelIdKey } from "@/shared/storage/provider-keys"
 import {
 	hasProviderCatalogStateController,

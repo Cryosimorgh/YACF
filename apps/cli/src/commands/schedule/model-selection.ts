@@ -1,8 +1,8 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { type ProviderSettings, ProviderSettingsManager } from "@rimeforge/core";
-import { CLINE_DEFAULT_MODEL_ID } from "@rimeforge/shared";
+import { RIMEFORGE_DEFAULT_MODEL_ID } from "@rimeforge/shared";
 
-export const DEFAULT_SCHEDULE_PROVIDER = "cline";
+export const DEFAULT_SCHEDULE_PROVIDER = "rimeforge";
 
 interface ProviderSettingsReader {
 	getLastUsedProviderSettings(): ProviderSettings | undefined;
@@ -40,7 +40,7 @@ export function resolveScheduleModelSelection(
 		explicitModel ??
 		trimToUndefined(selectedProviderSettings?.model) ??
 		(provider === DEFAULT_SCHEDULE_PROVIDER
-			? CLINE_DEFAULT_MODEL_ID
+			? RIMEFORGE_DEFAULT_MODEL_ID
 			: undefined);
 
 	if (!model) {

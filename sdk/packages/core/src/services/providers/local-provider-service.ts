@@ -27,10 +27,10 @@ import {
 	saveProviderOAuthCredentials,
 } from "../../auth/provider-auth-registry";
 import {
-	applyClineFeaturedModels,
-	getCachedClineRecommendedModels,
-	peekClineRecommendedModels,
-} from "../../services/llms/cline-recommended-models";
+	applyRimeforgeFeaturedModels,
+	getCachedRimeforgeRecommendedModels,
+	peekRimeforgeRecommendedModels,
+} from "../../services/llms/rimeforge-recommended-models";
 import {
 	getLiveModelsCatalog,
 	isPrivateModelCatalogProvider,
@@ -63,11 +63,11 @@ import { isProviderSettingsUsable } from "./provider-readiness";
 
 export { ensureCustomProvidersLoaded } from "./local-provider-registry";
 
-const CLINE_PROVIDER_ID = "cline";
-const CLINE_PASS_PROVIDER_ID = "cline-pass";
+const RIMEFORGE_PROVIDER_ID = "rimeforge";
+const RIMEFORGE_PASS_PROVIDER_ID = "rimeforge-pass";
 
 export interface ListLocalProvidersOptions {
-	isClinePassEnabled?: boolean;
+	isRimeforgePassEnabled?: boolean;
 }
 
 export interface UpdateLocalProviderRequest {
@@ -190,13 +190,13 @@ async function resolveProviderModelMap(
 	const provider = await LlmsModels.getProvider(providerId);
 	const shouldLoadLiveCatalog =
 		!isPrivateModelCatalogProvider(providerId) && !provider?.modelsSourceUrl;
-	const isClinePass = providerId === CLINE_PASS_PROVIDER_ID;
+	const isRimeforgePass = providerId === RIMEFORGE_PASS_PROVIDER_ID;
 
 	const resolved = await resolveProviderConfig(
 		providerId,
 		{
 			loadLatestOnInit: shouldLoadLiveCatalog || options.loadLatest,
-			includeClineCloudModels: options.loadLatest,
+			includeCloudModels: options.loadLatest,
 			loadPrivateOnAuth: true,
 			// Endpoint-owned catalogs (LiteLLM, Baseten, Ollama, custom
 			// `modelsSourceUrl` providers, ...) have no bundled fallback, so a
@@ -212,7 +212,7 @@ async function resolveProviderModelMap(
 	if (providerId === "litellm" && resolved?.knownModels) {
 		return resolved.knownModels;
 	}
-	if (isClinePass && resolved?.knownModels) {
+	if (isRimeforgePass && resolved?.knownModels) {
 		return resolved.knownModels;
 	}
 
@@ -964,7 +964,7 @@ export async function listLocalProviders(
 	// feed, else the bundled fallback). This keeps even the very first picker
 	// paint after a cold boot sectioned; the per-provider model-list path
 	// (getLocalProviderModels) then refreshes with live feed data.
-	const featuredData = peekClineRecommendedModels();
+	const featuredData = peekRimeforgeRecommendedModels();
 
 	const providerEntries = await Promise.all(
 		ids.map(
@@ -973,15 +973,15 @@ export async function listLocalProviders(
 					LlmsModels.getProvider(id),
 					LlmsModels.getModelsForProvider(id),
 				]);
-				const modelList = applyClineFeaturedModels(
+				const modelList = applyRimeforgeFeaturedModels(
 					id,
 					toSortedProviderModels(registeredModels),
 					featuredData,
 				);
 				const directSettings = state.providers[id]?.settings;
 				// Providers that store their credentials under another provider
-				// (ClinePass signs in as "cline") are enabled whenever that
-				// provider is: one Cline sign-in configures both, so both must
+				// (RimeforgePass signs in as "rimeforge") are enabled whenever that
+				// provider is: one Rimeforge sign-in configures both, so both must
 				// show wherever `enabled` gates a picker.
 				const storageProviderId = getProviderAuthHandler(id)?.storageProviderId;
 				const sharedSettings =
@@ -1064,9 +1064,9 @@ export async function listLocalProviders(
 		);
 	});
 	let providers = providerEntries.map((entry) => entry.provider);
-	if (options.isClinePassEnabled !== true) {
+	if (options.isRimeforgePassEnabled !== true) {
 		providers = providers.filter(
-			(provider) => provider.id !== CLINE_PASS_PROVIDER_ID,
+			(provider) => provider.id !== RIMEFORGE_PASS_PROVIDER_ID,
 		);
 	}
 
@@ -1093,19 +1093,19 @@ export async function getLocalProviderModels(
 	const id = providerId.trim();
 	const modelMap = await resolveProviderModelMap(id, config, options);
 	let models = toSortedProviderModels(modelMap);
-	if (id === CLINE_PROVIDER_ID || id === CLINE_PASS_PROVIDER_ID) {
+	if (id === RIMEFORGE_PROVIDER_ID || id === RIMEFORGE_PASS_PROVIDER_ID) {
 		// Stamp the recommended-feed tiers onto the list so every client's
 		// picker gets Recommended/Free/Subscribed data without fetching and
 		// joining the feed itself. A miss only means models without tier
 		// decoration.
-		models = applyClineFeaturedModels(
+		models = applyRimeforgeFeaturedModels(
 			id,
 			models,
-			await getCachedClineRecommendedModels(
+			await getCachedRimeforgeRecommendedModels(
 				options?.loadLatest
 					? {
 							catalogLoader: () =>
-								getLiveModelsCatalog({ includeClineCloudModels: true }),
+								getLiveModelsCatalog({ includeCloudModels: true }),
 						}
 					: undefined,
 			),
@@ -1553,7 +1553,7 @@ export async function loginAndSaveLocalProviderOAuthCredentials(
 	});
 }
 
-export function resolveLocalClineAuthToken(
+export function resolveLocalRimeforgeAuthToken(
 	settings: ProviderSettings | undefined,
 ): string | undefined {
 	const token = settings?.auth?.accessToken?.trim() || settings?.apiKey?.trim();

@@ -569,7 +569,7 @@ describe("ProviderCatalog Phase 3.5 listProviders", () => {
 		})
 		expect(listings[0]).not.toHaveProperty("models")
 		expect(mocks.listLocalProviders).toHaveBeenCalledTimes(1)
-		expect(mocks.listLocalProviders).toHaveBeenCalledWith(expect.anything(), { isClinePassEnabled: true })
+		expect(mocks.listLocalProviders).toHaveBeenCalledWith(expect.anything(), { isRimeforgePassEnabled: true })
 	})
 
 	it("passes the SDK's subscription usage-cost display through to listings", async () => {
@@ -633,21 +633,21 @@ describe("ProviderCatalog Phase 3.5 listProviders", () => {
 		const { createProviderCatalog } = await import("./catalog")
 		mocks.listLocalProviders
 			.mockResolvedValueOnce({
-				providers: [{ id: "cline", name: "Cline", protocol: "anthropic", client: "anthropic", source: "system" }],
+				providers: [{ id: "rimeforge", name: "Rimeforge", protocol: "anthropic", client: "anthropic", source: "system" }],
 			})
 			.mockResolvedValueOnce({
 				providers: [
-					{ id: "cline-pass", name: "ClinePass", protocol: "anthropic", client: "anthropic", source: "system" },
+					{ id: "rimeforge-pass", name: "RimeforgePass", protocol: "anthropic", client: "anthropic", source: "system" },
 				],
 			})
-		const catalog = createProviderCatalog(makeReader({ providerId: parseProviderId("cline") }))
+		const catalog = createProviderCatalog(makeReader({ providerId: parseProviderId("rimeforge") }))
 
 		const first = await catalog.listProviders()
 		catalog.invalidateProviderListings()
 		const second = await catalog.listProviders()
 
-		expect(first[0]?.id).toBe("cline")
-		expect(second[0]?.id).toBe("cline-pass")
+		expect(first[0]?.id).toBe("rimeforge")
+		expect(second[0]?.id).toBe("rimeforge-pass")
 		expect(mocks.listLocalProviders).toHaveBeenCalledTimes(2)
 	})
 

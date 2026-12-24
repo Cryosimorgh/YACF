@@ -1,4 +1,4 @@
-import type { MarketplaceEntry, MarketplaceLocalInstalledEntry } from "@shared/proto/cline/marketplace"
+import type { MarketplaceEntry, MarketplaceLocalInstalledEntry } from "@shared/proto/rimeforge/marketplace"
 
 function installArgs(entry: MarketplaceEntry): string[] {
 	return entry.install?.args ?? []

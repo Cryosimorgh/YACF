@@ -1,10 +1,10 @@
 ---
 title: "OpenTelemetry Events Reference"
 sidebarTitle: "OTel Events"
-description: "Complete reference of OpenTelemetry log events emitted by Cline"
+description: "Complete reference of OpenTelemetry log events emitted by Rimeforge"
 ---
 
-This page documents all OpenTelemetry log events currently instrumented in Cline. These events are emitted when OpenTelemetry integration is enabled and provide detailed insights into user behavior, task execution, and system operations.
+This page documents all OpenTelemetry log events currently instrumented in Rimeforge. These events are emitted when OpenTelemetry integration is enabled and provide detailed insights into user behavior, task execution, and system operations.
 
 <Info>
 Events are only emitted when OpenTelemetry is enabled. See [OpenTelemetry](/enterprise-solutions/monitoring/opentelemetry) for configuration instructions.
@@ -12,7 +12,7 @@ Events are only emitted when OpenTelemetry is enabled. See [OpenTelemetry](/ente
 
 ## Event Categories
 
-Cline emits events across several categories, each prefixed with a namespace:
+Rimeforge emits events across several categories, each prefixed with a namespace:
 
 <CardGroup cols={3}>
   <Card title="user.*" icon="user">
@@ -177,9 +177,9 @@ Core events tracking task lifecycle, conversation turns, tool usage, and executi
 | Event | Description | Key Attributes |
 |-------|-------------|----------------|
 | `task.feature_toggled` | Generic feature toggle changed | feature_name, enabled |
-| `task.rule_toggled` | Cline rule toggled on/off | rule_name, enabled, is_global |
+| `task.rule_toggled` | Rimeforge rule toggled on/off | rule_name, enabled, is_global |
 | `task.yolo_mode_toggled` | YOLO mode toggled | enabled |
-| `task.cline_web_tools_toggled` | Cline web tools setting toggled | enabled |
+| `task.rimeforge_web_tools_toggled` | Rimeforge web tools setting toggled | enabled |
 
 ### API & Performance
 
@@ -332,13 +332,13 @@ Diagnostic and connection testing events.
 
 | Event | Description | Key Attributes |
 |-------|-------------|----------------|
-| `cline.test.connection` | OTEL connection test event from "Test OTEL Connection" flow | success, exporter_type, endpoint |
+| `rimeforge.test.connection` | OTEL connection test event from "Test OTEL Connection" flow | success, exporter_type, endpoint |
 
-### Example: cline.test.connection
+### Example: rimeforge.test.connection
 
 ```json
 {
-  "event": "cline.test.connection",
+  "event": "rimeforge.test.connection",
   "timestamp": "2026-03-05T15:30:00Z",
   "attributes": {
     "success": true,
@@ -360,7 +360,7 @@ Most events include these standard attributes:
 | `timestamp` | ISO 8601 | Event occurrence time |
 | `user_id` | string | Anonymized user identifier (when authenticated) |
 | `session_id` | string | Current session identifier |
-| `extension_version` | string | Cline extension version |
+| `extension_version` | string | Rimeforge extension version |
 | `host_type` | string | vscode, jetbrains, or cli |
 
 ### Privacy & Hashing
@@ -383,27 +383,27 @@ Task events are the most detailed category. Here's a typical task execution flow
 ```mermaid
 sequenceDiagram
     participant User
-    participant Cline
+    participant Rimeforge
     participant OTel
 
-    User->>Cline: Start Task
-    Cline->>OTel: task.created
+    User->>Rimeforge: Start Task
+    Rimeforge->>OTel: task.created
     
-    User->>Cline: Submit Message
-    Cline->>OTel: task.conversation_turn (user)
+    User->>Rimeforge: Submit Message
+    Rimeforge->>OTel: task.conversation_turn (user)
     
-    Cline->>Cline: Process with AI
-    Cline->>OTel: task.tokens
-    Cline->>OTel: task.conversation_turn (assistant)
+    Rimeforge->>Rimeforge: Process with AI
+    Rimeforge->>OTel: task.tokens
+    Rimeforge->>OTel: task.conversation_turn (assistant)
     
-    Cline->>Cline: Use Tool
-    Cline->>OTel: task.tool_used
+    Rimeforge->>Rimeforge: Use Tool
+    Rimeforge->>OTel: task.tool_used
     
-    User->>Cline: Provide Feedback
-    Cline->>OTel: task.option_selected
+    User->>Rimeforge: Provide Feedback
+    Rimeforge->>OTel: task.option_selected
     
-    User->>Cline: Complete Task
-    Cline->>OTel: task.completed
+    User->>Rimeforge: Complete Task
+    Rimeforge->>OTel: task.completed
 ```
 
 ### Task Token Tracking
@@ -499,7 +499,7 @@ Create custom Datadog dashboards using these events:
         "type": "timeseries",
         "requests": [
           {
-            "q": "sum:cline.task.completed{*}.as_count()",
+            "q": "sum:rimeforge.task.completed{*}.as_count()",
             "display_type": "bars"
           }
         ],
@@ -511,7 +511,7 @@ Create custom Datadog dashboards using these events:
         "type": "query_value",
         "requests": [
           {
-            "q": "sum:cline.task.tokens{*}",
+            "q": "sum:rimeforge.task.tokens{*}",
             "aggregator": "sum"
           }
         ],
@@ -557,7 +557,7 @@ interface OtelLogEvent {
     [key: string]: string | number | boolean
   }
   resource: {
-    service_name: "cline"
+    service_name: "rimeforge"
     service_version: string   // Extension version
     host_type: string         // vscode | jetbrains | cli
   }

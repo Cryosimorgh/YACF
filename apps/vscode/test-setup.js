@@ -116,11 +116,11 @@ Module.prototype.require = function (id) {
 			const normalized = String(providerId || "")
 				.trim()
 				.toLowerCase()
-			if (normalized === "cline" || normalized === "cline-pass") return "cline"
+			if (normalized === "rimeforge" || normalized === "rimeforge-pass") return "rimeforge"
 			if (normalized === "oca" || normalized === "openai-codex") return normalized
 			return undefined
 		}
-		const formatClineApiKey = (token) => {
+		const formatRimeforgeApiKey = (token) => {
 			const trimmed = String(token || "").trim()
 			return trimmed.toLowerCase().startsWith("workos:") ? trimmed : `workos:${trimmed}`
 		}
@@ -132,7 +132,7 @@ Module.prototype.require = function (id) {
 				storageProviderId,
 				getApiKey(settings) {
 					const accessToken = settings?.auth?.accessToken?.trim?.()
-					if (accessToken) return storageProviderId === "cline" ? formatClineApiKey(accessToken) : accessToken
+					if (accessToken) return storageProviderId === "rimeforge" ? formatRimeforgeApiKey(accessToken) : accessToken
 					return settings?.apiKey?.trim?.() || settings?.auth?.apiKey?.trim?.() || undefined
 				},
 			}
@@ -146,11 +146,11 @@ Module.prototype.require = function (id) {
 		const listLocalProviders = async (manager) => ({ providers: [], settingsPath: manager.getFilePath?.() ?? "" })
 
 		return {
-			createClineTelemetryServiceConfig: (config = {}) => ({
+			createRimeforgeTelemetryServiceConfig: (config = {}) => ({
 				enabled: false,
 				metadata: {
 					extension_version: "test",
-					cline_type: "test",
+					rimeforge_type: "test",
 					platform: "test",
 					platform_version: "test",
 					os_type: "test",
@@ -163,7 +163,7 @@ Module.prototype.require = function (id) {
 				flush: async () => {},
 				dispose: async () => {},
 			}),
-			ClineCore: class {
+			RimeforgeCore: class {
 				constructor() {
 					this.runtimeAddress = undefined
 					this.pendingPrompts = {
@@ -220,7 +220,7 @@ Module.prototype.require = function (id) {
 			listLocalProviders,
 			resolveProviderConfig: async () => undefined,
 			getProviderConfigFields: () => [],
-			fetchClineRecommendedModels: async () => ({ recommended: [], free: [] }),
+			fetchRimeforgeRecommendedModels: async () => ({ recommended: [], free: [] }),
 			readGlobalSettings: () => ({ telemetryOptOut: false }),
 			setTelemetryOptOutGlobally: () => undefined,
 			prepareRemoteConfigCoreIntegration: () => undefined,
@@ -230,8 +230,8 @@ Module.prototype.require = function (id) {
 			getProviderAuthHandler,
 			getProviderAuthStorageId,
 			resolveProviderApiKeyFromSettings,
-			getValidClineCredentials: async () => undefined,
-			loginClineOAuth: async () => undefined,
+			getValidRimeforgeCredentials: async () => undefined,
+			loginRimeforgeOAuth: async () => undefined,
 			loginOcaOAuth: async () => undefined,
 			loginOpenAICodex: async () => undefined,
 		}

@@ -67,7 +67,7 @@ describe("emitWorkspaceLifecycleTelemetry", () => {
 
 	test("emits once for each client sharing the same runtime and workspace", () => {
 		const stub = createTelemetryStub();
-		for (const dedupeScope of ["cline-cli", "cline-desktop"]) {
+		for (const dedupeScope of ["rimeforge-cli", "rimeforge-desktop"]) {
 			emitWorkspaceLifecycleTelemetry({
 				telemetry: stub.telemetry,
 				rootPath: "/tmp/repo",

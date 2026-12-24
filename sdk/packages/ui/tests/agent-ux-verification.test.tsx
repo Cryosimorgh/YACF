@@ -275,7 +275,7 @@ it("passes canonical artifact media unchanged to a host screenshot renderer", as
 	});
 	expect(container.textContent).toContain("Host image component");
 });
-it("uses the default inline renderer when the host declines a source", async () => {
+it("uses the default inline renderer when the host derimeforges a source", async () => {
 	await act(async () =>
 		root.render(
 			<AgentUxVerification

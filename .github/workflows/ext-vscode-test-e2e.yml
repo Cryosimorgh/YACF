@@ -43,7 +43,7 @@ jobs:
                           - 'apps/vscode/webview-ui/package.json'
                           # Root bun lockfile is authoritative for the whole workspace (incl. apps/vscode).
                           - 'bun.lock'
-                          # SDK source packages are local workspace symlinks (@cline/*), so SDK changes affect the build.
+                          # SDK source packages are local workspace symlinks (@rimeforge/*), so SDK changes affect the build.
                           - 'sdk/packages/**'
                           - 'apps/vscode/buf.yaml'
                           - 'apps/vscode/tsconfig*.json'
@@ -109,7 +109,7 @@ jobs:
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-            # @cline/* are local workspace symlinks to source packages; build dist/
+            # @rimeforge/* are local workspace symlinks to source packages; build dist/
             # before building the extension for E2E.
             - name: Build SDK packages
               working-directory: ${{ github.workspace }}

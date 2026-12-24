@@ -13,7 +13,7 @@ This directory is the single documentation source for package-level responsibili
 | `@rimeforge/llms` | Model catalog + provider settings schema + handler creation SDK | `@rimeforge/agents`, `@rimeforge/core`, apps | None |
 | `@rimeforge/agents` | Stateless agent runtime loop (tools, hooks, extensions, teams, streaming) | `@rimeforge/core`, apps | `@rimeforge/llms`, `@rimeforge/shared` |
 | `@rimeforge/core` | Stateful runtime orchestration (runtime composition, session lifecycle/storage, local and hub runtime services, hub discovery and client helpers) | CLI/Desktop apps | `@rimeforge/agents`, `@rimeforge/llms`, `@rimeforge/shared` |
-| `@rimeforge/ui` | Internal framework-neutral web theme, Tailwind adapter, and optional base styles | Cline web apps | None |
+| `@rimeforge/ui` | Internal framework-neutral web theme, Tailwind adapter, and optional base styles | Rimeforge web apps | None |
 
 ## How Packages Work Together
 

@@ -1,6 +1,6 @@
 @layer components {
-	.cline-ui-detail-list-item {
-		--cline-ui-detail-list-item-icon-gap: 0.75rem;
+	.rimeforge-ui-detail-list-item {
+		--rimeforge-ui-detail-list-item-icon-gap: 0.75rem;
 		display: grid;
 		min-width: 0;
 		grid-template-columns: minmax(0, 1fr);
@@ -8,11 +8,11 @@
 		column-gap: 1.5rem;
 		padding-block: 0.75rem;
 	}
-	.cline-ui-detail-list-item[data-has-primary-action="true"] {
+	.rimeforge-ui-detail-list-item[data-has-primary-action="true"] {
 		position: relative;
 		isolation: isolate;
 	}
-	.cline-ui-detail-list-item__primary {
+	.rimeforge-ui-detail-list-item__primary {
 		display: block;
 		width: 100%;
 		min-width: 0;
@@ -25,40 +25,40 @@
 		text-align: start;
 		cursor: pointer;
 	}
-	.cline-ui-detail-list-item__primary::after {
+	.rimeforge-ui-detail-list-item__primary::after {
 		position: absolute;
 		z-index: 1;
-		inset: 0 calc(-1 * var(--cline-ui-detail-list-padding, 0.75rem));
+		inset: 0 calc(-1 * var(--rimeforge-ui-detail-list-padding, 0.75rem));
 		content: "";
 	}
-	.cline-ui-detail-list-item__primary:hover:enabled::after {
+	.rimeforge-ui-detail-list-item__primary:hover:enabled::after {
 		background: var(--neutral-a2);
 	}
-	.cline-ui-detail-list-item__primary:focus-visible {
+	.rimeforge-ui-detail-list-item__primary:focus-visible {
 		outline: none;
 	}
-	.cline-ui-detail-list-item__primary:focus-visible::after {
+	.rimeforge-ui-detail-list-item__primary:focus-visible::after {
 		outline: 2px solid var(--ring);
 		outline-offset: -2px;
 	}
-	.cline-ui-detail-list-item__primary:disabled {
+	.rimeforge-ui-detail-list-item__primary:disabled {
 		opacity: 0.5;
 		cursor: default;
 	}
-	.cline-ui-detail-list-item[data-has-leading-icon="true"]
-		> .cline-ui-detail-list-item__title
-		> .cline-ui-detail-list-item__primary {
+	.rimeforge-ui-detail-list-item[data-has-leading-icon="true"]
+		> .rimeforge-ui-detail-list-item__title
+		> .rimeforge-ui-detail-list-item__primary {
 		display: flex;
 		align-items: flex-start;
-		gap: var(--cline-ui-detail-list-item-icon-gap);
+		gap: var(--rimeforge-ui-detail-list-item-icon-gap);
 	}
 	/* Controls remain above the row target, including links supplied as values. */
-	.cline-ui-detail-list-item[data-has-primary-action="true"] > dd {
+	.rimeforge-ui-detail-list-item[data-has-primary-action="true"] > dd {
 		position: relative;
 		z-index: 2;
 		pointer-events: none;
 	}
-	.cline-ui-detail-list-item[data-has-primary-action="true"]
+	.rimeforge-ui-detail-list-item[data-has-primary-action="true"]
 		> dd
 		:is(
 			a[href],
@@ -77,67 +77,67 @@
 		) {
 		pointer-events: auto;
 	}
-	.cline-ui-detail-list-item[data-layout="columns"] {
-		grid-template-columns: var(--cline-ui-detail-list-columns);
-		column-gap: var(--cline-ui-detail-list-gap);
+	.rimeforge-ui-detail-list-item[data-layout="columns"] {
+		grid-template-columns: var(--rimeforge-ui-detail-list-columns);
+		column-gap: var(--rimeforge-ui-detail-list-gap);
 	}
-	.cline-ui-detail-list-item[data-layout="columns"]
+	.rimeforge-ui-detail-list-item[data-layout="columns"]
 		> :is(
-			.cline-ui-detail-list-item__title,
-			.cline-ui-detail-list-item__description,
-			.cline-ui-detail-list-item__supplement
+			.rimeforge-ui-detail-list-item__title,
+			.rimeforge-ui-detail-list-item__description,
+			.rimeforge-ui-detail-list-item__supplement
 		),
-	.cline-ui-detail-list-item[data-layout="columns"]
-		> .cline-ui-detail-list-item__title
-		> .cline-ui-detail-list-item__primary,
-	.cline-ui-detail-list-item[data-layout="columns"]
-		> .cline-ui-detail-list-item__title
-		> .cline-ui-detail-list-item__title-content,
-	.cline-ui-detail-list-item[data-layout="columns"]
-		> .cline-ui-detail-list-item__title
-		> .cline-ui-detail-list-item__primary
-		> .cline-ui-detail-list-item__title-content {
+	.rimeforge-ui-detail-list-item[data-layout="columns"]
+		> .rimeforge-ui-detail-list-item__title
+		> .rimeforge-ui-detail-list-item__primary,
+	.rimeforge-ui-detail-list-item[data-layout="columns"]
+		> .rimeforge-ui-detail-list-item__title
+		> .rimeforge-ui-detail-list-item__title-content,
+	.rimeforge-ui-detail-list-item[data-layout="columns"]
+		> .rimeforge-ui-detail-list-item__title
+		> .rimeforge-ui-detail-list-item__primary
+		> .rimeforge-ui-detail-list-item__title-content {
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.cline-ui-detail-list-item__supplement {
+	.rimeforge-ui-detail-list-item__supplement {
 		min-width: 0;
 		grid-column: 1;
 		margin: 0.125rem 0 0;
 		color: var(--muted-foreground);
 	}
-	.cline-ui-detail-list-item[data-has-leading-icon="true"]
-		> .cline-ui-detail-list-item__supplement {
-		margin-inline-start: calc(1rem + var(--cline-ui-detail-list-item-icon-gap));
+	.rimeforge-ui-detail-list-item[data-has-leading-icon="true"]
+		> .rimeforge-ui-detail-list-item__supplement {
+		margin-inline-start: calc(1rem + var(--rimeforge-ui-detail-list-item-icon-gap));
 	}
-	.cline-ui-detail-list-item__values,
-	.cline-ui-detail-list-item__column-actions {
+	.rimeforge-ui-detail-list-item__values,
+	.rimeforge-ui-detail-list-item__column-actions {
 		min-width: 0;
-		grid-row: 1 / span var(--cline-ui-detail-list-item-row-span);
+		grid-row: 1 / span var(--rimeforge-ui-detail-list-item-row-span);
 		margin: 0;
 	}
-	.cline-ui-detail-list-item__values {
+	.rimeforge-ui-detail-list-item__values {
 		display: grid;
 		grid-column: 2 / -2;
 		grid-template-columns: subgrid;
-		column-gap: var(--cline-ui-detail-list-gap);
+		column-gap: var(--rimeforge-ui-detail-list-gap);
 		font-size: var(--text-xs);
 		line-height: var(--text-xs--line-height);
 	}
-	.cline-ui-detail-list-item__fields {
+	.rimeforge-ui-detail-list-item__fields {
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
 		align-items: center;
-		gap: var(--cline-ui-detail-list-gap);
+		gap: var(--rimeforge-ui-detail-list-gap);
 		margin: 0;
 	}
-	.cline-ui-detail-list-item__fields > div {
+	.rimeforge-ui-detail-list-item__fields > div {
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
-	.cline-ui-detail-list-item__value-label {
+	.rimeforge-ui-detail-list-item__value-label {
 		position: absolute;
 		width: 1px;
 		height: 1px;
@@ -145,36 +145,36 @@
 		clip-path: inset(50%);
 		white-space: nowrap;
 	}
-	.cline-ui-detail-list-item__value-content {
+	.rimeforge-ui-detail-list-item__value-content {
 		margin: 0;
 	}
-	.cline-ui-detail-list-item__column-actions {
+	.rimeforge-ui-detail-list-item__column-actions {
 		grid-column: -2;
 	}
-	.cline-ui-detail-list-item__column-actions
-		.cline-ui-detail-list-item__actions {
-		gap: var(--cline-ui-detail-list-gap);
+	.rimeforge-ui-detail-list-item__column-actions
+		.rimeforge-ui-detail-list-item__actions {
+		gap: var(--rimeforge-ui-detail-list-gap);
 	}
-	@container cline-ui-detail-list (width <= 48rem) {
-		.cline-ui-detail-list-item[data-layout="columns"] {
+	@container rimeforge-ui-detail-list (width <= 48rem) {
+		.rimeforge-ui-detail-list-item[data-layout="columns"] {
 			grid-template-columns: minmax(0, 1fr) var(
-					--cline-ui-detail-list-actions-width
+					--rimeforge-ui-detail-list-actions-width
 				);
 		}
-		.cline-ui-detail-list-item__values {
+		.rimeforge-ui-detail-list-item__values {
 			grid-column: 1 / -1;
-			grid-row: calc(var(--cline-ui-detail-list-item-row-span) + 1);
+			grid-row: calc(var(--rimeforge-ui-detail-list-item-row-span) + 1);
 			grid-template-columns: minmax(0, 1fr);
 			margin-top: 0.5rem;
 		}
-		.cline-ui-detail-list-item__fields {
+		.rimeforge-ui-detail-list-item__fields {
 			grid-template-columns: repeat(
-					var(--cline-ui-detail-list-column-count),
+					var(--rimeforge-ui-detail-list-column-count),
 					minmax(0, 1fr)
 				);
 			align-items: start;
 		}
-		.cline-ui-detail-list-item__value-label {
+		.rimeforge-ui-detail-list-item__value-label {
 			position: static;
 			width: auto;
 			height: auto;
@@ -185,45 +185,45 @@
 			white-space: normal;
 		}
 	}
-	@container cline-ui-detail-list (width <= 24rem) {
-		.cline-ui-detail-list-item__fields {
+	@container rimeforge-ui-detail-list (width <= 24rem) {
+		.rimeforge-ui-detail-list-item__fields {
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
 		}
 	}
-	.cline-ui-detail-list-item:where([data-has-actions="true"]) {
+	.rimeforge-ui-detail-list-item:where([data-has-actions="true"]) {
 		grid-template-columns: minmax(0, 1fr) auto;
 	}
-	.cline-ui-detail-list-item:where([data-has-trailing-text="true"]) {
+	.rimeforge-ui-detail-list-item:where([data-has-trailing-text="true"]) {
 		grid-template-columns: minmax(0, auto) minmax(0, auto);
 	}
-	.cline-ui-detail-list-item__title {
+	.rimeforge-ui-detail-list-item__title {
 		min-width: 0;
 		grid-area: 1 / 1;
 		overflow-wrap: anywhere;
 		font-weight: var(--font-weight-medium);
 	}
-	.cline-ui-detail-list-item:where([data-has-leading-icon="true"])
-		> .cline-ui-detail-list-item__title {
+	.rimeforge-ui-detail-list-item:where([data-has-leading-icon="true"])
+		> .rimeforge-ui-detail-list-item__title {
 		display: flex;
 		align-items: flex-start;
-		gap: var(--cline-ui-detail-list-item-icon-gap);
+		gap: var(--rimeforge-ui-detail-list-item-icon-gap);
 	}
-	.cline-ui-detail-list-item__icon {
+	.rimeforge-ui-detail-list-item__icon {
 		width: 1rem;
 		height: 1rem;
 		flex-shrink: 0;
 		margin-block-start: calc((1lh - 1rem) / 2);
 		color: var(--muted-foreground);
 	}
-	.cline-ui-detail-list-item__title-content {
+	.rimeforge-ui-detail-list-item__title-content {
 		min-width: 0;
 	}
-	.cline-ui-detail-list-item__title > [data-slot="badge"],
-	.cline-ui-detail-list-item__primary > [data-slot="badge"],
-	.cline-ui-detail-list-item__title-content > [data-slot="badge"] {
+	.rimeforge-ui-detail-list-item__title > [data-slot="badge"],
+	.rimeforge-ui-detail-list-item__primary > [data-slot="badge"],
+	.rimeforge-ui-detail-list-item__title-content > [data-slot="badge"] {
 		margin-inline-start: 0.5rem;
 	}
-	.cline-ui-detail-list-item__count {
+	.rimeforge-ui-detail-list-item__count {
 		display: inline-block;
 		margin-inline-start: 0.6rem;
 		vertical-align: baseline;
@@ -234,18 +234,18 @@
 		letter-spacing: var(--text-xs--letter-spacing);
 		font-variant-numeric: tabular-nums;
 	}
-	.cline-ui-detail-list-item__description {
+	.rimeforge-ui-detail-list-item__description {
 		min-width: 0;
 		grid-area: 2 / 1;
 		margin: 0.125rem 0 0;
 		overflow-wrap: anywhere;
 		color: var(--muted-foreground);
 	}
-	.cline-ui-detail-list-item:where([data-has-leading-icon="true"])
-		> .cline-ui-detail-list-item__description {
-		margin-inline-start: calc(1rem + var(--cline-ui-detail-list-item-icon-gap));
+	.rimeforge-ui-detail-list-item:where([data-has-leading-icon="true"])
+		> .rimeforge-ui-detail-list-item__description {
+		margin-inline-start: calc(1rem + var(--rimeforge-ui-detail-list-item-icon-gap));
 	}
-	.cline-ui-detail-list-item__trailing {
+	.rimeforge-ui-detail-list-item__trailing {
 		display: flex;
 		width: max-content;
 		min-width: 0;
@@ -259,15 +259,15 @@
 		color: var(--muted-foreground);
 		text-align: end;
 	}
-	.cline-ui-detail-list-item:where([data-has-description="true"])
-		> .cline-ui-detail-list-item__trailing {
+	.rimeforge-ui-detail-list-item:where([data-has-description="true"])
+		> .rimeforge-ui-detail-list-item__trailing {
 		grid-row: 1 / 3;
 	}
-	.cline-ui-detail-list-item__trailing-text {
+	.rimeforge-ui-detail-list-item__trailing-text {
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
-	.cline-ui-detail-list-item__actions {
+	.rimeforge-ui-detail-list-item__actions {
 		display: flex;
 		min-width: 0;
 		max-width: 100%;
@@ -276,23 +276,23 @@
 		align-items: center;
 		gap: 0.5rem;
 	}
-	.cline-ui-detail-list-item__actions > * {
+	.rimeforge-ui-detail-list-item__actions > * {
 		min-width: 0;
 		max-width: 100%;
 		white-space: normal;
 		overflow-wrap: anywhere;
 	}
-	.cline-ui-detail-list-item__actions
-		> .cline-ui-button:not(.cline-ui-icon-button) {
+	.rimeforge-ui-detail-list-item__actions
+		> .rimeforge-ui-button:not(.rimeforge-ui-icon-button) {
 		/* Preserve the size variant's height until a wrapped label needs more room. */
 		min-height: min-content;
 		padding-block: calc(var(--spacing, 0.25rem) * 1.5);
 	}
-	.cline-ui-detail-list-item[data-stacked="true"] {
+	.rimeforge-ui-detail-list-item[data-stacked="true"] {
 		grid-template-columns: minmax(0, 1fr);
 	}
-	.cline-ui-detail-list-item[data-stacked="true"]
-		> .cline-ui-detail-list-item__trailing {
+	.rimeforge-ui-detail-list-item[data-stacked="true"]
+		> .rimeforge-ui-detail-list-item__trailing {
 		grid-area: auto / 1;
 		flex-wrap: wrap;
 		justify-content: start;
@@ -300,16 +300,16 @@
 		margin-top: 0.25rem;
 		text-align: start;
 	}
-	.cline-ui-detail-list-item[data-stacked="true"][data-has-leading-icon="true"]
-		> .cline-ui-detail-list-item__trailing {
-		max-width: calc(100% - 1rem - var(--cline-ui-detail-list-item-icon-gap));
-		margin-inline-start: calc(1rem + var(--cline-ui-detail-list-item-icon-gap));
+	.rimeforge-ui-detail-list-item[data-stacked="true"][data-has-leading-icon="true"]
+		> .rimeforge-ui-detail-list-item__trailing {
+		max-width: calc(100% - 1rem - var(--rimeforge-ui-detail-list-item-icon-gap));
+		margin-inline-start: calc(1rem + var(--rimeforge-ui-detail-list-item-icon-gap));
 	}
-	@container cline-ui-detail-list (width <= 30rem) {
-		.cline-ui-detail-list-item {
+	@container rimeforge-ui-detail-list (width <= 30rem) {
+		.rimeforge-ui-detail-list-item {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		.cline-ui-detail-list-item > .cline-ui-detail-list-item__trailing {
+		.rimeforge-ui-detail-list-item > .rimeforge-ui-detail-list-item__trailing {
 			grid-area: auto / 1;
 			flex-wrap: wrap;
 			justify-content: start;
@@ -317,20 +317,20 @@
 			margin-top: 0.25rem;
 			text-align: start;
 		}
-		.cline-ui-detail-list-item:where([data-has-leading-icon="true"])
-			> .cline-ui-detail-list-item__trailing {
-			max-width: calc(100% - 1rem - var(--cline-ui-detail-list-item-icon-gap));
+		.rimeforge-ui-detail-list-item:where([data-has-leading-icon="true"])
+			> .rimeforge-ui-detail-list-item__trailing {
+			max-width: calc(100% - 1rem - var(--rimeforge-ui-detail-list-item-icon-gap));
 			margin-inline-start: calc(
 				1rem +
-				var(--cline-ui-detail-list-item-icon-gap)
+				var(--rimeforge-ui-detail-list-item-icon-gap)
 			);
 		}
 	}
-	.cline-ui-detail-list-item__trailing:empty {
+	.rimeforge-ui-detail-list-item__trailing:empty {
 		display: none;
 	}
 }
 
-.cline-ui-detail-list-item[hidden]:not([hidden="until-found"]) {
+.rimeforge-ui-detail-list-item[hidden]:not([hidden="until-found"]) {
 	display: none;
 }

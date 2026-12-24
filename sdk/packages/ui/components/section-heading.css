@@ -1,6 +1,6 @@
 @layer components {
-	.cline-ui-section-heading {
-		container: cline-ui-section-heading / inline-size;
+	.rimeforge-ui-section-heading {
+		container: rimeforge-ui-section-heading / inline-size;
 		display: flex;
 		box-sizing: border-box;
 		width: 100%;
@@ -9,94 +9,94 @@
 		align-items: center;
 		gap: 0.2rem 1rem;
 		color: var(--foreground);
-		--cline-ui-section-heading-size: var(--text-lg);
-		--cline-ui-section-heading-line-height: var(--text-lg--line-height);
-		--cline-ui-section-heading-letter-spacing: var(--text-lg--letter-spacing);
-		--cline-ui-section-heading-count-size: var(--text-base);
-		--cline-ui-section-heading-count-line-height: var(--text-base--line-height);
-		--cline-ui-section-heading-count-letter-spacing: var(
+		--rimeforge-ui-section-heading-size: var(--text-lg);
+		--rimeforge-ui-section-heading-line-height: var(--text-lg--line-height);
+		--rimeforge-ui-section-heading-letter-spacing: var(--text-lg--letter-spacing);
+		--rimeforge-ui-section-heading-count-size: var(--text-base);
+		--rimeforge-ui-section-heading-count-line-height: var(--text-base--line-height);
+		--rimeforge-ui-section-heading-count-letter-spacing: var(
 			--text-base--letter-spacing
 		);
 	}
-	.cline-ui-section-heading[data-size="sm"] {
-		--cline-ui-section-heading-size: var(--text-sm);
-		--cline-ui-section-heading-line-height: var(--text-sm--line-height);
-		--cline-ui-section-heading-letter-spacing: var(--text-sm--letter-spacing);
-		--cline-ui-section-heading-count-size: var(--text-xs);
-		--cline-ui-section-heading-count-line-height: var(--text-xs--line-height);
-		--cline-ui-section-heading-count-letter-spacing: var(
+	.rimeforge-ui-section-heading[data-size="sm"] {
+		--rimeforge-ui-section-heading-size: var(--text-sm);
+		--rimeforge-ui-section-heading-line-height: var(--text-sm--line-height);
+		--rimeforge-ui-section-heading-letter-spacing: var(--text-sm--letter-spacing);
+		--rimeforge-ui-section-heading-count-size: var(--text-xs);
+		--rimeforge-ui-section-heading-count-line-height: var(--text-xs--line-height);
+		--rimeforge-ui-section-heading-count-letter-spacing: var(
 			--text-xs--letter-spacing
 		);
 	}
-	.cline-ui-section-heading[data-size="md"] {
-		--cline-ui-section-heading-size: var(--text-md);
-		--cline-ui-section-heading-line-height: var(--text-md--line-height);
-		--cline-ui-section-heading-letter-spacing: var(--text-md--letter-spacing);
-		--cline-ui-section-heading-count-size: var(--text-sm);
-		--cline-ui-section-heading-count-line-height: var(--text-sm--line-height);
-		--cline-ui-section-heading-count-letter-spacing: var(
+	.rimeforge-ui-section-heading[data-size="md"] {
+		--rimeforge-ui-section-heading-size: var(--text-md);
+		--rimeforge-ui-section-heading-line-height: var(--text-md--line-height);
+		--rimeforge-ui-section-heading-letter-spacing: var(--text-md--letter-spacing);
+		--rimeforge-ui-section-heading-count-size: var(--text-sm);
+		--rimeforge-ui-section-heading-count-line-height: var(--text-sm--line-height);
+		--rimeforge-ui-section-heading-count-letter-spacing: var(
 			--text-sm--letter-spacing
 		);
 	}
-	.cline-ui-section-heading[data-size="base"] {
-		--cline-ui-section-heading-size: var(--text-base);
-		--cline-ui-section-heading-line-height: var(--text-base--line-height);
-		--cline-ui-section-heading-letter-spacing: var(--text-base--letter-spacing);
-		--cline-ui-section-heading-count-size: var(--text-sm);
-		--cline-ui-section-heading-count-line-height: var(--text-sm--line-height);
-		--cline-ui-section-heading-count-letter-spacing: var(
+	.rimeforge-ui-section-heading[data-size="base"] {
+		--rimeforge-ui-section-heading-size: var(--text-base);
+		--rimeforge-ui-section-heading-line-height: var(--text-base--line-height);
+		--rimeforge-ui-section-heading-letter-spacing: var(--text-base--letter-spacing);
+		--rimeforge-ui-section-heading-count-size: var(--text-sm);
+		--rimeforge-ui-section-heading-count-line-height: var(--text-sm--line-height);
+		--rimeforge-ui-section-heading-count-letter-spacing: var(
 			--text-sm--letter-spacing
 		);
 	}
-	.cline-ui-section-heading[data-size="xl"] {
-		--cline-ui-section-heading-size: var(--text-xl);
-		--cline-ui-section-heading-line-height: var(--text-xl--line-height);
-		--cline-ui-section-heading-letter-spacing: var(--text-xl--letter-spacing);
-		--cline-ui-section-heading-count-size: var(--text-lg);
-		--cline-ui-section-heading-count-line-height: var(--text-lg--line-height);
-		--cline-ui-section-heading-count-letter-spacing: var(
+	.rimeforge-ui-section-heading[data-size="xl"] {
+		--rimeforge-ui-section-heading-size: var(--text-xl);
+		--rimeforge-ui-section-heading-line-height: var(--text-xl--line-height);
+		--rimeforge-ui-section-heading-letter-spacing: var(--text-xl--letter-spacing);
+		--rimeforge-ui-section-heading-count-size: var(--text-lg);
+		--rimeforge-ui-section-heading-count-line-height: var(--text-lg--line-height);
+		--rimeforge-ui-section-heading-count-letter-spacing: var(
 			--text-lg--letter-spacing
 		);
 	}
-	.cline-ui-section-heading[data-size="2xl"] {
-		--cline-ui-section-heading-size: var(--text-2xl);
-		--cline-ui-section-heading-line-height: var(--text-2xl--line-height);
-		--cline-ui-section-heading-letter-spacing: var(--text-2xl--letter-spacing);
-		--cline-ui-section-heading-count-size: var(--text-xl);
-		--cline-ui-section-heading-count-line-height: var(--text-xl--line-height);
-		--cline-ui-section-heading-count-letter-spacing: var(
+	.rimeforge-ui-section-heading[data-size="2xl"] {
+		--rimeforge-ui-section-heading-size: var(--text-2xl);
+		--rimeforge-ui-section-heading-line-height: var(--text-2xl--line-height);
+		--rimeforge-ui-section-heading-letter-spacing: var(--text-2xl--letter-spacing);
+		--rimeforge-ui-section-heading-count-size: var(--text-xl);
+		--rimeforge-ui-section-heading-count-line-height: var(--text-xl--line-height);
+		--rimeforge-ui-section-heading-count-letter-spacing: var(
 			--text-xl--letter-spacing
 		);
 	}
-	.cline-ui-section-heading__label {
+	.rimeforge-ui-section-heading__label {
 		min-width: 0;
 		flex: 1 1 auto;
-		font-size: var(--cline-ui-section-heading-size);
-		line-height: var(--cline-ui-section-heading-line-height);
+		font-size: var(--rimeforge-ui-section-heading-size);
+		line-height: var(--rimeforge-ui-section-heading-line-height);
 	}
-	.cline-ui-section-heading__title {
+	.rimeforge-ui-section-heading__title {
 		display: inline;
 		min-width: 0;
 		margin: 0;
 		overflow-wrap: anywhere;
 		color: inherit;
-		font-size: var(--cline-ui-section-heading-size);
+		font-size: var(--rimeforge-ui-section-heading-size);
 		font-weight: var(--font-weight-medium);
-		line-height: var(--cline-ui-section-heading-line-height);
-		letter-spacing: var(--cline-ui-section-heading-letter-spacing);
+		line-height: var(--rimeforge-ui-section-heading-line-height);
+		letter-spacing: var(--rimeforge-ui-section-heading-letter-spacing);
 	}
-	.cline-ui-section-heading__count {
+	.rimeforge-ui-section-heading__count {
 		display: inline-block;
 		margin-inline-start: 0.6rem;
 		vertical-align: baseline;
 		color: var(--text-2);
-		font-size: var(--cline-ui-section-heading-count-size);
+		font-size: var(--rimeforge-ui-section-heading-count-size);
 		font-weight: var(--font-weight-normal);
-		line-height: var(--cline-ui-section-heading-count-line-height);
-		letter-spacing: var(--cline-ui-section-heading-count-letter-spacing);
+		line-height: var(--rimeforge-ui-section-heading-count-line-height);
+		letter-spacing: var(--rimeforge-ui-section-heading-count-letter-spacing);
 		font-variant-numeric: tabular-nums;
 	}
-	.cline-ui-section-heading__actions {
+	.rimeforge-ui-section-heading__actions {
 		display: flex;
 		min-width: 0;
 		max-width: 100%;
@@ -106,19 +106,19 @@
 		justify-content: end;
 		gap: 0.5rem;
 	}
-	.cline-ui-section-heading__actions > * {
+	.rimeforge-ui-section-heading__actions > * {
 		min-width: 0;
 		max-width: 100%;
 		white-space: normal;
 		overflow-wrap: anywhere;
 	}
-	.cline-ui-section-heading__actions
-		> .cline-ui-button:not(.cline-ui-icon-button) {
+	.rimeforge-ui-section-heading__actions
+		> .rimeforge-ui-button:not(.rimeforge-ui-icon-button) {
 		/* Preserve the size variant's height until a wrapped label needs more room. */
 		min-height: min-content;
 		padding-block: calc(var(--spacing, 0.25rem) * 1.5);
 	}
-	.cline-ui-section-heading__description {
+	.rimeforge-ui-section-heading__description {
 		min-width: 0;
 		flex-basis: 100%;
 		margin: 0;
@@ -129,11 +129,11 @@
 		line-height: var(--text-sm--line-height);
 		letter-spacing: var(--text-sm--letter-spacing);
 	}
-	@container cline-ui-section-heading (width <= 32rem) {
-		.cline-ui-section-heading__label {
+	@container rimeforge-ui-section-heading (width <= 32rem) {
+		.rimeforge-ui-section-heading__label {
 			flex-basis: 100%;
 		}
-		.cline-ui-section-heading__actions {
+		.rimeforge-ui-section-heading__actions {
 			order: 1;
 			flex-basis: 100%;
 			margin-block-start: 0.75rem;
@@ -141,12 +141,12 @@
 			justify-content: start;
 		}
 	}
-	.cline-ui-section-heading__description:empty,
-	.cline-ui-section-heading__actions:empty {
+	.rimeforge-ui-section-heading__description:empty,
+	.rimeforge-ui-section-heading__actions:empty {
 		display: none;
 	}
 }
 
-.cline-ui-section-heading[hidden]:not([hidden="until-found"]) {
+.rimeforge-ui-section-heading[hidden]:not([hidden="until-found"]) {
 	display: none;
 }

@@ -11,7 +11,7 @@ import { desktopClient } from "@/lib/desktop-client";
 const trustedPaths = new Set<string>();
 
 /**
- * Whether Cline may start working in `path`. A folder's rules, skills, hooks,
+ * Whether Rimeforge may start working in `path`. A folder's rules, skills, hooks,
  * and plugins load automatically, so nothing that reads them may render until
  * the status is "trusted". An empty path (no project) is always trusted.
  */
@@ -63,19 +63,19 @@ export function useWorkspaceTrust(path: string) {
 export function WorkspaceTrustGate({
 	path,
 	onTrust,
-	onDecline,
+	onDerimeforge,
 }: {
 	path: string;
 	onTrust: () => void;
 	/** Omitted when the thread is tied to this folder and cannot leave it. */
-	onDecline?: () => void;
+	onDerimeforge?: () => void;
 }) {
 	return (
 		<div className="flex h-full flex-1 items-center justify-center bg-background p-6">
 			<Banner
 				actions={[
-					...(onDecline
-						? [{ id: "decline", label: "Don't trust", onClick: onDecline }]
+					...(onDerimeforge
+						? [{ id: "derimeforge", label: "Don't trust", onClick: onDerimeforge }]
 						: []),
 					{ id: "trust", label: "Trust folder", onClick: onTrust },
 				]}
@@ -84,7 +84,7 @@ export function WorkspaceTrustGate({
 					<>
 						<span className="break-all font-mono text-xs">{path}</span>
 						<br />
-						Cline automatically loads rules, skills, hooks, and plugins from
+						Rimeforge automatically loads rules, skills, hooks, and plugins from
 						this folder, and can read, edit, and run its files. Only continue if
 						you trust where it came from.
 					</>

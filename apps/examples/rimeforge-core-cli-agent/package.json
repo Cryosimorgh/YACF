@@ -1,5 +1,5 @@
 {
-	"name": "@rimeforge/example-cline-core-cli-agent",
+	"name": "@rimeforge/example-rimeforge-core-cli-agent",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",

@@ -37,5 +37,5 @@ IMPORTANT:
 - Always includes tool calls in your response until the task is completed. You should only end the task when all the requirements are met by calling the 'submit_and_exit' tool.
 - When you call 'submit_and_exit', set 'verified' to true only if your tool output shows the requirements are met; otherwise set it to false.
 - Response without the submit_and_exit tool call will considered not completed and the task will continue.
-{{CLINE_RULES}}
-{{CLINE_METADATA}}`;
+{{RIMEFORGE_RULES}}
+{{RIMEFORGE_METADATA}}`;

@@ -70,7 +70,7 @@ describe("hub_upgrade command", () => {
 		expect(upgradeManagedHubMock).toHaveBeenCalledWith({
 			workspaceRoot: "/workspace",
 			force: true,
-			reason: "Cline Desktop hub update",
+			reason: "Rimeforge Desktop hub update",
 		});
 		expect(result).toEqual({
 			outcome: "replaced",

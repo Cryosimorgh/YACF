@@ -5,7 +5,7 @@ import { type FileHandle, mkdir, open, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { TextDecoder } from "node:util";
 import type { HubCommandEnvelope, HubReplyEnvelope } from "@rimeforge/shared";
-import { resolveClineDataDir } from "@rimeforge/shared/storage";
+import { resolveRimeforgeDataDir } from "@rimeforge/shared/storage";
 import { errorReply, extractSessionId, okReply } from "./handlers/context";
 import { logHubMessage } from "./hub-server-logging";
 
@@ -213,7 +213,7 @@ export class HistoryTransferPool {
 		messages: unknown,
 		transfer: Transfer,
 	): Promise<Snapshot | undefined> {
-		const directory = join(resolveClineDataDir(), "history-transfers");
+		const directory = join(resolveRimeforgeDataDir(), "history-transfers");
 		await mkdir(directory, { recursive: true, mode: 0o700 });
 		if (transfer.cancelled) return undefined;
 		const path = join(directory, `${key}.json`);

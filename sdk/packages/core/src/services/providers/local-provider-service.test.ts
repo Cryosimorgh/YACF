@@ -3,14 +3,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import * as LlmsModels from "@rimeforge/llms";
-import { CLINE_DEFAULT_MODEL_ID } from "@rimeforge/shared";
+import { RIMEFORGE_DEFAULT_MODEL_ID } from "@rimeforge/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-	FALLBACK_CLINE_RECOMMENDED_MODELS,
-	getCachedClineRecommendedModels,
+	FALLBACK_RIMEFORGE_RECOMMENDED_MODELS,
+	getCachedRimeforgeRecommendedModels,
 	idSlug,
-	resetClineRecommendedModelsCacheForTests,
-} from "../llms/cline-recommended-models";
+	resetRimeforgeRecommendedModelsCacheForTests,
+} from "../llms/rimeforge-recommended-models";
 import {
 	clearLiveModelsCatalogCache,
 	clearPrivateModelsCatalogCache,
@@ -35,7 +35,7 @@ import {
 	markLocalProviderEnabled,
 	normalizeOAuthProvider,
 	refreshProviderModelsFromSource,
-	resolveLocalClineAuthToken,
+	resolveLocalRimeforgeAuthToken,
 	saveLocalProviderSettings,
 	saveVoiceInputSettings,
 	transcribeConfiguredVoiceInput,
@@ -70,7 +70,7 @@ function makeTempManager(): {
 afterEach(() => {
 	clearLiveModelsCatalogCache();
 	clearPrivateModelsCatalogCache();
-	resetClineRecommendedModelsCacheForTests();
+	resetRimeforgeRecommendedModelsCacheForTests();
 	LlmsModels.resetRegistry();
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
@@ -146,7 +146,7 @@ describe("live provider model loading", () => {
 		expect(
 			fetchMock.mock.calls.filter(([url]) => url.includes("models.dev")),
 		).toHaveLength(1);
-		// One shared models.dev request plus the Cline recommendation feed.
+		// One shared models.dev request plus the Rimeforge recommendation feed.
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
 
@@ -893,8 +893,8 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 		expect(models.map((m) => m.id).sort()).toEqual(["llama3.1", "qwen3:8b"]);
 	});
 
-	it("merges live Cline models into the registered catalog", async () => {
-		const liveModelId = "vendor/live-cline-model";
+	it("merges live Rimeforge models into the registered catalog", async () => {
+		const liveModelId = "vendor/live-rimeforge-model";
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.dev/api.json") {
 				return new Response(
@@ -902,7 +902,7 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 						openrouter: {
 							models: {
 								[liveModelId]: {
-									name: "Live Cline Model",
+									name: "Live Rimeforge Model",
 									tool_call: true,
 									reasoning: true,
 									limit: {
@@ -932,7 +932,7 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 						},
 					],
 					free: [],
-					clinePass: [],
+					rimeforgePass: [],
 				}),
 				{
 					status: 200,
@@ -942,21 +942,21 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const { models } = await getLocalProviderModels("cline");
+		const { models } = await getLocalProviderModels("rimeforge");
 
 		// models.dev and the recommended feed populate the live catalog; the
 		// recommended feed is fetched once more for the featured-tier overlay.
 		expect(fetchMock).toHaveBeenCalledTimes(3);
 		expect(models.find((model) => model.id === liveModelId)).toMatchObject({
 			id: liveModelId,
-			name: "Live Cline Model",
+			name: "Live Rimeforge Model",
 			supportsReasoning: true,
 			description: "Fresh from the live catalog",
 			featured: { tier: "recommended", rank: 0, tags: ["NEW"] },
 		});
 	});
 
-	it("uses only live ClinePass models when live models are found", async () => {
+	it("uses only live RimeforgePass models when live models are found", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.dev/api.json") {
 				return new Response(
@@ -987,13 +987,13 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 
 			return new Response(
 				JSON.stringify({
-					clinePass: [
+					rimeforgePass: [
 						{
-							id: "cline-pass/live-pass-model",
+							id: "rimeforge-pass/live-pass-model",
 							name: "vendor/live-pass-model",
 						},
 					],
-					free: [{ id: "cline-free/live-free-model" }],
+					free: [{ id: "rimeforge-free/live-free-model" }],
 				}),
 				{
 					status: 200,
@@ -1003,7 +1003,7 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const { models } = await getLocalProviderModels("cline-pass");
+		const { models } = await getLocalProviderModels("rimeforge-pass");
 
 		// models.dev, the recommended-models feed via the live catalog, and
 		// the recommended-models feed again for the featured-tier overlay
@@ -1011,27 +1011,27 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 		expect(fetchMock).toHaveBeenCalledTimes(3);
 		expect(models.map((model) => model.id)).toEqual(
 			expect.arrayContaining([
-				"cline-pass/live-pass-model",
-				"cline-free/live-free-model",
+				"rimeforge-pass/live-pass-model",
+				"rimeforge-free/live-free-model",
 			]),
 		);
 		expect(
-			models.find((model) => model.id === "cline-pass/live-pass-model"),
+			models.find((model) => model.id === "rimeforge-pass/live-pass-model"),
 		).toMatchObject({
-			id: "cline-pass/live-pass-model",
+			id: "rimeforge-pass/live-pass-model",
 			name: "Live Pass Model",
 			supportsReasoning: true,
 		});
 		expect(
-			models.find((model) => model.id === "cline-free/live-free-model"),
+			models.find((model) => model.id === "rimeforge-free/live-free-model"),
 		).toMatchObject({
-			id: "cline-free/live-free-model",
+			id: "rimeforge-free/live-free-model",
 			name: "Live Free Model (free)",
 			supportsReasoning: true,
 		});
 	});
 
-	it("adds live Cline Cloud models to the Cline provider", async () => {
+	it("adds live Rimeforge Cloud models to the Rimeforge provider", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.dev/api.json") {
 				return new Response(JSON.stringify({}), { status: 200 });
@@ -1041,13 +1041,13 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 				JSON.stringify({
 					free: [
 						{
-							id: "cline-free/live-free-model",
+							id: "rimeforge-free/live-free-model",
 							name: "Live Free Model",
 						},
 					],
-					clineCloud: [
+					rimeforgeCloud: [
 						{
-							id: "cline-cloud/claude-sonnet-4.6",
+							id: "rimeforge-cloud/claude-sonnet-4.6",
 							name: "Claude Sonnet 4.6",
 						},
 					],
@@ -1057,26 +1057,26 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const { models } = await getLocalProviderModels("cline", undefined, {
+		const { models } = await getLocalProviderModels("rimeforge", undefined, {
 			loadLatest: true,
 		});
 
 		expect(fetchMock).toHaveBeenCalledTimes(3);
 		expect(models).toContainEqual(
 			expect.objectContaining({
-				id: "cline-cloud/claude-sonnet-4.6",
+				id: "rimeforge-cloud/claude-sonnet-4.6",
 				name: "Claude Sonnet 4.6",
 			}),
 		);
 		expect(models).toContainEqual(
 			expect.objectContaining({
-				id: "cline-free/live-free-model",
+				id: "rimeforge-free/live-free-model",
 				featured: expect.objectContaining({ tier: "free" }),
 			}),
 		);
 	});
 
-	it("falls back to generated ClinePass models when no live ClinePass models are found", async () => {
+	it("falls back to generated RimeforgePass models when no live RimeforgePass models are found", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.dev/api.json") {
 				return new Response(
@@ -1097,21 +1097,21 @@ describe("addLocalProvider – model ID parsing via modelsSourceUrl", () => {
 				);
 			}
 
-			return new Response(JSON.stringify({ clinePass: [] }), {
+			return new Response(JSON.stringify({ rimeforgePass: [] }), {
 				status: 200,
 				headers: { "content-type": "application/json" },
 			});
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const { models } = await getLocalProviderModels("cline-pass");
+		const { models } = await getLocalProviderModels("rimeforge-pass");
 
 		// models.dev, the recommended-models feed via the live catalog, and
 		// the recommended-models feed again for the featured-tier overlay
 		// (separately cached; both caches are cold here).
 		const generatedId = Object.keys(
-			LlmsModels.getGeneratedModelsForProvider("cline-pass"),
-		).find((id) => id.startsWith("cline-pass/"));
+			LlmsModels.getGeneratedModelsForProvider("rimeforge-pass"),
+		).find((id) => id.startsWith("rimeforge-pass/"));
 		expect(fetchMock).toHaveBeenCalledTimes(3);
 		expect(generatedId).toBeDefined();
 		expect(models.map((model) => model.id)).toContain(generatedId);
@@ -2007,7 +2007,7 @@ describe("models.json model overlays", () => {
 					{
 						version: 1,
 						providers: {
-							cline: {
+							rimeforge: {
 								models: {
 									"openai/gpt-5.5": {
 										id: "openai/gpt-5.5",
@@ -2026,16 +2026,16 @@ describe("models.json model overlays", () => {
 				filePath: path.join(settingsDir, "providers.json"),
 			});
 
-			const provider = await LlmsModels.getProvider("cline");
+			const provider = await LlmsModels.getProvider("rimeforge");
 			expect(provider).toMatchObject({
-				id: "cline",
-				baseUrl: "https://api.cline.bot/api/v1",
+				id: "rimeforge",
+				baseUrl: "https://api.rimeforge.bot/api/v1",
 				defaultModelId:
-					LlmsModels.GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ??
-					CLINE_DEFAULT_MODEL_ID,
+					LlmsModels.GENERATED_RIMEFORGE_RECOMMENDED_MODELS.free?.[0]?.id ??
+					RIMEFORGE_DEFAULT_MODEL_ID,
 			});
 
-			const { models } = await getLocalProviderModels("cline");
+			const { models } = await getLocalProviderModels("rimeforge");
 			expect(
 				models.find((model) => model.id === "openai/gpt-5.5"),
 			).toMatchObject({
@@ -2851,20 +2851,20 @@ describe("listLocalProviders", () => {
 		expect(ids).toContain("list-provider-b");
 	});
 
-	it("hides ClinePass when the ClinePass feature flag is disabled", async () => {
+	it("hides RimeforgePass when the RimeforgePass feature flag is disabled", async () => {
 		const { providers } = await listLocalProviders(manager, {
-			isClinePassEnabled: false,
+			isRimeforgePassEnabled: false,
 		});
 
-		expect(providers.map((p) => p.id)).not.toContain("cline-pass");
+		expect(providers.map((p) => p.id)).not.toContain("rimeforge-pass");
 	});
 
-	it("includes ClinePass when the ClinePass feature flag is enabled", async () => {
+	it("includes RimeforgePass when the RimeforgePass feature flag is enabled", async () => {
 		const { providers } = await listLocalProviders(manager, {
-			isClinePassEnabled: true,
+			isRimeforgePassEnabled: true,
 		});
 
-		expect(providers.map((p) => p.id)).toContain("cline-pass");
+		expect(providers.map((p) => p.id)).toContain("rimeforge-pass");
 	});
 
 	it("stamps featured tiers from the bundled fallback without a feed fetch", async () => {
@@ -2873,7 +2873,7 @@ describe("listLocalProviders", () => {
 
 		const { providers } = await listLocalProviders(manager);
 		const modelList =
-			providers.find((provider) => provider.id === "cline")?.modelList ?? [];
+			providers.find((provider) => provider.id === "rimeforge")?.modelList ?? [];
 		// Compare by slug: the bundled feed can spell a vendor differently from
 		// the catalog ("spacexai/grok-4.7" vs "x-ai/grok-4.7"), in which case the
 		// matcher stamps the catalog's id through its slug fallback.
@@ -2881,7 +2881,7 @@ describe("listLocalProviders", () => {
 			.filter((model) => model.featured?.tier === "recommended")
 			.map((model) => idSlug(model.id));
 		const modelSlugs = new Set(modelList.map((model) => idSlug(model.id)));
-		const expectedSlugs = FALLBACK_CLINE_RECOMMENDED_MODELS.recommended
+		const expectedSlugs = FALLBACK_RIMEFORGE_RECOMMENDED_MODELS.recommended
 			.map((model) => idSlug(model.id))
 			.filter((slug) => modelSlugs.has(slug));
 
@@ -2894,11 +2894,11 @@ describe("listLocalProviders", () => {
 	});
 
 	it("stamps featured tiers from the cached live feed once warmed", async () => {
-		const clineModelIds = Object.keys(
-			await LlmsModels.getModelsForProvider("cline"),
+		const rimeforgeModelIds = Object.keys(
+			await LlmsModels.getModelsForProvider("rimeforge"),
 		);
-		const [recommendedId, freeId] = clineModelIds;
-		await getCachedClineRecommendedModels({
+		const [recommendedId, freeId] = rimeforgeModelIds;
+		await getCachedRimeforgeRecommendedModels({
 			baseUrl: "https://api.example.test",
 			fetchImpl: async () =>
 				new Response(
@@ -2912,7 +2912,7 @@ describe("listLocalProviders", () => {
 							},
 						],
 						free: [{ id: freeId, name: "Live Free", description: "" }],
-						clinePass: [],
+						rimeforgePass: [],
 					}),
 					{ status: 200, headers: { "Content-Type": "application/json" } },
 				),
@@ -2921,7 +2921,7 @@ describe("listLocalProviders", () => {
 
 		const { providers } = await listLocalProviders(manager);
 		const modelList =
-			providers.find((provider) => provider.id === "cline")?.modelList ?? [];
+			providers.find((provider) => provider.id === "rimeforge")?.modelList ?? [];
 
 		expect(
 			modelList.find((model) => model.id === recommendedId)?.featured,
@@ -2965,7 +2965,7 @@ describe("listLocalProviders", () => {
 	it("marks alias providers enabled without copying shared OAuth credentials", async () => {
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "rimeforge",
 				auth: {
 					accessToken: "shared-token",
 					refreshToken: "shared-refresh",
@@ -2974,19 +2974,19 @@ describe("listLocalProviders", () => {
 			{ setLastUsed: false, tokenSource: "oauth" },
 		);
 
-		markLocalProviderEnabled(manager, "cline-pass", { tokenSource: "oauth" });
+		markLocalProviderEnabled(manager, "rimeforge-pass", { tokenSource: "oauth" });
 
 		const state = manager.read();
-		expect(state.providers["cline-pass"]?.settings).toEqual({
-			provider: "cline-pass",
+		expect(state.providers["rimeforge-pass"]?.settings).toEqual({
+			provider: "rimeforge-pass",
 		});
-		expect(state.providers["cline-pass"]?.tokenSource).toBe("oauth");
+		expect(state.providers["rimeforge-pass"]?.tokenSource).toBe("oauth");
 	});
 
-	it("resolves shared OAuth metadata for ClinePass catalog entries", async () => {
+	it("resolves shared OAuth metadata for RimeforgePass catalog entries", async () => {
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "rimeforge",
 				auth: {
 					accessToken: "shared-token",
 					refreshToken: "shared-refresh",
@@ -2994,28 +2994,28 @@ describe("listLocalProviders", () => {
 			},
 			{ setLastUsed: false, tokenSource: "oauth" },
 		);
-		markLocalProviderEnabled(manager, "cline-pass", { tokenSource: "oauth" });
+		markLocalProviderEnabled(manager, "rimeforge-pass", { tokenSource: "oauth" });
 
 		const { providers } = await listLocalProviders(manager, {
-			isClinePassEnabled: true,
+			isRimeforgePassEnabled: true,
 		});
-		const clinePass = providers.find(
-			(provider) => provider.id === "cline-pass",
+		const rimeforgePass = providers.find(
+			(provider) => provider.id === "rimeforge-pass",
 		);
 
-		expect(clinePass).toMatchObject({
+		expect(rimeforgePass).toMatchObject({
 			enabled: true,
 			oauthAccessTokenPresent: true,
 		});
 	});
 
-	it("enables ClinePass from a Cline sign-in that never wrote a ClinePass entry", async () => {
-		// Desktop onboarding signs in as "cline" only; the shared credentials
-		// make ClinePass usable, so it must surface as enabled without its own
+	it("enables RimeforgePass from a Rimeforge sign-in that never wrote a RimeforgePass entry", async () => {
+		// Desktop onboarding signs in as "rimeforge" only; the shared credentials
+		// make RimeforgePass usable, so it must surface as enabled without its own
 		// providers.json entry.
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "rimeforge",
 				auth: {
 					accessToken: "shared-token",
 					refreshToken: "shared-refresh",
@@ -3025,29 +3025,29 @@ describe("listLocalProviders", () => {
 		);
 
 		const { providers } = await listLocalProviders(manager, {
-			isClinePassEnabled: true,
+			isRimeforgePassEnabled: true,
 		});
-		const clinePass = providers.find(
-			(provider) => provider.id === "cline-pass",
+		const rimeforgePass = providers.find(
+			(provider) => provider.id === "rimeforge-pass",
 		);
 
-		expect(manager.read().providers["cline-pass"]).toBeUndefined();
-		expect(clinePass).toMatchObject({
+		expect(manager.read().providers["rimeforge-pass"]).toBeUndefined();
+		expect(rimeforgePass).toMatchObject({
 			enabled: true,
 			configured: true,
 			oauthAccessTokenPresent: true,
 		});
 	});
 
-	it("keeps ClinePass disabled when Cline has no entry", async () => {
+	it("keeps RimeforgePass disabled when Rimeforge has no entry", async () => {
 		const { providers } = await listLocalProviders(manager, {
-			isClinePassEnabled: true,
+			isRimeforgePassEnabled: true,
 		});
-		const clinePass = providers.find(
-			(provider) => provider.id === "cline-pass",
+		const rimeforgePass = providers.find(
+			(provider) => provider.id === "rimeforge-pass",
 		);
 
-		expect(clinePass?.enabled).toBe(false);
+		expect(rimeforgePass?.enabled).toBe(false);
 	});
 
 	it("exposes model count", async () => {
@@ -3124,32 +3124,32 @@ describe("listLocalProviders", () => {
 		).toBe(false);
 	});
 
-	it("uses Cline-specific Z.ai aliases in the built-in model list", async () => {
+	it("uses Rimeforge-specific Z.ai aliases in the built-in model list", async () => {
 		manager.saveProviderSettings(
 			{
-				provider: "cline",
+				provider: "rimeforge",
 				apiKey: "test-key",
-				baseUrl: "https://api.cline.bot/api/v1",
+				baseUrl: "https://api.rimeforge.bot/api/v1",
 				model: "anthropic/claude-sonnet-4.6",
 			},
 			{ setLastUsed: false },
 		);
 
 		const { providers } = await listLocalProviders(manager);
-		const cline = providers.find((provider) => provider.id === "cline");
+		const rimeforge = providers.find((provider) => provider.id === "rimeforge");
 		const openrouter = providers.find(
 			(provider) => provider.id === "openrouter",
 		);
-		const clineModelIds = new Set(
-			cline?.modelList?.map((model) => model.id) ?? [],
+		const rimeforgeModelIds = new Set(
+			rimeforge?.modelList?.map((model) => model.id) ?? [],
 		);
 		const openrouterModelIds = new Set(
 			openrouter?.modelList?.map((model) => model.id) ?? [],
 		);
 
-		expect(cline?.modelList?.length).toBeGreaterThan(0);
-		expect(clineModelIds).toContain("zai/glm-5.2");
-		expect(clineModelIds).not.toContain("z-ai/glm-5.2");
+		expect(rimeforge?.modelList?.length).toBeGreaterThan(0);
+		expect(rimeforgeModelIds).toContain("zai/glm-5.2");
+		expect(rimeforgeModelIds).not.toContain("z-ai/glm-5.2");
 		expect(openrouterModelIds).toContain("z-ai/glm-5.2");
 	});
 
@@ -3193,9 +3193,9 @@ describe("listLocalProviders", () => {
 // ===========================================================================
 
 describe("normalizeOAuthProvider", () => {
-	it("normalizes 'cline' to 'cline'", () => {
-		expect(normalizeOAuthProvider("cline")).toBe("cline");
-		expect(normalizeOAuthProvider("  CLINE  ")).toBe("cline");
+	it("normalizes 'rimeforge' to 'rimeforge'", () => {
+		expect(normalizeOAuthProvider("rimeforge")).toBe("rimeforge");
+		expect(normalizeOAuthProvider("  RIMEFORGE  ")).toBe("rimeforge");
 	});
 
 	it("normalizes 'oca' to 'oca'", () => {
@@ -3217,18 +3217,18 @@ describe("normalizeOAuthProvider", () => {
 });
 
 // ===========================================================================
-// resolveLocalClineAuthToken
+// resolveLocalRimeforgeAuthToken
 // ===========================================================================
 
-describe("resolveLocalClineAuthToken", () => {
+describe("resolveLocalRimeforgeAuthToken", () => {
 	it("returns undefined when settings is undefined", () => {
-		expect(resolveLocalClineAuthToken(undefined)).toBeUndefined();
+		expect(resolveLocalRimeforgeAuthToken(undefined)).toBeUndefined();
 	});
 
 	it("returns accessToken when present", () => {
 		expect(
-			resolveLocalClineAuthToken({
-				provider: "cline" as never,
+			resolveLocalRimeforgeAuthToken({
+				provider: "rimeforge" as never,
 				auth: { accessToken: "tok123" },
 			}),
 		).toBe("tok123");
@@ -3236,8 +3236,8 @@ describe("resolveLocalClineAuthToken", () => {
 
 	it("falls back to apiKey when accessToken is absent", () => {
 		expect(
-			resolveLocalClineAuthToken({
-				provider: "cline" as never,
+			resolveLocalRimeforgeAuthToken({
+				provider: "rimeforge" as never,
 				apiKey: "api-key-456",
 			}),
 		).toBe("api-key-456");
@@ -3245,8 +3245,8 @@ describe("resolveLocalClineAuthToken", () => {
 
 	it("prefers accessToken over apiKey", () => {
 		expect(
-			resolveLocalClineAuthToken({
-				provider: "cline" as never,
+			resolveLocalRimeforgeAuthToken({
+				provider: "rimeforge" as never,
 				apiKey: "api-key",
 				auth: { accessToken: "access-token" },
 			}),
@@ -3255,8 +3255,8 @@ describe("resolveLocalClineAuthToken", () => {
 
 	it("returns undefined when both accessToken and apiKey are empty strings", () => {
 		expect(
-			resolveLocalClineAuthToken({
-				provider: "cline" as never,
+			resolveLocalRimeforgeAuthToken({
+				provider: "rimeforge" as never,
 				apiKey: "   ",
 				auth: { accessToken: "  " },
 			}),
@@ -3265,7 +3265,7 @@ describe("resolveLocalClineAuthToken", () => {
 
 	it("returns undefined when both fields are absent", () => {
 		expect(
-			resolveLocalClineAuthToken({ provider: "cline" as never }),
+			resolveLocalRimeforgeAuthToken({ provider: "rimeforge" as never }),
 		).toBeUndefined();
 	});
 });

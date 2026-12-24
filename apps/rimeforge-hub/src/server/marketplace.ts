@@ -27,7 +27,7 @@ import {
 	uninstallMarketplaceEntry as uninstallCoreMarketplaceEntry,
 	uninstallPlugin as uninstallLocalPlugin,
 } from "@rimeforge/core";
-import { resolveClineDir } from "@rimeforge/shared/storage";
+import { resolveRimeforgeDir } from "@rimeforge/shared/storage";
 import { deleteMcpServer, readMcpServersResponse } from "./mcp";
 import type { JsonRecord } from "./types";
 
@@ -85,10 +85,10 @@ type CatalogLoader = () => Promise<unknown>;
 
 const MAX_OUTPUT_CHARS = 12_000;
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000;
-const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git";
+const OFFICIAL_PLUGINS_REPO = "https://github.com/rimeforge/plugins.git";
 const MARKETPLACE_CATALOG_URL =
-	process.env.CLINE_MARKETPLACE_CATALOG_URL?.trim() ||
-	"https://cline.github.io/marketplace/catalog.json";
+	process.env.RIMEFORGE_MARKETPLACE_CATALOG_URL?.trim() ||
+	"https://rimeforge.github.io/marketplace/catalog.json";
 const SECRET_PATTERN =
 	/(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth(?:orization)?[_ -]?token|token|secret|password|authorization|credential)/i;
 const SECRET_KEY_VALUE_PATTERN =
@@ -456,8 +456,8 @@ export function buildMarketplaceMcpInput(args: string[]): JsonRecord {
 	};
 }
 
-function resolveClineInvocation(): { command: string; argsPrefix: string[] } {
-	const wrapperPath = process.env.CLINE_WRAPPER_PATH?.trim();
+function resolveRimeforgeInvocation(): { command: string; argsPrefix: string[] } {
+	const wrapperPath = process.env.RIMEFORGE_WRAPPER_PATH?.trim();
 	if (wrapperPath) {
 		return { command: wrapperPath, argsPrefix: [] };
 	}
@@ -465,7 +465,7 @@ function resolveClineInvocation(): { command: string; argsPrefix: string[] } {
 	if (entry && /(?:^|[/\\])apps[/\\]cli[/\\]src[/\\]index\.ts$/.test(entry)) {
 		return { command: process.execPath, argsPrefix: [entry] };
 	}
-	return { command: "cline", argsPrefix: [] };
+	return { command: "rimeforge", argsPrefix: [] };
 }
 
 function isInsidePath(childPath: string, parentPath: string): boolean {
@@ -591,7 +591,7 @@ function getOfficialPluginInstallPath(source: string): string | undefined {
 	if (!isOfficialPluginSlug(slug)) return undefined;
 	const sourceKey = `official:${OFFICIAL_PLUGINS_REPO}#plugins/${slug}`;
 	return join(
-		resolveClineDir(),
+		resolveRimeforgeDir(),
 		"plugins",
 		"_installed",
 		"official",
@@ -648,7 +648,7 @@ function getSkillInstallCandidates(entry: MarketplaceInstallInput): string[] {
 
 function getGlobalSkillPaths(skillName: string): string[] {
 	return [
-		join(resolveClineDir(), "skills", skillName, "SKILL.md"),
+		join(resolveRimeforgeDir(), "skills", skillName, "SKILL.md"),
 		join(resolveHomeDir(), ".agents", "skills", skillName, "SKILL.md"),
 	].filter((path, index, paths) => paths.indexOf(path) === index);
 }
@@ -659,7 +659,7 @@ function ensureGlobalSkillsDirWritable(): void {
 		mkdirSync(skillsDir, { recursive: true });
 		const probePath = join(
 			skillsDir,
-			`.cline-marketplace-write-test-${process.pid}-${Date.now()}`,
+			`.rimeforge-marketplace-write-test-${process.pid}-${Date.now()}`,
 		);
 		writeFileSync(probePath, "", { flag: "wx" });
 		unlinkSync(probePath);
@@ -770,7 +770,7 @@ async function installSkill(
 		...(entry.install.args ?? []),
 		"-g",
 		"-a",
-		"cline",
+		"rimeforge",
 		"-y",
 	]);
 	if (result.exitCode !== 0) {
@@ -785,14 +785,14 @@ async function installSkill(
 	}
 	if (!isGlobalSkillInstalled(entry)) {
 		throw new Error(
-			`Skill install completed, but ${entry.name ?? entry.id} was not found in Cline's global skills directories.`,
+			`Skill install completed, but ${entry.name ?? entry.id} was not found in Rimeforge's global skills directories.`,
 		);
 	}
 	return {
 		id: entry.id,
 		type: entry.type,
 		status: "installed",
-		message: `Installed ${entry.name ?? entry.id} globally for Cline.`,
+		message: `Installed ${entry.name ?? entry.id} globally for Rimeforge.`,
 		output,
 	};
 }
@@ -815,7 +815,7 @@ async function installPlugin(
 			message: `${entry.name ?? entry.id} is already installed.`,
 		};
 	}
-	const { command, argsPrefix } = resolveClineInvocation();
+	const { command, argsPrefix } = resolveRimeforgeInvocation();
 	const result = await spawnCommand(command, [
 		...argsPrefix,
 		"plugin",
@@ -856,7 +856,7 @@ export async function installMarketplaceEntry(
 	if (entry.type === "mcp") {
 		// Validate marketplace args before handing them to the CLI-backed installer.
 		buildMarketplaceMcpInput(entry.install.args ?? []);
-		const { command, argsPrefix } = resolveClineInvocation();
+		const { command, argsPrefix } = resolveRimeforgeInvocation();
 		const result = await spawnCommand(command, [
 			...argsPrefix,
 			"mcp",

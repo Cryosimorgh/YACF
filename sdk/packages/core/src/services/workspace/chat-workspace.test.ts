@@ -32,21 +32,21 @@ describe("chat workspace", () => {
 	let isolatedDataDir: string;
 
 	beforeEach(async () => {
-		previousDataDir = process.env.CLINE_DATA_DIR;
+		previousDataDir = process.env.RIMEFORGE_DATA_DIR;
 		isolatedDataDir = await mkdtemp(join(tmpdir(), "chat-workspace-test-"));
-		process.env.CLINE_DATA_DIR = isolatedDataDir;
+		process.env.RIMEFORGE_DATA_DIR = isolatedDataDir;
 	});
 
 	afterEach(async () => {
 		if (previousDataDir === undefined) {
-			delete process.env.CLINE_DATA_DIR;
+			delete process.env.RIMEFORGE_DATA_DIR;
 		} else {
-			process.env.CLINE_DATA_DIR = previousDataDir;
+			process.env.RIMEFORGE_DATA_DIR = previousDataDir;
 		}
 		await rm(isolatedDataDir, { recursive: true, force: true });
 	});
 
-	it("creates the shared chat workspace under the cline data directory", async () => {
+	it("creates the shared chat workspace under the rimeforge data directory", async () => {
 		const workspace = await ensureChatWorkspace();
 		expect(workspace).toBe(resolveChatWorkspacePath());
 		expect(workspace).toBe(join(isolatedDataDir, "workspaces", "chat"));
@@ -68,11 +68,11 @@ describe("chat workspace", () => {
 	});
 
 	it("recognizes the default data-dir layout as the chat workspace", () => {
-		expect(isChatWorkspacePath("/home/user/.cline/data/workspaces/chat")).toBe(
+		expect(isChatWorkspacePath("/home/user/.rimeforge/data/workspaces/chat")).toBe(
 			true,
 		);
 		expect(
-			isChatWorkspacePath("/home/user/.cline/data/workspaces/chat/my-app"),
+			isChatWorkspacePath("/home/user/.rimeforge/data/workspaces/chat/my-app"),
 		).toBe(false);
 	});
 

@@ -411,7 +411,7 @@ describe("resolveBedrockModelId", () => {
 	});
 
 	it("prefixes bare OpenAI GPT-5.x/GPT-6 ids, which have no on-demand throughput", () => {
-		// cline/cline#14468: the catalog lists these under their bare ids, but
+		// rimeforge/rimeforge#14468: the catalog lists these under their bare ids, but
 		// Bedrock only serves them through inference profiles.
 		const hasCatalogModel = (id: string) =>
 			[

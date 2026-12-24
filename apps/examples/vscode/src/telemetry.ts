@@ -5,13 +5,13 @@ import {
 	createConfiguredTelemetryHandle,
 } from "@rimeforge/core";
 import {
-	createClineTelemetryServiceConfig,
-	createClineTelemetryServiceMetadata,
+	createRimeforgeTelemetryServiceConfig,
+	createRimeforgeTelemetryServiceMetadata,
 } from "@rimeforge/shared";
 
 export interface VscodeTelemetryOptions {
 	extensionVersion: string;
-	clineType: string;
+	rimeforgeType: string;
 	platform: string;
 	platformVersion: string;
 	osType?: string;
@@ -37,10 +37,10 @@ export type VscodeTelemetryHandle = ConfiguredTelemetryHandle;
 export function createVscodeTelemetry(
 	options: VscodeTelemetryOptions,
 ): VscodeTelemetryHandle {
-	const config = createClineTelemetryServiceConfig({
-		metadata: createClineTelemetryServiceMetadata({
+	const config = createRimeforgeTelemetryServiceConfig({
+		metadata: createRimeforgeTelemetryServiceMetadata({
 			extension_version: options.extensionVersion,
-			cline_type: options.clineType,
+			rimeforge_type: options.rimeforgeType,
 			platform: options.platform,
 			platform_version: options.platformVersion,
 			os_type: options.osType ?? os.platform(),

@@ -21,7 +21,7 @@ vi.mock("@rimeforge/core", async () => {
 		await vi.importActual<typeof import("@rimeforge/core")>("@rimeforge/core");
 	return {
 		...actual,
-		ClineCore: {
+		RimeforgeCore: {
 			create: createCore,
 		},
 		resolveSessionBackend,
@@ -36,9 +36,9 @@ vi.mock("../utils/telemetry", () => ({
 describe("createCliCore", () => {
 	let sessionModule: typeof import("./session");
 	const envSnapshot = {
-		CLINE_RPC_ADDRESS: process.env.CLINE_RPC_ADDRESS,
-		CLINE_SESSION_BACKEND_MODE: process.env.CLINE_SESSION_BACKEND_MODE,
-		CLINE_VCR: process.env.CLINE_VCR,
+		RIMEFORGE_RPC_ADDRESS: process.env.RIMEFORGE_RPC_ADDRESS,
+		RIMEFORGE_SESSION_BACKEND_MODE: process.env.RIMEFORGE_SESSION_BACKEND_MODE,
+		RIMEFORGE_VCR: process.env.RIMEFORGE_VCR,
 	};
 
 	beforeAll(async () => {
@@ -72,22 +72,22 @@ describe("createCliCore", () => {
 			subscribe: vi.fn(),
 			updateSessionModel: vi.fn(),
 		});
-		delete process.env.CLINE_RPC_ADDRESS;
-		delete process.env.CLINE_SESSION_BACKEND_MODE;
-		delete process.env.CLINE_VCR;
+		delete process.env.RIMEFORGE_RPC_ADDRESS;
+		delete process.env.RIMEFORGE_SESSION_BACKEND_MODE;
+		delete process.env.RIMEFORGE_VCR;
 		featureFlagsPoll.mockClear();
 		featureFlagsDispose.mockClear();
 	});
 
 	afterEach(() => {
-		process.env.CLINE_RPC_ADDRESS = envSnapshot.CLINE_RPC_ADDRESS;
-		process.env.CLINE_SESSION_BACKEND_MODE =
-			envSnapshot.CLINE_SESSION_BACKEND_MODE;
-		process.env.CLINE_VCR = envSnapshot.CLINE_VCR;
+		process.env.RIMEFORGE_RPC_ADDRESS = envSnapshot.RIMEFORGE_RPC_ADDRESS;
+		process.env.RIMEFORGE_SESSION_BACKEND_MODE =
+			envSnapshot.RIMEFORGE_SESSION_BACKEND_MODE;
+		process.env.RIMEFORGE_VCR = envSnapshot.RIMEFORGE_VCR;
 	});
 
 	it("passes hub client metadata through without forcing hub mode", async () => {
-		process.env.CLINE_RPC_ADDRESS = "127.0.0.1:5001";
+		process.env.RIMEFORGE_RPC_ADDRESS = "127.0.0.1:5001";
 
 		await sessionModule.createCliCore();
 
@@ -95,7 +95,7 @@ describe("createCliCore", () => {
 			expect.objectContaining({
 				hub: expect.objectContaining({
 					clientType: "cli",
-					displayName: "Cline CLI",
+					displayName: "Rimeforge CLI",
 				}),
 			}),
 		);
@@ -108,7 +108,7 @@ describe("createCliCore", () => {
 			expect.objectContaining({
 				hub: expect.objectContaining({
 					clientType: "cli",
-					displayName: "Cline CLI",
+					displayName: "Rimeforge CLI",
 				}),
 			}),
 		);
@@ -175,7 +175,7 @@ describe("createCliCore", () => {
 				backendMode: "hub",
 				hub: expect.objectContaining({
 					clientType: "cli",
-					displayName: "Cline CLI",
+					displayName: "Rimeforge CLI",
 				}),
 			}),
 		);
@@ -214,14 +214,14 @@ describe("createCliCore", () => {
 				}),
 				hub: expect.objectContaining({
 					clientType: "cli",
-					displayName: "Cline CLI",
+					displayName: "Rimeforge CLI",
 				}),
 			}),
 		);
 	});
 
 	it("passes env-managed routing through to core when local is requested via env", async () => {
-		process.env.CLINE_SESSION_BACKEND_MODE = "local";
+		process.env.RIMEFORGE_SESSION_BACKEND_MODE = "local";
 
 		await sessionModule.createCliCore();
 
@@ -233,7 +233,7 @@ describe("createCliCore", () => {
 	});
 
 	it("passes env-managed routing through to core when vcr is enabled", async () => {
-		process.env.CLINE_VCR = "1";
+		process.env.RIMEFORGE_VCR = "1";
 
 		await sessionModule.createCliCore();
 

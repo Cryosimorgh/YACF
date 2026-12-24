@@ -102,7 +102,7 @@ function summarizeClient(client: TrackedClient): {
 		normalizedType === "code-sidecar-observer" ||
 		normalizedType === "code-sidecar-list"
 	) {
-		return { key: "code-app", label: "Cline Desktop", name: "Cline Desktop" };
+		return { key: "code-app", label: "Rimeforge Desktop", name: "Rimeforge Desktop" };
 	}
 	return {
 		key: client.clientId,

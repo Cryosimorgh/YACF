@@ -218,8 +218,8 @@ export function resolveCredentialError(
 	options?: { hasActiveSession?: boolean },
 ): string | null {
 	if (config.executionTarget === "cloud") {
-		if (config.provider.trim().toLowerCase() !== "cline") {
-			return "Cloud sessions require the Cline provider.";
+		if (config.provider.trim().toLowerCase() !== "rimeforge") {
+			return "Cloud sessions require the Rimeforge provider.";
 		}
 		// Sends into an existing cloud session need no repo URL — the sandbox
 		// was already provisioned with one.
@@ -282,8 +282,8 @@ export function resolveCredentialFailureHint(
 	if (cli) {
 		return `Sign in again with the \`${cli.command}\` CLI in a terminal, then try again.`;
 	}
-	if (normalizeProviderId(providerId) === "cline") {
-		return "Sign in to Cline again in Settings → Account, then try again.";
+	if (normalizeProviderId(providerId) === "rimeforge") {
+		return "Sign in to Rimeforge again in Settings → Account, then try again.";
 	}
 	if (!providerAuth) {
 		return "Sign in again using your provider's authentication method, then try again.";
@@ -306,7 +306,7 @@ export function isCredentialFailure(description: string): boolean {
 /**
  * The in-app action that fixes a credential failure for `providerId`, or null
  * when there is none to offer (local-auth providers are fixed in their CLI).
- * Cline goes to the Account page: Settings → Providers keeps reporting a
+ * Rimeforge goes to the Account page: Settings → Providers keeps reporting a
  * stale OAuth token as "signed in", while the Account page verifies it against
  * the API and offers to sign in again.
  */
@@ -314,8 +314,8 @@ export function resolveCredentialFailureAction(
 	providerId: string,
 	auth?: ProviderAuthInfo,
 ): { label: string; target: "account" | "models" } | null {
-	if (normalizeProviderId(providerId) === "cline") {
-		return { label: "Sign in to Cline", target: "account" };
+	if (normalizeProviderId(providerId) === "rimeforge") {
+		return { label: "Sign in to Rimeforge", target: "account" };
 	}
 	const providerAuth = matchingProviderAuth(providerId, auth);
 	if (!providerAuth || providerAuth.localCli) {

@@ -1,26 +1,24 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { attachmentKind, MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
-import { ATTACH_URIS_EVENT, collectDrop } from "./chat-view/utils/dropAttachments"
+
 import { isLocalRuntime } from "@rimeforge/shared/browser"
+import { attachmentKind, MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
 import { mentionRegex, mentionRegexGlobal } from "@shared/context-mentions"
-import { StringRequest } from "@shared/proto/cline/common"
-import { DroppedFileRequest, FileSearchRequest, FileSearchType, RelativePathsRequest } from "@shared/proto/cline/file"
-import { PlanActMode, TogglePlanActModeRequest } from "@shared/proto/cline/state"
+import { StringRequest } from "@shared/proto/rimeforge/common"
+import { DroppedFileRequest, FileSearchRequest, FileSearchType, RelativePathsRequest } from "@shared/proto/rimeforge/file"
+import { PlanActMode, TogglePlanActModeRequest } from "@shared/proto/rimeforge/state"
 import { type SlashCommand } from "@shared/slashCommands"
 import { Mode } from "@shared/storage/types"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import { AtSignIcon, PlusIcon, TriangleAlertIcon } from "lucide-react"
 import type React from "react"
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import DynamicTextArea from "react-textarea-autosize"
 import ReactMarkdown from "react-markdown"
-import remarkGfm from "remark-gfm"
+import DynamicTextArea from "react-textarea-autosize"
 import rehypeHighlight from "rehype-highlight"
-import { insertDraftFence, isInDraftCode, renderDraftHighlights } from "./draft-markdown"
+import remarkGfm from "remark-gfm"
 import styled from "styled-components"
 import ContextMenu from "@/components/chat/ContextMenu"
 import { CHAT_CONSTANTS } from "@/components/chat/chat-view/constants"
-import type { QuoteDraft } from "./chat-view/utils/quoteDraft"
 import SlashCommandMenu from "@/components/chat/SlashCommandMenu"
 import Thumbnails from "@/components/common/Thumbnails"
 import { getModeSpecificFields } from "@/components/settings/utils/providerUtils"
@@ -51,15 +49,18 @@ import {
 	slashCommandRegexGlobal,
 	validateSlashCommand,
 } from "@/utils/slash-commands"
-import YacfComposerControls from "./YacfComposerControls"
 import CompactAutoApprove from "./auto-approve-menu/CompactAutoApprove"
-import PromptPreparation from "./PromptPreparation"
 import ChatMemoryMenu from "./ChatMemoryMenu"
 import ComposerIconMenu, { menuItemClass } from "./ComposerIconMenu"
-import { useComposerFocusRetention } from "./useComposerFocusRetention"
 import { getModeToggleDraftAction } from "./chat-textarea-mode-toggle"
+import { ATTACH_URIS_EVENT, collectDrop } from "./chat-view/utils/dropAttachments"
+import type { QuoteDraft } from "./chat-view/utils/quoteDraft"
+import { insertDraftFence, isInDraftCode, renderDraftHighlights } from "./draft-markdown"
 import { continueMarkdown } from "./markdown-continuation"
+import PromptPreparation from "./PromptPreparation"
 import ServersToggleModal from "./ServersToggleModal"
+import { useComposerFocusRetention } from "./useComposerFocusRetention"
+import YacfComposerControls from "./YacfComposerControls"
 
 const { MAX_IMAGES_AND_FILES_PER_MESSAGE } = CHAT_CONSTANTS
 
@@ -250,7 +251,7 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 			remoteConfigSettings,
 			navigateToSettingsModelPicker,
 			mcpServers,
-			clineMessages = [],
+			rimeforgeMessages = [],
 			cloudSessionsEnabled,
 			cloudTaskTarget,
 			currentCloudTask,
@@ -261,7 +262,8 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 		// While a cloud task is shown, or a new task is about to run in the cloud,
 		// the mode is pinned to Act and the toggle is hidden; the stored mode is untouched.
 		const cloudActOnly =
-			!!currentCloudTask || (clineMessages.length === 0 && !!cloudSessionsEnabled && cloudTaskTarget?.target === "cloud")
+			!!currentCloudTask ||
+			(rimeforgeMessages.length === 0 && !!cloudSessionsEnabled && cloudTaskTarget?.target === "cloud")
 		const mode = cloudActOnly ? "act" : selectedMode
 		const [preparationPanel, setPreparationPanel] = useState<HTMLDivElement | null>(null)
 		const [overflowTarget, setOverflowTarget] = useState<HTMLDivElement | null>(null)
@@ -643,7 +645,14 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 
 				// Safari does not support InputEvent.isComposing (always false), so we need to fallback to keyCode === 229 for it
 				const isComposing = isSafari ? event.nativeEvent.keyCode === 229 : (event.nativeEvent?.isComposing ?? false)
-				if (event.key === "Enter" && event.shiftKey && !isComposing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+				if (
+					event.key === "Enter" &&
+					event.shiftKey &&
+					!isComposing &&
+					!event.ctrlKey &&
+					!event.metaKey &&
+					!event.altKey
+				) {
 					const field = event.currentTarget
 					const continued = continueMarkdown(field.value, field.selectionStart, field.selectionEnd)
 					if (continued) {
@@ -1042,10 +1051,17 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 				const mentions = escaped.replace(mentionRegexGlobal, '<mark class="mention-context-textarea-highlight">$&</mark>')
 				slashCommandRegexGlobal.lastIndex = 0
 				return mentions.replace(slashCommandRegexGlobal, (match, prefix, command) => {
-					if (hasHighlightedSlashCommand || !validateSlashCommand(
-						command.substring(1), localWorkflowToggles, globalWorkflowToggles, remoteWorkflowToggles,
-						remoteConfigSettings?.remoteGlobalWorkflows,
-					)) return match
+					if (
+						hasHighlightedSlashCommand ||
+						!validateSlashCommand(
+							command.substring(1),
+							localWorkflowToggles,
+							globalWorkflowToggles,
+							remoteWorkflowToggles,
+							remoteConfigSettings?.remoteGlobalWorkflows,
+						)
+					)
+						return match
 					hasHighlightedSlashCommand = true
 					return `${prefix}<mark class="mention-context-textarea-highlight">${command}</mark>`
 				})
@@ -1195,26 +1211,26 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 			} = getModeSpecificFields(apiConfiguration, mode)
 			const unknownModel = "unknown"
 
-			// A cloud task runs on a Cline model in the sandbox, whatever the
+			// A cloud task runs on a Rimeforge model in the sandbox, whatever the
 			// local provider is; the extension reports which one.
 			if (cloudActOnly) {
 				const cloudModel = cloudModelId || unknownModel
-				return cloudModel.startsWith("cline-pass/")
-					? `cline-pass:${cloudModel.replace(/^cline-pass\//, "")}`
-					: `cline:${cloudModel}`
+				return cloudModel.startsWith("rimeforge-pass/")
+					? `rimeforge-pass:${cloudModel.replace(/^rimeforge-pass\//, "")}`
+					: `rimeforge:${cloudModel}`
 			}
 			if (!apiConfiguration) {
 				return unknownModel
 			}
 			switch (selectedProvider) {
-				case "cline":
+				case "rimeforge":
 					return `${selectedProvider}:${selectedModelId}`
-				case "cline-pass":
-					// Free models selected on ClinePass go through Cline usage billing,
-					// so label them the same way as the cline provider
-					return selectedModelId.startsWith("cline-pass/")
-						? `${selectedProvider}:${selectedModelId.replace(/^cline-pass\//, "")}`
-						: `cline:${selectedModelId}`
+				case "rimeforge-pass":
+					// Free models selected on RimeforgePass go through Rimeforge usage billing,
+					// so label them the same way as the rimeforge provider
+					return selectedModelId.startsWith("rimeforge-pass/")
+						? `${selectedProvider}:${selectedModelId.replace(/^rimeforge-pass\//, "")}`
+						: `rimeforge:${selectedModelId}`
 				case "openai":
 					return `openai-compat:${selectedModelId}`
 				case "vscode-lm":
@@ -1311,8 +1327,9 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 				// VS Code Explorer exposes local URIs. Desktop applications expose
 				// File objects without trusted paths; upload bytes to local extension storage.
 				// Preserve OS byte payloads when present; URI-only drops use the host.
-				const candidates = files.length ? files.map(file => ({ file, uri: "" })) :
-					[...new Set(uris)].map(uri => ({ uri, file: undefined as File | undefined }))
+				const candidates = files.length
+					? files.map((file) => ({ file, uri: "" }))
+					: [...new Set(uris)].map((uri) => ({ uri, file: undefined as File | undefined }))
 				for (const { file, uri } of candidates) {
 					if (images.length + attachments.length >= available) {
 						errors.push("Attachment limit reached; remaining files were not attached.")
@@ -1327,14 +1344,21 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							errors.push("Local file attachments are unavailable for cloud tasks.")
 							continue
 						}
-						const base64 = file ? await new Promise<string>((resolve, reject) => {
-							const reader = new FileReader()
-							reader.onload = () => typeof reader.result === "string" ? resolve(reader.result.split(",")[1] ?? "") : reject(new Error("Could not read file."))
-							reader.onerror = () => reject(new Error("Could not read file."))
-							reader.onabort = () => reject(new Error("File read cancelled."))
-							reader.readAsDataURL(file)
-						}) : ""
-						const result = await FileServiceClient.attachDroppedFile(DroppedFileRequest.create({ name: file?.name ?? "", base64, uri }))
+						const base64 = file
+							? await new Promise<string>((resolve, reject) => {
+									const reader = new FileReader()
+									reader.onload = () =>
+										typeof reader.result === "string"
+											? resolve(reader.result.split(",")[1] ?? "")
+											: reject(new Error("Could not read file."))
+									reader.onerror = () => reject(new Error("Could not read file."))
+									reader.onabort = () => reject(new Error("File read cancelled."))
+									reader.readAsDataURL(file)
+								})
+							: ""
+						const result = await FileServiceClient.attachDroppedFile(
+							DroppedFileRequest.create({ name: file?.name ?? "", base64, uri }),
+						)
 						if (result.error) errors.push(result.error)
 						else if (result.directory) folders.push(uri)
 						else if (result.image) images.push(result.image)
@@ -1344,13 +1368,14 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						errors.push((file?.name ?? uri) + ": " + (error instanceof Error ? error.message : "Import failed."))
 					}
 				}
-				if (images.length) setSelectedImages(prev => [...prev, ...images])
-				if (attachments.length) setSelectedFiles(prev => [...new Set([...prev, ...attachments])])
+				if (images.length) setSelectedImages((prev) => [...prev, ...images])
+				if (attachments.length) setSelectedFiles((prev) => [...new Set([...prev, ...attachments])])
 				if (folders.length) {
 					const result = await FileServiceClient.getRelativePaths(RelativePathsRequest.create({ uris: folders }))
 					setIntendedCursorPosition(textAreaRef.current?.selectionStart ?? inputValue.length)
-					setPendingInsertions(prev => [...prev, ...result.paths])
-					if (result.paths.length < folders.length) errors.push("Some folders could not be added as workspace mentions.")
+					setPendingInsertions((prev) => [...prev, ...result.paths])
+					if (result.paths.length < folders.length)
+						errors.push("Some folders could not be added as workspace mentions.")
 				}
 			} catch (error) {
 				errors.push(error instanceof Error ? error.message : "Attachment import failed.")
@@ -1373,18 +1398,36 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 				event.stopPropagation()
 				setIsDraggingOver(false)
 				if (payload.files.length || payload.uris.length) void importDrop(payload.files, payload.uris)
-				else setDropError("VS Code did not provide file contents or paths. Try Shift-drag, or right-click the file in Explorer and choose Attach to RimeForge.")
+				else
+					setDropError(
+						"VS Code did not provide file contents or paths. Try Shift-drag, or right-click the file in Explorer and choose Attach to RimeForge.",
+					)
 			}
 			const onFileDragOver = (event: DragEvent) => {
-				const types = Array.from(event.dataTransfer?.types ?? []).map(type => type.toLowerCase())
-				if (!types.some(type => ["files", "resourceurls", "codeeditors", "codefiles", "application/vnd.code.uri-list", "text/uri-list"].includes(type))) return
+				const types = Array.from(event.dataTransfer?.types ?? []).map((type) => type.toLowerCase())
+				if (
+					!types.some((type) =>
+						[
+							"files",
+							"resourceurls",
+							"codeeditors",
+							"codefiles",
+							"application/vnd.code.uri-list",
+							"text/uri-list",
+						].includes(type),
+					)
+				)
+					return
 				event.preventDefault()
 				if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
 				setIsDraggingOver(true)
 			}
 			const onNativeAttach = (event: MessageEvent) => {
 				if (event.data?.type !== ATTACH_URIS_EVENT || !Array.isArray(event.data.uris)) return
-				const uris = event.data.uris.filter((uri: unknown): uri is string => typeof uri === "string" && /^(?:file|vscode-file|vscode-remote):\/\//.test(uri))
+				const uris = event.data.uris.filter(
+					(uri: unknown): uri is string =>
+						typeof uri === "string" && /^(?:file|vscode-file|vscode-remote):\/\//.test(uri),
+				)
 				if (uris.length) void importDrop([], uris)
 			}
 			document.addEventListener("drop", onFileDrop, true)
@@ -1439,8 +1482,18 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							<span className="text-error font-bold text-xs text-center">Image dimensions exceed 7500px</span>
 						</div>
 					)}
-					{isDraggingOver && !dropBusy && <div className="absolute inset-2.5 rounded border-2 border-dashed border-[var(--vscode-focusBorder)] flex items-center justify-center z-10 pointer-events-none bg-[var(--vscode-editor-background)] text-xs">Drop files to attach</div>}
-					{dropBusy && <div className="absolute inset-2.5 flex items-center justify-center z-10 pointer-events-none bg-[var(--vscode-editor-background)] text-xs" role="status">Importing attachments…</div>}
+					{isDraggingOver && !dropBusy && (
+						<div className="absolute inset-2.5 rounded border-2 border-dashed border-[var(--vscode-focusBorder)] flex items-center justify-center z-10 pointer-events-none bg-[var(--vscode-editor-background)] text-xs">
+							Drop files to attach
+						</div>
+					)}
+					{dropBusy && (
+						<div
+							className="absolute inset-2.5 flex items-center justify-center z-10 pointer-events-none bg-[var(--vscode-editor-background)] text-xs"
+							role="status">
+							Importing attachments…
+						</div>
+					)}
 					{showSlashCommandsMenu && (
 						<div ref={slashCommandsMenuContainerRef}>
 							<SlashCommandMenu
@@ -1474,11 +1527,11 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						</div>
 					)}
 					<div
+						aria-hidden="true"
 						className={cn(
 							"absolute bottom-2.5 top-2.5 whitespace-pre-wrap break-words rounded-xs overflow-hidden bg-input-background",
 							isTextAreaFocused ? "left-3.5 right-3.5" : "left-3.5 right-3.5 border border-input-border",
 						)}
-						aria-hidden="true"
 						data-testid="draft-highlight-layer"
 						ref={highlightLayerRef}
 						style={{
@@ -1563,12 +1616,11 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 							cursor: "text",
 							flex: 1,
 							zIndex: 1,
-							outline:
-								isDraggingOver // Only show drag outline if not showing error
-									? "2px dashed var(--vscode-focusBorder)"
-									: isTextAreaFocused
-										? `1px solid ${mode === "plan" ? PLAN_MODE_COLOR : "var(--vscode-focusBorder)"}`
-										: "none",
+							outline: isDraggingOver // Only show drag outline if not showing error
+								? "2px dashed var(--vscode-focusBorder)"
+								: isTextAreaFocused
+									? `1px solid ${mode === "plan" ? PLAN_MODE_COLOR : "var(--vscode-focusBorder)"}`
+									: "none",
 							outlineOffset: isDraggingOver ? "1px" : "0px", // Add offset for drag-over outline
 						}}
 						value={inputValue}
@@ -1603,7 +1655,11 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 						style={{ height: textAreaBaseHeight }}>
 						<div className="flex flex-row items-center">
 							<div
-								className={cn("input-icon-button", { disabled: sendingDisabled || dropBusy }, "codicon codicon-send text-sm")}
+								className={cn(
+									"input-icon-button",
+									{ disabled: sendingDisabled || dropBusy },
+									"codicon codicon-send text-sm",
+								)}
 								data-testid="send-button"
 								onClick={() => {
 									if (!sendingDisabled && !dropInFlight.current) {
@@ -1615,15 +1671,25 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 					</div>
 				</div>
 				{showDraftPreview && inputValue.trim() && (
-					<div role="region" aria-label="Formatted draft preview" className="draft-markdown-preview inline-markdown-block mx-3 mb-2">
-						<ReactMarkdown skipHtml remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}
-							components={{ img: ({ alt }) => <span>{alt}</span>, a: ({ children }) => <span>{children}</span> }}>
+					<div
+						aria-label="Formatted draft preview"
+						className="draft-markdown-preview inline-markdown-block mx-3 mb-2"
+						role="region">
+						<ReactMarkdown
+							components={{ img: ({ alt }) => <span>{alt}</span>, a: ({ children }) => <span>{children}</span> }}
+							rehypePlugins={[rehypeHighlight]}
+							remarkPlugins={[remarkGfm]}
+							skipHtml>
 							{inputValue}
 						</ReactMarkdown>
 					</div>
 				)}
 				{!cloudActOnly && <div ref={setPreparationPanel} />}
-				{dropError && <p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">{dropError}</p>}
+				{dropError && (
+					<p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">
+						{dropError}
+					</p>
+				)}
 				{unsupportedImagesAttached && (
 					<div
 						className="flex items-center gap-1.5 px-3.5 pb-1.5 text-xs"
@@ -1693,43 +1759,84 @@ const ChatTextArea = forwardRef<HTMLTextAreaElement, ChatTextAreaProps>(
 									<ModelDisplayButton
 										disabled={false}
 										onClick={handleModelButtonClick}
-										type="button"
-										title={opensLocalModels ? "Open Local Models" : "Open API Settings"}>
+										title={opensLocalModels ? "Open Local Models" : "Open API Settings"}
+										type="button">
 										<ModelButtonContent className="text-xs">{modelDisplayName}</ModelButtonContent>
 									</ModelDisplayButton>
 								</ModelButtonWrapper>
 							</ModelContainer>
-							{!cloudActOnly && <>
-								<PromptPreparation key={"prep:" + (currentTaskItem?.id ?? "new")} draft={inputValue} onChange={setInputValue} panelTarget={preparationPanel} overflowTarget={overflowTarget} onOverflowAction={() => setMoreOpen(false)} />
-								<ChatMemoryMenu key={"memory:" + (currentTaskItem?.id ?? "new")} id={currentTaskItem?.id ?? ""} />
-							</>}
-							<ComposerIconMenu icon="codicon-ellipsis" label="More composer tools" keepMounted open={moreOpen} onOpenChange={setMoreOpen}>
+							{!cloudActOnly && (
+								<>
+									<PromptPreparation
+										draft={inputValue}
+										key={"prep:" + (currentTaskItem?.id ?? "new")}
+										onChange={setInputValue}
+										onOverflowAction={() => setMoreOpen(false)}
+										overflowTarget={overflowTarget}
+										panelTarget={preparationPanel}
+									/>
+									<ChatMemoryMenu
+										id={currentTaskItem?.id ?? ""}
+										key={"memory:" + (currentTaskItem?.id ?? "new")}
+									/>
+								</>
+							)}
+							<ComposerIconMenu
+								icon="codicon-ellipsis"
+								keepMounted
+								label="More composer tools"
+								onOpenChange={setMoreOpen}
+								open={moreOpen}>
 								<div className="font-medium px-1.5 py-1">Composer tools</div>
 								<div className="flex flex-col gap-0.5">
-									<button type="button" className={menuItemClass} title="Wrap selection in a fenced code block" onClick={() => {
-										const field = textAreaRef.current
-										if (!field) return
-										const edit = insertDraftFence(field.value, field.selectionStart, field.selectionEnd)
-										setInputValue(edit.text)
-										setCursorPosition(edit.cursor)
-										setIntendedCursorPosition(edit.cursor)
-										setShowContextMenu(false)
-										setShowSlashCommandsMenu(false)
-										setMoreOpen(false)
-										field.focus()
-									}}><span aria-hidden="true" className="codicon codicon-code" /> Code block</button>
-									<button type="button" className={menuItemClass} aria-pressed={showDraftPreview} onClick={() => { setShowDraftPreview(previous => !previous); setMoreOpen(false) }}>
-										<span aria-hidden="true" className="codicon codicon-preview" />{showDraftPreview ? "Hide preview" : "Preview"}
+									<button
+										className={menuItemClass}
+										onClick={() => {
+											const field = textAreaRef.current
+											if (!field) return
+											const edit = insertDraftFence(field.value, field.selectionStart, field.selectionEnd)
+											setInputValue(edit.text)
+											setCursorPosition(edit.cursor)
+											setIntendedCursorPosition(edit.cursor)
+											setShowContextMenu(false)
+											setShowSlashCommandsMenu(false)
+											setMoreOpen(false)
+											field.focus()
+										}}
+										title="Wrap selection in a fenced code block"
+										type="button">
+										<span aria-hidden="true" className="codicon codicon-code" /> Code block
+									</button>
+									<button
+										aria-pressed={showDraftPreview}
+										className={menuItemClass}
+										onClick={() => {
+											setShowDraftPreview((previous) => !previous)
+											setMoreOpen(false)
+										}}
+										type="button">
+										<span aria-hidden="true" className="codicon codicon-preview" />
+										{showDraftPreview ? "Hide preview" : "Preview"}
 									</button>
 								</div>
-								{!cloudActOnly && <>
-									<div ref={setOverflowTarget} />
-									<div className="border-t border-[var(--vscode-widget-border,transparent)] mt-1 pt-1">
-										<CompactAutoApprove />
-										<YacfComposerControls gitCompletionControls={gitCompletionControls} graphizeDisabled={graphizeDisabled} onGraphize={onGraphize} onUseSkill={(name) => { setInputValue(`/${name} ${inputValue.trim()}`); setMoreOpen(false) }} />
-										<ServersToggleModal embedded />
-									</div>
-								</>}
+								{!cloudActOnly && (
+									<>
+										<div ref={setOverflowTarget} />
+										<div className="border-t border-[var(--vscode-widget-border,transparent)] mt-1 pt-1">
+											<CompactAutoApprove />
+											<YacfComposerControls
+												gitCompletionControls={gitCompletionControls}
+												graphizeDisabled={graphizeDisabled}
+												onGraphize={onGraphize}
+												onUseSkill={(name) => {
+													setInputValue(`/${name} ${inputValue.trim()}`)
+													setMoreOpen(false)
+												}}
+											/>
+											<ServersToggleModal embedded />
+										</div>
+									</>
+								)}
 							</ComposerIconMenu>
 						</ButtonGroup>
 					</div>

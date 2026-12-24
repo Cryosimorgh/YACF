@@ -44,7 +44,7 @@ export type CustomizationSection =
 	| "Tools";
 
 const sectionDescriptions: Record<CustomizationSection, string> = {
-	Rules: "Review project and global rule files that shape Cline behavior.",
+	Rules: "Review project and global rule files that shape Rimeforge behavior.",
 	Hooks: "Inspect hook configuration and recent execution status.",
 	MCP: "Manage installed MCP servers and add new servers from the marketplace.",
 	Skills: "Manage installed skills and add new skills from the marketplace.",
@@ -54,13 +54,13 @@ const sectionDescriptions: Record<CustomizationSection, string> = {
 };
 
 const sectionCommands: Record<CustomizationSection, string> = {
-	Rules: "cline config rules",
-	Hooks: "cline config hooks",
-	MCP: "cline mcp install",
-	Skills: "cline skill",
-	Agents: "cline config agents",
-	Plugins: "cline plugin",
-	Tools: "cline config tools",
+	Rules: "rimeforge config rules",
+	Hooks: "rimeforge config hooks",
+	MCP: "rimeforge mcp install",
+	Skills: "rimeforge skill",
+	Agents: "rimeforge config agents",
+	Plugins: "rimeforge plugin",
+	Tools: "rimeforge config tools",
 };
 
 type RuleItem = {
@@ -735,7 +735,7 @@ export function CustomizationSectionView({
 			if (
 				normalizedRoot &&
 				normalized.startsWith(`${normalizedRoot}/`) &&
-				normalized.includes("/.clinerules/")
+				normalized.includes("/.rimeforgerules/")
 			) {
 				project.push(rule);
 			} else {
@@ -754,7 +754,7 @@ export function CustomizationSectionView({
 			if (
 				normalizedRoot &&
 				normalized.startsWith(`${normalizedRoot}/`) &&
-				normalized.includes("/.clinerules/hooks")
+				normalized.includes("/.rimeforgerules/hooks")
 			) {
 				project.push(hook);
 			} else {
@@ -773,7 +773,7 @@ export function CustomizationSectionView({
 			if (
 				normalizedRoot &&
 				normalized.startsWith(`${normalizedRoot}/`) &&
-				normalized.includes("/.cline/plugins")
+				normalized.includes("/.rimeforge/plugins")
 			) {
 				project.push(plugin);
 			} else {

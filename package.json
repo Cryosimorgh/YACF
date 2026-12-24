@@ -42,7 +42,7 @@
             "sh -c 'bun run types'",
             "bun biome check --no-errors-on-unmatched --files-ignore-unknown=true"
         ],
-        "apps/{cli,cline-hub,examples}/**": [
+        "apps/{cli,rimeforge-hub,examples}/**": [
             "sh -c 'bun run types'",
             "bun biome check --no-errors-on-unmatched --files-ignore-unknown=true"
         ]

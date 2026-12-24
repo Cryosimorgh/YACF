@@ -5,7 +5,7 @@ import type { EnsureHubServerOptions } from "./start-shared-server";
 const {
 	mockEnsureHubWebSocketServer,
 	mockResolveHubEndpointOptions,
-	mockResolveClineBuildEnv,
+	mockResolveRimeforgeBuildEnv,
 	mockResolveProductionHubOwnerContext,
 	mockResolveSharedHubOwnerContext,
 	mockStartHubWebSocketServer,
@@ -22,20 +22,20 @@ const {
 			pathname: options.pathname ?? "/hub",
 		}),
 	),
-	mockResolveClineBuildEnv: vi.fn(() => "production"),
+	mockResolveRimeforgeBuildEnv: vi.fn(() => "production"),
 	mockResolveProductionHubOwnerContext: vi.fn(() => ({
 		ownerId: "production",
-		discoveryPath: "/tmp/cline-data/locks/hub/production.json",
+		discoveryPath: "/tmp/rimeforge-data/locks/hub/production.json",
 	})),
 	mockResolveSharedHubOwnerContext: vi.fn(() => ({
 		ownerId: "shared",
-		discoveryPath: "/tmp/cline-data/locks/hub/owners/shared.json",
+		discoveryPath: "/tmp/rimeforge-data/locks/hub/owners/shared.json",
 	})),
 	mockStartHubWebSocketServer: vi.fn(),
 }));
 
 vi.mock("@rimeforge/shared", () => ({
-	resolveClineBuildEnv: mockResolveClineBuildEnv,
+	resolveRimeforgeBuildEnv: mockResolveRimeforgeBuildEnv,
 }));
 
 vi.mock("../discovery/defaults", () => ({
@@ -52,7 +52,7 @@ vi.mock("../server", () => ({
 	startHubWebSocketServer: mockStartHubWebSocketServer,
 }));
 
-const originalHubPort = process.env.CLINE_HUB_PORT;
+const originalHubPort = process.env.RIMEFORGE_HUB_PORT;
 const runtimeHandlers =
 	{} as unknown as EnsureHubServerOptions["runtimeHandlers"];
 
@@ -60,20 +60,20 @@ describe("ensureHubServer", () => {
 	afterEach(() => {
 		mockEnsureHubWebSocketServer.mockClear();
 		mockResolveHubEndpointOptions.mockClear();
-		mockResolveClineBuildEnv.mockClear();
-		mockResolveClineBuildEnv.mockReturnValue("production");
+		mockResolveRimeforgeBuildEnv.mockClear();
+		mockResolveRimeforgeBuildEnv.mockReturnValue("production");
 		mockResolveProductionHubOwnerContext.mockClear();
 		mockResolveSharedHubOwnerContext.mockClear();
 		mockStartHubWebSocketServer.mockClear();
 		if (originalHubPort === undefined) {
-			delete process.env.CLINE_HUB_PORT;
+			delete process.env.RIMEFORGE_HUB_PORT;
 		} else {
-			process.env.CLINE_HUB_PORT = originalHubPort;
+			process.env.RIMEFORGE_HUB_PORT = originalHubPort;
 		}
 	});
 
 	it("does not allow port fallback by default in production", async () => {
-		delete process.env.CLINE_HUB_PORT;
+		delete process.env.RIMEFORGE_HUB_PORT;
 		const { ensureHubServer } = await import("./start-shared-server");
 
 		await ensureHubServer({ runtimeHandlers });
@@ -83,15 +83,15 @@ describe("ensureHubServer", () => {
 				port: 25463,
 				allowPortFallback: false,
 				owner: expect.objectContaining({
-					discoveryPath: "/tmp/cline-data/locks/hub/production.json",
+					discoveryPath: "/tmp/rimeforge-data/locks/hub/production.json",
 				}),
 			}),
 		);
 	});
 
 	it("allows port fallback by default in development when no port is explicit", async () => {
-		delete process.env.CLINE_HUB_PORT;
-		mockResolveClineBuildEnv.mockReturnValue("development");
+		delete process.env.RIMEFORGE_HUB_PORT;
+		mockResolveRimeforgeBuildEnv.mockReturnValue("development");
 		const { ensureHubServer } = await import("./start-shared-server");
 
 		await ensureHubServer({ runtimeHandlers });
@@ -101,14 +101,14 @@ describe("ensureHubServer", () => {
 				port: 25463,
 				allowPortFallback: true,
 				owner: expect.objectContaining({
-					discoveryPath: "/tmp/cline-data/locks/hub/owners/shared.json",
+					discoveryPath: "/tmp/rimeforge-data/locks/hub/owners/shared.json",
 				}),
 			}),
 		);
 	});
 
 	it("does not default port fallback when a port option is explicit", async () => {
-		delete process.env.CLINE_HUB_PORT;
+		delete process.env.RIMEFORGE_HUB_PORT;
 		const { ensureHubServer } = await import("./start-shared-server");
 
 		await ensureHubServer({ port: 30000, runtimeHandlers });
@@ -121,8 +121,8 @@ describe("ensureHubServer", () => {
 		);
 	});
 
-	it("does not default port fallback when CLINE_HUB_PORT is explicit", async () => {
-		process.env.CLINE_HUB_PORT = "30001";
+	it("does not default port fallback when RIMEFORGE_HUB_PORT is explicit", async () => {
+		process.env.RIMEFORGE_HUB_PORT = "30001";
 		const { ensureHubServer } = await import("./start-shared-server");
 
 		await ensureHubServer({ runtimeHandlers });

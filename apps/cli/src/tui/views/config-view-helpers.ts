@@ -137,14 +137,14 @@ export interface ConfigPluginSection {
 export function getConfigPluginSections(
 	items: readonly InteractiveConfigItem[],
 ): ConfigPluginSection[] {
-	const clinePlugins = items.filter((item) => item.agentPlugin !== true);
+	const rimeforgePlugins = items.filter((item) => item.agentPlugin !== true);
 	const agentPlugins = items.filter((item) => item.agentPlugin === true);
 	return [
-		...(clinePlugins.length > 0
+		...(rimeforgePlugins.length > 0
 			? [
 					{
-						label: `Cline Plugins (${clinePlugins.length})`,
-						items: clinePlugins,
+						label: `Rimeforge Plugins (${rimeforgePlugins.length})`,
+						items: rimeforgePlugins,
 					},
 				]
 			: []),

@@ -425,7 +425,7 @@ export const MemoizedMarkdown = memo(
 			>
 				<Streamdown
 					allowedTags={remarkPlugins ? chipTokenAllowedTags : undefined}
-					className={cn("cline-markdown", classNames)}
+					className={cn("rimeforge-markdown", classNames)}
 					components={remarkPlugins ? chipTokenComponents : markdownComponents}
 					controls={agentMarkdownControls}
 					dir="auto"

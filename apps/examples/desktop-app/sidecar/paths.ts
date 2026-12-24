@@ -37,7 +37,7 @@ export function resolveWorkspaceRoot(launchCwd: string): string {
 // ---------------------------------------------------------------------------
 
 export function sharedSessionDataDir(): string {
-	return process.env.CLINE_SESSION_DATA_DIR?.trim() || resolveSessionDataDir();
+	return process.env.RIMEFORGE_SESSION_DATA_DIR?.trim() || resolveSessionDataDir();
 }
 
 export function sharedSessionArtifactPath(
@@ -61,7 +61,7 @@ export function sharedSessionMessagesWritePath(sessionId: string): string {
 
 export function toolApprovalDir(): string {
 	return (
-		process.env.CLINE_TOOL_APPROVAL_DIR?.trim() ||
+		process.env.RIMEFORGE_TOOL_APPROVAL_DIR?.trim() ||
 		join(sharedSessionDataDir(), "tool-approvals")
 	);
 }
@@ -69,8 +69,8 @@ export function toolApprovalDir(): string {
 // MCP settings intentionally have no resolver here: every reader and writer
 // must share @rimeforge/shared/storage `resolveMcpSettingsPath()` so the sidecar,
 // the hub runtime, and the CLI all agree on one canonical file. A local
-// duplicate silently diverged under CLINE_DIR/CLINE_DATA_DIR overrides
-// (cline/cline#14152).
+// duplicate silently diverged under RIMEFORGE_DIR/RIMEFORGE_DATA_DIR overrides
+// (rimeforge/rimeforge#14152).
 
 // ---------------------------------------------------------------------------
 // Session log paths (kanban-style)
@@ -78,8 +78,8 @@ export function toolApprovalDir(): string {
 
 function kanbanDataRoot(): string {
 	return (
-		process.env.CLINE_KANBAN_DATA_DIR?.trim() ||
-		join(homedir(), ".cline", "apps", "kanban")
+		process.env.RIMEFORGE_KANBAN_DATA_DIR?.trim() ||
+		join(homedir(), ".rimeforge", "apps", "kanban")
 	);
 }
 

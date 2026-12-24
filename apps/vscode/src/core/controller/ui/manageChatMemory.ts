@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto"
 import { ChatDigestStore } from "@rimeforge/core"
-import { PromptPreparationRequest } from "@shared/proto/cline/models"
+import { PromptPreparationRequest } from "@shared/proto/rimeforge/models"
 import type { Controller } from ".."
 import { preparePrompt } from "../models/preparePrompt"
 

@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { isActivityGroup } from "../../utils/promptSections"
-import type { ClineMessage } from "@shared/ExtensionMessage"
+
+import type { RimeforgeMessage } from "@shared/ExtensionMessage"
 import type React from "react"
 import { useEffect, useMemo, useState } from "react"
 import BrowserSessionRow from "@/components/chat/BrowserSessionRow"
@@ -9,13 +9,14 @@ import { useExtensionState } from "@/context/ExtensionStateContext"
 import { cn } from "@/lib/utils"
 import type { MessageHandlers } from "../../types/chatTypes"
 import { findReasoningForApiReq, isToolGroup } from "../../utils/messageUtils"
+import { isActivityGroup } from "../../utils/promptSections"
 import { ToolGroupRenderer } from "./ToolGroupRenderer"
 
 interface MessageRendererProps {
 	index: number
-	messageOrGroup: ClineMessage | ClineMessage[]
-	groupedMessages: (ClineMessage | ClineMessage[])[]
-	modifiedMessages: ClineMessage[]
+	messageOrGroup: RimeforgeMessage | RimeforgeMessage[]
+	groupedMessages: (RimeforgeMessage | RimeforgeMessage[])[]
+	modifiedMessages: RimeforgeMessage[]
 	expandedRows: Record<number, boolean>
 	onToggleExpand: (ts: number, options?: { preserveAutoScroll?: boolean }) => void
 	onHeightChange: (isTaller: boolean) => void
@@ -50,16 +51,23 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({
 	const [activityOpen, setActivityOpen] = useState(!autoCollapseActivity)
 	const group = isActivityGroup(messageOrGroup)
 	const nextRow = groupedMessages[index + 1]
-	const nextIsAnswer = !!nextRow && !Array.isArray(nextRow) && (
-		nextRow.say === "text" || nextRow.say === "completion_result" ||
-		nextRow.say === "plan_completion_result" || nextRow.ask === "completion_result"
-	)
+	const nextIsAnswer =
+		!!nextRow &&
+		!Array.isArray(nextRow) &&
+		(nextRow.say === "text" ||
+			nextRow.say === "completion_result" ||
+			nextRow.say === "plan_completion_result" ||
+			nextRow.ask === "completion_result")
 	const settled = ["idle", "completed", "awaiting_followup", "error", "resumable"].includes(turnState?.phase ?? "")
 	const activityFinished = group && (nextIsAnswer || (!nextRow && settled))
 	// Keep the user free to reopen completed work. This effect fires on the
 	// completion transition only, rather than on each streamed message update.
-	useEffect(() => { if (group) setActivityOpen(!autoCollapseActivity) }, [autoCollapseActivity, group])
-	useEffect(() => { if (activityFinished && autoCollapseActivity) setActivityOpen(false) }, [activityFinished, autoCollapseActivity])
+	useEffect(() => {
+		if (group) setActivityOpen(!autoCollapseActivity)
+	}, [autoCollapseActivity, group])
+	useEffect(() => {
+		if (activityFinished && autoCollapseActivity) setActivityOpen(false)
+	}, [activityFinished, autoCollapseActivity])
 
 	const isLastMessage = useMemo(() => index === groupedMessages?.length - 1, [groupedMessages, index])
 
@@ -100,27 +108,29 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({
 					type="button">
 					<span className={activityOpen ? "codicon codicon-chevron-down" : "codicon codicon-chevron-right"} />
 					<span className="codicon codicon-sparkle" />
-					<span className="flex-1">{!activityFinished && (thinking || active) ? "Working…" : "Reasoning & activity"}</span>
+					<span className="flex-1">
+						{!activityFinished && (thinking || active) ? "Working…" : "Reasoning & activity"}
+					</span>
 					<span className="text-description">{messageOrGroup.length} events</span>
 				</button>
 				{activityOpen && (
 					<div className="border-t border-[var(--vscode-widget-border,#555)] px-1">
 						{rows.map((row, childIndex) => (
 							<MessageRenderer
-								key={Array.isArray(row) ? row[0]?.ts : row.ts}
-								index={childIndex}
-								messageOrGroup={row}
-								groupedMessages={rows}
-								modifiedMessages={modifiedMessages}
+								autoCollapseActivity={autoCollapseActivity}
 								expandedRows={expandedRows}
-								onToggleExpand={onToggleExpand}
+								footerActive={true}
+								groupedMessages={rows}
+								index={childIndex}
+								inputValue={inputValue}
+								key={Array.isArray(row) ? row[0]?.ts : row.ts}
+								messageHandlers={messageHandlers}
+								messageOrGroup={row}
+								modifiedMessages={modifiedMessages}
 								onHeightChange={onHeightChange}
 								onLastRowContentChange={onLastRowContentChange}
 								onSetQuote={onSetQuote}
-								inputValue={inputValue}
-								messageHandlers={messageHandlers}
-								footerActive={true}
-								autoCollapseActivity={autoCollapseActivity}
+								onToggleExpand={onToggleExpand}
 							/>
 						))}
 					</div>
@@ -183,8 +193,8 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({
  * This allows us to encapsulate the rendering logic while maintaining performance
  */
 export const createMessageRenderer = (
-	groupedMessages: (ClineMessage | ClineMessage[])[],
-	modifiedMessages: ClineMessage[],
+	groupedMessages: (RimeforgeMessage | RimeforgeMessage[])[],
+	modifiedMessages: RimeforgeMessage[],
 	expandedRows: Record<number, boolean>,
 	onToggleExpand: (ts: number, options?: { preserveAutoScroll?: boolean }) => void,
 	onHeightChange: (isTaller: boolean) => void,
@@ -195,15 +205,15 @@ export const createMessageRenderer = (
 	footerActive: boolean,
 	autoCollapseActivity = true,
 ) => {
-	return (index: number, messageOrGroup: ClineMessage | ClineMessage[]) => (
+	return (index: number, messageOrGroup: RimeforgeMessage | RimeforgeMessage[]) => (
 		<MessageRenderer
-			key={Array.isArray(messageOrGroup) ? messageOrGroup[0]?.ts : messageOrGroup.ts}
 			autoCollapseActivity={autoCollapseActivity}
 			expandedRows={expandedRows}
 			footerActive={footerActive}
 			groupedMessages={groupedMessages}
 			index={index}
 			inputValue={inputValue}
+			key={Array.isArray(messageOrGroup) ? messageOrGroup[0]?.ts : messageOrGroup.ts}
 			messageHandlers={messageHandlers}
 			messageOrGroup={messageOrGroup}
 			modifiedMessages={modifiedMessages}

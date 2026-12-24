@@ -29,11 +29,11 @@ const {
 	),
 	mockResolveProductionHubOwnerContext: vi.fn(() => ({
 		ownerId: "production",
-		discoveryPath: "/tmp/cline-data/locks/hub/production.json",
+		discoveryPath: "/tmp/rimeforge-data/locks/hub/production.json",
 	})),
 	mockResolveSharedHubOwnerContext: vi.fn(() => ({
 		ownerId: "shared",
-		discoveryPath: "/tmp/cline-data/locks/hub/owners/shared.json",
+		discoveryPath: "/tmp/rimeforge-data/locks/hub/owners/shared.json",
 	})),
 	mockReconnectDaemonConnectors: vi.fn(async () => []),
 	mockStartHubWebSocketServer: vi.fn(
@@ -78,7 +78,7 @@ vi.mock("@rimeforge/shared", async (importOriginal) => {
 	return {
 		...actual,
 		initVcr: mockInitVcr,
-		resolveClineBuildEnv: () => "production",
+		resolveRimeforgeBuildEnv: () => "production",
 	};
 });
 
@@ -113,7 +113,7 @@ vi.mock("./telemetry", () => ({
 }));
 
 const mockDescribeAddressInUse = vi.hoisted(() =>
-	vi.fn(async () => ({ port_owners: "4242\tcline", occupant_is_hub: false })),
+	vi.fn(async () => ({ port_owners: "4242\trimeforge", occupant_is_hub: false })),
 );
 
 vi.mock("./bind-diagnostics", () => ({
@@ -126,7 +126,7 @@ const { mockPluginPreload } = vi.hoisted(() => ({
 
 vi.mock("../../extensions/plugin/plugin-config-loader", () => ({
 	resolvePluginExecutionMode: () =>
-		process.env.CLINE_PLUGIN_MODE === "sandbox" ? "sandbox" : "worker",
+		process.env.RIMEFORGE_PLUGIN_MODE === "sandbox" ? "sandbox" : "worker",
 	resolveAgentPluginPathsWithDiagnostics: () => ({
 		paths: [],
 		disabledPaths: [],
@@ -178,7 +178,7 @@ describe("hub daemon entry", () => {
 	});
 
 	it("starts the daemon with cron options for the daemon workspace root", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+		const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 		tempDirs.push(cwd);
 		process.argv = [
 			"node",
@@ -233,7 +233,7 @@ describe("hub daemon entry", () => {
 	});
 
 	it("does not signal readiness before the WebSocket server is listening", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+		const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 		tempDirs.push(cwd);
 		process.argv = ["node", "entry.js", "--cwd", cwd];
 		vi.spyOn(process, "on").mockImplementation(() => process);
@@ -263,7 +263,7 @@ describe("hub daemon entry", () => {
 	});
 
 	it("does not become ready or reconnect connectors after an early HTTP shutdown", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+		const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 		tempDirs.push(cwd);
 		process.argv = ["node", "entry.js", "--cwd", cwd];
 		vi.spyOn(process, "on").mockImplementation(() => process);
@@ -292,7 +292,7 @@ describe("hub daemon entry", () => {
 	it("forces exit when startup hangs after an early shutdown request", async () => {
 		vi.useFakeTimers();
 		try {
-			const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+			const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 			tempDirs.push(cwd);
 			process.argv = ["node", "entry.js", "--cwd", cwd];
 			const handlers = new Map<string, (value?: unknown) => void>();
@@ -324,7 +324,7 @@ describe("hub daemon entry", () => {
 	});
 
 	it("ignores abort-family unhandled rejections instead of shutting down", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+		const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 		tempDirs.push(cwd);
 		process.argv = ["node", "entry.js", "--cwd", cwd];
 		const handlers = new Map<string, (reason: unknown) => void>();
@@ -367,34 +367,34 @@ describe("hub daemon entry", () => {
 	});
 
 	it("does not preload plugins in sandbox mode", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+		const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 		tempDirs.push(cwd);
 		process.argv = ["node", "entry.js", "--cwd", cwd];
 		vi.spyOn(process, "on").mockImplementation((() => process) as never);
 		vi.spyOn(process.stderr, "write").mockImplementation(() => true);
 		mockPluginPreload.mockClear();
-		const previous = process.env.CLINE_PLUGIN_MODE;
-		process.env.CLINE_PLUGIN_MODE = "sandbox";
+		const previous = process.env.RIMEFORGE_PLUGIN_MODE;
+		process.env.RIMEFORGE_PLUGIN_MODE = "sandbox";
 		try {
 			const { hubDaemonReady } = await import("./entry");
 			await hubDaemonReady;
 			await new Promise((resolve) => setTimeout(resolve, 10));
 			expect(mockPluginPreload).not.toHaveBeenCalled();
 		} finally {
-			if (previous === undefined) delete process.env.CLINE_PLUGIN_MODE;
-			else process.env.CLINE_PLUGIN_MODE = previous;
+			if (previous === undefined) delete process.env.RIMEFORGE_PLUGIN_MODE;
+			else process.env.RIMEFORGE_PLUGIN_MODE = previous;
 		}
 	});
 
 	it("preloads plugin status in worker mode", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+		const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 		tempDirs.push(cwd);
 		process.argv = ["node", "entry.js", "--cwd", cwd];
 		vi.spyOn(process, "on").mockImplementation((() => process) as never);
 		vi.spyOn(process.stderr, "write").mockImplementation(() => true);
 		mockPluginPreload.mockClear();
-		const previous = process.env.CLINE_PLUGIN_MODE;
-		delete process.env.CLINE_PLUGIN_MODE;
+		const previous = process.env.RIMEFORGE_PLUGIN_MODE;
+		delete process.env.RIMEFORGE_PLUGIN_MODE;
 		try {
 			const { hubDaemonReady } = await import("./entry");
 			await hubDaemonReady;
@@ -404,13 +404,13 @@ describe("hub daemon entry", () => {
 				expect.objectContaining({ pluginPaths: [] }),
 			);
 		} finally {
-			if (previous === undefined) delete process.env.CLINE_PLUGIN_MODE;
-			else process.env.CLINE_PLUGIN_MODE = previous;
+			if (previous === undefined) delete process.env.RIMEFORGE_PLUGIN_MODE;
+			else process.env.RIMEFORGE_PLUGIN_MODE = previous;
 		}
 	});
 
 	it("routes HTTP and signal shutdown through one cleanup", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+		const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 		tempDirs.push(cwd);
 		process.argv = ["node", "entry.js", "--cwd", cwd];
 		const handlers = new Map<string, (value?: unknown) => void>();
@@ -447,7 +447,7 @@ describe("hub daemon entry", () => {
 	});
 
 	it("lets a fatal error upgrade an in-progress graceful shutdown", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+		const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 		tempDirs.push(cwd);
 		process.argv = ["node", "entry.js", "--cwd", cwd];
 		const handlers = new Map<string, (value?: unknown) => void>();
@@ -490,7 +490,7 @@ describe("hub daemon entry", () => {
 	});
 
 	it("keeps telemetry active until runtime teardown settles", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+		const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 		tempDirs.push(cwd);
 		process.argv = ["node", "entry.js", "--cwd", cwd];
 		vi.spyOn(process, "on").mockImplementation(() => process);
@@ -529,7 +529,7 @@ describe("hub daemon entry", () => {
 	it("forces process exit when daemon cleanup stalls", async () => {
 		vi.useFakeTimers();
 		try {
-			const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+			const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 			tempDirs.push(cwd);
 			process.argv = ["node", "entry.js", "--cwd", cwd];
 			vi.spyOn(process, "on").mockImplementation(() => process);
@@ -562,7 +562,7 @@ describe("hub daemon entry", () => {
 	});
 
 	it("disposes telemetry and exits when server startup fails", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+		const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 		tempDirs.push(cwd);
 		process.argv = ["node", "entry.js", "--cwd", cwd];
 		vi.spyOn(process, "on").mockImplementation(() => process);
@@ -594,7 +594,7 @@ describe("hub daemon entry", () => {
 	});
 
 	it("attaches port-owner diagnostics when the bind fails with EADDRINUSE", async () => {
-		const cwd = mkdtempSync(join(tmpdir(), "cline-hub-entry-test-"));
+		const cwd = mkdtempSync(join(tmpdir(), "rimeforge-hub-entry-test-"));
 		tempDirs.push(cwd);
 		process.argv = ["node", "entry.js", "--cwd", cwd];
 		vi.spyOn(process, "on").mockImplementation(() => process);
@@ -624,7 +624,7 @@ describe("hub daemon entry", () => {
 			properties: expect.objectContaining({
 				operation: "hub.daemon.startup",
 				error_code: "EADDRINUSE",
-				port_owners: "4242\tcline",
+				port_owners: "4242\trimeforge",
 				occupant_is_hub: false,
 			}),
 		});

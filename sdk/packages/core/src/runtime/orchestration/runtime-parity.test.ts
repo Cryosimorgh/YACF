@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AgentTool } from "@rimeforge/shared";
-import { setClineDir, setHomeDir } from "@rimeforge/shared/storage";
+import { setRimeforgeDir, setHomeDir } from "@rimeforge/shared/storage";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createBuiltinTools } from "../../extensions/tools";
 import { DefaultRuntimeBuilder } from "./runtime-builder";
@@ -73,23 +73,23 @@ function makeSpawnTool(): AgentTool {
 describe("runtime tool parity", () => {
 	const envSnapshot = {
 		HOME: process.env.HOME,
-		CLINE_DIR: process.env.CLINE_DIR,
+		RIMEFORGE_DIR: process.env.RIMEFORGE_DIR,
 	};
 	let isolatedHomeDir = "";
 
 	beforeEach(() => {
 		isolatedHomeDir = mkdtempSync(join(tmpdir(), "runtime-parity-home-"));
 		process.env.HOME = isolatedHomeDir;
-		process.env.CLINE_DIR = join(isolatedHomeDir, ".cline");
+		process.env.RIMEFORGE_DIR = join(isolatedHomeDir, ".rimeforge");
 		setHomeDir(isolatedHomeDir);
-		setClineDir(process.env.CLINE_DIR);
+		setRimeforgeDir(process.env.RIMEFORGE_DIR);
 	});
 
 	afterEach(() => {
 		process.env.HOME = envSnapshot.HOME;
-		process.env.CLINE_DIR = envSnapshot.CLINE_DIR;
+		process.env.RIMEFORGE_DIR = envSnapshot.RIMEFORGE_DIR;
 		setHomeDir(envSnapshot.HOME ?? "~");
-		setClineDir(envSnapshot.CLINE_DIR ?? join("~", ".cline"));
+		setRimeforgeDir(envSnapshot.RIMEFORGE_DIR ?? join("~", ".rimeforge"));
 	});
 
 	it("matches legacy tool list when tools+spawn are enabled", async () => {

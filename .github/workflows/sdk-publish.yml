@@ -40,7 +40,7 @@ jobs:
       contents: write
       id-token: write
     if: |
-      github.repository == 'cline/cline' &&
+      github.repository == 'rimeforge/rimeforge' &&
       github.ref == 'refs/heads/main' &&
       (
         github.event_name != 'workflow_dispatch' ||
@@ -259,7 +259,7 @@ jobs:
             if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
               echo "Tag already exists locally: ${TAG}"
             else
-              git tag -a "${TAG}" -m "@cline/${PKG}@${VERSION}"
+              git tag -a "${TAG}" -m "@rimeforge/${PKG}@${VERSION}"
               echo "Created tag: ${TAG}"
             fi
 
@@ -360,12 +360,12 @@ jobs:
           token: ${{ secrets.SLACK_RELEASE_BOT_TOKEN }}
           payload: |
             channel: "C0APVKGGZFC"
-            text: "Cline SDK v${{ steps.version.outputs.version }}"
+            text: "Rimeforge SDK v${{ steps.version.outputs.version }}"
             blocks:
               - type: "section"
                 text:
                   type: "mrkdwn"
-                  text: "Cline SDK v${{ steps.version.outputs.version }}"
+                  text: "Rimeforge SDK v${{ steps.version.outputs.version }}"
               - type: "section"
                 text:
                   type: "mrkdwn"

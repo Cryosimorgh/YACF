@@ -3,7 +3,7 @@
 
 import {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	RIMEFORGE_DEFAULT_MODEL_ID,
 	ONE_TIME_SCHEDULE_CRON_PATTERN,
 	ONE_TIME_SCHEDULE_RUN_AT_METADATA_KEY,
 } from "@rimeforge/shared";
@@ -154,12 +154,12 @@ interface ProcessContext {
 }
 
 const FALLBACK_PROVIDER_MODELS: Record<string, string[]> = {
-	cline: [CLINE_DEFAULT_MODEL_ID],
+	rimeforge: [RIMEFORGE_DEFAULT_MODEL_ID],
 	// Anthropic's own API expects bare ids, so use the Anthropic-format
-	// equivalent of CLINE_DEFAULT_MODEL_ID rather than the prefixed id.
+	// equivalent of RIMEFORGE_DEFAULT_MODEL_ID rather than the prefixed id.
 	anthropic: [ANTHROPIC_DEFAULT_MODEL_ID],
 	"openai-native": ["gpt-5.3-codex"],
-	openrouter: [CLINE_DEFAULT_MODEL_ID],
+	openrouter: [RIMEFORGE_DEFAULT_MODEL_ID],
 	gemini: ["gemini-2.5-pro"],
 };
 
@@ -238,11 +238,11 @@ function getScheduleProviderModel(schedule: RoutineSchedule): {
 		provider:
 			schedule.modelSelection?.providerId?.trim() ||
 			schedule.provider?.trim() ||
-			"cline",
+			"rimeforge",
 		model:
 			schedule.modelSelection?.modelId?.trim() ||
 			schedule.model?.trim() ||
-			CLINE_DEFAULT_MODEL_ID,
+			RIMEFORGE_DEFAULT_MODEL_ID,
 	};
 }
 
@@ -404,8 +404,8 @@ export function RoutineSchedulesContent() {
 		scheduleMinute: "0",
 		scheduleDays: ["MON", "TUE", "WED", "THU", "FRI"],
 		prompt: "Review PRs opened yesterday and summarize issues.",
-		provider: "cline",
-		model: CLINE_DEFAULT_MODEL_ID,
+		provider: "rimeforge",
+		model: RIMEFORGE_DEFAULT_MODEL_ID,
 		workspaceRoot: "",
 		systemPrompt: "",
 		timeoutSeconds: "",
@@ -706,7 +706,7 @@ export function RoutineSchedulesContent() {
 		const preferredProvider =
 			rememberedProvider && availableProviders.includes(rememberedProvider)
 				? rememberedProvider
-				: (availableProviders[0] ?? "cline");
+				: (availableProviders[0] ?? "rimeforge");
 		const modelsForProvider = visibleProviderModels[preferredProvider] ?? [];
 		const rememberedModel =
 			lastModelSelection.lastModelByProvider[preferredProvider] ??
@@ -801,11 +801,11 @@ export function RoutineSchedulesContent() {
 			const provider =
 				normalizeProviderId(asTrimmedFormString(createForm.provider)) ||
 				availableProviders[0] ||
-				"cline";
+				"rimeforge";
 			const model =
 				asTrimmedFormString(createForm.model) ||
 				(visibleProviderModels[provider] ?? [])[0] ||
-				CLINE_DEFAULT_MODEL_ID;
+				RIMEFORGE_DEFAULT_MODEL_ID;
 			const systemPrompt = asTrimmedFormString(createForm.systemPrompt);
 			const timeoutSeconds = parseOptionalPositiveInt(
 				createForm.timeoutSeconds,
@@ -886,7 +886,7 @@ export function RoutineSchedulesContent() {
 			<PageHeader
 				description="Scheduled jobs are run through the hub."
 				title="Schedules"
-				meta={<CommandBadge>cline schedule</CommandBadge>}
+				meta={<CommandBadge>rimeforge schedule</CommandBadge>}
 				actions={
 					<>
 						<Button

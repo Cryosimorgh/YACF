@@ -16,7 +16,7 @@ import {
 import {
 	type ActiveConnectorRecord,
 	formatUptime,
-	resolveClineBuildEnv,
+	resolveRimeforgeBuildEnv,
 	type SupervisedConnectorRecord,
 } from "@rimeforge/shared";
 import { Command } from "commander";
@@ -170,7 +170,7 @@ function listMatchingProcesses(pattern: string): ProcessRecord[] {
 		return [];
 	}
 	// "--" stops pgrep's option parsing so patterns that start with dashes
-	// (e.g. the "--cline-hub-daemon" marker) are treated as patterns.
+	// (e.g. the "--rimeforge-hub-daemon" marker) are treated as patterns.
 	const result = spawnSync("pgrep", ["-fal", "--", pattern], {
 		encoding: "utf8",
 	});
@@ -225,7 +225,7 @@ function listStaleCliPids(): number[] {
 	const patterns = [
 		"/apps/cli/src/index.ts",
 		"/apps/cli/dist/index.js",
-		"/dist/cline",
+		"/dist/rimeforge",
 	];
 	const records = new Map<number, ProcessRecord>();
 	for (const pattern of patterns) {
@@ -245,7 +245,7 @@ function listStaleHubPids(currentHubPids: number[]): number[] {
 	const patterns = [
 		"/sdk/packages/core/src/hub/daemon/entry.ts",
 		"/sdk/packages/core/dist/hub/daemon/entry.js",
-		"--cline-hub-daemon",
+		"--rimeforge-hub-daemon",
 	];
 	const records = new Map<number, ProcessRecord>();
 	for (const pattern of patterns) {
@@ -263,7 +263,7 @@ function listStaleSidecarPids(): number[] {
 	const patterns = [
 		"/apps/examples/desktop-app/sidecar/index.ts",
 		"/apps/examples/desktop-app/dist/sidecar/index.js",
-		// The packaged desktop backend runs on the bundled Cline CLI.
+		// The packaged desktop backend runs on the bundled Rimeforge CLI.
 		"/bin/desktop-backend/index.js",
 		// Keep the pre-example-reorg paths so `doctor --fix` can still clean up
 		// stale sidecars that were launched from older checkouts.
@@ -412,7 +412,7 @@ function formatHubUptimeFromStartedAt(
 }
 
 function resolveCliHubOwnerContext() {
-	return resolveClineBuildEnv() === "production"
+	return resolveRimeforgeBuildEnv() === "production"
 		? resolveProductionHubOwnerContext()
 		: resolveSharedHubOwnerContext();
 }
@@ -691,7 +691,7 @@ export async function runDoctorCommand(
 			before.staleSidecarPids.length > 0
 		) {
 			io.writeln(
-				"\nRun `cline doctor fix` to kill all stale local processes, including stale sidecars.",
+				"\nRun `rimeforge doctor fix` to kill all stale local processes, including stale sidecars.",
 			);
 		}
 		return 0;

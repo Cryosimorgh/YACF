@@ -46,7 +46,7 @@ function formatCost(cost: number): string {
 }
 
 function formatCostText(providerId: string, totalCost: number): string {
-	// Subscription providers (ClinePass) have no per-use cost worth surfacing.
+	// Subscription providers (RimeforgePass) have no per-use cost worth surfacing.
 	if (shouldShowCliUsageCoveredBySubscription(providerId)) {
 		return "";
 	}
@@ -103,8 +103,8 @@ export function resolveModelDisplayName(config: {
 	if (config.thinking && config.reasoningEffort) {
 		displayName = `${displayName} (${config.reasoningEffort})`;
 	}
-	if (config.providerId === "cline-pass") {
-		displayName = `ClinePass: ${displayName}`;
+	if (config.providerId === "rimeforge-pass") {
+		displayName = `RimeforgePass: ${displayName}`;
 	}
 	return displayName;
 }
@@ -130,7 +130,7 @@ export interface StatusBarCloud {
 	target: "local" | "cloud";
 	repoFullName?: string;
 	branch?: string;
-	/** Cloud sessions run on a Cline cloud model, not the local selection. */
+	/** Cloud sessions run on a Rimeforge cloud model, not the local selection. */
 	modelName?: string;
 	/** Set once this chat's cloud session starts, which locks the target. */
 	sessionStatus?: string;

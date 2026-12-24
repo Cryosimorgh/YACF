@@ -25,13 +25,13 @@ function makeContext(initial: { globalState?: Record<string, unknown>; secrets?:
 
 let dataDir: string
 
-/** Seed a file in the temp Cline data dir (e.g. globalState.json, secrets.json). */
+/** Seed a file in the temp Rimeforge data dir (e.g. globalState.json, secrets.json). */
 function writeDataFile(name: string, contents: unknown) {
 	fs.writeFileSync(path.join(dataDir, name), JSON.stringify(contents), "utf-8")
 }
 
 beforeEach(() => {
-	dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "cline-state-migrations-"))
+	dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "rimeforge-state-migrations-"))
 })
 
 afterEach(() => {

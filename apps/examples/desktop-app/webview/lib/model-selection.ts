@@ -1,4 +1,4 @@
-export const MODEL_SELECTION_STORAGE_KEY = "cline.code.model-selection.v1";
+export const MODEL_SELECTION_STORAGE_KEY = "rimeforge.code.model-selection.v1";
 
 export type ModelSelectionStorage = {
 	lastProvider: string;
@@ -87,7 +87,7 @@ export function writeModelSelectionStorageToWindow(
 	);
 }
 
-export const MODEL_SELECTION_CHANGED_EVENT = "cline:model-selection-changed";
+export const MODEL_SELECTION_CHANGED_EVENT = "rimeforge:model-selection-changed";
 
 export type ModelSelectionChangedDetail = {
 	providerId: string;
@@ -116,7 +116,7 @@ export function selectChatModel(providerId: string, modelId: string): void {
 }
 
 export const REASONING_SELECTION_STORAGE_KEY =
-	"cline.code.reasoning-selection.v1";
+	"rimeforge.code.reasoning-selection.v1";
 
 export const REASONING_SELECTION_VALUES = [
 	"none",
@@ -175,12 +175,12 @@ export function writeReasoningSelectionToWindow(
 }
 
 export type ExecutionTarget = "local" | "cloud";
-export const EXECUTION_TARGET_STORAGE_KEY = "cline.code.execution-target.v1";
+export const EXECUTION_TARGET_STORAGE_KEY = "rimeforge.code.execution-target.v1";
 
 function modelSelectionStorageKey(scope: ExecutionTarget): string {
 	// Cloud has a different model catalog; keep the local provider/model intact.
 	return scope === "cloud"
-		? "cline.code.cloud-model-selection.v1"
+		? "rimeforge.code.cloud-model-selection.v1"
 		: MODEL_SELECTION_STORAGE_KEY;
 }
 

@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { EmptyRequest, String } from "@shared/proto/cline/common"
+import { EmptyRequest, String } from "@shared/proto/rimeforge/common"
 import * as vscode from "vscode"
 
 export async function getIdeRedirectUri(_: EmptyRequest): Promise<String> {

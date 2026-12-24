@@ -1,12 +1,12 @@
-import { buildModelInfoNameMap, type ModelInfo, resolveClinePassModelInfo } from "@shared/api"
-import { CLINE_ONBOARDING_MODELS, type OnboardingModel, type OnboardingModelGroup } from "@shared/cline/onboarding"
-import { EmptyRequest } from "@shared/proto/cline/common"
-import type { ClineRecommendedModel } from "@shared/proto/cline/models"
+import { buildModelInfoNameMap, type ModelInfo, resolveRimeforgePassModelInfo } from "@shared/api"
+import { EmptyRequest } from "@shared/proto/rimeforge/common"
+import type { RimeforgeRecommendedModel } from "@shared/proto/rimeforge/models"
+import { type OnboardingModel, type OnboardingModelGroup, RIMEFORGE_ONBOARDING_MODELS } from "@shared/rimeforge/onboarding"
 import { useEffect, useMemo, useState } from "react"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useProviderModels } from "@/hooks/useProviderModels"
 import { ModelsServiceClient } from "@/services/grpc-client"
-import { CLINEPASS_GROUP, getRecommendedModelsData, type RecommendedModelsData } from "./data-models"
+import { getRecommendedModelsData, type RecommendedModelsData, RIMEFORGEPASS_GROUP } from "./data-models"
 
 type OnboardingModelsStatus = "loading" | "success" | "empty"
 
@@ -16,7 +16,7 @@ export interface UseOnboardingModelsResult {
 }
 
 function toOnboardingModel(
-	rec: ClineRecommendedModel,
+	rec: RimeforgeRecommendedModel,
 	group: string,
 	fallbackBadge: string,
 	modelCatalog: Record<string, ModelInfo>,
@@ -50,7 +50,7 @@ type FetchState = { status: "loading" } | { status: "success"; data: Recommended
 
 export function useOnboardingModels(): UseOnboardingModelsResult {
 	const { openRouterModels } = useExtensionState()
-	const { models: clineModels } = useProviderModels("cline")
+	const { models: rimeforgeModels } = useProviderModels("rimeforge")
 	const [fetchState, setFetchState] = useState<FetchState>({ status: "loading" })
 
 	useEffect(() => {
@@ -58,7 +58,7 @@ export function useOnboardingModels(): UseOnboardingModelsResult {
 
 		const refreshRecommendedModels = async () => {
 			try {
-				const response = await ModelsServiceClient.refreshClineRecommendedModelsRpc(EmptyRequest.create({}))
+				const response = await ModelsServiceClient.refreshRimeforgeRecommendedModelsRpc(EmptyRequest.create({}))
 				if (!cancelled) {
 					const data = getRecommendedModelsData(response)
 					if (!data) {
@@ -81,29 +81,31 @@ export function useOnboardingModels(): UseOnboardingModelsResult {
 		}
 	}, [])
 
-	// Merge openRouter and cline models into a single catalog for lookups
+	// Merge openRouter and rimeforge models into a single catalog for lookups
 	const modelCatalog = useMemo<Record<string, ModelInfo>>(() => {
-		return { ...openRouterModels, ...(clineModels ?? {}) }
-	}, [openRouterModels, clineModels])
+		return { ...openRouterModels, ...(rimeforgeModels ?? {}) }
+	}, [openRouterModels, rimeforgeModels])
 
-	// ClinePass model IDs omit the upstream lab (e.g. "cline-pass/glm-5.2"), so look up
+	// RimeforgePass model IDs omit the upstream lab (e.g. "rimeforge-pass/glm-5.2"), so look up
 	// capabilities via the model slug against the OpenRouter catalog, falling back to
-	// conservative ClinePass defaults. Mirrors ClinePassProvider's resolution.
+	// conservative RimeforgePass defaults. Mirrors RimeforgePassProvider's resolution.
 	const openRouterModelsByName = useMemo(() => buildModelInfoNameMap(openRouterModels), [openRouterModels])
 
 	return useMemo<UseOnboardingModelsResult>(() => {
 		if (fetchState.status !== "success") {
-			return { status: fetchState.status, models: { models: CLINE_ONBOARDING_MODELS } }
+			return { status: fetchState.status, models: { models: RIMEFORGE_ONBOARDING_MODELS } }
 		}
 
 		const { data } = fetchState
 		const freeModels = data.free.map((rec) => toOnboardingModel(rec, "free", "Free", modelCatalog))
 		const frontierModels = data.recommended.map((rec) => toOnboardingModel(rec, "frontier", "", modelCatalog))
-		const clinePassCatalog = Object.fromEntries(
-			data.clinePass.map((rec) => [rec.id, resolveClinePassModelInfo(rec.id, openRouterModelsByName)]),
+		const rimeforgePassCatalog = Object.fromEntries(
+			data.rimeforgePass.map((rec) => [rec.id, resolveRimeforgePassModelInfo(rec.id, openRouterModelsByName)]),
 		)
-		const clinePassModels = data.clinePass.map((rec) => toOnboardingModel(rec, CLINEPASS_GROUP, "", clinePassCatalog))
+		const rimeforgePassModels = data.rimeforgePass.map((rec) =>
+			toOnboardingModel(rec, RIMEFORGEPASS_GROUP, "", rimeforgePassCatalog),
+		)
 
-		return { status: "success", models: { models: [...clinePassModels, ...freeModels, ...frontierModels] } }
+		return { status: "success", models: { models: [...rimeforgePassModels, ...freeModels, ...frontierModels] } }
 	}, [fetchState, modelCatalog, openRouterModelsByName])
 }

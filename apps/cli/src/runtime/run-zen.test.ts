@@ -51,7 +51,7 @@ import { runZen } from "./run-zen";
 
 describe("runZen", () => {
 	afterEach(() => {
-		delete process.env.CLINE_SESSION_BACKEND_MODE;
+		delete process.env.RIMEFORGE_SESSION_BACKEND_MODE;
 		vi.clearAllMocks();
 	});
 
@@ -79,7 +79,7 @@ describe("runZen", () => {
 			sandbox: false,
 			workspaceRoot: "/workspace",
 			cwd: "/workspace",
-			providerId: "cline",
+			providerId: "rimeforge",
 			modelId: "test-model",
 			apiKey: "",
 			systemPrompt: "",

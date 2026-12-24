@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
-	type ClineCore,
+	type RimeforgeCore,
 	CORE_BUILD_VERSION,
 	type HubUIClient,
 } from "@rimeforge/core";
@@ -14,7 +14,7 @@ import type {
 } from "./types";
 
 /**
- * Shared mutable runtime state for the Cline Hub server. A single instance is
+ * Shared mutable runtime state for the Rimeforge Hub server. A single instance is
  * created in `server.ts` and threaded through the feature modules, replacing
  * what used to be a wall of module-level `let`s in the monolithic file.
  */
@@ -28,7 +28,7 @@ export class HubContext {
 	hubUrl = "";
 	hubAuthToken = "";
 	hubHealthy = false;
-	cline: ClineCore | undefined;
+	rimeforge: RimeforgeCore | undefined;
 	uiClient: HubUIClient | undefined;
 	hubStartedAt: string | undefined;
 	coreVersion: string | undefined = CORE_BUILD_VERSION;

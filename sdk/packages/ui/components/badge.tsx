@@ -33,27 +33,27 @@ export interface InteractiveBadgeProps
 }
 
 const colorClasses = {
-	neutral: "text-cline-ui-muted-foreground",
-	accent: "text-cline-ui-accent-foreground",
-	info: "text-cline-ui-info-text",
-	success: "text-cline-ui-success-text",
-	warning: "text-cline-ui-warning-text",
-	error: "text-cline-ui-error-text",
+	neutral: "text-rimeforge-ui-muted-foreground",
+	accent: "text-rimeforge-ui-accent-foreground",
+	info: "text-rimeforge-ui-info-text",
+	success: "text-rimeforge-ui-success-text",
+	warning: "text-rimeforge-ui-warning-text",
+	error: "text-rimeforge-ui-error-text",
 };
 
 const surfaceClasses = {
 	neutral: "border-(--neutral-a4) bg-(--neutral-a2)",
-	accent: "border-(--accent-a4) bg-cline-ui-accent",
-	info: "border-cline-ui-info-border bg-cline-ui-info-surface",
-	success: "border-cline-ui-success-border bg-cline-ui-success-surface",
-	warning: "border-cline-ui-warning-border bg-cline-ui-warning-surface",
-	error: "border-cline-ui-error-border bg-cline-ui-error-surface",
+	accent: "border-(--accent-a4) bg-rimeforge-ui-accent",
+	info: "border-rimeforge-ui-info-border bg-rimeforge-ui-info-surface",
+	success: "border-rimeforge-ui-success-border bg-rimeforge-ui-success-surface",
+	warning: "border-rimeforge-ui-warning-border bg-rimeforge-ui-warning-surface",
+	error: "border-rimeforge-ui-error-border bg-rimeforge-ui-error-surface",
 };
 
 const sizeClasses = {
-	sm: "px-1.5 py-0.5 text-cline-ui-sm gap-1.5",
-	xs: "px-[0.3rem] py-[0.15rem] text-cline-ui-xs gap-1.5",
-	xxs: "px-[0.3rem] py-[0.15rem] text-cline-ui-xxs gap-[0.3rem]",
+	sm: "px-1.5 py-0.5 text-rimeforge-ui-sm gap-1.5",
+	xs: "px-[0.3rem] py-[0.15rem] text-rimeforge-ui-xs gap-1.5",
+	xxs: "px-[0.3rem] py-[0.15rem] text-rimeforge-ui-xxs gap-[0.3rem]",
 };
 
 // Match the soft surfaces used by secondary Buttons; Tailwind guards hover
@@ -79,7 +79,7 @@ export const Badge = forwardRef<
 		ref,
 	) => {
 		const classes = clsx(
-			"inline-flex shrink-0 items-center rounded-cline-ui-sm border font-cline-ui-medium [&>svg]:size-[1em] [&>svg]:shrink-0",
+			"inline-flex shrink-0 items-center rounded-rimeforge-ui-sm border font-rimeforge-ui-medium [&>svg]:size-[1em] [&>svg]:shrink-0",
 			colorClasses[tone],
 			variant === "ghost"
 				? "border-transparent bg-transparent"
@@ -95,12 +95,12 @@ export const Badge = forwardRef<
 					{...buttonProps}
 					asChild={false}
 					className={clsx(
-						"cline-ui-button",
+						"rimeforge-ui-button",
 						classes,
 						variant === "soft"
 							? hoverClasses[tone]
 							: tone === "neutral"
-								? "hover:bg-(--surface-hover) hover:text-cline-ui-foreground"
+								? "hover:bg-(--surface-hover) hover:text-rimeforge-ui-foreground"
 								: "hover:bg-[color-mix(in_srgb,currentColor_6%,transparent)]",
 					)}
 					data-slot="badge"

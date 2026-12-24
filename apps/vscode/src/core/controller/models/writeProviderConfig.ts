@@ -1,4 +1,4 @@
-import { ProviderConfigResponse, WriteProviderConfigRequest } from "@/shared/proto/cline/models"
+import { ProviderConfigResponse, WriteProviderConfigRequest } from "@/shared/proto/rimeforge/models"
 import {
 	type ProviderCatalogController,
 	parseProviderIdRequest,

@@ -40,7 +40,7 @@ describe("AccountView usage table", () => {
 					case "fetchMe":
 						return {
 							id: "user-1",
-							email: "beatrix@cline.bot",
+							email: "beatrix@rimeforge.bot",
 							displayName: "Beatrix",
 							createdAt: "2024-01-01T00:00:00Z",
 							updatedAt: "2024-01-01T00:00:00Z",
@@ -81,7 +81,7 @@ describe("AccountView usage table", () => {
 		await act(async () => seeMoreButton?.click());
 
 		expect(openExternalUrl).toHaveBeenCalledWith(
-			"https://app.cline.bot/dashboard/usage",
+			"https://app.rimeforge.bot/dashboard/usage",
 		);
 	});
 });
@@ -127,7 +127,7 @@ describe("AccountView signed-out state", () => {
 		expect(button("Create account").disabled).toBe(false);
 		expect(container.textContent).not.toContain("Sign-in cancelled");
 		expect(
-			invoke.mock.calls.filter(([command]) => command === "cline_account"),
+			invoke.mock.calls.filter(([command]) => command === "rimeforge_account"),
 		).toHaveLength(1);
 	});
 
@@ -142,18 +142,18 @@ describe("AccountView signed-out state", () => {
 		});
 
 		await vi.waitFor(() => {
-			expect(container.textContent).toContain("Sign in to Cline");
+			expect(container.textContent).toContain("Sign in to Rimeforge");
 		});
 		expect(container.textContent).not.toContain(
-			"No Cline account auth token found",
+			"No Rimeforge account auth token found",
 		);
 		// The auth state gates the rest of the overview: signed out means the
 		// balance/organization commands are never fired.
 		const accountCalls = invoke.mock.calls.filter(
-			([command]) => command === "cline_account",
+			([command]) => command === "rimeforge_account",
 		);
 		expect(accountCalls).toEqual([
-			["cline_account", { action: "clineAccount", operation: "fetchMe" }],
+			["rimeforge_account", { action: "rimeforgeAccount", operation: "fetchMe" }],
 		]);
 	});
 
@@ -167,7 +167,7 @@ describe("AccountView signed-out state", () => {
 					case "fetchMe":
 						return {
 							id: "user-1",
-							email: "beatrix@cline.bot",
+							email: "beatrix@rimeforge.bot",
 							displayName: "Beatrix",
 							createdAt: "2024-01-01T00:00:00Z",
 							updatedAt: "2024-01-01T00:00:00Z",
@@ -179,7 +179,7 @@ describe("AccountView signed-out state", () => {
 						return [
 							{
 								organizationId: "org-1",
-								name: "Cline",
+								name: "Rimeforge",
 								active: true,
 								roles: ["member"],
 							},
@@ -197,7 +197,7 @@ describe("AccountView signed-out state", () => {
 		});
 
 		await vi.waitFor(() => {
-			expect(container.textContent).toContain("Sign in to Cline");
+			expect(container.textContent).toContain("Sign in to Rimeforge");
 		});
 		expect(container.textContent).not.toContain("Beatrix");
 	});
@@ -209,7 +209,7 @@ describe("AccountView signed-out state", () => {
 					case "fetchMe":
 						return {
 							id: "user-1",
-							email: "beatrix@cline.bot",
+							email: "beatrix@rimeforge.bot",
 							displayName: "Beatrix",
 							createdAt: "2024-01-01T00:00:00Z",
 							updatedAt: "2024-01-01T00:00:00Z",
@@ -232,7 +232,7 @@ describe("AccountView signed-out state", () => {
 		await vi.waitFor(() => {
 			expect(container.textContent).toContain("Beatrix");
 		});
-		expect(container.textContent).not.toContain("Sign in to Cline");
+		expect(container.textContent).not.toContain("Sign in to Rimeforge");
 	});
 });
 
@@ -244,7 +244,7 @@ describe("AccountView privacy settings", () => {
 					case "fetchMe":
 						return {
 							id: "user-1",
-							email: "beatrix@cline.bot",
+							email: "beatrix@rimeforge.bot",
 							displayName: "Beatrix",
 							createdAt: "2024-01-01T00:00:00Z",
 							updatedAt: "2024-01-01T00:00:00Z",
@@ -271,13 +271,13 @@ describe("AccountView privacy settings", () => {
 		);
 	}
 
-	it("opens the privacy settings path on the Cline web app", async () => {
+	it("opens the privacy settings path on the Rimeforge web app", async () => {
 		const button = await renderSignedIn("/dashboard/account?tab=privacy");
 
 		await act(async () => button?.click());
 
 		expect(openExternalUrl).toHaveBeenCalledWith(
-			"https://app.cline.bot/dashboard/account?tab=privacy",
+			"https://app.rimeforge.bot/dashboard/account?tab=privacy",
 		);
 	});
 

@@ -260,7 +260,7 @@ describe("applyCheckpointToWorktree", () => {
 		const checkpointRef = git(dir, [
 			"stash",
 			"create",
-			"cline checkpoint session=legacy run=1",
+			"rimeforge checkpoint session=legacy run=1",
 		]);
 		const checkpointBase = git(dir, ["rev-parse", `${checkpointRef}^1`]);
 
@@ -336,7 +336,7 @@ describe("applyCheckpointToWorktree", () => {
 			git(dir, [
 				"for-each-ref",
 				"--format=%(refname)",
-				"refs/cline/restore-transactions",
+				"refs/rimeforge/restore-transactions",
 			]),
 		).toBe("");
 	});
@@ -356,7 +356,7 @@ describe("applyCheckpointToWorktree", () => {
 			git(dir, [
 				"for-each-ref",
 				"--format=%(refname)",
-				"refs/cline/restore-transactions",
+				"refs/rimeforge/restore-transactions",
 			]),
 		).toBe("");
 	});

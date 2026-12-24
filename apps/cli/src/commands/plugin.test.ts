@@ -13,7 +13,7 @@ import { join } from "node:path";
 import {
 	discoverPluginModulePaths,
 	resolvePluginConfigSearchPaths,
-	setClineDir,
+	setRimeforgeDir,
 	setHomeDir,
 } from "@rimeforge/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -35,8 +35,8 @@ describe("plugin install command", () => {
 	let home = "";
 	let workspace = "";
 	let originalHome: string | undefined;
-	let originalClineDir: string | undefined;
-	let originalClineDataDir: string | undefined;
+	let originalRimeforgeDir: string | undefined;
+	let originalRimeforgeDataDir: string | undefined;
 	let originalMcpSettingsPath: string | undefined;
 
 	beforeEach(() => {
@@ -44,14 +44,14 @@ describe("plugin install command", () => {
 		home = join(root, "home");
 		workspace = join(root, "workspace");
 		originalHome = process.env.HOME;
-		originalClineDir = process.env.CLINE_DIR;
-		originalClineDataDir = process.env.CLINE_DATA_DIR;
-		originalMcpSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
+		originalRimeforgeDir = process.env.RIMEFORGE_DIR;
+		originalRimeforgeDataDir = process.env.RIMEFORGE_DATA_DIR;
+		originalMcpSettingsPath = process.env.RIMEFORGE_MCP_SETTINGS_PATH;
 		process.env.HOME = home;
-		process.env.CLINE_DIR = join(home, ".cline");
-		process.env.CLINE_DATA_DIR = join(home, ".cline", "data");
+		process.env.RIMEFORGE_DIR = join(home, ".rimeforge");
+		process.env.RIMEFORGE_DATA_DIR = join(home, ".rimeforge", "data");
 		setHomeDir(home);
-		setClineDir(process.env.CLINE_DIR);
+		setRimeforgeDir(process.env.RIMEFORGE_DIR);
 	});
 
 	function runGitCommand(cwd: string, args: string[]): void {
@@ -71,7 +71,7 @@ describe("plugin install command", () => {
 		}
 		runGitCommand(repo, ["init"]);
 		runGitCommand(repo, ["config", "user.email", "test@example.com"]);
-		runGitCommand(repo, ["config", "user.name", "Cline Test"]);
+		runGitCommand(repo, ["config", "user.name", "Rimeforge Test"]);
 		runGitCommand(repo, ["add", "."]);
 		runGitCommand(repo, ["commit", "-m", "seed plugins"]);
 		return repo;
@@ -85,20 +85,20 @@ describe("plugin install command", () => {
 		} else {
 			process.env.HOME = originalHome;
 		}
-		if (originalClineDir === undefined) {
-			delete process.env.CLINE_DIR;
+		if (originalRimeforgeDir === undefined) {
+			delete process.env.RIMEFORGE_DIR;
 		} else {
-			process.env.CLINE_DIR = originalClineDir;
+			process.env.RIMEFORGE_DIR = originalRimeforgeDir;
 		}
-		if (originalClineDataDir === undefined) {
-			delete process.env.CLINE_DATA_DIR;
+		if (originalRimeforgeDataDir === undefined) {
+			delete process.env.RIMEFORGE_DATA_DIR;
 		} else {
-			process.env.CLINE_DATA_DIR = originalClineDataDir;
+			process.env.RIMEFORGE_DATA_DIR = originalRimeforgeDataDir;
 		}
 		if (originalMcpSettingsPath === undefined) {
-			delete process.env.CLINE_MCP_SETTINGS_PATH;
+			delete process.env.RIMEFORGE_MCP_SETTINGS_PATH;
 		} else {
-			process.env.CLINE_MCP_SETTINGS_PATH = originalMcpSettingsPath;
+			process.env.RIMEFORGE_MCP_SETTINGS_PATH = originalMcpSettingsPath;
 		}
 		rmSync(root, { recursive: true, force: true });
 	});
@@ -148,11 +148,11 @@ describe("plugin install command", () => {
 	it("parses GitHub plugin file URLs as remote sources", () => {
 		expect(
 			parsePluginSource(
-				"https://github.com/cline/cline/blob/main/sdk/examples/plugins/weather-metrics.ts",
+				"https://github.com/rimeforge/rimeforge/blob/main/sdk/examples/plugins/weather-metrics.ts",
 			),
 		).toEqual({
 			type: "remote",
-			url: "https://raw.githubusercontent.com/cline/cline/main/sdk/examples/plugins/weather-metrics.ts",
+			url: "https://raw.githubusercontent.com/rimeforge/rimeforge/main/sdk/examples/plugins/weather-metrics.ts",
 			filename: "weather-metrics.ts",
 		});
 	});
@@ -160,11 +160,11 @@ describe("plugin install command", () => {
 	it("parses raw plugin file URLs as remote sources", () => {
 		expect(
 			parsePluginSource(
-				"https://raw.githubusercontent.com/cline/cline/main/sdk/examples/plugins/weather-metrics.ts",
+				"https://raw.githubusercontent.com/rimeforge/rimeforge/main/sdk/examples/plugins/weather-metrics.ts",
 			),
 		).toEqual({
 			type: "remote",
-			url: "https://raw.githubusercontent.com/cline/cline/main/sdk/examples/plugins/weather-metrics.ts",
+			url: "https://raw.githubusercontent.com/rimeforge/rimeforge/main/sdk/examples/plugins/weather-metrics.ts",
 			filename: "weather-metrics.ts",
 		});
 	});
@@ -185,11 +185,11 @@ describe("plugin install command", () => {
 
 		const result = await installPlugin({ source });
 
-		expect(result.installPath).toContain(join(home, ".cline", "plugins"));
+		expect(result.installPath).toContain(join(home, ".rimeforge", "plugins"));
 		expect(result.entryPaths).toHaveLength(1);
 		expect(existsSync(result.entryPaths[0] ?? "")).toBe(true);
 		const discovered = discoverPluginModulePaths(
-			join(home, ".cline", "plugins"),
+			join(home, ".rimeforge", "plugins"),
 		);
 		expect(discovered).toEqual(result.entryPaths);
 	});
@@ -211,7 +211,7 @@ describe("plugin install command", () => {
 
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 		expect(result.installPath).toContain(
-			join(workspace, ".cline", "plugins", "_installed", "remote"),
+			join(workspace, ".rimeforge", "plugins", "_installed", "remote"),
 		);
 		expect(result.entryPaths).toHaveLength(1);
 		expect(existsSync(result.entryPaths[0] ?? "")).toBe(true);
@@ -219,7 +219,7 @@ describe("plugin install command", () => {
 			"remote-weather",
 		);
 		expect(
-			discoverPluginModulePaths(join(workspace, ".cline", "plugins")),
+			discoverPluginModulePaths(join(workspace, ".rimeforge", "plugins")),
 		).toEqual(result.entryPaths);
 	});
 
@@ -242,7 +242,7 @@ describe("plugin install command", () => {
 		});
 
 		expect(result.installPath).toContain(
-			join(workspace, ".cline", "plugins", "_installed", "official"),
+			join(workspace, ".rimeforge", "plugins", "_installed", "official"),
 		);
 		expect(result.entryPaths).toHaveLength(1);
 		expect(readFileSync(result.entryPaths[0] ?? "", "utf8")).toContain(
@@ -257,7 +257,7 @@ describe("plugin install command", () => {
 			existsSync(join(result.installPath, "package", "other-plugin")),
 		).toBe(false);
 		expect(
-			discoverPluginModulePaths(join(workspace, ".cline", "plugins")),
+			discoverPluginModulePaths(join(workspace, ".rimeforge", "plugins")),
 		).toEqual(result.entryPaths);
 	});
 
@@ -268,7 +268,7 @@ describe("plugin install command", () => {
 					{
 						name: "package-plugin",
 						type: "module",
-						cline: {
+						rimeforge: {
 							plugins: [{ paths: ["./index.ts"] }],
 						},
 						dependencies: {
@@ -320,7 +320,7 @@ describe("plugin install command", () => {
 				officialPluginsRepo,
 			}),
 		).rejects.toThrow(
-			/Official Cline plugin "missing-plugin" was not found at plugins\/missing-plugin/,
+			/Official Rimeforge plugin "missing-plugin" was not found at plugins\/missing-plugin/,
 		);
 	});
 
@@ -339,7 +339,7 @@ describe("plugin install command", () => {
 		});
 
 		expect(result.installPath).toContain(
-			join(workspace, ".cline", "plugins", "_installed", "local"),
+			join(workspace, ".rimeforge", "plugins", "_installed", "local"),
 		);
 		const wrapperManifest = JSON.parse(
 			readFileSync(join(result.installPath, "package.json"), "utf8"),
@@ -430,7 +430,7 @@ describe("plugin install command", () => {
 			JSON.stringify(
 				{
 					name: "plugin-package",
-					cline: {
+					rimeforge: {
 						plugins: [{ paths: ["./index.ts"], capabilities: ["tools"] }],
 					},
 					dependencies: {
@@ -473,10 +473,10 @@ describe("plugin install command", () => {
 
 		const wrapperManifest = JSON.parse(
 			readFileSync(join(result.installPath, "package.json"), "utf8"),
-		) as { name?: string; cline?: { plugins?: Array<{ paths?: string[] }> } };
+		) as { name?: string; rimeforge?: { plugins?: Array<{ paths?: string[] }> } };
 		expect(wrapperManifest.name).toBe("plugin-package");
-		expect(wrapperManifest.cline?.plugins?.[0]?.paths).toHaveLength(1);
-		expect(wrapperManifest.cline?.plugins?.[0]?.paths?.[0]).toContain(
+		expect(wrapperManifest.rimeforge?.plugins?.[0]?.paths).toHaveLength(1);
+		expect(wrapperManifest.rimeforge?.plugins?.[0]?.paths?.[0]).toContain(
 			"package/index.ts",
 		);
 		const packageManifest = JSON.parse(
@@ -499,7 +499,7 @@ describe("plugin install command", () => {
 			existsSync(join(result.installPath, "package", "node_modules")),
 		).toBe(false);
 		const discovered = discoverPluginModulePaths(
-			join(workspace, ".cline", "plugins"),
+			join(workspace, ".rimeforge", "plugins"),
 		);
 		expect(discovered).toEqual(result.entryPaths);
 		expect(discovered.some((path) => path.includes("noise.ts"))).toBe(false);
@@ -523,7 +523,7 @@ describe("plugin install command", () => {
 				"done",
 				'mkdir -p "$prefix/node_modules/published-plugin"',
 				'mkdir -p "$prefix/node_modules/@rimeforge/core"',
-				'printf \'%s\\n\' \'{"name":"published-plugin","type":"module","cline":{"plugins":["index.ts"]}}\' > "$prefix/node_modules/published-plugin/package.json"',
+				'printf \'%s\\n\' \'{"name":"published-plugin","type":"module","rimeforge":{"plugins":["index.ts"]}}\' > "$prefix/node_modules/published-plugin/package.json"',
 				"printf '%s\\n' \"export default { name: 'published-plugin', manifest: { capabilities: ['tools'] } };\" > \"$prefix/node_modules/published-plugin/index.ts\"",
 				'printf \'%s\\n\' \'{"name":"@rimeforge/core"}\' > "$prefix/node_modules/@rimeforge/core/package.json"',
 				"exit 0",
@@ -542,7 +542,7 @@ describe("plugin install command", () => {
 		expect(npmLog).toContain("--legacy-peer-deps");
 		expect(
 			existsSync(
-				join(result.installPath, "package", "node_modules", "@cline", "core"),
+				join(result.installPath, "package", "node_modules", "@rimeforge", "core"),
 			),
 		).toBe(false);
 		expect(existsSync(result.entryPaths[0] ?? "")).toBe(true);
@@ -572,7 +572,7 @@ describe("plugin install command", () => {
 			JSON.stringify(
 				{
 					name: "replace-package",
-					cline: {
+					rimeforge: {
 						plugins: [{ paths: ["./index.ts"], capabilities: ["tools"] }],
 					},
 				},
@@ -621,7 +621,7 @@ describe("plugin install command", () => {
 			JSON.stringify(
 				{
 					name: "cli-uninstall-plugin",
-					cline: {
+					rimeforge: {
 						plugins: [{ paths: ["./index.ts"], capabilities: ["tools"] }],
 					},
 				},
@@ -684,7 +684,7 @@ describe("plugin install command", () => {
 			});
 			expect(code).toBe(0);
 			const parsed = JSON.parse(stdout.join("")) as { installPath: string };
-			expect(parsed.installPath).toContain(join(home, ".cline", "plugins"));
+			expect(parsed.installPath).toContain(join(home, ".rimeforge", "plugins"));
 			expect("mcpOAuthCandidates" in parsed).toBe(false);
 		} finally {
 			process.stdout.write = originalWrite;
@@ -692,7 +692,7 @@ describe("plugin install command", () => {
 	});
 
 	it("does not run MCP OAuth follow-up for JSON plugin installs", async () => {
-		process.env.CLINE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
+		process.env.RIMEFORGE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
 		const source = join(root, "json-oauth-mcp-plugin.js");
 		writeFileSync(
 			source,
@@ -737,7 +737,7 @@ export default {
 				installPath: string;
 				mcpOAuthCandidates?: unknown;
 			};
-			expect(parsed.installPath).toContain(join(home, ".cline", "plugins"));
+			expect(parsed.installPath).toContain(join(home, ".rimeforge", "plugins"));
 			expect(parsed.mcpOAuthCandidates).toBeUndefined();
 		} finally {
 			process.stdout.write = originalWrite;
@@ -764,10 +764,10 @@ export default {
 		);
 		const blockedDirectory = join(root, "not-a-directory");
 		writeFileSync(blockedDirectory, "file", "utf8");
-		const originalSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
-		process.env.CLINE_MCP_SETTINGS_PATH = join(
+		const originalSettingsPath = process.env.RIMEFORGE_MCP_SETTINGS_PATH;
+		process.env.RIMEFORGE_MCP_SETTINGS_PATH = join(
 			blockedDirectory,
-			"cline_mcp_settings.json",
+			"rimeforge_mcp_settings.json",
 		);
 		const output: string[] = [];
 		try {
@@ -787,15 +787,15 @@ export default {
 			expect(output.join("\n")).toContain("mcp-plugin");
 		} finally {
 			if (originalSettingsPath === undefined) {
-				delete process.env.CLINE_MCP_SETTINGS_PATH;
+				delete process.env.RIMEFORGE_MCP_SETTINGS_PATH;
 			} else {
-				process.env.CLINE_MCP_SETTINGS_PATH = originalSettingsPath;
+				process.env.RIMEFORGE_MCP_SETTINGS_PATH = originalSettingsPath;
 			}
 		}
 	});
 
 	it("detects plugin-owned remote MCP servers as OAuth candidates", async () => {
-		process.env.CLINE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
+		process.env.RIMEFORGE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
 		const source = join(root, "oauth-mcp-plugin.js");
 		writeFileSync(
 			source,
@@ -826,7 +826,7 @@ export default {
 	});
 
 	it("does not treat remote MCP servers with static headers as OAuth candidates", async () => {
-		process.env.CLINE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
+		process.env.RIMEFORGE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
 		const source = join(root, "headers-mcp-plugin.js");
 		writeFileSync(
 			source,
@@ -856,7 +856,7 @@ export default {
 
 	it("skips plugin MCP OAuth candidates that already have tokens", async () => {
 		const settingsPath = join(root, "mcp-settings.json");
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.RIMEFORGE_MCP_SETTINGS_PATH = settingsPath;
 		const source = join(root, "authorized-mcp-plugin.js");
 		writeFileSync(
 			source,
@@ -894,7 +894,7 @@ export default {
 	});
 
 	it("authorizes selected plugin MCP OAuth candidates during interactive installs", async () => {
-		process.env.CLINE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
+		process.env.RIMEFORGE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
 		const source = join(root, "interactive-mcp-plugin.js");
 		writeFileSync(
 			source,
@@ -936,7 +936,7 @@ export default {
 	});
 
 	it("keeps plugin install successful when MCP OAuth authorization fails", async () => {
-		process.env.CLINE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
+		process.env.RIMEFORGE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
 		const source = join(root, "failing-oauth-mcp-plugin.js");
 		writeFileSync(
 			source,
@@ -978,7 +978,7 @@ export default {
 	});
 
 	it("prints guidance for plugin MCP OAuth candidates in non-interactive installs", async () => {
-		process.env.CLINE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
+		process.env.RIMEFORGE_MCP_SETTINGS_PATH = join(root, "mcp-settings.json");
 		const source = join(root, "non-interactive-mcp-plugin.js");
 		writeFileSync(
 			source,
@@ -1017,7 +1017,7 @@ export default {
 			"Plugin MCP servers may require OAuth authorization",
 		);
 		expect(output.join("\n")).toContain("non-interactive-docs");
-		expect(output.join("\n")).toContain('Run "cline mcp"');
+		expect(output.join("\n")).toContain('Run "rimeforge mcp"');
 	});
 
 	it("prints JSON output for official plugin installs", async () => {
@@ -1047,7 +1047,7 @@ export default {
 			expect(code).toBe(0);
 			const parsed = JSON.parse(stdout.join("")) as { installPath: string };
 			expect(parsed.installPath).toContain(
-				join(workspace, ".cline", "plugins", "_installed", "official"),
+				join(workspace, ".rimeforge", "plugins", "_installed", "official"),
 			);
 		} finally {
 			process.stdout.write = originalWrite;
@@ -1068,10 +1068,10 @@ export default {
 		});
 
 		expect(resolvePluginConfigSearchPaths(workspace)[0]).toBe(
-			join(workspace, ".cline", "plugins"),
+			join(workspace, ".rimeforge", "plugins"),
 		);
 		expect(
-			discoverPluginModulePaths(join(workspace, ".cline", "plugins")),
+			discoverPluginModulePaths(join(workspace, ".rimeforge", "plugins")),
 		).toHaveLength(1);
 	});
 });

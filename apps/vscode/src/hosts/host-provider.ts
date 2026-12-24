@@ -5,7 +5,7 @@ import { HostBridgeClientProvider } from "./host-provider-types"
 /**
  * Singleton class that manages host-specific providers for dependency injection.
  *
- * This system runs on two different platforms (VSCode extension and cline-core),
+ * This system runs on two different platforms (VSCode extension and rimeforge-core),
  * so all the host-specific classes and properties are contained in here. The
  * rest of the codebase can use the host provider interface to access platform-specific
  * implementations in a platform-agnostic way.
@@ -26,7 +26,7 @@ export class HostProvider {
 	// Logs to a user-visible output channel.
 	logToChannel: LogToChannel
 
-	// Returns a callback URL that will redirect to Cline.
+	// Returns a callback URL that will redirect to Rimeforge.
 	// The path parameter specifies the route for the callback (e.g., "/auth", "/openrouter").
 	// The optional preferredPort parameter hints that the provider should try to bind
 	// this specific port first (used to preserve OAuth client registrations across sessions).

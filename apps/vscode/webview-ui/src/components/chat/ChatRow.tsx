@@ -2,15 +2,15 @@
 import { GeneratedMediaContent } from "@rimeforge/ui"
 import { COMMAND_OUTPUT_STRING } from "@shared/combineCommandSequences"
 import {
-	ClineApiReqInfo,
-	ClineAskQuestion,
-	ClineAskUseMcpServer,
-	ClineMessage,
-	ClinePlanModeResponse,
-	ClineSayTool,
 	COMPLETION_RESULT_CHANGES_FLAG,
+	RimeforgeApiReqInfo,
+	RimeforgeAskQuestion,
+	RimeforgeAskUseMcpServer,
+	RimeforgeMessage,
+	RimeforgePlanModeResponse,
+	RimeforgeSayTool,
 } from "@shared/ExtensionMessage"
-import { BooleanRequest, StringRequest } from "@shared/proto/cline/common"
+import { BooleanRequest, StringRequest } from "@shared/proto/rimeforge/common"
 import { Mode } from "@shared/storage/types"
 import deepEqual from "fast-deep-equal"
 import {
@@ -57,12 +57,12 @@ import ErrorRow from "./ErrorRow"
 import { FeatureTip } from "./FeatureTip"
 import HookMessage from "./HookMessage"
 import { MarkdownRow } from "./MarkdownRow"
-import { SpeechControls } from "./SpeechControls"
 import NewTaskPreview from "./NewTaskPreview"
 import PlanCompletionOutputRow from "./PlanCompletionOutputRow"
 import ReportBugPreview from "./ReportBugPreview"
 import { RequestStartRow } from "./RequestStartRow"
 import SearchResultsDisplay from "./SearchResultsDisplay"
+import { SpeechControls } from "./SpeechControls"
 import SubagentStatusRow from "./SubagentStatusRow"
 import { ThinkingRow } from "./ThinkingRow"
 import UserMessage from "./UserMessage"
@@ -70,10 +70,10 @@ import UserMessage from "./UserMessage"
 const HEADER_CLASSNAMES = "flex items-center gap-2.5 mb-3"
 
 interface ChatRowProps {
-	message: ClineMessage
+	message: RimeforgeMessage
 	isExpanded: boolean
 	onToggleExpand: (ts: number, options?: { preserveAutoScroll?: boolean }) => void
-	lastModifiedMessage?: ClineMessage
+	lastModifiedMessage?: RimeforgeMessage
 	isLast: boolean
 	onHeightChange: (isTaller: boolean) => void
 	onLastRowContentChange: () => void
@@ -149,7 +149,7 @@ export const ChatRowContent = memo(
 			backgroundEditEnabled: backgroundEditSetting,
 			mcpServers,
 			vscodeTerminalExecutionMode,
-			clineMessages,
+			rimeforgeMessages,
 			showFeatureTips,
 			enableCheckpointsSetting: checkpointsSetting,
 			turnState,
@@ -194,7 +194,7 @@ export const ChatRowContent = memo(
 
 		const [cost, _apiReqCancelReason, apiReqStreamingFailedMessage] = useMemo(() => {
 			if (message.text != null && message.say === "api_req_started") {
-				const info: ClineApiReqInfo = JSON.parse(message.text)
+				const info: RimeforgeApiReqInfo = JSON.parse(message.text)
 				return [info.cost, info.cancelReason, info.streamingFailedMessage]
 			}
 			return [undefined, undefined, undefined]
@@ -239,7 +239,7 @@ export const ChatRowContent = memo(
 						<span className="font-bold text-foreground">RimeForge wants to execute this command:</span>,
 					]
 				case "use_mcp_server":
-					const mcpServerUse = JSON.parse(message.text || "{}") as ClineAskUseMcpServer
+					const mcpServerUse = JSON.parse(message.text || "{}") as RimeforgeAskUseMcpServer
 					return [
 						isMcpServerResponding ? (
 							<ProgressIndicator />
@@ -267,7 +267,7 @@ export const ChatRowContent = memo(
 
 		const tool = useMemo(() => {
 			if (message.ask === "tool" || message.say === "tool") {
-				return JSON.parse(message.text || "{}") as ClineSayTool
+				return JSON.parse(message.text || "{}") as RimeforgeSayTool
 			}
 			return null
 		}, [message.ask, message.say, message.text])
@@ -679,7 +679,7 @@ export const ChatRowContent = memo(
 		}
 
 		if (message.ask === "use_mcp_server" || message.say === "use_mcp_server") {
-			const useMcpServer = JSON.parse(message.text || "{}") as ClineAskUseMcpServer
+			const useMcpServer = JSON.parse(message.text || "{}") as RimeforgeAskUseMcpServer
 			const server = mcpServers.find((server) => server.name === useMcpServer.serverName)
 			return (
 				<div>
@@ -748,7 +748,6 @@ export const ChatRowContent = memo(
 							<RequestStartRow
 								apiReqStreamingFailedMessage={apiReqStreamingFailedMessage}
 								apiRequestFailedMessage={apiRequestFailedMessage}
-								clineMessages={clineMessages}
 								cost={cost}
 								handleToggle={handleToggle}
 								isExpanded={isExpanded}
@@ -757,6 +756,7 @@ export const ChatRowContent = memo(
 								reasoningContent={reasoningContent}
 								responseStarted={responseStarted}
 								retryFailedRequest={retryFailedRequest}
+								rimeforgeMessages={rimeforgeMessages}
 							/>
 						)
 					case "api_req_finished":
@@ -776,9 +776,7 @@ export const ChatRowContent = memo(
 					case "text": {
 						const hasText = !!message.text?.trim()
 						return (
-							<WithCopyButton
-								position="bottom-right"
-								textToCopy={message.text}>
+							<WithCopyButton position="bottom-right" textToCopy={message.text}>
 								{hasText && (
 									<div className="flex items-center">
 										<div className={cn("flex-1 min-w-0 pl-1")}>
@@ -829,7 +827,7 @@ export const ChatRowContent = memo(
 						return (
 							<UserMessage
 								canRestoreWorkspace={
-									!currentCloudTask && canRestoreWorkspaceFromMessage(clineMessages, message.ts)
+									!currentCloudTask && canRestoreWorkspaceFromMessage(rimeforgeMessages, message.ts)
 								}
 								files={message.files}
 								// Edit-and-regenerate rebuilds the conversation as a local session, which
@@ -841,7 +839,7 @@ export const ChatRowContent = memo(
 							/>
 						)
 					case "user_feedback_diff":
-						const tool = JSON.parse(message.text || "{}") as ClineSayTool
+						const tool = JSON.parse(message.text || "{}") as RimeforgeSayTool
 						return (
 							<div className="w-full -mt-2.5">
 								<CodeAccordian
@@ -856,8 +854,8 @@ export const ChatRowContent = memo(
 						return <ErrorRow errorType="error" message={message} retryFailedRequest={retryFailedRequest} />
 					case "diff_error":
 						return <ErrorRow errorType="diff_error" message={message} />
-					case "clineignore_error":
-						return <ErrorRow errorType="clineignore_error" message={message} />
+					case "rimeforgeignore_error":
+						return <ErrorRow errorType="rimeforgeignore_error" message={message} />
 					case "load_mcp_documentation":
 						return (
 							<div className="text-foreground flex items-center opacity-70 text-[12px] py-1 px-0">
@@ -897,7 +895,7 @@ export const ChatRowContent = memo(
 									Profile").
 									<a
 										className="px-1"
-										href="https://github.com/cline/cline/wiki/Troubleshooting-%E2%80%90-Shell-Integration-Unavailable">
+										href="https://github.com/rimeforge/rimeforge/wiki/Troubleshooting-%E2%80%90-Shell-Integration-Unavailable">
 										Still having trouble?
 									</a>
 								</div>
@@ -978,11 +976,7 @@ export const ChatRowContent = memo(
 						if (message.text) {
 							const hasChanges = message.text.endsWith(COMPLETION_RESULT_CHANGES_FLAG) ?? false
 							const text = hasChanges ? message.text.slice(0, -COMPLETION_RESULT_CHANGES_FLAG.length) : message.text
-							return (
-								<CompletionOutputRow
-									text={text || ""}
-								/>
-							)
+							return <CompletionOutputRow text={text || ""} />
 						}
 						// Virtuoso cannot handle zero-height items; render a spacer instead of null
 						return <InvisibleSpacer />
@@ -991,7 +985,7 @@ export const ChatRowContent = memo(
 						let options: string[] | undefined
 						let selected: string | undefined
 						try {
-							const parsedMessage = JSON.parse(message.text || "{}") as ClineAskQuestion
+							const parsedMessage = JSON.parse(message.text || "{}") as RimeforgeAskQuestion
 							question = parsedMessage.question
 							options = parsedMessage.options
 							selected = parsedMessage.selected
@@ -1008,10 +1002,7 @@ export const ChatRowContent = memo(
 										{title}
 									</div>
 								)}
-								<WithCopyButton
-									className="pt-1"
-									position="bottom-right"
-									textToCopy={question}>
+								<WithCopyButton className="pt-1" position="bottom-right" textToCopy={question}>
 									<MarkdownRow markdown={question} />
 								</WithCopyButton>
 								<div className="pt-3">
@@ -1039,7 +1030,9 @@ export const ChatRowContent = memo(
 							<div>
 								<div className={HEADER_CLASSNAMES}>
 									<FilePlus2Icon className="size-2" />
-									<span className="text-foreground font-bold">RimeForge wants to condense your conversation:</span>
+									<span className="text-foreground font-bold">
+										RimeForge wants to condense your conversation:
+									</span>
 								</div>
 								<NewTaskPreview context={message.text || ""} />
 							</div>
@@ -1059,7 +1052,7 @@ export const ChatRowContent = memo(
 						let options: string[] | undefined
 						let selected: string | undefined
 						try {
-							const parsedMessage = JSON.parse(message.text || "{}") as ClinePlanModeResponse
+							const parsedMessage = JSON.parse(message.text || "{}") as RimeforgePlanModeResponse
 							response = parsedMessage.response
 							options = parsedMessage.options
 							selected = parsedMessage.selected

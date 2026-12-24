@@ -158,7 +158,7 @@ export function buildProviderModelCatalog(
 // boot issues a single round-trip instead of one per consumer.
 const PROVIDER_CATALOG_CACHE_TTL_MS = 5_000;
 export const VOICE_INPUT_SETTINGS_CHANGED_EVENT =
-	"cline:voice-input-settings-changed";
+	"rimeforge:voice-input-settings-changed";
 
 let providerCatalogCache: {
 	fetchedAt: number;
@@ -336,13 +336,13 @@ export async function loadProviderModelCatalog(options?: {
 				(provider.modelList ?? []).map((model) => [model.id, model] as const),
 			),
 		);
-		// Cloud catalogs are billing choices on the same Cline transport. Only
+		// Cloud catalogs are billing choices on the same Rimeforge transport. Only
 		// the account-scoped cloud response determines which models are offered.
 		return buildProviderModelCatalog(
 			Object.entries({
-				cline: "Cline Usage-Billing",
-				"cline-pass": "ClinePass",
-				"cline-cloud": "ClineFree",
+				rimeforge: "Rimeforge Usage-Billing",
+				"rimeforge-pass": "RimeforgePass",
+				"rimeforge-cloud": "RimeforgeFree",
 			}).map(([id, name]) => ({
 				id,
 				name,

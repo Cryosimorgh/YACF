@@ -60,7 +60,7 @@ describe("DetailListItem responsive layout", () => {
 		);
 		const item = getItem();
 		const trailing = item.querySelector<HTMLElement>(
-			".cline-ui-detail-list-item__trailing",
+			".rimeforge-ui-detail-list-item__trailing",
 		);
 		if (!trailing) throw new Error("Missing trailing controls");
 		const size = { width, trailingWidth };
@@ -143,7 +143,7 @@ describe("DetailListItem", () => {
 			/>,
 		);
 		expect(
-			dom.container.querySelector(".cline-ui-detail-list-item__trailing"),
+			dom.container.querySelector(".rimeforge-ui-detail-list-item__trailing"),
 		).toBeNull();
 		expect(dom.container.querySelector("dd")?.textContent).toBe(
 			"This server does not require credentials.",
@@ -164,11 +164,11 @@ describe("DetailListItem", () => {
 		expect(icon?.getAttribute("focusable")).toBe("false");
 		expect(dom.container.querySelector("dt")?.textContent).toBe("Schedule");
 		expect(
-			dom.container.querySelector(".cline-ui-detail-list-item__description")
+			dom.container.querySelector(".rimeforge-ui-detail-list-item__description")
 				?.textContent,
 		).toBe("Run this task automatically.");
 		expect(
-			dom.container.querySelector(".cline-ui-detail-list-item__trailing-text")
+			dom.container.querySelector(".rimeforge-ui-detail-list-item__trailing-text")
 				?.textContent,
 		).toBe("Weekdays at 9:00 AM");
 	});
@@ -183,14 +183,14 @@ describe("DetailListItem", () => {
 			/>,
 		);
 		expect(
-			dom.container.querySelector(".cline-ui-detail-list-item__description"),
+			dom.container.querySelector(".rimeforge-ui-detail-list-item__description"),
 		).toBeNull();
 		expect(
 			dom.container.querySelector("[data-slot='detail-list-item-count']")
 				?.textContent,
 		).toBe("0");
 		expect(
-			dom.container.querySelector(".cline-ui-detail-list-item__trailing-text")
+			dom.container.querySelector(".rimeforge-ui-detail-list-item__trailing-text")
 				?.textContent,
 		).toBe("0");
 	});
@@ -201,7 +201,7 @@ describe("DetailListItem", () => {
 		}
 		await render(<DetailListItem title="Status" trailingText={<Value />} />);
 		expect(
-			dom.container.querySelector(".cline-ui-detail-list-item__trailing-text")
+			dom.container.querySelector(".rimeforge-ui-detail-list-item__trailing-text")
 				?.textContent,
 		).toBe("Connected");
 	});

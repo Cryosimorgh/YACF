@@ -61,7 +61,7 @@ function EvidenceImage({
 			</div>
 		);
 	return (
-		<div className={cn("cline-ui-ux-evidence-missing", className)}>
+		<div className={cn("rimeforge-ui-ux-evidence-missing", className)}>
 			<CircleAlert className="size-7" />
 			<span>
 				{failedImage && failedImage === image
@@ -91,7 +91,7 @@ function StatusIcon({ status }: { status: UxVerificationCheck["status"] }) {
 		status === "passed" ? Check : status === "failed" ? X : CircleAlert;
 	return (
 		<span
-			className={cn("cline-ui-ux-status-icon", `cline-ui-ux-status-${status}`)}
+			className={cn("rimeforge-ui-ux-status-icon", `rimeforge-ui-ux-status-${status}`)}
 		>
 			<Icon className="size-3.5" />
 		</span>
@@ -136,8 +136,8 @@ export function AgentUxVerification({
 		const pending = state === "running";
 		return (
 			<div
-				data-slot="cline-ui-ux-verifier"
-				className="cline-ui-ux-verifier cline-ui-ux-verifier-pending"
+				data-slot="rimeforge-ui-ux-verifier"
+				className="rimeforge-ui-ux-verifier rimeforge-ui-ux-verifier-pending"
 				role={pending ? "status" : "alert"}
 			>
 				{pending ? (
@@ -172,12 +172,12 @@ export function AgentUxVerification({
 	};
 	return (
 		<section
-			data-slot="cline-ui-ux-verifier"
-			className="cline-ui-ux-verifier"
+			data-slot="rimeforge-ui-ux-verifier"
+			className="rimeforge-ui-ux-verifier"
 			aria-label={report.title}
 		>
-			<header className="cline-ui-ux-verifier-header">
-				<span className="cline-ui-ux-verifier-mark">
+			<header className="rimeforge-ui-ux-verifier-header">
+				<span className="rimeforge-ui-ux-verifier-mark">
 					<ShieldCheck className="size-5" />
 				</span>
 				<div className="min-w-0 flex-1">
@@ -186,7 +186,7 @@ export function AgentUxVerification({
 				</div>
 				<span
 					className={cn(
-						"cline-ui-ux-verifier-count",
+						"rimeforge-ui-ux-verifier-count",
 						passed === report.checks.length && "all-passed",
 					)}
 				>
@@ -197,7 +197,7 @@ export function AgentUxVerification({
 			<Carousel
 				setApi={setApi}
 				aria-label="UX verification evidence"
-				className="cline-ui-ux-evidence-carousel"
+				className="rimeforge-ui-ux-evidence-carousel"
 				onPointerDown={() => setPlaying(false)}
 				aria-keyshortcuts="ArrowLeft ArrowRight Space"
 				onKeyDownCapture={(event) => {
@@ -205,7 +205,7 @@ export function AgentUxVerification({
 						setPlaying(false);
 						if (
 							event.target instanceof HTMLElement &&
-							event.target.closest(".cline-ui-ux-evidence-actions > div")
+							event.target.closest(".rimeforge-ui-ux-evidence-actions > div")
 						) {
 							event.currentTarget.focus();
 						}
@@ -229,15 +229,15 @@ export function AgentUxVerification({
 							key={check.id}
 							aria-label={`${index + 1} of ${report.checks.length}`}
 						>
-							<figure className="cline-ui-ux-evidence-slide">
+							<figure className="rimeforge-ui-ux-evidence-slide">
 								<EvidenceImage
 									presentation="slide"
 									renderScreenshot={renderScreenshot}
 									check={check}
-									className="cline-ui-ux-evidence-image"
+									className="rimeforge-ui-ux-evidence-image"
 								/>
-								<figcaption className="cline-ui-ux-evidence-caption">
-									<div className="cline-ui-ux-evidence-action">
+								<figcaption className="rimeforge-ui-ux-evidence-caption">
+									<div className="rimeforge-ui-ux-evidence-action">
 										<span>
 											{index + 1}/{report.checks.length}
 										</span>
@@ -254,7 +254,7 @@ export function AgentUxVerification({
 					))}
 				</CarouselContent>
 				<div
-					className="cline-ui-ux-evidence-actions"
+					className="rimeforge-ui-ux-evidence-actions"
 					onFocusCapture={() => setPlaying(false)}
 				>
 					{renderScreenshotActions &&
@@ -270,7 +270,7 @@ export function AgentUxVerification({
 							setPlaying(false);
 							onExpandScreenshot?.(current);
 						}}
-						className="cline-ui-ux-evidence-expand"
+						className="rimeforge-ui-ux-evidence-expand"
 						aria-label="Expand screenshot"
 						title="Expand screenshot"
 					>
@@ -281,21 +281,21 @@ export function AgentUxVerification({
 					<>
 						<CarouselPrevious
 							disabled={selected === 0}
-							className="cline-ui-ux-evidence-prev"
+							className="rimeforge-ui-ux-evidence-prev"
 							onClick={() => setPlaying(false)}
 						/>
 						<CarouselNext
 							disabled={selected === report.checks.length - 1}
-							className="cline-ui-ux-evidence-next"
+							className="rimeforge-ui-ux-evidence-next"
 							onClick={() => setPlaying(false)}
 						/>
 					</>
 				)}
 			</Carousel>
-			<footer className="cline-ui-ux-evidence-footer">
+			<footer className="rimeforge-ui-ux-evidence-footer">
 				{/* biome-ignore lint/a11y/useSemanticElements: fieldset would break layout styling */}
 				<div
-					className="cline-ui-ux-evidence-thumbnails"
+					className="rimeforge-ui-ux-evidence-thumbnails"
 					role="group"
 					aria-label="Choose verification check"
 				>
@@ -304,7 +304,7 @@ export function AgentUxVerification({
 							type="button"
 							key={check.id}
 							className={cn(
-								"cline-ui-ux-evidence-thumbnail",
+								"rimeforge-ui-ux-evidence-thumbnail",
 								selected === index && "selected",
 							)}
 							aria-label={`Show check ${index + 1}: ${check.title}`}
@@ -316,7 +316,7 @@ export function AgentUxVerification({
 								renderScreenshot={renderScreenshot}
 								check={check}
 							/>
-							<span className="cline-ui-ux-thumbnail-status">
+							<span className="rimeforge-ui-ux-thumbnail-status">
 								<StatusIcon status={check.status} />
 							</span>
 						</button>
@@ -325,7 +325,7 @@ export function AgentUxVerification({
 				{report.checks.length > 1 && (
 					<button
 						type="button"
-						className="cline-ui-ux-evidence-play"
+						className="rimeforge-ui-ux-evidence-play"
 						onClick={() => setPlaying((value) => !value)}
 						aria-label={playing ? "Pause slideshow" : "Play slideshow"}
 						aria-pressed={playing}

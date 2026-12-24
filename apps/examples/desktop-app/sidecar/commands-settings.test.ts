@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
 	clearLiveModelsCatalogCache,
-	resetClineRecommendedModelsCacheForTests,
+	resetRimeforgeRecommendedModelsCacheForTests,
 } from "@rimeforge/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCloudSessionManager } from "./cloud-sessions";
@@ -36,17 +36,17 @@ function createContext(): {
 let dataDir: string;
 
 beforeEach(() => {
-	dataDir = mkdtempSync(join(tmpdir(), "cline-commands-settings-"));
-	process.env.CLINE_DATA_DIR = dataDir;
+	dataDir = mkdtempSync(join(tmpdir(), "rimeforge-commands-settings-"));
+	process.env.RIMEFORGE_DATA_DIR = dataDir;
 	resetDesktopFeatureFlagsForTesting();
 });
 
 afterEach(() => {
 	clearLiveModelsCatalogCache();
-	resetClineRecommendedModelsCacheForTests();
+	resetRimeforgeRecommendedModelsCacheForTests();
 	vi.unstubAllGlobals();
-	delete process.env.CLINE_CODE_CLOUD_AGENTS;
-	delete process.env.CLINE_DATA_DIR;
+	delete process.env.RIMEFORGE_CODE_CLOUD_AGENTS;
+	delete process.env.RIMEFORGE_DATA_DIR;
 	resetDesktopFeatureFlagsForTesting();
 	rmSync(dataDir, { recursive: true, force: true });
 });
@@ -136,7 +136,7 @@ describe("desktop settings commands", () => {
 		const { ctx } = createContext();
 		for (const target of ["local", "cloud"] as const) {
 			ctx.liveSessions.set(target, {
-				config: { executionTarget: target, provider: "cline", model: "test" },
+				config: { executionTarget: target, provider: "rimeforge", model: "test" },
 				prompt: "match",
 				messages: [],
 				promptsInQueue: [],
@@ -168,11 +168,11 @@ describe("desktop settings commands", () => {
 
 		expect(await rows()).toEqual(["cloud", "local"]);
 		discovery.mockImplementationOnce(async () => {
-			process.env.CLINE_CODE_CLOUD_AGENTS = "0";
+			process.env.RIMEFORGE_CODE_CLOUD_AGENTS = "0";
 			return cloudRows;
 		});
 		expect(await rows()).toEqual(["local"]);
-		delete process.env.CLINE_CODE_CLOUD_AGENTS;
+		delete process.env.RIMEFORGE_CODE_CLOUD_AGENTS;
 		discovery.mockClear();
 		flags.hydrateCache({
 			userId: null,
@@ -188,31 +188,31 @@ describe("desktop settings commands", () => {
 		const { ctx } = createContext();
 		const command = vi.fn().mockResolvedValue({
 			ok: true,
-			payload: { providerId: "cline", models: [] },
+			payload: { providerId: "rimeforge", models: [] },
 		});
 		ctx.runtimeBindings.set(LOCAL_ENVIRONMENT_ID, {
 			hubClient: { command },
 		} as unknown as SessionRuntimeBinding);
 		ctx.activeEnvironmentId = "ssh-remote";
-		process.env.CLINE_CODE_CLOUD_AGENTS = "0";
+		process.env.RIMEFORGE_CODE_CLOUD_AGENTS = "0";
 		await handleCommand(ctx, "list_provider_models", {
-			provider: "cline",
+			provider: "rimeforge",
 			includeCloudModels: true,
 		});
 		expect(command).toHaveBeenLastCalledWith(
 			"providers.models.list",
-			{ providerId: "cline" },
+			{ providerId: "rimeforge" },
 			undefined,
 			{ retryAfterDispatch: false },
 		);
-		process.env.CLINE_CODE_CLOUD_AGENTS = "1";
+		process.env.RIMEFORGE_CODE_CLOUD_AGENTS = "1";
 		await handleCommand(ctx, "list_provider_models", {
-			provider: "cline",
+			provider: "rimeforge",
 			includeCloudModels: true,
 		});
 		expect(command).toHaveBeenLastCalledWith(
 			"providers.models.list",
-			{ providerId: "cline" },
+			{ providerId: "rimeforge" },
 			undefined,
 			{ retryAfterDispatch: false },
 		);

@@ -14,20 +14,20 @@ import { sendMcpButtonClickedEvent } from "./core/controller/ui/subscribeToMcpBu
 import { sendSettingsButtonClickedEvent } from "./core/controller/ui/subscribeToSettingsButtonClicked"
 import { sendWorktreesButtonClickedEvent } from "./core/controller/ui/subscribeToWorktreesButtonClicked"
 import { WebviewProvider } from "./core/webview"
-import { createClineAPI } from "./exports"
+import { createRimeforgeAPI } from "./exports"
 import "./utils/path" // necessary to have access to String.prototype.toPosix
-import path from "node:path"
 import { randomUUID } from "node:crypto"
+import path from "node:path"
 import type { ExtensionContext } from "vscode"
 import { HostProvider } from "@/hosts/host-provider"
 import { vscodeHostBridgeClient } from "@/hosts/vscode/hostbridge/client/host-grpc-client"
 import { createStorageContext } from "@/shared/storage/storage-context"
 import { readTextFromClipboard, writeTextToClipboard } from "@/utils/env"
 import { initialize, tearDown } from "./common"
-import { addToCline } from "./core/controller/commands/addToCline"
-import { explainWithCline } from "./core/controller/commands/explainWithCline"
-import { fixWithCline } from "./core/controller/commands/fixWithCline"
-import { improveWithCline } from "./core/controller/commands/improveWithCline"
+import { addToRimeforge } from "./core/controller/commands/addToRimeforge"
+import { explainWithRimeforge } from "./core/controller/commands/explainWithRimeforge"
+import { fixWithRimeforge } from "./core/controller/commands/fixWithRimeforge"
+import { improveWithRimeforge } from "./core/controller/commands/improveWithRimeforge"
 import { sendAddToInputEvent } from "./core/controller/ui/subscribeToAddToInput"
 import { sendShowWebviewEvent } from "./core/controller/ui/subscribeToShowWebview"
 import { HookDiscoveryCache } from "./core/hooks/HookDiscoveryCache"
@@ -42,22 +42,26 @@ import {
 } from "./core/storage/state-migrations"
 import { workspaceResolver } from "./core/workspace"
 import { findMatchingNotebookCell, getContextForCommand, showWebview } from "./hosts/vscode/commandUtils"
-import { NOTIFICATION_CHAT_PATH, notificationWorkspaceKey, parseNotificationTarget } from "./hosts/vscode/rimeforge-desktop-notifications"
 import { abortCommitGeneration, generateCommitMsg } from "./hosts/vscode/commit-message-generator"
-import { registerClineOutputChannel } from "./hosts/vscode/hostbridge/env/debugLog"
+import { registerRimeforgeOutputChannel } from "./hosts/vscode/hostbridge/env/debugLog"
 import {
 	disposeVscodeCommentReviewController,
 	getVscodeCommentReviewController,
 } from "./hosts/vscode/review/VscodeCommentReviewController"
+import {
+	NOTIFICATION_CHAT_PATH,
+	notificationWorkspaceKey,
+	parseNotificationTarget,
+} from "./hosts/vscode/rimeforge-desktop-notifications"
+import { registerFileChanges } from "./hosts/vscode/rimeforge-file-changes-view"
+import { startRemoteBridge } from "./hosts/vscode/rimeforge-remote-bridge"
+import { registerRemoteSetup } from "./hosts/vscode/rimeforge-remote-setup"
+import { registerRimeForgeUpdater } from "./hosts/vscode/rimeforge-updater"
 import { DIFF_VIEW_URI_SCHEME, diffContentProvider } from "./hosts/vscode/VscodeDiffContentProvider"
 import { EDIT_PREVIEW_URI_SCHEME, editPreviewContentProvider, VscodeEditPreview } from "./hosts/vscode/VscodeEditPreview"
 import { VscodeWebviewProvider } from "./hosts/vscode/VscodeWebviewProvider"
 import { exportVSCodeStorageToSharedFiles } from "./hosts/vscode/vscode-to-file-migration"
 import { ExtensionRegistryInfo } from "./registry"
-import { registerRimeForgeUpdater } from "./hosts/vscode/rimeforge-updater"
-import { startRemoteBridge } from "./hosts/vscode/rimeforge-remote-bridge"
-import { registerRemoteSetup } from "./hosts/vscode/rimeforge-remote-setup"
-import { registerFileChanges } from "./hosts/vscode/rimeforge-file-changes-view"
 import { telemetryService } from "./services/telemetry"
 import type { RolloutBundleActivation } from "./services/telemetry/rollout-metadata"
 import { LG_TASK_URI_PATH, SharedUriHandler, TASK_URI_PATH } from "./services/uri/SharedUriHandler"
@@ -87,7 +91,7 @@ export async function activate(context: vscode.ExtensionContext) {
 	await cleanupLegacyVSCodeStorage(context)
 
 	// 3. One-time export of VSCode's native storage to shared file-backed stores.
-	// After this, all platforms (VSCode, CLI, JetBrains) read from ~/.cline/data/.
+	// After this, all platforms (VSCode, CLI, JetBrains) read from ~/.rimeforge/data/.
 	const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
 	const storageContext = createStorageContext({ workspacePath })
 	await exportVSCodeStorageToSharedFiles(context, storageContext)
@@ -146,7 +150,8 @@ export async function activate(context: vscode.ExtensionContext) {
 		openingParallelChat = true
 		try {
 			const folders = vscode.workspace.workspaceFolders ?? []
-			if (folders.some(folder => folder.uri.scheme !== "file")) throw new Error("Open a separate remote workspace window manually; the active chat was preserved.")
+			if (folders.some((folder) => folder.uri.scheme !== "file"))
+				throw new Error("Open a separate remote workspace window manually; the active chat was preserved.")
 			if (!folders.length) {
 				await vscode.commands.executeCommand("workbench.action.newWindow")
 				return
@@ -154,28 +159,49 @@ export async function activate(context: vscode.ExtensionContext) {
 			const directory = vscode.Uri.joinPath(context.globalStorageUri, "parallel-workspaces")
 			await vscode.workspace.fs.createDirectory(directory)
 			const workspace = vscode.Uri.joinPath(directory, "RimeForge-" + randomUUID() + ".code-workspace")
-			await vscode.workspace.fs.writeFile(workspace, Buffer.from(JSON.stringify({
-				folders: folders.map(folder => ({ name: folder.name, path: folder.uri.fsPath })),
-			}, null, 2)))
+			await vscode.workspace.fs.writeFile(
+				workspace,
+				Buffer.from(
+					JSON.stringify(
+						{
+							folders: folders.map((folder) => ({ name: folder.name, path: folder.uri.fsPath })),
+						},
+						null,
+						2,
+					),
+				),
+			)
 			await vscode.commands.executeCommand("vscode.openFolder", workspace, { forceNewWindow: true })
-			void vscode.window.showInformationMessage("RimeForge: the existing chat is still running. A separate workspace window was requested for the new chat.")
-		} finally { openingParallelChat = false }
+			void vscode.window.showInformationMessage(
+				"RimeForge: the existing chat is still running. A separate workspace window was requested for the new chat.",
+			)
+		} finally {
+			openingParallelChat = false
+		}
 	}
 
 	// NOTE: Commands must be added to the internal registry before registering them with VSCode
 	const { commands } = ExtensionRegistryInfo
 
-	context.subscriptions.push(vscode.commands.registerCommand(commands.AttachFiles, async (uri?: vscode.Uri, selection?: vscode.Uri[]) => {
-		const uris = (selection?.length ? selection : uri ? [uri] : []).filter(item => item && typeof item.toString === "function" && (item.scheme === "file" || item.scheme === "vscode-remote"))
-		if (!uris.length) {
-			void vscode.window.showInformationMessage("Select files in Explorer, then choose Attach to RimeForge.")
-			return
-		}
-		await showWebview(false)
-		const view = webview.getWebview()
-		const sent = await view?.webview.postMessage({ type: "rimeforge.attach-uris", uris: [...new Set(uris.map(item => item.toString()))] })
-		if (!sent) void vscode.window.showErrorMessage("RimeForge chat is not ready. Open the chat and try attaching again.")
-	}))
+	context.subscriptions.push(
+		vscode.commands.registerCommand(commands.AttachFiles, async (uri?: vscode.Uri, selection?: vscode.Uri[]) => {
+			const uris = (selection?.length ? selection : uri ? [uri] : []).filter(
+				(item) =>
+					item && typeof item.toString === "function" && (item.scheme === "file" || item.scheme === "vscode-remote"),
+			)
+			if (!uris.length) {
+				void vscode.window.showInformationMessage("Select files in Explorer, then choose Attach to RimeForge.")
+				return
+			}
+			await showWebview(false)
+			const view = webview.getWebview()
+			const sent = await view?.webview.postMessage({
+				type: "rimeforge.attach-uris",
+				uris: [...new Set(uris.map((item) => item.toString()))],
+			})
+			if (!sent) void vscode.window.showErrorMessage("RimeForge chat is not ready. Open the chat and try attaching again.")
+		}),
+	)
 
 	context.subscriptions.push(
 		vscode.commands.registerCommand(commands.PlusButton, async () => {
@@ -207,22 +233,29 @@ export async function activate(context: vscode.ExtensionContext) {
 	const handleUri = async (uri: vscode.Uri) => {
 		if (uri.path === NOTIFICATION_CHAT_PATH) {
 			const target = parseNotificationTarget(uri.query)
-			const key = notificationWorkspaceKey(vscode.workspace.workspaceFile?.toString(), vscode.workspace.workspaceFolders?.map(folder => folder.uri.toString()) ?? [])
+			const key = notificationWorkspaceKey(
+				vscode.workspace.workspaceFile?.toString(),
+				vscode.workspace.workspaceFolders?.map((folder) => folder.uri.toString()) ?? [],
+			)
 			if (!target || target.workspaceKey !== key) {
-				void vscode.window.showWarningMessage("This RimeForge notification belongs to another workspace or is no longer valid. Open the original workspace to review the chat.")
+				void vscode.window.showWarningMessage(
+					"This RimeForge notification belongs to another workspace or is no longer valid. Open the original workspace to review the chat.",
+				)
 				return
 			}
 			try {
 				// Older VS Code versions may not expose this command; the protocol itself still activates VS Code.
 				await vscode.commands.executeCommand("workbench.action.focusWindow").then(undefined, () => undefined)
-				await openClineSidebarForTaskUri()
+				await openRimeforgeSidebarForTaskUri()
 				const provider = WebviewProvider.getVisibleInstance()
 				if (!provider) throw new Error("RimeForge sidebar did not become ready.")
 				const controller = provider.controller
 				if (controller.task?.taskId !== target.taskId) {
 					// Loading a history item tears down the current session. Never cancel unrelated active work.
 					if (!controller.canApplyExtensionUpdate()) {
-						void vscode.window.showWarningMessage("RimeForge is busy in another chat. Open this notification again after that task finishes.")
+						void vscode.window.showWarningMessage(
+							"RimeForge is busy in another chat. Open this notification again after that task finishes.",
+						)
 						return
 					}
 					await controller.showTaskWithId(target.taskId)
@@ -240,14 +273,14 @@ export async function activate(context: vscode.ExtensionContext) {
 		const isTaskUri = uriPath === TASK_URI_PATH || uriPath === LG_TASK_URI_PATH
 
 		if (isTaskUri) {
-			await openClineSidebarForTaskUri()
+			await openRimeforgeSidebarForTaskUri()
 		}
 
 		let success = await SharedUriHandler.handleUri(url)
 
 		// Task deeplinks can race with first-time sidebar initialization.
 		if (!success && isTaskUri) {
-			await openClineSidebarForTaskUri()
+			await openRimeforgeSidebarForTaskUri()
 			success = await SharedUriHandler.handleUri(url)
 		}
 
@@ -261,9 +294,9 @@ export async function activate(context: vscode.ExtensionContext) {
 	// registered handler above, which the harness can't synthesize. When running
 	// under browser-capture (debug harness) mode, expose the same handler on
 	// globalThis so the harness can deliver simulated OAuth callbacks via
-	// `ext.evaluate`. Gated on CLINE_CAPTURE_BROWSER so it never ships in prod.
-	if (process.env.CLINE_CAPTURE_BROWSER === "1" || process.env.CLINE_CAPTURE_BROWSER === "true") {
-		;(globalThis as Record<string, unknown>).__clineHandleUri = (url: string) => SharedUriHandler.handleUri(url)
+	// `ext.evaluate`. Gated on RIMEFORGE_CAPTURE_BROWSER so it never ships in prod.
+	if (process.env.RIMEFORGE_CAPTURE_BROWSER === "1" || process.env.RIMEFORGE_CAPTURE_BROWSER === "true") {
+		;(globalThis as Record<string, unknown>).__rimeforgeHandleUri = (url: string) => SharedUriHandler.handleUri(url)
 	}
 
 	// Register size testing commands in development mode
@@ -343,7 +376,7 @@ export async function activate(context: vscode.ExtensionContext) {
 					// diagnostics themselves via getContextForCommand.
 					const actions: vscode.CodeAction[] = []
 
-					// Add to Cline (Always available)
+					// Add to Rimeforge (Always available)
 					const addAction = new vscode.CodeAction("Add to Rimeforge", vscode.CodeActionKind.QuickFix)
 					addAction.command = {
 						command: commands.AddToChat,
@@ -351,7 +384,7 @@ export async function activate(context: vscode.ExtensionContext) {
 					}
 					actions.push(addAction)
 
-					// Explain with Cline (Always available)
+					// Explain with Rimeforge (Always available)
 					const explainAction = new vscode.CodeAction("Explain with Rimeforge", vscode.CodeActionKind.RefactorExtract) // Using a refactor kind
 					explainAction.command = {
 						command: commands.ExplainCode,
@@ -359,7 +392,7 @@ export async function activate(context: vscode.ExtensionContext) {
 					}
 					actions.push(explainAction)
 
-					// Improve with Cline (Always available)
+					// Improve with Rimeforge (Always available)
 					const improveAction = new vscode.CodeAction("Improve with Rimeforge", vscode.CodeActionKind.RefactorRewrite) // Using a refactor kind
 					improveAction.command = {
 						command: commands.ImproveCode,
@@ -367,12 +400,12 @@ export async function activate(context: vscode.ExtensionContext) {
 					}
 					actions.push(improveAction)
 
-					// Fix with Cline (Only if diagnostics exist)
+					// Fix with Rimeforge (Only if diagnostics exist)
 					if (context.diagnostics.length > 0) {
 						const fixAction = new vscode.CodeAction("Fix with Rimeforge", vscode.CodeActionKind.QuickFix)
 						fixAction.isPreferred = true
 						fixAction.command = {
-							command: commands.FixWithCline,
+							command: commands.FixWithRimeforge,
 							title: "Fix with Rimeforge",
 						}
 						actions.push(fixAction)
@@ -397,17 +430,20 @@ export async function activate(context: vscode.ExtensionContext) {
 			if (!context) {
 				return
 			}
-			await addToCline(context.controller, context.commandContext)
+			await addToRimeforge(context.controller, context.commandContext)
 		}),
 	)
 	context.subscriptions.push(
-		vscode.commands.registerCommand(commands.FixWithCline, async (range: vscode.Range, diagnostics: vscode.Diagnostic[]) => {
-			const context = await getContextForCommand(range, diagnostics)
-			if (!context) {
-				return
-			}
-			await fixWithCline(context.controller, context.commandContext)
-		}),
+		vscode.commands.registerCommand(
+			commands.FixWithRimeforge,
+			async (range: vscode.Range, diagnostics: vscode.Diagnostic[]) => {
+				const context = await getContextForCommand(range, diagnostics)
+				if (!context) {
+					return
+				}
+				await fixWithRimeforge(context.controller, context.commandContext)
+			},
+		),
 	)
 	context.subscriptions.push(
 		vscode.commands.registerCommand(commands.ExplainCode, async (range: vscode.Range) => {
@@ -415,7 +451,7 @@ export async function activate(context: vscode.ExtensionContext) {
 			if (!context) {
 				return
 			}
-			await explainWithCline(context.controller, context.commandContext)
+			await explainWithRimeforge(context.controller, context.commandContext)
 		}),
 	)
 	context.subscriptions.push(
@@ -424,7 +460,7 @@ export async function activate(context: vscode.ExtensionContext) {
 			if (!context) {
 				return
 			}
-			await improveWithCline(context.controller, context.commandContext)
+			await improveWithRimeforge(context.controller, context.commandContext)
 		}),
 	)
 
@@ -504,7 +540,7 @@ Current Notebook Cell Context (JSON, sanitized of image data):
 ${ctx.cellJson || "{}"}
 \`\`\``
 
-				await addToCline(ctx.controller, ctx.commandContext, notebookContext)
+				await addToRimeforge(ctx.controller, ctx.commandContext, notebookContext)
 			},
 		),
 	)
@@ -520,7 +556,7 @@ ${ctx.cellJson || "{}"}
 					? `\n\nCurrent Notebook Cell Context (JSON, sanitized of image data):\n\`\`\`json\n${ctx.cellJson}\n\`\`\``
 					: undefined
 
-				await explainWithCline(ctx.controller, ctx.commandContext, notebookContext)
+				await explainWithRimeforge(ctx.controller, ctx.commandContext, notebookContext)
 			},
 		),
 	)
@@ -546,7 +582,7 @@ Current Notebook Cell Context (JSON, sanitized of image data):
 ${ctx.cellJson || "{}"}
 \`\`\``
 
-				await improveWithCline(ctx.controller, ctx.commandContext, notebookContext)
+				await improveWithRimeforge(ctx.controller, ctx.commandContext, notebookContext)
 			},
 		),
 	)
@@ -554,7 +590,10 @@ ${ctx.cellJson || "{}"}
 	// Register the openWalkthrough command handler
 	context.subscriptions.push(
 		vscode.commands.registerCommand(commands.Walkthrough, async () => {
-			await vscode.commands.executeCommand("workbench.action.openWalkthrough", `${context.extension.id}#ClineWalkthrough`)
+			await vscode.commands.executeCommand(
+				"workbench.action.openWalkthrough",
+				`${context.extension.id}#RimeforgeWalkthrough`,
+			)
 			telemetryService.captureButtonClick("command_openWalkthrough")
 		}),
 	)
@@ -572,7 +611,7 @@ ${ctx.cellJson || "{}"}
 	Logger.log(`[Rimeforge] extension activated in ${performance.now() - activationStartTime} ms`)
 
 	registerRimeForgeUpdater(context, () => webview.controller.canApplyExtensionUpdate())
-	return createClineAPI(webview.controller)
+	return createRimeforgeAPI(webview.controller)
 }
 
 async function showJupyterPromptInput(title: string, placeholder: string): Promise<string | undefined> {
@@ -622,7 +661,7 @@ async function showJupyterPromptInput(title: string, placeholder: string): Promi
 }
 
 function setupHostProvider(context: ExtensionContext) {
-	const outputChannel = registerClineOutputChannel(context)
+	const outputChannel = registerRimeforgeOutputChannel(context)
 	outputChannel.appendLine("[Rimeforge] Setting up VS Code host...")
 
 	const createWebview = () => new VscodeWebviewProvider(context)
@@ -665,7 +704,7 @@ function getUriPath(url: string): string | undefined {
 	}
 }
 
-async function openClineSidebarForTaskUri(): Promise<void> {
+async function openRimeforgeSidebarForTaskUri(): Promise<void> {
 	const sidebarWaitTimeoutMs = 3000
 	const sidebarWaitIntervalMs = 50
 
@@ -679,7 +718,7 @@ async function openClineSidebarForTaskUri(): Promise<void> {
 		await new Promise((resolve) => setTimeout(resolve, sidebarWaitIntervalMs))
 	}
 
-	Logger.warn("Task URI handling timed out waiting for Cline sidebar visibility")
+	Logger.warn("Task URI handling timed out waiting for Rimeforge sidebar visibility")
 }
 
 async function getBinaryLocation(name: string): Promise<string> {
@@ -759,7 +798,7 @@ async function cleanupLegacyVSCodeStorage(context: ExtensionContext): Promise<vo
 
 		Logger.info("[VS Code Storage Migrations] Starting")
 
-		// Migrate custom instructions to global Cline rules (one-time cleanup)
+		// Migrate custom instructions to global Rimeforge rules (one-time cleanup)
 		await migrateCustomInstructionsToGlobalRules(context)
 
 		// Migrate welcomeViewCompleted setting based on existing API keys (one-time cleanup)

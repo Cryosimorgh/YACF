@@ -51,15 +51,15 @@ export function localSessionManager(
 const handoffOptInDataDirs: string[] = [];
 
 export function enableCloudHandoffGates(): void {
-	const dataDir = mkdtempSync(join(tmpdir(), "cline-handoff-optin-"));
+	const dataDir = mkdtempSync(join(tmpdir(), "rimeforge-handoff-optin-"));
 	handoffOptInDataDirs.push(dataDir);
-	process.env.CLINE_DATA_DIR = dataDir;
-	process.env.CLINE_CODE_CLOUD_AGENTS = "1";
+	process.env.RIMEFORGE_DATA_DIR = dataDir;
+	process.env.RIMEFORGE_CODE_CLOUD_AGENTS = "1";
 }
 
 export function cleanupCloudHandoffGates(): void {
-	delete process.env.CLINE_CODE_CLOUD_AGENTS;
-	delete process.env.CLINE_DATA_DIR;
+	delete process.env.RIMEFORGE_CODE_CLOUD_AGENTS;
+	delete process.env.RIMEFORGE_DATA_DIR;
 	for (const dataDir of handoffOptInDataDirs.splice(0)) {
 		rmSync(dataDir, { recursive: true, force: true });
 	}
@@ -69,12 +69,12 @@ export function cleanupCloudHandoffGates(): void {
 export function useIsolatedTrustList(trusted: string[] = []): void {
 	let dataDir = "";
 	beforeEach(() => {
-		dataDir = mkdtempSync(join(tmpdir(), "cline-trust-list-"));
-		process.env.CLINE_DATA_DIR = dataDir;
+		dataDir = mkdtempSync(join(tmpdir(), "rimeforge-trust-list-"));
+		process.env.RIMEFORGE_DATA_DIR = dataDir;
 		for (const workspacePath of trusted) trustWorkspace(workspacePath);
 	});
 	afterEach(() => {
-		delete process.env.CLINE_DATA_DIR;
+		delete process.env.RIMEFORGE_DATA_DIR;
 		rmSync(dataDir, { recursive: true, force: true });
 	});
 }

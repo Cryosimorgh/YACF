@@ -11,8 +11,8 @@ import { refreshHooks } from "../core/controller/file/refreshHooks"
 import { toggleHook } from "../core/controller/file/toggleHook"
 import { hookFileName, withPlatform } from "../core/hooks/__tests__/test-utils"
 import { HookDiscoveryCache } from "../core/hooks/HookDiscoveryCache"
+import { CreateHookRequest, DeleteHookRequest, ToggleHookRequest } from "../shared/proto/rimeforge/file"
 import { stubWorkspacePaths } from "./host-provider-test-utils"
-import { CreateHookRequest, DeleteHookRequest, ToggleHookRequest } from "../shared/proto/cline/file"
 
 /**
  * Unit tests for hook management operations
@@ -33,8 +33,8 @@ describe("Hook Management", () => {
 
 		// Create temporary directories
 		tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "hook-mgmt-test-"))
-		globalHooksDir = path.join(tempDir, "global", "Documents", "Cline", "Hooks")
-		workspaceHooksDir = path.join(tempDir, "workspace", ".clinerules", "hooks")
+		globalHooksDir = path.join(tempDir, "global", "Documents", "Rimeforge", "Hooks")
+		workspaceHooksDir = path.join(tempDir, "workspace", ".rimeforgerules", "hooks")
 
 		await fs.mkdir(globalHooksDir, { recursive: true })
 		await fs.mkdir(workspaceHooksDir, { recursive: true })
@@ -458,7 +458,7 @@ describe("Hook Management", () => {
 	})
 
 	describe("Edge Cases", () => {
-		it("should handle missing .clinerules directory gracefully", async () => {
+		it("should handle missing .rimeforgerules directory gracefully", async () => {
 			// Remove workspace hooks directory
 			await fs.rm(path.dirname(workspaceHooksDir), { recursive: true, force: true })
 

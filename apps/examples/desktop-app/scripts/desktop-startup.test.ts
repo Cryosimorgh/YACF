@@ -18,7 +18,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileCliBinary } from "../../../cli/script/compile-binary";
 
-// Exercise the shipped runtime artifacts: the compiled Cline CLI that starts
+// Exercise the shipped runtime artifacts: the compiled Rimeforge CLI that starts
 // the Hub and the backend bundle that runs on its embedded runtime. Source-only
 // tests miss mixed SDK build identities between the desktop client and the
 // CLI-managed Hub it attaches to.
@@ -26,19 +26,19 @@ import { compileCliBinary } from "../../../cli/script/compile-binary";
 let buildDir: string | undefined;
 
 function ensureBuildDir(): string {
-	buildDir ??= mkdtempSync(join(tmpdir(), "cline-desktop-startup-bin-"));
+	buildDir ??= mkdtempSync(join(tmpdir(), "rimeforge-desktop-startup-bin-"));
 	return buildDir;
 }
 
 let compiledCli: string | undefined;
 async function resolveCliBinary(): Promise<string> {
-	if (process.env.CLINE_TEST_DESKTOP_CLI_BIN) {
-		return resolve(process.env.CLINE_TEST_DESKTOP_CLI_BIN);
+	if (process.env.RIMEFORGE_TEST_DESKTOP_CLI_BIN) {
+		return resolve(process.env.RIMEFORGE_TEST_DESKTOP_CLI_BIN);
 	}
 	if (!compiledCli) {
 		const outfile = join(
 			ensureBuildDir(),
-			process.platform === "win32" ? "cline-cli.exe" : "cline-cli",
+			process.platform === "win32" ? "rimeforge-cli.exe" : "rimeforge-cli",
 		);
 		await compileCliBinary({
 			bunTarget:
@@ -54,8 +54,8 @@ async function resolveCliBinary(): Promise<string> {
 
 let bundledBackend: string | undefined;
 function resolveBackendBundle(): string {
-	if (process.env.CLINE_TEST_DESKTOP_BACKEND_BUNDLE) {
-		return resolve(process.env.CLINE_TEST_DESKTOP_BACKEND_BUNDLE);
+	if (process.env.RIMEFORGE_TEST_DESKTOP_BACKEND_BUNDLE) {
+		return resolve(process.env.RIMEFORGE_TEST_DESKTOP_BACKEND_BUNDLE);
 	}
 	if (!bundledBackend) {
 		const outdir = join(ensureBuildDir(), "desktop-backend");
@@ -172,7 +172,7 @@ async function runStartupScenario(
 	extraEnv: Record<string, string>,
 	options: { hubAlreadyRunning: boolean; discoveryContents?: string },
 ): Promise<void> {
-	const root = mkdtempSync(join(tmpdir(), "cline-desktop-startup-"));
+	const root = mkdtempSync(join(tmpdir(), "rimeforge-desktop-startup-"));
 	const discoveryPath = join(root, "hub.json");
 	const stdoutPath = join(root, "stdout.log");
 	const stderrPath = join(root, "stderr.log");
@@ -190,15 +190,15 @@ async function runStartupScenario(
 		const env = Object.fromEntries(
 			Object.entries(process.env).filter(
 				([key]) =>
-					!/^(CLINE_|OTEL_|TELEMETRY_|ERROR_SERVICE_|BUN_BE_BUN)/.test(key) &&
+					!/^(RIMEFORGE_|OTEL_|TELEMETRY_|ERROR_SERVICE_|BUN_BE_BUN)/.test(key) &&
 					!/^(https?_proxy|all_proxy|no_proxy)$/i.test(key),
 			),
 		);
 		Object.assign(env, {
-			CLINE_DIR: root,
-			CLINE_DATA_DIR: join(root, "data"),
-			CLINE_HUB_DISCOVERY_PATH: discoveryPath,
-			CLINE_NO_AUTO_UPDATE: "1",
+			RIMEFORGE_DIR: root,
+			RIMEFORGE_DATA_DIR: join(root, "data"),
+			RIMEFORGE_HUB_DISCOVERY_PATH: discoveryPath,
+			RIMEFORGE_NO_AUTO_UPDATE: "1",
 			...extraEnv,
 		});
 		// Pin the Hub to a free port so this test cannot touch a developer's
@@ -230,10 +230,10 @@ async function runStartupScenario(
 				url: hub.url,
 				authToken: hub.authToken,
 			});
-			env.CLINE_HUB_PORT = String(hub.port);
+			env.RIMEFORGE_HUB_PORT = String(hub.port);
 			existingHub = { pid: hub.pid, url: hub.url };
 		} else {
-			env.CLINE_HUB_PORT = String(await reserveLoopbackPort());
+			env.RIMEFORGE_HUB_PORT = String(await reserveLoopbackPort());
 		}
 
 		// The backend bundle on the CLI's runtime, started outside the
@@ -245,8 +245,8 @@ async function runStartupScenario(
 				env: {
 					...env,
 					BUN_BE_BUN: "1",
-					CLINE_DESKTOP_CLI_PATH: cli,
-					CLINE_DESKTOP_WORKSPACE_ROOT: root,
+					RIMEFORGE_DESKTOP_CLI_PATH: cli,
+					RIMEFORGE_DESKTOP_WORKSPACE_ROOT: root,
 				},
 				stdin: "ignore",
 				stdout,
@@ -291,14 +291,14 @@ async function runStartupScenario(
 			// The backend attached to the running Hub instead of replacing it.
 			expect(hub).toMatchObject(existingHub);
 		} else {
-			expect(hub.port).toBe(Number(env.CLINE_HUB_PORT));
+			expect(hub.port).toBe(Number(env.RIMEFORGE_HUB_PORT));
 		}
 		// Either way the Hub daemon is the bundled CLI, not the backend.
 		expect(hub.pid).not.toBe(child.pid);
 		const hubCommand = processCommandLine(hub.pid);
 		if (hubCommand !== undefined) {
 			expect(hubCommand).toContain(cli);
-			expect(hubCommand).toContain("--cline-hub-daemon");
+			expect(hubCommand).toContain("--rimeforge-hub-daemon");
 		}
 	} finally {
 		if (child && child.exitCode === null) {
@@ -357,7 +357,7 @@ test("desktop backend reuses a compatible Hub the CLI already started", async ()
 }, 180_000);
 
 // Bun's fetch has no localhost proxy bypass, so a system proxy used to swallow
-// the hub discovery probes (cline/cline#14265, #14292).
+// the hub discovery probes (rimeforge/rimeforge#14265, #14292).
 test("desktop startup works behind a dead HTTP(S) proxy", async () => {
 	await runStartupScenario(
 		{
@@ -384,12 +384,12 @@ test.each([
 	"sandbox",
 ])("standalone CLI loads an SDK plugin without Node (%s)", async (mode) => {
 	const cli = await resolveCliBinary();
-	const root = mkdtempSync(join(tmpdir(), "cline-plugin-installed-"));
+	const root = mkdtempSync(join(tmpdir(), "rimeforge-plugin-installed-"));
 	try {
-		const directory = join(root, ".cline", "plugins");
+		const directory = join(root, ".rimeforge", "plugins");
 		mkdirSync(directory, { recursive: true });
 		// Occupy the old cache path: startup must succeed without extraction.
-		writeFileSync(join(root, ".cline", "runtime"), "no extraction");
+		writeFileSync(join(root, ".rimeforge", "runtime"), "no extraction");
 		const marker = join(root, "plugin-result.json");
 		// Copy the raw TypeScript fixture so SDK imports must resolve from the
 		// packaged runtime, outside the monorepo and without prebundling.
@@ -402,7 +402,7 @@ test.each([
 		const env = Object.fromEntries(
 			Object.entries(process.env).filter(
 				([key]) =>
-					!/^(CLINE_|BUN_BE_BUN|NODE_PATH|npm_node_execpath|NODE$|BUN_EXEC_PATH)/.test(
+					!/^(RIMEFORGE_|BUN_BE_BUN|NODE_PATH|npm_node_execpath|NODE$|BUN_EXEC_PATH)/.test(
 						key,
 					),
 			),
@@ -415,17 +415,17 @@ test.each([
 				...env,
 				HOME: root,
 				USERPROFILE: root,
-				CLINE_DIR: join(root, ".cline"),
+				RIMEFORGE_DIR: join(root, ".rimeforge"),
 				PATH: root,
 				JITI_FS_CACHE: "false",
-				CLINE_PLUGIN_MODE: mode,
+				RIMEFORGE_PLUGIN_MODE: mode,
 				// Cold Windows runners can take more than the 4s default to start a
 				// sandbox child; this test covers resource loading, not startup time.
-				CLINE_PLUGIN_IMPORT_TIMEOUT_MS: "20000",
-				CLINE_TEST_PLUGIN_RESULT_PATH: marker,
+				RIMEFORGE_PLUGIN_IMPORT_TIMEOUT_MS: "20000",
+				RIMEFORGE_TEST_PLUGIN_RESULT_PATH: marker,
 				TMPDIR: root,
-				CLINE_NO_AUTO_UPDATE: "1",
-				CLINE_TRUST_WORKSPACE: "1",
+				RIMEFORGE_NO_AUTO_UPDATE: "1",
+				RIMEFORGE_TRUST_WORKSPACE: "1",
 			},
 		});
 		expect(result.status, result.stderr || String(result.error)).toBe(0);
@@ -434,7 +434,7 @@ test.each([
 				(tool: { name: string }) => tool.name === "embedded_ping",
 			),
 		).toBe(true);
-		expect(readFileSync(join(root, ".cline", "runtime"), "utf8")).toBe(
+		expect(readFileSync(join(root, ".rimeforge", "runtime"), "utf8")).toBe(
 			"no extraction",
 		);
 		expect(JSON.parse(readFileSync(marker, "utf8"))).toEqual({
@@ -468,9 +468,9 @@ test.each([
 		naming: "plugin-runtime-probe.js",
 	});
 	expect(built.success, built.logs.map(String).join("\n")).toBe(true);
-	const root = mkdtempSync(join(tmpdir(), "cline-desktop-plugin-"));
+	const root = mkdtempSync(join(tmpdir(), "rimeforge-desktop-plugin-"));
 	try {
-		const plugins = join(root, ".cline", "plugins");
+		const plugins = join(root, ".rimeforge", "plugins");
 		mkdirSync(plugins, { recursive: true });
 		copyFileSync(
 			fileURLToPath(
@@ -478,11 +478,11 @@ test.each([
 			),
 			join(plugins, "desktop.ts"),
 		);
-		writeFileSync(join(root, ".cline", "runtime"), "no extraction");
+		writeFileSync(join(root, ".rimeforge", "runtime"), "no extraction");
 		const env = Object.fromEntries(
 			Object.entries(process.env).filter(
 				([key]) =>
-					!/^(CLINE_|BUN_BE_BUN|NODE_PATH|npm_node_execpath|NODE$|BUN_EXEC_PATH)/.test(
+					!/^(RIMEFORGE_|BUN_BE_BUN|NODE_PATH|npm_node_execpath|NODE$|BUN_EXEC_PATH)/.test(
 						key,
 					),
 			),
@@ -499,10 +499,10 @@ test.each([
 					PATH: root,
 					HOME: root,
 					USERPROFILE: root,
-					CLINE_DIR: join(root, ".cline"),
+					RIMEFORGE_DIR: join(root, ".rimeforge"),
 					BUN_BE_BUN: "1",
-					CLINE_DESKTOP_CLI_PATH: cli,
-					CLINE_PLUGIN_MODE: mode,
+					RIMEFORGE_DESKTOP_CLI_PATH: cli,
+					RIMEFORGE_PLUGIN_MODE: mode,
 					JITI_FS_CACHE: "false",
 				},
 			},
@@ -512,7 +512,7 @@ test.each([
 			commands: [{ name: "packaged-ping" }],
 			result: { reply: "pong" },
 		});
-		expect(readFileSync(join(root, ".cline", "runtime"), "utf8")).toBe(
+		expect(readFileSync(join(root, ".rimeforge", "runtime"), "utf8")).toBe(
 			"no extraction",
 		);
 	} finally {
@@ -522,13 +522,13 @@ test.each([
 
 test("standalone CLI serves the dashboard and its assets without external files or Node", async () => {
 	const cli = await resolveCliBinary();
-	const root = mkdtempSync(join(tmpdir(), "cline-standalone-dashboard-"));
-	mkdirSync(join(root, ".cline"));
-	writeFileSync(join(root, ".cline", "runtime"), "no extraction");
+	const root = mkdtempSync(join(tmpdir(), "rimeforge-standalone-dashboard-"));
+	mkdirSync(join(root, ".rimeforge"));
+	writeFileSync(join(root, ".rimeforge", "runtime"), "no extraction");
 	const env = Object.fromEntries(
 		Object.entries(process.env).filter(
 			([key]) =>
-				!/^(CLINE_|BUN_BE_BUN|NODE_PATH|HOST$|PORT$|ROOM_SECRET$|PUBLIC_URL$)/.test(
+				!/^(RIMEFORGE_|BUN_BE_BUN|NODE_PATH|HOST$|PORT$|ROOM_SECRET$|PUBLIC_URL$)/.test(
 					key,
 				),
 		),
@@ -538,10 +538,10 @@ test("standalone CLI serves the dashboard and its assets without external files 
 		...env,
 		HOME: root,
 		USERPROFILE: root,
-		CLINE_DIR: join(root, ".cline"),
-		CLINE_HUB_DISCOVERY_PATH: join(root, "hub.json"),
-		CLINE_HUB_PORT: String(await reserveLoopbackPort()),
-		CLINE_NO_AUTO_UPDATE: "1",
+		RIMEFORGE_DIR: join(root, ".rimeforge"),
+		RIMEFORGE_HUB_DISCOVERY_PATH: join(root, "hub.json"),
+		RIMEFORGE_HUB_PORT: String(await reserveLoopbackPort()),
+		RIMEFORGE_NO_AUTO_UPDATE: "1",
 		PATH: root,
 	};
 	const child = Bun.spawn(
@@ -573,7 +573,7 @@ test("standalone CLI serves the dashboard and its assets without external files 
 		}
 		expect(response?.status).toBe(200);
 		if (!response) throw new Error("Dashboard did not start");
-		expect(readFileSync(join(root, ".cline", "runtime"), "utf8")).toBe(
+		expect(readFileSync(join(root, ".rimeforge", "runtime"), "utf8")).toBe(
 			"no extraction",
 		);
 		const html = await response.text();

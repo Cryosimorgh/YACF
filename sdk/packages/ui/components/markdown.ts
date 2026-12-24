@@ -26,7 +26,7 @@ import { readMermaidTheme } from "./mermaid-dom.js";
  * wrapper (link policy, image policy, extra plugins) and pass these in:
  *
  *   <Streamdown
- *     className="cline-markdown"
+ *     className="rimeforge-markdown"
  *     controls={agentMarkdownControls}
  *     plugins={{ code: markdownCodeHighlighter }}
  *   >
@@ -88,7 +88,7 @@ export const DEFAULT_MERMAID_CONFIG: MermaidConfig =
  * downloads, themed PNGs) register `createMermaidRenderer` from
  * `@rimeforge/ui/components/mermaid-block` instead.
  *
- * The default config is resolved from the live Cline design tokens at render
+ * The default config is resolved from the live Rimeforge design tokens at render
  * time (falling back to the palette without a DOM) and re-applied when the
  * resolved theme changes; configs supplied through `getMermaid(config)` layer
  * on top, with `securityLevel` always forced to `strict`.

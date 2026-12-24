@@ -8,7 +8,7 @@ import {
 	statSync,
 } from "node:fs";
 import { basename, join } from "node:path";
-import { resolveClineDataDir } from "@rimeforge/core";
+import { resolveRimeforgeDataDir } from "@rimeforge/core";
 import { isSupervisedConnectorProcess } from "@rimeforge/shared";
 import { Command, CommanderError } from "commander";
 import {
@@ -219,7 +219,7 @@ export abstract class ConnectorBase<Options, State>
 	}
 
 	protected resolveConnectorPath(...segments: string[]): string {
-		return join(resolveClineDataDir(), "connectors", this.name, ...segments);
+		return join(resolveRimeforgeDataDir(), "connectors", this.name, ...segments);
 	}
 
 	protected listJsonStatePaths(excludedSuffixes: string[] = []): string[] {

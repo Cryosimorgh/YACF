@@ -2,13 +2,13 @@
 import { name, publisher, version } from "../package.json"
 import { HostProvider } from "./hosts/host-provider"
 
-const prefix = name === "claude-dev" ? "cline" : name
+const prefix = name === "claude-dev" ? "rimeforge" : name
 
 /**
  * List of commands with the name of the extension they are registered under.
  * These should match the command IDs defined in package.json.
  * For Nightly build, the publish script has updated all the commands to use the extension name as prefix.
- * In production, all commands are registered under "cline" for consistency.
+ * In production, all commands are registered under "rimeforge" for consistency.
  */
 const RimeForgeCommands = {
 	PlusButton: prefix + ".plusButtonClicked",
@@ -21,7 +21,7 @@ const RimeForgeCommands = {
 	TerminalOutput: prefix + ".addTerminalOutputToChat",
 	AddToChat: prefix + ".addToChat",
 	AttachFiles: prefix + ".attachFiles",
-	FixWithCline: prefix + ".fixWithCline",
+	FixWithRimeforge: prefix + ".fixWithRimeforge",
 	ExplainCode: prefix + ".explainCode",
 	ImproveCode: prefix + ".improveCode",
 	FocusChatInput: prefix + ".focusChatInput",
@@ -65,7 +65,7 @@ export interface HostInfo {
 	 */
 	os: string
 	/**
-	 * The type of the cline host environment, e.g. 'VSCode Extension', 'Cline for JetBrains', 'CLI'
+	 * The type of the rimeforge host environment, e.g. 'VSCode Extension', 'Rimeforge for JetBrains', 'CLI'
 	 * This is different from the platform because there are many JetBrains IDEs, but they all use the same
 	 * plugin.
 	 */
@@ -79,7 +79,7 @@ export interface HostInfo {
 	 */
 	hostVersion?: string
 	/**
-	 * The version of Cline that the host client is running
+	 * The version of Rimeforge that the host client is running
 	 */
 	extensionVersion: string
 }
@@ -90,10 +90,10 @@ export const HostRegistryInfo = {
 	init: async (distinctId: string) => {
 		const host = await HostProvider.env.getHostVersion({})
 		const hostVersion = host.version
-		const extensionVersion = host.clineVersion || ExtensionRegistryInfo.version
+		const extensionVersion = host.rimeforgeVersion || ExtensionRegistryInfo.version
 		const platform = host.platform || "unknown"
 		const os = process.platform || "unknown"
-		const ide = host.clineType || "unknown"
+		const ide = host.rimeforgeType || "unknown"
 		hostInfo = { hostVersion, extensionVersion, platform, os, ide, distinctId }
 	},
 	get: () => hostInfo,

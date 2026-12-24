@@ -29,7 +29,7 @@ const record: CloudSessionRecord = {
 	id: "ses-outer",
 	status: "ready",
 	sandboxUrl: "",
-	repoContext: { repoUrl: "https://github.com/cline/test", branch: "main" },
+	repoContext: { repoUrl: "https://github.com/rimeforge/test", branch: "main" },
 	metadata: { modelId: "model", taskId: "inner" },
 	createdAt: "2026-01-01T00:00:00Z",
 	updatedAt: "2026-01-01T00:00:00Z",
@@ -398,7 +398,7 @@ describe("CloudSessionController neutral host contract", () => {
 		try {
 			await f.controller.create({
 				modelId: "model",
-				repoUrl: "https://github.com/cline/test",
+				repoUrl: "https://github.com/rimeforge/test",
 			});
 			await f.controller.listForDiscovery();
 			getOrganization.mockImplementationOnce(
@@ -518,7 +518,7 @@ describe("CloudSessionController neutral host contract", () => {
 		try {
 			await f.controller.create({
 				modelId: "model",
-				repoUrl: "https://github.com/cline/test",
+				repoUrl: "https://github.com/rimeforge/test",
 			});
 			expect(await f.controller.listForDiscovery()).toHaveLength(1);
 			organizationId = initialOrganization ? undefined : "org-two";
@@ -814,7 +814,7 @@ describe("CloudSessionController neutral host contract", () => {
 			updatedAt: "2026-07-20T10:00:00.000Z",
 			workspaceRoot: "/workspace/repo",
 			cwd: "/workspace/repo",
-			provider: "cline",
+			provider: "rimeforge",
 			model: "model",
 			enableTools: true,
 			enableSpawn: false,
@@ -977,12 +977,12 @@ describe("CloudSessionController neutral host contract", () => {
 				Response.json(
 					String(input).endsWith("/models")
 						? [{ id: "model" }]
-						: { clinePass: [{ id: "pass-only" }] },
+						: { rimeforgePass: [{ id: "pass-only" }] },
 				),
 			);
 		try {
 			expect(await f.controller.listModels()).toEqual([
-				{ id: "model", name: "model", catalogId: "cline" },
+				{ id: "model", name: "model", catalogId: "rimeforge" },
 			]);
 			expect(getActiveOrganizationId).toHaveBeenCalledWith({ fresh: true });
 			expect(f.api.create).not.toHaveBeenCalled();
@@ -1741,7 +1741,7 @@ describe("CloudSessionController neutral host contract", () => {
 				(c) => c.command === "session.create",
 			)!.payload as { sessionConfig: { systemPrompt: string } };
 			const prompt = sessionConfig.systemPrompt;
-			expect(prompt).toContain("branch `cline/inner`");
+			expect(prompt).toContain("branch `rimeforge/inner`");
 			expect(prompt).toContain("never commit directly to the default branch");
 			expect(prompt).toContain("Do not force-push or amend commits");
 			expect(prompt.includes("SAVE YOUR WORK")).toBe(autoPush);
@@ -1773,7 +1773,7 @@ describe("CloudSessionController neutral host contract", () => {
 			const { sessionConfig } = f.commands.find(
 				(c) => c.command === "session.create",
 			)!.payload as { sessionConfig: { systemPrompt: string } };
-			expect(sessionConfig.systemPrompt).toContain("branch `cline/inner`");
+			expect(sessionConfig.systemPrompt).toContain("branch `rimeforge/inner`");
 			expect(
 				sessionConfig.systemPrompt.includes(CLOUD_COMPUTER_USE_PROMPT),
 			).toBe(expected);
@@ -1966,7 +1966,7 @@ describe("seeded cloud handoff controller", () => {
 		id: "ses-seeded",
 		status: "ready",
 		sandboxUrl: "",
-		repoContext: { repoUrl: "https://github.com/cline/repo", branch: "main" },
+		repoContext: { repoUrl: "https://github.com/rimeforge/repo", branch: "main" },
 		metadata: { modelId: "model" },
 		createdAt: "2026-01-01",
 		updatedAt: "2026-01-01",
@@ -2096,7 +2096,7 @@ describe("seeded cloud handoff controller", () => {
 					{
 						id: 1,
 						name: "repo",
-						fullName: "cline/repo",
+						fullName: "rimeforge/repo",
 						url: record.repoContext.repoUrl!,
 						defaultBranch: "main",
 					},
@@ -2533,7 +2533,7 @@ describe("seeded cloud handoff controller", () => {
 			"network",
 		);
 		await f.controller.prepareHandoffRepository(
-			"https://github.com/cline/repo.git",
+			"https://github.com/rimeforge/repo.git",
 		);
 		await f.controller.dispose();
 	});

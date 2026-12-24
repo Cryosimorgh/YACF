@@ -108,7 +108,7 @@ describe("compactSessionMessages", () => {
 		expect(result).toEqual({ compacted: false, messages })
 	})
 
-	it("returns compacted=false when the strategy declines (returns undefined)", async () => {
+	it("returns compacted=false when the strategy derimeforges (returns undefined)", async () => {
 		const compact = vi.fn().mockResolvedValue(undefined)
 		createContextCompactionPrepareTurn.mockReturnValueOnce(compact)
 

@@ -58,13 +58,13 @@ describe("@rimeforge/ui agent chat primitives", () => {
 	it("marks message roles without requiring a runtime message schema", async () => {
 		await render(
 			<Message from="assistant">
-				<MessageContent>Hello from Cline</MessageContent>
+				<MessageContent>Hello from Rimeforge</MessageContent>
 			</Message>,
 		);
 
-		const message = container.querySelector(".cline-chat-message");
+		const message = container.querySelector(".rimeforge-chat-message");
 		expect(message?.getAttribute("data-role")).toBe("assistant");
-		expect(message?.textContent).toContain("Hello from Cline");
+		expect(message?.textContent).toContain("Hello from Rimeforge");
 	});
 
 	it("gives the scrollable conversation log accessible defaults", async () => {
@@ -77,7 +77,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 		);
 
 		const viewport = container.querySelector(
-			".cline-chat-conversation-viewport",
+			".rimeforge-chat-conversation-viewport",
 		);
 		expect(viewport?.getAttribute("aria-label")).toBe("Agent conversation");
 		expect(viewport?.getAttribute("role")).toBe("log");
@@ -122,7 +122,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 			</ToolActivity>,
 		);
 
-		const summary = container.querySelector(".cline-chat-tool-trigger");
+		const summary = container.querySelector(".rimeforge-chat-tool-trigger");
 		expect(summary?.tagName).toBe("DIV");
 		expect(summary?.closest("button")).toBeNull();
 	});
@@ -138,7 +138,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 			</ToolActivity>,
 		);
 
-		expect(container.querySelector(".cline-chat-tool-progress")).not.toBeNull();
+		expect(container.querySelector(".rimeforge-chat-tool-progress")).not.toBeNull();
 		expect(container.querySelector("[data-testid='tool-icon']")).toBeNull();
 
 		await render(
@@ -151,7 +151,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 			</ToolActivity>,
 		);
 
-		expect(container.querySelector(".cline-chat-tool-progress")).toBeNull();
+		expect(container.querySelector(".rimeforge-chat-tool-progress")).toBeNull();
 		expect(container.querySelector("[data-testid='tool-icon']")).not.toBeNull();
 	});
 
@@ -170,7 +170,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 		expect(panel?.getAttribute("data-state")).toBe("closed");
 		expect(panel?.getAttribute("inert")).toBe("");
 		expect(
-			container.querySelector(".cline-chat-disclosure-icon"),
+			container.querySelector(".rimeforge-chat-disclosure-icon"),
 		).not.toBeNull();
 
 		await act(async () => trigger?.click());
@@ -192,7 +192,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 		);
 
 		const trigger = container.querySelector("button");
-		expect(container.querySelector(".cline-chat-disclosure-icon")).toBeNull();
+		expect(container.querySelector(".rimeforge-chat-disclosure-icon")).toBeNull();
 
 		await act(async () => trigger?.click());
 		expect(trigger?.getAttribute("aria-expanded")).toBe("true");
@@ -215,7 +215,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 		);
 		let trigger = container.querySelector("button") as HTMLButtonElement;
 		expect(trigger.textContent).toContain("Thinking");
-		expect(trigger.querySelector(".cline-chat-streaming-title")).not.toBeNull();
+		expect(trigger.querySelector(".rimeforge-chat-streaming-title")).not.toBeNull();
 
 		await render(
 			<ThinkingBlock durationMilliseconds={4_000}>
@@ -224,7 +224,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 		);
 		trigger = container.querySelector("button") as HTMLButtonElement;
 		expect(trigger.textContent).toContain("Thought for 4s");
-		expect(trigger.querySelector(".cline-chat-streaming-title")).toBeNull();
+		expect(trigger.querySelector(".rimeforge-chat-streaming-title")).toBeNull();
 
 		await act(async () => trigger.click());
 		const panel = document.getElementById(
@@ -233,7 +233,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 		expect(panel?.textContent).toContain("Considering the options.");
 		expect(
 			panel?.querySelector(
-				".cline-chat-thinking-content.cline-chat-panel-rail",
+				".rimeforge-chat-thinking-content.rimeforge-chat-panel-rail",
 			),
 		).not.toBeNull();
 	});
@@ -276,7 +276,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 		);
 
 		const trigger = container.querySelector(
-			"button.cline-chat-work-trigger",
+			"button.rimeforge-chat-work-trigger",
 		) as HTMLButtonElement;
 		expect(trigger.textContent).toContain(
 			"Worked for 1m 5s and made 2 tool calls",
@@ -294,9 +294,9 @@ describe("@rimeforge/ui agent chat primitives", () => {
 		expect(panel?.getAttribute("data-state")).toBe("open");
 		expect(panel?.textContent).toContain("Ran tests, edited theme.css");
 		// Expanded rows sit at transcript level — no rail or extra indent.
-		const content = panel?.querySelector(".cline-chat-work-content");
+		const content = panel?.querySelector(".rimeforge-chat-work-content");
 		expect(content).not.toBeNull();
-		expect(content?.classList.contains("cline-chat-panel-rail")).toBe(false);
+		expect(content?.classList.contains("rimeforge-chat-panel-rail")).toBe(false);
 
 		await act(async () => trigger.click());
 		expect(panel?.getAttribute("data-state")).toBe("closed");
@@ -313,7 +313,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 		);
 
 		const viewport = container.querySelector(
-			".cline-chat-conversation-viewport",
+			".rimeforge-chat-conversation-viewport",
 		) as HTMLDivElement;
 		const scrollTo = vi.fn();
 		Object.defineProperties(viewport, {
@@ -359,7 +359,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 		await render(transcript("session-a"));
 
 		const firstViewport = container.querySelector(
-			".cline-chat-conversation-viewport",
+			".rimeforge-chat-conversation-viewport",
 		) as HTMLDivElement;
 		Object.defineProperties(firstViewport, {
 			clientHeight: { configurable: true, value: 100 },
@@ -375,7 +375,7 @@ describe("@rimeforge/ui agent chat primitives", () => {
 		await render(transcript("session-b"));
 
 		const nextViewport = container.querySelector(
-			".cline-chat-conversation-viewport",
+			".rimeforge-chat-conversation-viewport",
 		);
 		expect(nextViewport).not.toBe(firstViewport);
 		expect(

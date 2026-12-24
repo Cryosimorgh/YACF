@@ -8,7 +8,7 @@ it("keeps the cloud link until dismissed or another handoff starts", () => {
 		type: "complete",
 		sourceSessionId: "local",
 		sessionId: "cloud",
-		dashboardUrl: "https://app.cline.bot/agents/cloud",
+		dashboardUrl: "https://app.rimeforge.bot/agents/cloud",
 	});
 	expect(complete.local).toMatchObject({
 		status: "complete",

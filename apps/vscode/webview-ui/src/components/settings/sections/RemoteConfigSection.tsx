@@ -1,9 +1,9 @@
-import { EmptyRequest } from "@shared/proto/index.cline"
+import { EmptyRequest } from "@shared/proto/index.rimeforge"
 import { VSCodeButton, VSCodeLink } from "@vscode/webview-ui-toolkit/react"
 import { useEffect, useRef, useState } from "react"
 import { RemoteConfigToggle } from "@/components/account/RemoteConfigToggle"
-import { useClineAuth } from "@/context/ClineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
+import { useRimeforgeAuth } from "@/context/RimeforgeAuthContext"
 import { StateServiceClient } from "@/services/grpc-client"
 import Section from "../Section"
 
@@ -283,7 +283,7 @@ function PromptUploadingSection() {
 
 export function RemoteConfigSection({ renderSectionHeader }: RemoteConfigSectionProps) {
 	const { remoteConfigSettings, optOutOfRemoteConfig, remoteConfigAvailable } = useExtensionState()
-	const { activeOrganization } = useClineAuth()
+	const { activeOrganization } = useRimeforgeAuth()
 
 	if (optOutOfRemoteConfig && remoteConfigAvailable) {
 		return (
@@ -303,7 +303,7 @@ export function RemoteConfigSection({ renderSectionHeader }: RemoteConfigSection
 				<div className="flex flex-col justify-center gap-4">
 					<h3>
 						You haven't configured remote config yet. Do so through our{" "}
-						<VSCodeLink href="https://app.cline.bot/dashboard/organization?tab=settings">dashboard</VSCodeLink>.
+						<VSCodeLink href="https://app.rimeforge.bot/dashboard/organization?tab=settings">dashboard</VSCodeLink>.
 					</h3>
 
 					<RefreshButton />

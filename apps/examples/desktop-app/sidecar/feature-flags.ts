@@ -18,11 +18,11 @@ import {
 	resolveCoreDistinctId,
 } from "@rimeforge/core";
 import {
-	buildClinePostHogClient,
+	buildRimeforgePostHogClient,
 	PostHogFeatureFlagsProvider,
 } from "@rimeforge/core/services/feature-flags/posthog";
 import { FeatureFlag as SharedFeatureFlag } from "@rimeforge/shared";
-import { resolveClineDataDir } from "@rimeforge/shared/storage";
+import { resolveRimeforgeDataDir } from "@rimeforge/shared/storage";
 
 const FEATURE_FLAG_CODE_CLOUD_AGENTS = SharedFeatureFlag.CODE_CLOUD_AGENTS;
 
@@ -30,13 +30,13 @@ const DESKTOP_FEATURE_FLAGS_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const DESKTOP_ACCOUNT_CONTEXT_FILE_VERSION = 1;
 
 let desktopFeatureFlagsContext: FeatureFlagsContext = {
-	clientName: "cline-code",
+	clientName: "rimeforge-code",
 };
 let desktopFeatureFlagsService: FeatureFlagsService | undefined;
 let desktopAccountContextHydrated = false;
 
 function resolveDesktopFeatureFlagsCachePath(): string {
-	return join(resolveClineDataDir(), "cache", "feature-flags.cline-code.json");
+	return join(resolveRimeforgeDataDir(), "cache", "feature-flags.rimeforge-code.json");
 }
 
 /**
@@ -46,9 +46,9 @@ function resolveDesktopFeatureFlagsCachePath(): string {
  */
 function resolveDesktopAccountContextPath(): string {
 	return join(
-		resolveClineDataDir(),
+		resolveRimeforgeDataDir(),
 		"cache",
-		"feature-flags-account.cline-code.json",
+		"feature-flags-account.rimeforge-code.json",
 	);
 }
 
@@ -142,7 +142,7 @@ export function getDesktopFeatureFlagsService(options?: {
 			process.env.IS_TEST !== "true" &&
 			process.env.E2E_TEST !== "true"
 				? new PostHogFeatureFlagsProvider({
-						client: buildClinePostHogClient(apiKey),
+						client: buildRimeforgePostHogClient(apiKey),
 						config: {
 							logger: options?.logger,
 						},
@@ -271,12 +271,12 @@ export async function identifyDesktopFeatureFlagsAccount(
 
 export function resetDesktopFeatureFlagsForTesting(): void {
 	desktopFeatureFlagsService = undefined;
-	desktopFeatureFlagsContext = { clientName: "cline-code" };
+	desktopFeatureFlagsContext = { clientName: "rimeforge-code" };
 	desktopAccountContextHydrated = false;
 }
 
 export function readCloudAgentsEnvOverride(): boolean | undefined {
-	const override = process.env.CLINE_CODE_CLOUD_AGENTS?.trim().toLowerCase();
+	const override = process.env.RIMEFORGE_CODE_CLOUD_AGENTS?.trim().toLowerCase();
 	if (override === "1" || override === "true") return true;
 	if (override === "0" || override === "false") return false;
 	return undefined;

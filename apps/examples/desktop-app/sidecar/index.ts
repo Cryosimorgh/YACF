@@ -2,7 +2,7 @@
 import { homedir } from "node:os";
 import {
 	checkManagedHubBuildMismatch,
-	createClineTelemetryServiceConfig,
+	createRimeforgeTelemetryServiceConfig,
 	ensureLoginShellPath,
 	readGlobalSettings,
 	setHomeDirIfUnset,
@@ -14,7 +14,7 @@ import {
 	captureSdkError,
 	disableCurrentDirectoryExecutableSearch,
 	ensureLoopbackProxyBypass,
-	setClineClientIdentity,
+	setRimeforgeClientIdentity,
 } from "@rimeforge/shared";
 import { prewarmWorkspaceMetadata } from "./chat-session";
 import { adoptDesktopCliRuntime, ensureHubWithDesktopCli } from "./cli-runtime";
@@ -77,9 +77,9 @@ async function main(desktopCliPath?: string) {
 		pid: process.pid,
 	});
 
-	// Web search is opt-in elsewhere in Cline, but the desktop app defaults
+	// Web search is opt-in elsewhere in Rimeforge, but the desktop app defaults
 	// it to on. Seed the shared setting only when the user has never set it,
-	// so an explicit off (from any Cline app) stays off. Best-effort: an
+	// so an explicit off (from any Rimeforge app) stays off. Best-effort: an
 	// unwritable settings file must not block startup over a default.
 	try {
 		if (readGlobalSettings().tools?.web_search === undefined) {
@@ -108,9 +108,9 @@ async function main(desktopCliPath?: string) {
 					desktopCliPath,
 					workspaceRoot,
 				);
-				observability.logger.log("Hub ready via Cline CLI", { url: hub.url });
+				observability.logger.log("Hub ready via Rimeforge CLI", { url: hub.url });
 			} catch (error) {
-				observability.logger.error?.("Cline CLI hub ensure failed", { error });
+				observability.logger.error?.("Rimeforge CLI hub ensure failed", { error });
 			}
 		}
 		await initializeSessionManager(ctx);
@@ -192,7 +192,7 @@ async function main(desktopCliPath?: string) {
 		mode: SIDECAR_MODE,
 	});
 
-	// Another Cline installation (e.g. an updated CLI) can replace the shared
+	// Another Rimeforge installation (e.g. an updated CLI) can replace the shared
 	// Hub daemon while this app is running. Surface that to the webview so it
 	// can prompt the user to update and restart.
 	watchManagedHubBuildMismatch({
@@ -231,10 +231,10 @@ async function main(desktopCliPath?: string) {
 	// settled the hub state by the time this runs. The broadcast reaches
 	// webviews that are already connected; the replay in
 	// createWebSocketHandler covers ones that connect later. Skipped when
-	// CLINE_HUB_PORT pins an explicit endpoint, matching the watcher: such
+	// RIMEFORGE_HUB_PORT pins an explicit endpoint, matching the watcher: such
 	// hosts keep protocol-only compatibility and must not show update prompts.
 	function checkStartupHubBuildMismatch(): void {
-		if (process.env.CLINE_HUB_PORT?.trim()) return;
+		if (process.env.RIMEFORGE_HUB_PORT?.trim()) return;
 		void checkManagedHubBuildMismatch()
 			.then((mismatch) => {
 				if (!mismatch || ctx.hubBuildMismatch) {
@@ -265,7 +265,7 @@ async function main(desktopCliPath?: string) {
  */
 function runTelemetrySelfcheck(): void {
 	const report = buildTelemetrySelfcheckReport(
-		createClineTelemetryServiceConfig(),
+		createRimeforgeTelemetryServiceConfig(),
 	);
 	process.stdout.write(`${JSON.stringify(report)}\n`);
 }
@@ -277,7 +277,7 @@ async function runEntrypoint(): Promise<void> {
 		return;
 	}
 	const { cliPath } = adoptDesktopCliRuntime();
-	setClineClientIdentity(DESKTOP_CLIENT_CONTEXT);
+	setRimeforgeClientIdentity(DESKTOP_CLIENT_CONTEXT);
 
 	disableCurrentDirectoryExecutableSearch();
 	// Before the Hub daemon and agent-spawned processes inherit this env.

@@ -1,8 +1,8 @@
 {
-	"name": "cline-agent-squad-plugin",
+	"name": "rimeforge-agent-squad-plugin",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Background Subagents Plugin for Cline",
+	"description": "Background Subagents Plugin for Rimeforge",
 	"type": "module",
 	"scripts": {
 		"typecheck": "tsc --noEmit",
@@ -11,7 +11,7 @@
 	"exports": {
 		".": "./index.ts"
 	},
-	"cline": {
+	"rimeforge": {
 		"plugins": [
 			{
 				"paths": [

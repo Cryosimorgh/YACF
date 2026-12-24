@@ -53,16 +53,16 @@ describe("isProviderConfigured", () => {
 		).toBe(true);
 	});
 
-	it("requires an OAuth access token for cline", () => {
+	it("requires an OAuth access token for rimeforge", () => {
 		expect(
-			isProviderConfigured("cline", {
-				provider: "cline",
+			isProviderConfigured("rimeforge", {
+				provider: "rimeforge",
 			} satisfies ProviderSettings),
 		).toBe(false);
 
 		expect(
-			isProviderConfigured("cline", {
-				provider: "cline",
+			isProviderConfigured("rimeforge", {
+				provider: "rimeforge",
 				auth: { accessToken: "workos:abc" },
 			} satisfies ProviderSettings),
 		).toBe(true);

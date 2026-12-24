@@ -1,4 +1,4 @@
-import { FileInfo } from "@shared/proto/cline/file"
+import { FileInfo } from "@shared/proto/rimeforge/file"
 
 /**
  * Converts domain search result objects to proto FileInfo objects

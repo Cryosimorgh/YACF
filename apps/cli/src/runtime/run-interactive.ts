@@ -14,11 +14,11 @@ import { logCliError } from "../logging/errors";
 import { exportHistorySession } from "../session/history-export";
 import { deleteSession } from "../session/session";
 import {
-	loadClineAccountSnapshot,
+	loadRimeforgeAccountSnapshot,
 	loadIndividualSubscriptionPlans,
 	onProviderChange,
-	switchClineAccount,
-} from "../tui/cline-account";
+	switchRimeforgeAccount,
+} from "../tui/rimeforge-account";
 import type {
 	InteractiveConfigItem,
 	LoadInteractiveConfigDataOptions,
@@ -26,14 +26,14 @@ import type {
 import {
 	type InteractiveSlashCommand,
 	listInteractiveSlashCommands,
-	resolveClineWelcomeLine,
+	resolveRimeforgeWelcomeLine,
 } from "../tui/interactive-welcome";
 import { disableOpenTuiGraphicsProbe } from "../tui/opentui-env";
 import type { QueuedPromptItem, TuiStartupTarget } from "../tui/types";
 import { type ChatCommandState, chatCommandHost } from "../utils/chat-commands";
 import { applyCliCompactionMode } from "../utils/compaction-mode";
 import {
-	shouldZeroClineFreeModelCost,
+	shouldZeroRimeforgeFreeModelCost,
 	zeroCliAgentEventCost,
 	zeroCliUsageCost,
 } from "../utils/free-model-cost";
@@ -155,16 +155,16 @@ export async function resumeInteractiveSession(
 	>,
 	sessionId: string,
 ) {
-	const previousAgentResume = process.env.CLINE_HOOK_AGENT_RESUME;
-	process.env.CLINE_HOOK_AGENT_RESUME = "1";
+	const previousAgentResume = process.env.RIMEFORGE_HOOK_AGENT_RESUME;
+	process.env.RIMEFORGE_HOOK_AGENT_RESUME = "1";
 	let messages: Awaited<ReturnType<typeof sessionRuntime.resumeSession>>;
 	try {
 		messages = await sessionRuntime.resumeSession(sessionId);
 	} catch (error) {
 		if (previousAgentResume === undefined) {
-			delete process.env.CLINE_HOOK_AGENT_RESUME;
+			delete process.env.RIMEFORGE_HOOK_AGENT_RESUME;
 		} else {
-			process.env.CLINE_HOOK_AGENT_RESUME = previousAgentResume;
+			process.env.RIMEFORGE_HOOK_AGENT_RESUME = previousAgentResume;
 		}
 		throw error;
 	}
@@ -184,8 +184,8 @@ export async function runInteractive(
 	userInstructionService?: UserInstructionConfigService,
 	resumeSessionId?: string,
 	options?: {
-		clineApiBaseUrl?: string;
-		clineProviderSettings?: ProviderSettings;
+		rimeforgeApiBaseUrl?: string;
+		rimeforgeProviderSettings?: ProviderSettings;
 		startupTarget?: TuiStartupTarget;
 		initialPrompt?: string;
 		initialNotice?: CliMigrationNotice;
@@ -540,27 +540,27 @@ export async function runInteractive(
 		loadAdditionalSlashCommands,
 		subscribeAdditionalSlashCommands,
 		loadWelcomeLine: async () =>
-			await resolveClineWelcomeLine({
+			await resolveRimeforgeWelcomeLine({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
-				clineProviderSettings: options?.clineProviderSettings,
+				rimeforgeApiBaseUrl: options?.rimeforgeApiBaseUrl,
+				rimeforgeProviderSettings: options?.rimeforgeProviderSettings,
 			}),
-		loadClineAccount: async () =>
-			await loadClineAccountSnapshot({
+		loadRimeforgeAccount: async () =>
+			await loadRimeforgeAccountSnapshot({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
+				rimeforgeApiBaseUrl: options?.rimeforgeApiBaseUrl,
 			}),
 		loadIndividualSubscriptionPlans: async () =>
 			await loadIndividualSubscriptionPlans({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
-				clineProviderSettings: options?.clineProviderSettings,
+				rimeforgeApiBaseUrl: options?.rimeforgeApiBaseUrl,
+				rimeforgeProviderSettings: options?.rimeforgeProviderSettings,
 			}),
-		switchClineAccount: async (organizationId) =>
-			await switchClineAccount({
+		switchRimeforgeAccount: async (organizationId) =>
+			await switchRimeforgeAccount({
 				config,
 				organizationId,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
+				rimeforgeApiBaseUrl: options?.rimeforgeApiBaseUrl,
 			}),
 		loadConfigData: configDataLoader.loadConfigData,
 		onToggleConfigItem,
@@ -612,7 +612,7 @@ export async function runInteractive(
 
 				input = chatCommandResult.input;
 				commandOutput = chatCommandResult.commandOutput;
-				zeroTurnCost = await shouldZeroClineFreeModelCost(config);
+				zeroTurnCost = await shouldZeroRimeforgeFreeModelCost(config);
 				zeroCurrentTurnCost = zeroTurnCost;
 				const {
 					prompt: userInput,
@@ -800,13 +800,13 @@ export async function runInteractive(
 		},
 		onAccountChange: async () => {
 			await sessionRuntime.ensureReady();
-			await loadClineAccountSnapshot({
+			await loadRimeforgeAccountSnapshot({
 				config,
-				clineApiBaseUrl: options?.clineApiBaseUrl,
+				rimeforgeApiBaseUrl: options?.rimeforgeApiBaseUrl,
 			}).catch((error) => {
 				logCliError(
 					config.logger,
-					"Cline account refresh after account change failed",
+					"Rimeforge account refresh after account change failed",
 					{ error },
 				);
 			});
@@ -814,7 +814,7 @@ export async function runInteractive(
 		},
 		// resumeSession initializes the manager and starts the selected session
 		// directly. Ensuring a session first would mint an empty history entry
-		// when the TUI was launched through `cline history`.
+		// when the TUI was launched through `rimeforge history`.
 		onResumeSession: async (sessionId: string) =>
 			await resumeInteractiveSession(sessionRuntime, sessionId),
 		onExportHistorySession: async (sessionId, format) =>
@@ -887,14 +887,14 @@ export async function runInteractive(
 			prepareTerminalForPostTuiOutput();
 		}
 		writeln(
-			"The shared Cline Hub was updated by another Cline installation. Updating this CLI…",
+			"The shared Rimeforge Hub was updated by another Rimeforge installation. Updating this CLI…",
 		);
 		const { checkForUpdates } = await import("../commands/update");
 		const exitCode = await checkForUpdates({ includeKanban: false });
 		writeln(
 			exitCode === 0
-				? "Start cline again to reconnect to the updated Hub."
-				: "Update did not complete. Run 'cline update' manually, then start cline again.",
+				? "Start rimeforge again to reconnect to the updated Hub."
+				: "Update did not complete. Run 'rimeforge update' manually, then start rimeforge again.",
 		);
 	}
 }

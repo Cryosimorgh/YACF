@@ -1,1 +1,1 @@
-export { ClineTempManager } from "./ClineTempManager"
+export { RimeforgeTempManager } from "./RimeforgeTempManager"

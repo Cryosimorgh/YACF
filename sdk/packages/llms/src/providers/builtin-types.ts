@@ -14,7 +14,7 @@ import type {
 } from "../catalog/types";
 
 export type ProviderFamily =
-	| "cline"
+	| "rimeforge"
 	| "openai"
 	| "openai-compatible"
 	| "anthropic"

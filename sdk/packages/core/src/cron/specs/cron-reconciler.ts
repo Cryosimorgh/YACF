@@ -25,7 +25,7 @@ import { type ParseCronSpecInput, parseCronSpecFile } from "./cron-spec-parser";
 export interface CronReconcilerOptions {
 	store: SqliteCronStore;
 	/**
-	 * Cron spec source location. Defaults to global `~/.cline/cron`.
+	 * Cron spec source location. Defaults to global `~/.rimeforge/cron`.
 	 * Pass `{ scope: "workspace", workspaceRoot }` later to enable
 	 * workspace-level cron sources without changing reconciler internals.
 	 */

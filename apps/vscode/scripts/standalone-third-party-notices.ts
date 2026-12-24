@@ -1,5 +1,5 @@
-// Writes dist-standalone/THIRD_PARTY_NOTICES.txt for the standalone (JetBrains) cline-core package:
-// the cline-core.js bundle, the webview, the plugin runtime, and the node_modules installed next to
+// Writes dist-standalone/THIRD_PARTY_NOTICES.txt for the standalone (JetBrains) rimeforge-core package:
+// the rimeforge-core.js bundle, the webview, the plugin runtime, and the node_modules installed next to
 // them. package-standalone.mjs runs it after installing the runtime modules and before zipping.
 //
 // The JetBrains plugin ships this file inside standalone.zip and merges it into the plugin's own notices.
@@ -13,7 +13,7 @@ const buildDir = path.join(appDir, "dist-standalone")
 // Matches esbuild.mjs: the JetBrains build passes IS_DEBUG_BUILD=false for releases.
 const production = process.env.IS_DEBUG_BUILD === "false"
 
-// The runtime-files "vscode" module is Cline's own shim, not a third-party package.
+// The runtime-files "vscode" module is Rimeforge's own shim, not a third-party package.
 const OWN_PACKAGES = new Set(["vscode"])
 
 // Every package installed under a node_modules directory, including nested and scoped ones.
@@ -39,11 +39,11 @@ function runtimePackageDirs(): string[] {
 }
 
 generateNotices({
-	product: "Cline for JetBrains IDEs",
+	product: "Rimeforge for JetBrains IDEs",
 	inputs: [],
 	baseDir: appDir,
 	inputLists: {
-		"cline-core": path.join(buildDir, ".third-party/cline-core-inputs.json"),
+		"rimeforge-core": path.join(buildDir, ".third-party/rimeforge-core-inputs.json"),
 		webview: path.join(appDir, "dist/.third-party/webview-inputs.json"),
 		"plugin runtime": PLUGIN_RUNTIME_INPUTS,
 	},

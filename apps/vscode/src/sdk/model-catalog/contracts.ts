@@ -113,7 +113,7 @@ export interface EffectiveProviderConfig {
 	 */
 	readonly reasoningEffort?: "none" | "low" | "medium" | "high" | "xhigh"
 	/**
-	 * OAuth-style auth bundle (e.g. cline provider's WorkOS token).
+	 * OAuth-style auth bundle (e.g. rimeforge provider's WorkOS token).
 	 * Compatible with `apiKey`; some providers populate both.
 	 */
 	readonly auth?: {
@@ -275,7 +275,7 @@ export interface Disposable {
  * downstream UIs MUST suppress per-token pricing rows (in model info
  * cards) and total-cost lines (in task summaries / status bars);
  * `"subscription"` additionally signals that usage is covered by the
- * user's subscription (e.g. ClinePass, ChatGPT Plus/Pro).
+ * user's subscription (e.g. RimeforgePass, ChatGPT Plus/Pro).
  */
 export type UsageCostDisplay = "show" | "hide" | "subscription"
 

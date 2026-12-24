@@ -20,25 +20,25 @@ import {
 } from "node:path";
 import type { PluginManifest } from "..";
 import {
-	CLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
-	CLINE_WORKSPACES_DIRECTORY_NAME,
+	RIMEFORGE_CHAT_WORKSPACE_DIRECTORY_NAME,
+	RIMEFORGE_WORKSPACES_DIRECTORY_NAME,
 } from "./chat-workspace-paths";
 
 // Keep the structural pieces browser-safe while exposing them through the
 // canonical Node storage-path module alongside the data-dir resolver.
 export {
-	CLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
-	CLINE_WORKSPACES_DIRECTORY_NAME,
+	RIMEFORGE_CHAT_WORKSPACE_DIRECTORY_NAME,
+	RIMEFORGE_WORKSPACES_DIRECTORY_NAME,
 	isChatWorkspacePath,
 } from "./chat-workspace-paths";
 
-const DEPRECATED_CONFIG_DIR = ".clinerules";
-const CLINE_CONFIG_DIR = ".cline";
+const DEPRECATED_CONFIG_DIR = ".rimeforgerules";
+const RIMEFORGE_CONFIG_DIR = ".rimeforge";
 /**
  * Claude Code's project directory. Skills authored for Claude Code live in
  * `.claude/skills`, which is documented as a supported project skill location,
- * so Cline must scan it too — otherwise the same skill folder works in Claude
- * Code but is silently invisible in Cline.
+ * so Rimeforge must scan it too — otherwise the same skill folder works in Claude
+ * Code but is silently invisible in Rimeforge.
  */
 const CLAUDE_CONFIG_DIR = ".claude";
 /**
@@ -63,31 +63,31 @@ export const AGENTS_RULES_FILE_NAME = "AGENTS.md";
  * it the discriminator between the two package lanes:
  *
  * - Agent plugin  -> `<root>/plugin.json`, discovered under `.agents/plugins`
- * - Cline plugin  -> a JS/TS module, discovered under `.cline/plugins`
+ * - Rimeforge plugin  -> a JS/TS module, discovered under `.rimeforge/plugins`
  *
- * Cline plugin discovery treats it as a hard stop: a directory carrying this
- * file is never scanned for Cline plugin modules, so a plugin authored for
- * another client and dropped into a Cline plugin root cannot have its skill
- * scripts or another vendor's extension directory imported as Cline code.
+ * Rimeforge plugin discovery treats it as a hard stop: a directory carrying this
+ * file is never scanned for Rimeforge plugin modules, so a plugin authored for
+ * another client and dropped into a Rimeforge plugin root cannot have its skill
+ * scripts or another vendor's extension directory imported as Rimeforge code.
  */
 export const AGENT_PLUGIN_MANIFEST_FILE_NAME = "plugin.json";
 
 /**
  * Shared workspace for all sessions started without a `cwd`/`workspaceRoot`.
- * Lives under the cline data dir (not `os.tmpdir()`) so OS temp reapers never
+ * Lives under the rimeforge data dir (not `os.tmpdir()`) so OS temp reapers never
  * delete user work, the path is private to the user on multi-user hosts, and
  * the directory shares the session store's lifecycle and env overrides.
  */
 export function resolveChatWorkspacePath(): string {
 	return join(
-		resolveClineDataDir(),
-		CLINE_WORKSPACES_DIRECTORY_NAME,
-		CLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
+		resolveRimeforgeDataDir(),
+		RIMEFORGE_WORKSPACES_DIRECTORY_NAME,
+		RIMEFORGE_CHAT_WORKSPACE_DIRECTORY_NAME,
 	);
 }
 
-export const CLINE_MCP_SETTINGS_FILE_NAME = "cline_mcp_settings.json";
-export const CLINE_CONNECTOR_SETTINGS_FILE_NAME = "settings.json";
+export const RIMEFORGE_MCP_SETTINGS_FILE_NAME = "rimeforge_mcp_settings.json";
+export const RIMEFORGE_CONNECTOR_SETTINGS_FILE_NAME = "settings.json";
 
 function resolveDefaultHomeDir(): string {
 	const envHome = process?.env?.HOME?.trim();
@@ -133,32 +133,32 @@ export function setHomeDirIfUnset(dir: string) {
 	HOME_DIR = trimmed;
 }
 
-let CLINE_DIR: string | undefined;
-let CLINE_DIR_SET_EXPLICITLY = false;
+let RIMEFORGE_DIR: string | undefined;
+let RIMEFORGE_DIR_SET_EXPLICITLY = false;
 
-export function setClineDir(dir: string): void {
+export function setRimeforgeDir(dir: string): void {
 	const trimmed = dir.trim();
 	if (!trimmed) {
 		return;
 	}
-	CLINE_DIR = trimmed;
-	CLINE_DIR_SET_EXPLICITLY = true;
+	RIMEFORGE_DIR = trimmed;
+	RIMEFORGE_DIR_SET_EXPLICITLY = true;
 }
 
-export function setClineDirIfUnset(dir: string): void {
-	if (CLINE_DIR_SET_EXPLICITLY) {
+export function setRimeforgeDirIfUnset(dir: string): void {
+	if (RIMEFORGE_DIR_SET_EXPLICITLY) {
 		return;
 	}
 	const trimmed = dir.trim();
 	if (!trimmed) {
 		return;
 	}
-	CLINE_DIR = trimmed;
+	RIMEFORGE_DIR = trimmed;
 }
 
-export function resolveClineDir(): string {
-	if (CLINE_DIR) {
-		return CLINE_DIR;
+export function resolveRimeforgeDir(): string {
+	if (RIMEFORGE_DIR) {
+		return RIMEFORGE_DIR;
 	}
 	const envDir = process.env.RIMEFORGE_DIR?.trim();
 	if (envDir) {
@@ -167,7 +167,7 @@ export function resolveClineDir(): string {
 	return join(HOME_DIR, ".rimeforge");
 }
 
-export function resolveDocumentsClineDirectoryPath(): string {
+export function resolveDocumentsRimeforgeDirectoryPath(): string {
 	return join(HOME_DIR, "Documents", "RimeForge");
 }
 
@@ -181,39 +181,39 @@ type DocumentsExtensionName =
 export function resolveDocumentsExtensionPath(
 	name: DocumentsExtensionName,
 ): string {
-	return join(resolveDocumentsClineDirectoryPath(), name);
+	return join(resolveDocumentsRimeforgeDirectoryPath(), name);
 }
 
-export function resolveClineDataDir(): string {
+export function resolveRimeforgeDataDir(): string {
 	const explicitDir = process.env.RIMEFORGE_DATA_DIR?.trim();
 	if (explicitDir) {
 		return explicitDir;
 	}
-	return join(resolveClineDir(), "data");
+	return join(resolveRimeforgeDir(), "data");
 }
 
 export function resolveSessionDataDir(): string {
-	const explicitDir = process.env.CLINE_SESSION_DATA_DIR?.trim();
+	const explicitDir = process.env.RIMEFORGE_SESSION_DATA_DIR?.trim();
 	if (explicitDir) {
 		return explicitDir;
 	}
-	return join(resolveClineDataDir(), "sessions");
+	return join(resolveRimeforgeDataDir(), "sessions");
 }
 
 export function resolveTeamDataDir(): string {
-	const explicitDir = process.env.CLINE_TEAM_DATA_DIR?.trim();
+	const explicitDir = process.env.RIMEFORGE_TEAM_DATA_DIR?.trim();
 	if (explicitDir) {
 		return explicitDir;
 	}
-	return join(resolveClineDataDir(), "teams");
+	return join(resolveRimeforgeDataDir(), "teams");
 }
 
 export function resolveConnectorDataDir(): string {
-	const explicitDir = process.env.CLINE_CONNECTOR_DATA_DIR?.trim();
+	const explicitDir = process.env.RIMEFORGE_CONNECTOR_DATA_DIR?.trim();
 	if (explicitDir) {
 		return explicitDir;
 	}
-	return join(resolveClineDataDir(), "connectors");
+	return join(resolveRimeforgeDataDir(), "connectors");
 }
 
 /**
@@ -229,7 +229,7 @@ export function resolveConnectorLogPath(
 	const safeChannel = channel.replace(/[^a-zA-Z0-9._-]+/g, "_");
 	const safeKey = instanceKey.replace(/[^a-zA-Z0-9._-]+/g, "_");
 	return join(
-		resolveClineDataDir(),
+		resolveRimeforgeDataDir(),
 		"logs",
 		"connectors",
 		safeChannel,
@@ -238,19 +238,19 @@ export function resolveConnectorLogPath(
 }
 
 export function resolveConnectorSettingsPath(): string {
-	const explicitPath = process.env.CLINE_CONNECTOR_SETTINGS_PATH?.trim();
+	const explicitPath = process.env.RIMEFORGE_CONNECTOR_SETTINGS_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
-	return join(resolveConnectorDataDir(), CLINE_CONNECTOR_SETTINGS_FILE_NAME);
+	return join(resolveConnectorDataDir(), RIMEFORGE_CONNECTOR_SETTINGS_FILE_NAME);
 }
 
 export function resolveDbDataDir(): string {
-	const explicitDir = process.env.CLINE_DB_DATA_DIR?.trim();
+	const explicitDir = process.env.RIMEFORGE_DB_DATA_DIR?.trim();
 	if (explicitDir) {
 		return explicitDir;
 	}
-	return join(resolveClineDataDir(), "db");
+	return join(resolveRimeforgeDataDir(), "db");
 }
 
 /**
@@ -259,7 +259,7 @@ export function resolveDbDataDir(): string {
  * credentials/config stay decoupled from session storage.
  */
 export function resolveConnectorsDbPath(): string {
-	const explicitPath = process.env.CLINE_CONNECTORS_DB_PATH?.trim();
+	const explicitPath = process.env.RIMEFORGE_CONNECTORS_DB_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
@@ -272,7 +272,7 @@ export function resolveConnectorsDbPath(): string {
  * retention, and query patterns stay decoupled from session storage.
  */
 export function resolveCronDbPath(): string {
-	const explicitPath = process.env.CLINE_CRON_DB_PATH?.trim();
+	const explicitPath = process.env.RIMEFORGE_CRON_DB_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
@@ -281,7 +281,7 @@ export function resolveCronDbPath(): string {
 
 /** Path to the dedicated agenda task queue database. */
 export function resolveTasksDbPath(): string {
-	const explicitPath = process.env.CLINE_TASKS_DB_PATH?.trim();
+	const explicitPath = process.env.RIMEFORGE_TASKS_DB_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
@@ -299,27 +299,27 @@ export interface ResolveTaskSpecsDirOptions {
 }
 
 /**
- * Home workspace for agent-created schedules: `~/.cline/schedules/`.
+ * Home workspace for agent-created schedules: `~/.rimeforge/schedules/`.
  * Agent-created schedules are user-level routines, so they anchor here (and
  * their unattended sessions run here) instead of inheriting whichever chat
  * workspace happened to create them.
  */
 export function resolveAgentSchedulesDir(): string {
-	return join(resolveClineDir(), "schedules");
+	return join(resolveRimeforgeDir(), "schedules");
 }
 
-/** Global file-backed agenda tasks: `~/.cline/tasks/`. */
+/** Global file-backed agenda tasks: `~/.rimeforge/tasks/`. */
 export function resolveGlobalTaskSpecsDir(): string {
-	return join(resolveClineDir(), "tasks");
+	return join(resolveRimeforgeDir(), "tasks");
 }
 
-/** Workspace file-backed agenda tasks: `<workspace>/.cline/tasks/`. */
+/** Workspace file-backed agenda tasks: `<workspace>/.rimeforge/tasks/`. */
 export function resolveWorkspaceTaskSpecsDir(workspaceRoot: string): string {
 	const normalized = workspaceRoot.trim();
 	if (!normalized) {
 		throw new Error("workspaceRoot is required for workspace task scope");
 	}
-	return join(normalized, ".cline", "tasks");
+	return join(normalized, ".rimeforge", "tasks");
 }
 
 export function resolveTaskSpecsDir(
@@ -343,7 +343,7 @@ export interface ResolveCronSpecsDirOptions {
 	 * to provide their own merged/global/workspace cron source root.
 	 */
 	cronSpecsDir?: string;
-	/** Defaults to `global`, i.e. `~/.cline/cron`. */
+	/** Defaults to `global`, i.e. `~/.rimeforge/cron`. */
 	scope?: CronSpecsScope;
 	/** Required when `scope` is `workspace`. */
 	workspaceRoot?: string;
@@ -351,25 +351,25 @@ export interface ResolveCronSpecsDirOptions {
 
 /**
  * Global file-based cron spec authoring directory:
- *   `~/.cline/cron/`
+ *   `~/.rimeforge/cron/`
  */
 export function resolveGlobalCronSpecsDir(): string {
-	return join(resolveClineDir(), "cron");
+	return join(resolveRimeforgeDir(), "cron");
 }
 
 /**
  * Workspace file-based cron spec authoring directory reserved for future
  * workspace-scoped automation support:
- *   `${workspaceRoot}/.cline/cron/`
+ *   `${workspaceRoot}/.rimeforge/cron/`
  */
 export function resolveWorkspaceCronSpecsDir(workspaceRoot: string): string {
-	return join(workspaceRoot, ".cline", "cron");
+	return join(workspaceRoot, ".rimeforge", "cron");
 }
 
 /**
  * Directory containing file-based cron spec authoring.
  *
- * Default: global `~/.cline/cron/`.
+ * Default: global `~/.rimeforge/cron/`.
  * One-off: `*.md`
  * Recurring: `*.cron.md`
  * Event-driven: `events/*.event.md`
@@ -430,27 +430,27 @@ export function resolveCronEventsDir(
 }
 
 export function resolveProviderSettingsPath(): string {
-	const explicitPath = process.env.CLINE_PROVIDER_SETTINGS_PATH?.trim();
+	const explicitPath = process.env.RIMEFORGE_PROVIDER_SETTINGS_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
-	return join(resolveClineDataDir(), "settings", "providers.json");
+	return join(resolveRimeforgeDataDir(), "settings", "providers.json");
 }
 
 export function resolveGlobalSettingsPath(): string {
-	const explicitPath = process.env.CLINE_GLOBAL_SETTINGS_PATH?.trim();
+	const explicitPath = process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
-	return join(resolveClineDataDir(), "settings", "global-settings.json");
+	return join(resolveRimeforgeDataDir(), "settings", "global-settings.json");
 }
 
 export function resolveMcpSettingsPath(): string {
-	const explicitPath = process.env.CLINE_MCP_SETTINGS_PATH?.trim();
+	const explicitPath = process.env.RIMEFORGE_MCP_SETTINGS_PATH?.trim();
 	if (explicitPath) {
 		return explicitPath;
 	}
-	return join(resolveClineDataDir(), "settings", CLINE_MCP_SETTINGS_FILE_NAME);
+	return join(resolveRimeforgeDataDir(), "settings", RIMEFORGE_MCP_SETTINGS_FILE_NAME);
 }
 
 function dedupePaths(paths: ReadonlyArray<string>): string[] {
@@ -472,14 +472,14 @@ function getWorkspaceSkillDirectories(workspacePath?: string): string[] {
 	}
 	return [
 		DEPRECATED_CONFIG_DIR,
-		CLINE_CONFIG_DIR,
+		RIMEFORGE_CONFIG_DIR,
 		CLAUDE_CONFIG_DIR,
 		LEGACY_AGENT_SKILLS_CONFIG_DIR,
 	].map((dir) => join(workspacePath, dir, SKILLS_CONFIG_DIRECTORY_NAME));
 }
 
 export function resolveAgentsConfigDirPath(): string {
-	return join(resolveClineDir(), AGENT_CONFIG_DIRECTORY_NAME);
+	return join(resolveRimeforgeDir(), AGENT_CONFIG_DIRECTORY_NAME);
 }
 
 export function resolveAgentConfigSearchPaths(
@@ -487,7 +487,7 @@ export function resolveAgentConfigSearchPaths(
 ): string[] {
 	return dedupePaths([
 		workspacePath
-			? join(workspacePath, CLINE_CONFIG_DIR, AGENT_CONFIG_DIRECTORY_NAME)
+			? join(workspacePath, RIMEFORGE_CONFIG_DIR, AGENT_CONFIG_DIRECTORY_NAME)
 			: "",
 		resolveAgentsConfigDirPath(),
 	]);
@@ -498,12 +498,12 @@ export function resolveHooksConfigSearchPaths(
 ): string[] {
 	const hooks = [
 		resolveDocumentsExtensionPath("Hooks"),
-		join(resolveClineDir(), HOOKS_CONFIG_DIRECTORY_NAME),
+		join(resolveRimeforgeDir(), HOOKS_CONFIG_DIRECTORY_NAME),
 	];
 	if (workspacePath) {
 		hooks.push(
 			join(workspacePath, DEPRECATED_CONFIG_DIR, HOOKS_CONFIG_DIRECTORY_NAME),
-			join(workspacePath, CLINE_CONFIG_DIR, HOOKS_CONFIG_DIRECTORY_NAME),
+			join(workspacePath, RIMEFORGE_CONFIG_DIR, HOOKS_CONFIG_DIRECTORY_NAME),
 		);
 	}
 	return dedupePaths(hooks);
@@ -514,7 +514,7 @@ export function resolveSkillsConfigSearchPaths(
 ): string[] {
 	return dedupePaths([
 		...getWorkspaceSkillDirectories(workspacePath),
-		join(resolveClineDir(), SKILLS_CONFIG_DIRECTORY_NAME),
+		join(resolveRimeforgeDir(), SKILLS_CONFIG_DIRECTORY_NAME),
 		join(
 			HOME_DIR,
 			LEGACY_AGENT_SKILLS_CONFIG_DIR,
@@ -529,17 +529,17 @@ export function resolveGlobalAgentsRulesPath(): string {
 
 /**
  * The workspace-local directories rule files may live in: the legacy
- * `<workspace>/.clinerules` layout and the current
- * `<workspace>/.cline/rules` layout. Every Cline surface (CLI, VS Code
+ * `<workspace>/.rimeforgerules` layout and the current
+ * `<workspace>/.rimeforge/rules` layout. Every Rimeforge surface (CLI, VS Code
  * extension, desktop app) must honor both — hosts that hardcode one of them
- * silently drop the other's rules (cline/cline#14186).
+ * silently drop the other's rules (rimeforge/rimeforge#14186).
  */
 export function resolveWorkspaceRulesConfigPaths(
 	workspacePath: string,
 ): string[] {
 	return [
 		join(workspacePath, DEPRECATED_CONFIG_DIR),
-		join(workspacePath, CLINE_CONFIG_DIR, RULES_CONFIG_DIRECTORY_NAME),
+		join(workspacePath, RIMEFORGE_CONFIG_DIR, RULES_CONFIG_DIRECTORY_NAME),
 	];
 }
 
@@ -549,7 +549,7 @@ export function resolveWorkspaceRulesConfigPaths(
  * extension resolves the real Documents folder through the OS (PowerShell
  * `[Environment]::GetFolderPath(MyDocuments)`) and creates global rules
  * there, so the plain `HOME/Documents` guess below never sees them on
- * redirected machines (cline/cline#14144). Add the OneDrive candidates so
+ * redirected machines (rimeforge/rimeforge#14144). Add the OneDrive candidates so
  * discovery covers both locations; missing directories are skipped by the
  * scanners.
  */
@@ -571,11 +571,11 @@ function resolveRedirectedDocumentsPaths(): string[] {
  */
 export function resolveGlobalRulesConfigPaths(): string[] {
 	return dedupePaths([
-		join(resolveClineDir(), RULES_CONFIG_DIRECTORY_NAME),
+		join(resolveRimeforgeDir(), RULES_CONFIG_DIRECTORY_NAME),
 		// The VS Code Rules tab resolves Documents via `xdg-user-dir DOCUMENTS`,
 		// which prints bare $HOME when unconfigured (WSL/headless), putting
-		// global rules at ~/Cline/Rules instead of ~/Documents/Cline/Rules
-		// (cline/cline#13542).
+		// global rules at ~/Rimeforge/Rules instead of ~/Documents/Rimeforge/Rules
+		// (rimeforge/rimeforge#13542).
 		join(HOME_DIR, "RimeForge", "Rules"),
 		resolveDocumentsExtensionPath("Rules"),
 		...resolveRedirectedDocumentsPaths().map((documentsPath) =>
@@ -606,12 +606,12 @@ export function resolveWorkflowsConfigSearchPaths(
 ): string[] {
 	return dedupePaths([
 		workspacePath
-			? join(workspacePath, ".clinerules", WORKFLOWS_CONFIG_DIRECTORY_NAME)
+			? join(workspacePath, ".rimeforgerules", WORKFLOWS_CONFIG_DIRECTORY_NAME)
 			: "",
 		resolveDocumentsExtensionPath("Workflows"),
-		join(resolveClineDir(), WORKFLOWS_CONFIG_DIRECTORY_NAME),
+		join(resolveRimeforgeDir(), WORKFLOWS_CONFIG_DIRECTORY_NAME),
 		workspacePath
-			? join(workspacePath, ".cline", WORKFLOWS_CONFIG_DIRECTORY_NAME)
+			? join(workspacePath, ".rimeforge", WORKFLOWS_CONFIG_DIRECTORY_NAME)
 			: "",
 	]);
 }
@@ -620,8 +620,8 @@ export function resolvePluginConfigSearchPaths(
 	workspacePath?: string,
 ): string[] {
 	return dedupePaths([
-		workspacePath ? join(workspacePath, ".cline", PLUGINS_DIRECTORY_NAME) : "",
-		join(resolveClineDir(), PLUGINS_DIRECTORY_NAME),
+		workspacePath ? join(workspacePath, ".rimeforge", PLUGINS_DIRECTORY_NAME) : "",
+		join(resolveRimeforgeDir(), PLUGINS_DIRECTORY_NAME),
 		resolveDocumentsExtensionPath("Plugins"),
 	]);
 }
@@ -632,7 +632,7 @@ export function resolvePluginConfigSearchPaths(
  * directory: `.agents/plugins` is the vendor-neutral location, matching the
  * `.agents/skills` convention already honored by skill discovery.
  *
- * Discovery roots are explicitly client-defined by the specification. Cline
+ * Discovery roots are explicitly client-defined by the specification. Rimeforge
  * only auto-discovers user-installed packages from the Hub host's home so
  * opening a repository cannot activate repository-controlled MCP servers.
  */
@@ -644,7 +644,7 @@ const PLUGIN_MODULE_EXTENSIONS = new Set([".js", ".ts"]);
 const PLUGIN_PACKAGE_JSON_FILE_NAME = "package.json";
 const PLUGIN_DIRECTORY_INDEX_CANDIDATES = ["index.ts", "index.js"];
 /**
- * Never descended during Cline plugin discovery. A dependency tree is never a
+ * Never descended during Rimeforge plugin discovery. A dependency tree is never a
  * set of plugin entries: importing its files individually bypasses each
  * package's own entry point, and for a plugin with real dependencies it means
  * thousands of imports at session startup.
@@ -657,7 +657,7 @@ const PLUGIN_SCAN_EXCLUDED_DIRECTORY_NAMES = new Set(["node_modules"]);
  * Only the manifest's presence is checked here. Validating its contents
  * (`$schema`, `name`, the closed field set) belongs to the Agent Plugin loader;
  * discovery only needs to know that this directory belongs to the other lane
- * and must not be scanned for Cline plugin modules.
+ * and must not be scanned for Rimeforge plugin modules.
  */
 export function isAgentPluginDirectory(directoryPath: string): boolean {
 	try {
@@ -686,12 +686,12 @@ function readPluginPackageManifest(
 ): PluginPackageManifest | null {
 	try {
 		const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
-			cline?: PluginPackageManifest;
+			rimeforge?: PluginPackageManifest;
 		};
-		if (!packageJson.cline || typeof packageJson.cline !== "object") {
+		if (!packageJson.rimeforge || typeof packageJson.rimeforge !== "object") {
 			return null;
 		}
-		return packageJson.cline;
+		return packageJson.rimeforge;
 	} catch {
 		return null;
 	}
@@ -715,7 +715,7 @@ export function resolvePluginModuleEntries(
 		return null;
 	}
 
-	// An Agent Plugin is not a Cline plugin. Claim nothing from it here so an
+	// An Agent Plugin is not a Rimeforge plugin. Claim nothing from it here so an
 	// explicitly configured path pointing at one resolves to zero modules
 	// instead of importing whatever JS/TS happens to live inside.
 	if (isAgentPluginDirectory(root)) {
@@ -771,7 +771,7 @@ function isPathWithin(parentPath: string, childPath: string): boolean {
 
 /**
  * Human-readable name for a plugin module entry. Package-backed plugins
- * (e.g. `~/.cline/plugins/_installed/<id>/package/index.ts`) are named after
+ * (e.g. `~/.rimeforge/plugins/_installed/<id>/package/index.ts`) are named after
  * the `name` in the nearest ancestor `package.json` within `searchRoot`, so
  * every install doesn't surface as "index". Bare module files fall back to
  * the file basename.
@@ -828,7 +828,7 @@ export function discoverPluginModulePaths(directoryPath: string): string[] {
 			if (entry.isDirectory()) {
 				// Agent Plugins own their whole subtree. Descending would import a
 				// plugin's skill scripts, another vendor's extension directory, and
-				// its vendored dependencies as though each were a Cline plugin —
+				// its vendored dependencies as though each were a Rimeforge plugin —
 				// and the loader imports a module before validating it, so that
 				// execution cannot be taken back.
 				if (isAgentPluginDirectory(candidate)) {
@@ -921,7 +921,7 @@ export function ensureHookLogDir(filePath?: string): string {
 		ensureParentDir(filePath);
 		return dirname(filePath);
 	}
-	const dir = join(resolveClineDataDir(), "logs");
+	const dir = join(resolveRimeforgeDataDir(), "logs");
 	if (!existsSync(dir)) {
 		mkdirSync(dir, { recursive: true });
 	}

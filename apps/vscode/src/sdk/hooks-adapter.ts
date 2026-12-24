@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-// Bridges Cline's file-based hook scripts into the SDK's runtime hooks.
+// Bridges Rimeforge's file-based hook scripts into the SDK's runtime hooks.
 //
 // Runtime hooks use typed in-process lifecycle callbacks:
 //   TaskStart        -> beforeRun
@@ -20,13 +20,13 @@ import type {
 	AgentRunStartResult,
 	AgentStopControl,
 } from "@rimeforge/shared"
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import type { RimeforgeMessage } from "@shared/ExtensionMessage"
 import { Logger } from "@shared/services/Logger"
 import { HookFactory } from "@/core/hooks/hook-factory"
 import { getHooksEnabledSafe } from "@/core/hooks/hooks-utils"
 import type { StateManager } from "@/core/storage/StateManager"
 
-export type HookMessageEmitter = (message: ClineMessage) => void
+export type HookMessageEmitter = (message: RimeforgeMessage) => void
 
 function toStringRecord(input: unknown): Record<string, string> {
 	if (input == null || typeof input !== "object" || Array.isArray(input)) {
@@ -104,7 +104,7 @@ function buildHookStatusMessage(opts: {
 	status: "running" | "completed" | "failed" | "cancelled"
 	toolName?: string
 	ts?: number
-}): ClineMessage {
+}): RimeforgeMessage {
 	return {
 		ts: opts.ts ?? Date.now(),
 		type: "say",

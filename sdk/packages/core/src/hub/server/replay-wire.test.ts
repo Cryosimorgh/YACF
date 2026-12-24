@@ -41,7 +41,7 @@ afterEach(async () => {
 });
 
 function stubSessionHost() {
-	const root = mkdtempSync(join(tmpdir(), "cline-hub-replay-wire-"));
+	const root = mkdtempSync(join(tmpdir(), "rimeforge-hub-replay-wire-"));
 	const sessions = new Map<string, Record<string, unknown>>();
 	return {
 		root,
@@ -102,7 +102,7 @@ function stubSessionHost() {
 }
 
 async function openSocket(url: string, authToken: string): Promise<WebSocket> {
-	const socket = new WebSocket(url, `cline-hub-auth.${authToken}`);
+	const socket = new WebSocket(url, `rimeforge-hub-auth.${authToken}`);
 	sockets.add(socket);
 	await new Promise<void>((resolve, reject) => {
 		socket.once("open", () => resolve());

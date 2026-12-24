@@ -7,7 +7,7 @@ description: "Subscribe to runtime and session events for UIs, logs, monitoring,
 The SDK exposes two related event surfaces:
 
 - `AgentRuntimeEvent` from `@rimeforge/agents`, delivered through `agent.subscribe(listener)`.
-- `AgentEvent` / `CoreSessionEvent` from `@rimeforge/core`, delivered through core session adapters and `cline.subscribe(listener)`.
+- `AgentEvent` / `CoreSessionEvent` from `@rimeforge/core`, delivered through core session adapters and `rimeforge.subscribe(listener)`.
 
 Use this page for event handling patterns. For event shapes, see [Events reference](/sdk/reference/events).
 
@@ -40,23 +40,23 @@ Common host-facing event categories:
 | Notices | `notice` | Recovery and status updates |
 | Completion | `done`, `error` | Final state and failure handling |
 
-## ClineCore Session Events
+## RimeforgeCore Session Events
 
-Use `cline.subscribe()` for session-level events:
+Use `rimeforge.subscribe()` for session-level events:
 
 ```typescript
-const unsubscribe = cline.subscribe((event) => {
+const unsubscribe = rimeforge.subscribe((event) => {
   console.log(event.type, event.sessionId)
 })
 
-await cline.start({ /* ... */ })
+await rimeforge.start({ /* ... */ })
 unsubscribe()
 ```
 
 Pass a `sessionId` filter when you only want one session:
 
 ```typescript
-const unsubscribe = cline.subscribe(listener, { sessionId })
+const unsubscribe = rimeforge.subscribe(listener, { sessionId })
 ```
 
 ## Streaming UI Pattern
@@ -82,7 +82,7 @@ agent.subscribe((event) => {
 })
 ```
 
-For a complete working example of streaming agent events to a browser via SSE, see the [multi-agent example](https://github.com/cline/cline/tree/main/apps/examples/multi-agent). It spawns multiple agents in parallel and streams each agent's events to separate UI cards.
+For a complete working example of streaming agent events to a browser via SSE, see the [multi-agent example](https://github.com/rimeforge/rimeforge/tree/main/apps/examples/multi-agent). It spawns multiple agents in parallel and streams each agent's events to separate UI cards.
 
 ## Usage Tracking Pattern
 

@@ -66,8 +66,8 @@ describe("getProviderConfigFields", () => {
 		);
 	});
 
-	it("returns oauth auth with no fields for cline", () => {
-		const result = getProviderConfigFields("cline");
+	it("returns oauth auth with no fields for rimeforge", () => {
+		const result = getProviderConfigFields("rimeforge");
 		expect(result.authMethod).toBe("oauth");
 		expect(result.fields).toEqual({});
 	});

@@ -13,11 +13,11 @@ vi.mock("../providers/GenericProviderSettings", () => ({
 	GenericProviderSettings: vi.fn((props) => <div data-testid="generic-provider-settings">{props.providerName}</div>),
 }))
 
-// ClinePassHint pulls in useClinePassPromo (auth context, grpc clients); these
+// RimeforgePassHint pulls in useRimeforgePassPromo (auth context, grpc clients); these
 // tests exercise provider forms, so keep the promo surface inert.
-vi.mock("@/hooks/useClinePassPromo", () => ({
-	CLINE_PASS_PROVIDER_ID: "cline-pass",
-	useClinePassPromo: vi.fn(() => ({ isClinePassEnabled: false })),
+vi.mock("@/hooks/useRimeforgePassPromo", () => ({
+	RIMEFORGE_PASS_PROVIDER_ID: "rimeforge-pass",
+	useRimeforgePassPromo: vi.fn(() => ({ isRimeforgePassEnabled: false })),
 }))
 
 const mockProviderListings = (

@@ -19,7 +19,7 @@ describe("SqliteTeamStore v1 -> v2 migration", () => {
 	let dir: string;
 
 	beforeEach(() => {
-		dir = mkdtempSync(join(tmpdir(), "cline-team-store-mig-"));
+		dir = mkdtempSync(join(tmpdir(), "rimeforge-team-store-mig-"));
 	});
 
 	afterEach(() => {

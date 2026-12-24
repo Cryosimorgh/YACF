@@ -1,5 +1,5 @@
-import { Empty } from "@/shared/proto/cline/common"
-import { ProviderListingsResponse } from "@/shared/proto/cline/models"
+import { Empty } from "@/shared/proto/rimeforge/common"
+import { ProviderListingsResponse } from "@/shared/proto/rimeforge/models"
 import { type ProviderCatalogController, toProviderListingProto } from "./providerCatalogShared"
 
 export async function listProviders(controller: ProviderCatalogController, _request: Empty): Promise<ProviderListingsResponse> {

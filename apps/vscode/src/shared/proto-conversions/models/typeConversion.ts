@@ -5,7 +5,7 @@ import {
 	OcaModelInfo as ProtoOcaModelInfo,
 	OpenAiCompatibleModelInfo as ProtoOpenAiCompatibleModelInfo,
 	ThinkingConfig,
-} from "@shared/proto/cline/models"
+} from "@shared/proto/rimeforge/models"
 
 /**
  * Convert protobuf ThinkingConfig to application ThinkingConfig

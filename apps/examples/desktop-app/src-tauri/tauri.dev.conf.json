@@ -1,5 +1,5 @@
 {
 	"$schema": "https://schema.tauri.app/config/2",
 	"productName": "RimeForge Dev",
-	"identifier": "bot.cline.app.dev"
+	"identifier": "bot.rimeforge.app.dev"
 }

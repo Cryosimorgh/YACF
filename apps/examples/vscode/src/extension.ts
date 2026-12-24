@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import {
 	type BasicLogger,
 	buildWorkspaceMetadata,
-	ClineCore,
+	RimeforgeCore,
 	captureExtensionActivated,
 	createConfiguredTelemetryService,
 	createLocalHubScheduleRuntimeHandlers,
@@ -26,8 +26,8 @@ import {
 import {
 	type AgentTool,
 	buildRimeForgeSystemPrompt,
-	createClineTelemetryServiceConfig,
-	createClineTelemetryServiceMetadata,
+	createRimeforgeTelemetryServiceConfig,
+	createRimeforgeTelemetryServiceMetadata,
 	formatDisplayUserInput,
 	isGeneratedMedia,
 	type MessageWithMetadata,
@@ -67,15 +67,15 @@ let extensionTelemetryHandle:
 	| undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
-	const outputChannel = vscode.window.createOutputChannel("Cline");
+	const outputChannel = vscode.window.createOutputChannel("Rimeforge");
 	extensionTelemetryHandle = createVscodeTelemetry({
 		extensionVersion: version,
-		clineType: displayName,
+		rimeforgeType: displayName,
 		platform: vscode.env.appName,
 		platformVersion: vscode.version,
 	});
 	captureExtensionActivated(extensionTelemetryHandle.telemetry);
-	const sidebarProvider = new ClineChatViewProvider(
+	const sidebarProvider = new RimeforgeChatViewProvider(
 		context.extensionUri,
 		outputChannel,
 		extensionTelemetryHandle.telemetry,
@@ -83,14 +83,14 @@ export function activate(context: vscode.ExtensionContext): void {
 	context.subscriptions.push(
 		outputChannel,
 		vscode.window.registerWebviewViewProvider(
-			"clineVscode.chatView",
+			"rimeforgeVscode.chatView",
 			sidebarProvider,
 			{ webviewOptions: { retainContextWhenHidden: true } },
 		),
-		vscode.commands.registerCommand("clineVscode.openChat", () => {
+		vscode.commands.registerCommand("rimeforgeVscode.openChat", () => {
 			const panel = vscode.window.createWebviewPanel(
-				"clineChat",
-				"Cline Chat",
+				"rimeforgeChat",
+				"Rimeforge Chat",
 				vscode.ViewColumn.One,
 				{
 					enableScripts: true,
@@ -119,7 +119,7 @@ export function deactivate(): Promise<void> {
 	return handle.flush().finally(() => handle.dispose());
 }
 
-class ClineChatViewProvider implements vscode.WebviewViewProvider {
+class RimeforgeChatViewProvider implements vscode.WebviewViewProvider {
 	constructor(
 		private readonly extensionUri: vscode.Uri,
 		private readonly outputChannel: vscode.OutputChannel,
@@ -324,7 +324,7 @@ function createVsCodeTerminalTool(defaultCwd: string): AgentTool {
 				throw new Error("command is required.");
 			}
 			const terminal = vscode.window.createTerminal({
-				name: "Cline",
+				name: "Rimeforge",
 				cwd: cwd || defaultCwd,
 			});
 			terminal.show(true);
@@ -641,7 +641,7 @@ class CoreChatWebviewController implements vscode.Disposable {
 	private readonly disposables: vscode.Disposable[] = [];
 	private readonly providerSettingsManager = new ProviderSettingsManager();
 	private readonly telemetry: ITelemetryService;
-	private host: ClineCore | undefined;
+	private host: RimeforgeCore | undefined;
 	private hubClient: NodeHubClient | undefined;
 	private stopHostSubscription: (() => void) | undefined;
 	private stopSessionRefreshInterval: (() => void) | undefined;
@@ -673,10 +673,10 @@ class CoreChatWebviewController implements vscode.Disposable {
 			this.telemetry = sharedTelemetry;
 		} else {
 			const { telemetry } = createConfiguredTelemetryService(
-				createClineTelemetryServiceConfig({
-					metadata: createClineTelemetryServiceMetadata({
+				createRimeforgeTelemetryServiceConfig({
+					metadata: createRimeforgeTelemetryServiceMetadata({
 						extension_version: version,
-						cline_type: displayName,
+						rimeforge_type: displayName,
 						platform: vscode.env.appName,
 						platform_version: vscode.version,
 						os_type: os.platform(),
@@ -743,7 +743,7 @@ class CoreChatWebviewController implements vscode.Disposable {
 		try {
 			await this.ensureHub();
 			await this.getSessionHost();
-			await this.post({ type: "status", text: "Cline is Ready" });
+			await this.post({ type: "status", text: "Rimeforge is Ready" });
 			const defaults = this.resolveWorkspaceDefaults();
 			await this.post({ type: "defaults", defaults });
 			await this.loadProviders(defaults.provider);
@@ -1139,7 +1139,7 @@ class CoreChatWebviewController implements vscode.Disposable {
 
 	private buildExtensionContext(workspaceRoot: string, cwd: string) {
 		return {
-			client: { name: "cline-vscode", version },
+			client: { name: "rimeforge-vscode", version },
 			workspace: {
 				rootPath: workspaceRoot,
 				cwd,
@@ -1153,7 +1153,7 @@ class CoreChatWebviewController implements vscode.Disposable {
 	}
 
 	private async buildStartConfigFromSession(
-		session: NonNullable<Awaited<ReturnType<ClineCore["get"]>>>,
+		session: NonNullable<Awaited<ReturnType<RimeforgeCore["get"]>>>,
 	): Promise<StartConfig> {
 		const mode: "act" | "plan" =
 			session.metadata?.mode === "plan" ? "plan" : "act";
@@ -1204,7 +1204,7 @@ class CoreChatWebviewController implements vscode.Disposable {
 	): Promise<StartConfig> {
 		const defaults = this.resolveWorkspaceDefaults();
 		const providerId = Llms.normalizeProviderId(
-			config?.provider?.trim() || "cline",
+			config?.provider?.trim() || "rimeforge",
 		);
 		const modelId = config?.model?.trim() || "openai/gpt-5.5";
 		const mode: "act" | "plan" = config?.mode === "plan" ? "plan" : "act";
@@ -1413,11 +1413,11 @@ class CoreChatWebviewController implements vscode.Disposable {
 		this.stopSessionSubscription = undefined;
 	}
 
-	private async getSessionHost(): Promise<ClineCore> {
+	private async getSessionHost(): Promise<RimeforgeCore> {
 		if (!this.host) {
 			await this.ensureHub();
 			const defaults = this.resolveWorkspaceDefaults();
-			this.host = await ClineCore.create({
+			this.host = await RimeforgeCore.create({
 				backendMode: "hub",
 				capabilities: this.createRuntimeCapabilities(),
 				hub: {

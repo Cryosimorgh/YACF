@@ -319,7 +319,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "cline-menubar"
+name = "rimeforge-menubar"
 version = "0.1.0"
 dependencies = [
  "serde",

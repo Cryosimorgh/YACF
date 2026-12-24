@@ -10,7 +10,7 @@ interface PopupModalContainerProps {
 }
 
 /**
- * Shared styled container for popup modals (ModelPicker, ServersToggle, ClineRulesToggle).
+ * Shared styled container for popup modals (ModelPicker, ServersToggle, RimeforgeRulesToggle).
  * Provides consistent positioning, styling, and arrow pointer.
  */
 const PopupModalContainer = styled.div<PopupModalContainerProps>`
@@ -28,7 +28,9 @@ const PopupModalContainer = styled.div<PopupModalContainerProps>`
 	z-index: 49;
 	overscroll-behavior: contain;
 
-	${props => props.$embedded && css`
+	${(props) =>
+		props.$embedded &&
+		css`
 		position: static;
 		width: 100%;
 		max-height: 320px;

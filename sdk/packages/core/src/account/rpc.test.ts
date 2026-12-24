@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-	type ClineAccountOperations,
-	executeClineAccountAction,
-	RpcClineAccountService,
+	type RimeforgeAccountOperations,
+	executeRimeforgeAccountAction,
+	RpcRimeforgeAccountService,
 } from "./rpc";
 
-describe("executeClineAccountAction", () => {
+describe("executeRimeforgeAccountAction", () => {
 	it("dispatches fetchMe", async () => {
-		const service: ClineAccountOperations = {
+		const service: RimeforgeAccountOperations = {
 			fetchMe: vi.fn(async () => ({
 				id: "u1",
 				email: "user1@example.com",
@@ -30,8 +30,8 @@ describe("executeClineAccountAction", () => {
 			fetchFeaturebaseToken: vi.fn(async () => undefined),
 		};
 
-		const result = await executeClineAccountAction(
-			{ action: "clineAccount", operation: "fetchMe" },
+		const result = await executeRimeforgeAccountAction(
+			{ action: "rimeforgeAccount", operation: "fetchMe" },
 			service,
 		);
 		expect(service.fetchMe).toHaveBeenCalledTimes(1);
@@ -39,18 +39,18 @@ describe("executeClineAccountAction", () => {
 	});
 
 	it("dispatches fetchCurrentUserPlan", async () => {
-		const plan = { plan: { displayName: "ClinePass Monthly" } };
+		const plan = { plan: { displayName: "RimeforgePass Monthly" } };
 		const fetchCurrentUserPlan = vi.fn(async () => plan);
-		const result = await executeClineAccountAction(
-			{ action: "clineAccount", operation: "fetchCurrentUserPlan" },
-			{ fetchCurrentUserPlan } as unknown as ClineAccountOperations,
+		const result = await executeRimeforgeAccountAction(
+			{ action: "rimeforgeAccount", operation: "fetchCurrentUserPlan" },
+			{ fetchCurrentUserPlan } as unknown as RimeforgeAccountOperations,
 		);
 		expect(fetchCurrentUserPlan).toHaveBeenCalledTimes(1);
 		expect(result).toBe(plan);
 	});
 });
 
-describe("RpcClineAccountService", () => {
+describe("RpcRimeforgeAccountService", () => {
 	it("sends provider action payload and parses response", async () => {
 		const runProviderAction = vi.fn(async (request: unknown) => {
 			const parsed = request as {
@@ -58,14 +58,14 @@ describe("RpcClineAccountService", () => {
 				operation: string;
 			};
 			expect(parsed).toEqual({
-				action: "clineAccount",
+				action: "rimeforgeAccount",
 				operation: "fetchMe",
 			});
 			return {
 				result: { id: "u2", email: "u2@example.com" },
 			};
 		});
-		const service = new RpcClineAccountService({ runProviderAction });
+		const service = new RpcRimeforgeAccountService({ runProviderAction });
 
 		const me = await service.fetchMe();
 		expect(runProviderAction).toHaveBeenCalledTimes(1);

@@ -1,6 +1,6 @@
-# Cline SDK Architecture
+# Rimeforge SDK Architecture
 
-This document is the architecture source of truth for the Cline SDK repository. It describes how the system is organized, how components interact, and the design principles that guide development decisions.
+This document is the architecture source of truth for the Rimeforge SDK repository. It describes how the system is organized, how components interact, and the design principles that guide development decisions.
 
 **Who should read this?**
 - SDK contributors working across multiple packages
@@ -118,7 +118,7 @@ Design rules:
 - `artifacts/publish` owns the opt-in publication tool, file preparation, and batch/result contract. Hosts inject a publisher; `artifacts/cloud` owns cloud upload policies, storage transfers, and signed-URL retrieval. Default local tool catalogs do not include publication.
 - `CloudSessionApi` and `HubCloudSessionClient` expose signed artifact download URLs without resuming the sandbox. The Hub binds requests to the viewer’s account scope; hosts keep signed URLs transient and retrieve file bytes directly from storage.
 - `cloud/models` owns cloud model eligibility; `services/cloud-handoff` owns Git preparation, preflight, fingerprints, transcript verification, and confirmed snapshot publication (`publishCloudHandoff`). Hosts retain source capture coordination, persistence, feature gating, and draft recovery.
-- Cloud RPC validates an explicit operation allowlist and binds requests to the viewer’s observed hub instance and account-scope generation before dispatch. A host can also supply its signed-in account id; the Hub checks it against persisted account identity before running the operation. Handoff and prompt dispatch lifecycle callbacks stay with direct controller hosts and are excluded from the serializable RPC arguments. Viewer disconnects do not stop cloud work or close daemon-owned sandbox connections. Account changes retire the old controller and invalidate viewer caches; daemon shutdown disposes it. Cloud events carry a hub-instance id, account-scope generation, and revision; reconnecting subscriptions receive a complete snapshot set, including an empty set, and remove sessions and approvals absent from it. Scope checks run at command/auth boundaries and periodically, avoiding provider-settings reads per streamed event. Token refresh updates credential-based scope identity without retiring the same account’s controller. When the auth server rejects the stored Cline credentials outright, the controller’s token source stops refreshing and reports no token until the stored credentials change (sign-in, sign-out, or rotation) or the controller is replaced; transient refresh failures are still retried on every request. Discovery caches, pending listing requests, and newly created fallback rows are scoped to their organization; switching the sidebar preserves other organizations’ task state without displaying their rows. The discovery deadline covers organization resolution and listing together; an unresolved organization yields no cloud rows at the deadline. After an organization switch, desktop attempts a cloud-enabled organization refresh without making switch success or viewer cleanup depend on it. Fresh requests invalidate the old cache before fetching; a returning viewer also invalidates it to cover switches made while the Hub was unreachable. Cloud events are excluded from the durable local event log so old-account transcripts cannot be replayed after a scope change. Dispatched cloud mutations are never automatically resent after a lost reply.
+- Cloud RPC validates an explicit operation allowlist and binds requests to the viewer’s observed hub instance and account-scope generation before dispatch. A host can also supply its signed-in account id; the Hub checks it against persisted account identity before running the operation. Handoff and prompt dispatch lifecycle callbacks stay with direct controller hosts and are excluded from the serializable RPC arguments. Viewer disconnects do not stop cloud work or close daemon-owned sandbox connections. Account changes retire the old controller and invalidate viewer caches; daemon shutdown disposes it. Cloud events carry a hub-instance id, account-scope generation, and revision; reconnecting subscriptions receive a complete snapshot set, including an empty set, and remove sessions and approvals absent from it. Scope checks run at command/auth boundaries and periodically, avoiding provider-settings reads per streamed event. Token refresh updates credential-based scope identity without retiring the same account’s controller. When the auth server rejects the stored Rimeforge credentials outright, the controller’s token source stops refreshing and reports no token until the stored credentials change (sign-in, sign-out, or rotation) or the controller is replaced; transient refresh failures are still retried on every request. Discovery caches, pending listing requests, and newly created fallback rows are scoped to their organization; switching the sidebar preserves other organizations’ task state without displaying their rows. The discovery deadline covers organization resolution and listing together; an unresolved organization yields no cloud rows at the deadline. After an organization switch, desktop attempts a cloud-enabled organization refresh without making switch success or viewer cleanup depend on it. Fresh requests invalidate the old cache before fetching; a returning viewer also invalidates it to cover switches made while the Hub was unreachable. Cloud events are excluded from the durable local event log so old-account transcripts cannot be replayed after a scope change. Dispatched cloud mutations are never automatically resent after a lost reply.
 - Hosts own archived-history previews. The Hub supplies snapshot data through `readArchivedMessages`.
 - The cloud controller resumes suspended sessions and restores saved tasks. The Hub's [`session.resume`](./DOC.md#starting-a-runtime-from-saved-hub-history) reuses the `session.create` startup path.
 - Hosts capture and confirm Git snapshots. For `create` with `localGit` and `initialMessage`, the Hub owns publication, verification, creation, and initial send through viewer disconnects. Requests stay pinned to the prepared account; overlapping calls with the same `requestId` share that work.
@@ -133,7 +133,7 @@ Design rules:
 - Provider commands require token-authenticated connection authority, captured during the WebSocket upgrade independently of workspace registration. A loopback browser origin or self-registration cannot grant provider access; trusted in-process calls remain allowed.
 - Registered browser `session.messages` callers request chunks with `chunkHistory` and continue with a connection-bound `historyCursor`. A `history.cancel` frame names the initial request ID to cancel queued or active history without closing the shared connection. Snapshots use private files unlinked before writing. Closing the handle or exiting the process reclaims their storage. The adapter allows two concurrent preparations across connections and two active transfers per connection, with one five-minute deadline covering queueing, preparation and delivery. Cancellation settles a pending preparation reply immediately but retains admission until the underlying read settles. Each chunk is below 128 Ki UTF-16 code units. Preparation and browser assembly still load the complete history. Legacy replies, canonical history and runtime restoration are unchanged.
 - Only Desktop currently uses the `providers.*` Hub commands; CLI and VS Code still access provider settings directly through `ProviderSettingsManager`.
-- Provider/model management is exposed by the shared daemon's typed `providers.*` commands: catalog listing, model discovery, recommended models, provider settings writes, custom provider creation, and model overrides. `createHubProvidersApi` uses an existing registered connection, does not retry dispatched mutations, and never falls back to host-side file writes. Desktop calls its local Hub even when an SSH environment is selected. Credential removal, shared Cline Pass storage cleanup, and legacy-secret cleanup execute in the daemon; Desktop retains account/feature-flag and cloud-view reactions. OAuth and voice operations remain separate migrations. Accepted provider mutations count as active work in Hub status and replacement/recovery checks; draining rejects new mutations, and shutdown waits for accepted settings and model-file writes to settle.
+- Provider/model management is exposed by the shared daemon's typed `providers.*` commands: catalog listing, model discovery, recommended models, provider settings writes, custom provider creation, and model overrides. `createHubProvidersApi` uses an existing registered connection, does not retry dispatched mutations, and never falls back to host-side file writes. Desktop calls its local Hub even when an SSH environment is selected. Credential removal, shared Rimeforge Pass storage cleanup, and legacy-secret cleanup execute in the daemon; Desktop retains account/feature-flag and cloud-view reactions. OAuth and voice operations remain separate migrations. Accepted provider mutations count as active work in Hub status and replacement/recovery checks; draining rejects new mutations, and shutdown waits for accepted settings and model-file writes to settle.
 - settings mutations belong in core services and hub commands, not in host-specific file writes. Hosts should call the core settings facade or the `settings.*` hub command family and react to `settings.changed`.
 
 ## Runtime Flows
@@ -152,7 +152,7 @@ Completion telemetry is anchored to the assistant's explicit completion
 declaration, not session shutdown. After each agent turn, the local
 runtime inspects `AgentResult.toolCalls` and emits `task.completed` the
 moment a successful `submit_and_exit` (the SDK analog of original
-Cline's `attempt_completion`) is observed. A single teardown choke
+Rimeforge's `attempt_completion`) is observed. A single teardown choke
 point (`emitTaskCompletedOnTeardown(...)`) retains a fallback emission
 for sessions whose final turn finished cleanly without an explicit
 completion-tool observation (non-interactive runs not using the yolo
@@ -171,7 +171,7 @@ The hub health endpoint includes its `hubId`. Restart callers compare this insta
 2. `@rimeforge/core` selects `HubRuntimeHost` or `RemoteRuntimeHost` through `packages/core/src/runtime/host.ts`.
 3. When no compatible local hub is already discovered, `@rimeforge/core` can spawn a detached hub daemon and reconnect through discovery. The spawner waits up to 15s for the daemon to publish a usable discovery record (cold starts of the compiled binary on Windows regularly need more than the previous 8s). If the daemon still fails to come up, the runtime host's `No compatible hub runtime is available` error carries the underlying reason, and the daemon reports its own startup failure to telemetry (`hub.daemon.startup`) before exiting.
 4. Hosts attach and detach from shared sessions without stopping the authority runtime, so another client can keep streaming or resume the same session later.
-   One daemon serves every Cline client on the machine, and a hub-hosted session's telemetry carries only its own client (`clientName`/`clientVersion`), so the daemon also records *whose build started it*. The spawner stamps `CLINE_HUB_LAUNCHER_CLIENT`, `CLINE_HUB_LAUNCHER_VERSION`, and `CLINE_HUB_LAUNCHER_TRANSPORT` on the daemon environment (`withHubLauncherIdentity` in `@rimeforge/shared`), defaulting to the spawning process's `ClineClientIdentity` and `local`. An embedding host that starts the hub through the CLI (the desktop app running `cline-cli hub ensure`) stamps itself first, and a stamp already present is kept as a whole, so the CLI that performs the spawn never records its own name or fills in its version next to the host's name. SSH remote hubs are stamped by the client over the `env` prefix of the remote `hub ensure` command with `transport=ssh`. The daemon claims the stamp out of its environment at startup (`claimHubLauncherIdentity`, same hazard as the daemon sentinel: hosted sessions spawn processes that inherit the environment, and a hub one of them starts must record itself) and publishes it with its build id and executable name as OTel resource attributes: `cline.hub.launcher.client`, `cline.hub.launcher.version`, `cline.hub.launcher.transport`, `cline.hub.build_id`, `cline.hub.runtime`. Collectors surface these as `resourceAttributes.*`, so a desktop session hosted by a CLI-started hub is attributable to that CLI build.
+   One daemon serves every Rimeforge client on the machine, and a hub-hosted session's telemetry carries only its own client (`clientName`/`clientVersion`), so the daemon also records *whose build started it*. The spawner stamps `RIMEFORGE_HUB_LAUNCHER_CLIENT`, `RIMEFORGE_HUB_LAUNCHER_VERSION`, and `RIMEFORGE_HUB_LAUNCHER_TRANSPORT` on the daemon environment (`withHubLauncherIdentity` in `@rimeforge/shared`), defaulting to the spawning process's `RimeforgeClientIdentity` and `local`. An embedding host that starts the hub through the CLI (the desktop app running `rimeforge-cli hub ensure`) stamps itself first, and a stamp already present is kept as a whole, so the CLI that performs the spawn never records its own name or fills in its version next to the host's name. SSH remote hubs are stamped by the client over the `env` prefix of the remote `hub ensure` command with `transport=ssh`. The daemon claims the stamp out of its environment at startup (`claimHubLauncherIdentity`, same hazard as the daemon sentinel: hosted sessions spawn processes that inherit the environment, and a hub one of them starts must record itself) and publishes it with its build id and executable name as OTel resource attributes: `rimeforge.hub.launcher.client`, `rimeforge.hub.launcher.version`, `rimeforge.hub.launcher.transport`, `rimeforge.hub.build_id`, `rimeforge.hub.runtime`. Collectors surface these as `resourceAttributes.*`, so a desktop session hosted by a CLI-started hub is attributable to that CLI build.
 5. The hub-hosted runtime executes the agent loop using `@rimeforge/agents` and `@rimeforge/llms`.
 6. `@rimeforge/core` hub services broker sessions, events, approvals, schedules, and client-owned runtime capabilities such as session-local tool executors.
 7. Hub event forwarding preserves structured streaming lifecycle boundaries: text/reasoning deltas, final text/reasoning completion, tool start/update/finish, and agent done events are translated across the hub transport so host UIs can reliably close loading/streaming state. `run.started` is emitted only after the target session is resolved and carries the originating command's `requestId` and `clientId`, allowing multi-client hosts to correlate delivery acknowledgments.
@@ -340,8 +340,8 @@ Workspace bootstrap is owned by the runtime that executes the session. Hub
 clients preserve an omitted `cwd` and `workspaceRoot` across the transport so
 the hub-side execution host can place the session in the shared chat
 workspace on its own filesystem at
-`<cline-data-dir>/workspaces/chat` (by default
-`~/.cline/data/workspaces/chat`). The chat workspace is seeded with an
+`<rimeforge-data-dir>/workspaces/chat` (by default
+`~/.rimeforge/data/workspaces/chat`). The chat workspace is seeded with an
 `AGENTS.md` rules file that tells the agent to treat the session as a chat
 and to create a named project folder only when the user asks for one.
 The resolved paths are returned in the session snapshot and are the source of
@@ -401,7 +401,7 @@ different process.
 
 1. `apps/cli` owns OpenTUI startup and must render the first frame without waiting for detached hub startup.
 2. Interactive sessions use `backendMode: "auto"` so an already-compatible hub can be reused immediately, while a missing hub is only prewarmed in the background and the TUI falls back to a local runtime for responsiveness.
-3. Hub-required flows such as `cline hub`, schedules, connectors, and `--zen` may still call the explicit ensure path because those commands require a live hub before proceeding.
+3. Hub-required flows such as `rimeforge hub`, schedules, connectors, and `--zen` may still call the explicit ensure path because those commands require a live hub before proceeding.
 4. Resume hydration is deferred until after `renderOpenTui()` so loading previous messages cannot block initial TUI paint.
 5. Any future CLI/TUI startup work should follow the same rule: daemon startup, discovery polling, provider catalog refreshes, file indexing, and resume reads must be background or user-action gated unless a command explicitly requires their result before output.
 
@@ -411,7 +411,7 @@ Cache admission sizes the persisted result using the same JSON/string preview re
 
 MCP and Composio tools declare `resultPolicy: "cache-oversized"` at registration; custom tools may opt in. After result-transforming hooks finish, Core caches oversized output in a session-owned `ToolResultCache` while retaining original output in conversation history and tool events. The existing synchronous `MessageBuilder.buildForApi` produces bounded previews and model-only recovery instructions, preserving native images. Other tools keep their existing projection behavior. No disk cache or asynchronous recovery builder is involved.
 
-Recovery URIs have the form `cline://cache/<encoded-session-id>/<unique-result-id>.result.txt`. Core injects the owning cache into the runtime tool context. The built-in file reader resolves these URIs before filesystem handling and uses the same bounded line reader, inclusive ranges, output caps, and abort handling as ordinary text files. URIs are restricted to the owning session; shell commands and filesystem search do not resolve them.
+Recovery URIs have the form `rimeforge://cache/<encoded-session-id>/<unique-result-id>.result.txt`. Core injects the owning cache into the runtime tool context. The built-in file reader resolves these URIs before filesystem handling and uses the same bounded line reader, inclusive ranges, output caps, and abort handling as ordinary text files. URIs are restricted to the owning session; shell commands and filesystem search do not resolve them.
 
 Entries expire after five additional model iterations without an explicit cache read. A session-level counter spans follow-up turns; including a URI in a model request does not refresh it. Reads refresh both the iteration age and least-recently-used order. Cached text is limited to 16 MiB of UTF-8 bytes per session, evicting the least recently read entry first; individually larger results receive a preview without a URI. Shutdown, history reset, and restore clear the cache. Resume and copied sessions do not rehydrate it from history. Missing entries return an explicit refetch instruction through `read_files`, without automatically repeating tools or side effects.
 
@@ -430,7 +430,7 @@ Cache eviction releases cache-owned text only; original output remains under ord
 
 1. A host or core wrapper fetches a normalized `RemoteConfigBundle`.
 2. `@rimeforge/shared/remote-config` caches the bundle when configured.
-3. Shared remote-config materializes managed rules/workflows/skills under workspace-local `.cline/<plugin>/`.
+3. Shared remote-config materializes managed rules/workflows/skills under workspace-local `.rimeforge/<plugin>/`.
 4. Shared remote-config derives generic OpenTelemetry config and session blob upload metadata from the bundle.
 5. `@rimeforge/core` exposes the app-facing integration wrapper that applies extensions, telemetry, and session metadata to `StartSessionInput`.
 6. `@rimeforge/core` consumes the prepared local overrides during local bootstrap.
@@ -485,15 +485,15 @@ Concrete implementations:
 Design implication:
 
 - host selection happens in `packages/core/src/runtime/host.ts`
-- `ClineCore` delegates uniformly to `RuntimeHost` and does not branch on local vs hub behavior
+- `RimeforgeCore` delegates uniformly to `RuntimeHost` and does not branch on local vs hub behavior
 - transport-specific translation belongs inside concrete hosts, not in top-level orchestration
-- `RuntimeHost` inputs stay transport-safe, while `ClineCore.start(...)` is the app-facing facade that normalizes broad local config before delegation
+- `RuntimeHost` inputs stay transport-safe, while `RimeforgeCore.start(...)` is the app-facing facade that normalizes broad local config before delegation
 - `RuntimeSessionConfig` is transport-neutral across local, shared hub, and remote hub modes; host-local bootstrap concerns stay under `localRuntime`
 - client-local runtime behaviors that must survive hub mode, such as `defaultToolExecutors`, are attached at session start and proxied through hub capability requests instead of changing host selection
 - pending prompt list/update/delete are exposed through the grouped
-  `ClineCore.pendingPrompts` service. Usage summary lookup and active-session
+  `RimeforgeCore.pendingPrompts` service. Usage summary lookup and active-session
   model switching are also service-style capabilities exposed through
-  `ClineCore` when the concrete transport implements them. These service APIs
+  `RimeforgeCore` when the concrete transport implements them. These service APIs
   are intentionally outside the minimal `RuntimeHost` primitive vocabulary.
 - `session.abort` remains the cancellation boundary for a root session in both
   local and hub-backed execution. The owning `LocalRuntimeHost` aborts the lead
@@ -531,7 +531,7 @@ Design implication:
 
 ### 5. Session Startup Bootstrap
 
-`ClineCore.create(...)` exposes a generic `prepare(input)` hook.
+`RimeforgeCore.create(...)` exposes a generic `prepare(input)` hook.
 
 Design implication:
 
@@ -637,7 +637,7 @@ Plugin code never runs on a host's main thread. Every plugin a session uses
 goes through one `PluginRegistry` per process (`getProcessPluginRegistry()`,
 `extensions/plugin/plugin-registry.ts`). The registry owns status, failure
 counting, timeouts, the session policy, and reload; the execution mode
-(`CLINE_PLUGIN_MODE`, `resolvePluginExecutionMode`) only decides which
+(`RIMEFORGE_PLUGIN_MODE`, `resolvePluginExecutionMode`) only decides which
 isolated transport a session's copy of a plugin runs in:
 
 - `worker` (default): each plugin runs in its own worker thread per session
@@ -677,7 +677,7 @@ Each session gets its own guarded view of the plugins it enabled:
   `toolPolicies`.
 - `setup()` runs once per session with a context that carries the session's
   `cwd`, `session.sessionId`, and `emitEvent`. Plugin tools also receive `cwd`
-  and `emitEvent` in their call context. `globalThis.__clinePluginHost.emitEvent`
+  and `emitEvent` in their call context. `globalThis.__rimeforgePluginHost.emitEvent`
   remains as a shim for sandbox-era plugins and routes to the calling session
   through async context.
 - Every import (4 s), setup (4 s), hook (3 s), and tool, command, rule
@@ -735,7 +735,7 @@ Status is surfaced, never only logged:
 
 - `plugins.list` / `plugins.status` return each plugin's status, last error,
   and the sessions using it; `plugins.reload` re-imports one plugin by name or
-  path without restarting the Hub. `cline hub plugins [--reload <plugin>]`
+  path without restarting the Hub. `rimeforge hub plugins [--reload <plugin>]`
   wraps these.
 - The Hub broadcasts `plugin.status_changed` to attached clients.
 - `session.create` replies and `session.created` events carry `pluginIssues`
@@ -762,7 +762,7 @@ Because no plugin code runs on the daemon's thread, its `uncaughtException` /
 Both transports share one RPC protocol and one bootstrap
 (`plugin-sandbox-bootstrap.ts`). After SDK compilation, Core builds
 `dist/plugin-runtime/`, containing the self-contained bootstrap and the complete
-SDK import graph under `node_modules/@cline`. Package exports come from the SDK
+SDK import graph under `node_modules/@rimeforge`. Package exports come from the SDK
 manifests, including browser subpaths. Hosts ship this directory as one artifact:
 
 - `WorkerSandbox` (worker mode): structured clone over the worker's message
@@ -776,7 +776,7 @@ manifests, including browser subpaths. Hosts ship this directory as one artifact
 - `SubprocessSandbox` (sandbox mode): JSON IPC to a `node`/`bun` child with
   stdout ignored.
 
-Core resolves the complete artifact through `CLINE_PLUGIN_RUNTIME_DIR`, a
+Core resolves the complete artifact through `RIMEFORGE_PLUGIN_RUNTIME_DIR`, a
 package-local `plugin-runtime` directory, or embedded resources. Source hosts
 prefer their sibling TypeScript bootstrap over packaged runtimes so development
 and tests execute the current bootstrap and module importer without rebuilding.
@@ -828,7 +828,7 @@ work, while errors from a listed plugin's handler remain visible.
 Sandboxed plugin subprocesses and workers are session-local but lazily recreatable. Core
 reclaims a sandbox after 30 minutes without an in-flight RPC call (configurable
 through `PluginSandboxOptions.idleTimeoutMs` or
-`CLINE_PLUGIN_IDLE_TIMEOUT_MS`), and the next plugin call starts and
+`RIMEFORGE_PLUGIN_IDLE_TIMEOUT_MS`), and the next plugin call starts and
 reinitializes it transparently. Pending requests are associated with the child
 generation that owns them so an old process exiting cannot reject work sent to
 its replacement. The bootstrap also exits when its parent IPC channel
@@ -897,8 +897,8 @@ and `AgendaTaskRunRecord`; orchestration and persistence remain in
   lifecycle, approval, run, or session-link state. Hub commands, file import,
   and the agent tool all route mutations through that boundary.
 - User-editable intent is represented as Markdown with YAML frontmatter in
-  `~/.cline/tasks/*.task.md` for global tasks and
-  `<workspace>/.cline/tasks/*.task.md` for workspace tasks. Operational fields
+  `~/.rimeforge/tasks/*.task.md` for global tasks and
+  `<workspace>/.rimeforge/tasks/*.task.md` for workspace tasks. Operational fields
   such as status, revision, approval, and session IDs are not writable in a
   spec. `AgendaTaskSpecFileStore` confines paths to the selected task directory
   and writes specs atomically.
@@ -989,20 +989,20 @@ and `AgendaTaskRunRecord`; orchestration and persistence remain in
   manager-backed intent, `applyToAgentCreated` governs tasks originally
   created by an agent and tasks whose latest manager-backed edit came from an
   agent; disabling it leaves those revisions pending manual approval.
-- Cline Code projects the same Hub state into an Agenda section in the desktop
+- Rimeforge Code projects the same Hub state into an Agenda section in the desktop
   sidebar and workspace-filtered `suggestion`/`reminder` quick actions below
   the welcome composer. The sidebar supports review, start, cancellation,
   linked-session navigation, and the automation toggle; it does not maintain a
   second task store.
 
-## File-Based And Event-Driven Automation (`ClineCore` / `CronService`)
+## File-Based And Event-Driven Automation (`RimeforgeCore` / `CronService`)
 
 `@rimeforge/core` ships a file-based automation subsystem under
 `packages/core/src/cron/`. It lets operators author recurring and one-off
-tasks as Markdown files under global `~/.cline/cron/` by default, and
+tasks as Markdown files under global `~/.rimeforge/cron/` by default, and
 event-driven tasks as `events/*.event.md` specs. All trigger kinds run
-through the same durable queue and runtime handlers. `ClineCore` exposes the
-SDK-facing `cline.automation.*` entry points; `CronService` is the internal
+through the same durable queue and runtime handlers. `RimeforgeCore` exposes the
+SDK-facing `rimeforge.automation.*` entry points; `CronService` is the internal
 orchestrator used by core and hub layers.
 
 ### Layers
@@ -1014,11 +1014,11 @@ orchestrator used by core and hub layers.
    expressions and timezones are validated before a spec can become
    runnable.
 2. **Store** (`cron/store/sqlite-cron-store.ts`): owns `cron.db` at
-   `resolveCronDbPath()` (default `.cline/data/db/cron.db`). Schema is
+   `resolveCronDbPath()` (default `.rimeforge/data/db/cron.db`). Schema is
    bootstrapped from `cron/store/cron-schema.ts` — sessions and cron live in separate
    DBs so their lifecycles stay decoupled.
 3. **Reconciler** (`cron/specs/cron-reconciler.ts`): scans the configured cron specs
-   directory (global `~/.cline/cron/` by default, or workspace-scoped when
+   directory (global `~/.rimeforge/cron/` by default, or workspace-scoped when
    configured), parses each file independently, and upserts spec state.
    Invalid specs are recorded
    with `parse_status='invalid'` so state is durable rather than silently
@@ -1069,16 +1069,16 @@ orchestrator used by core and hub layers.
    source as `sessionHistoryOrigin.trigger` in session metadata. Event runs
    include the normalized trigger event context in the prompt.
 8. **Reports** (`cron/reports/cron-report-writer.ts`): writes
-   `.cline/cron/reports/<run-id>.md` with run frontmatter plus
+   `.rimeforge/cron/reports/<run-id>.md` with run frontmatter plus
    `## Summary`, `## Usage`, `## Tool Calls`, and, for event runs,
    `## Trigger Event` sections.
 9. **Service** (`cron/service/cron-service.ts`): orchestrates all of the above.
-   `ClineCore.create({ automation })` owns the SDK-facing lifecycle and exposes
-   `cline.automation.*` methods. Hub-side callers can submit normalized events
+   `RimeforgeCore.create({ automation })` owns the SDK-facing lifecycle and exposes
+   `rimeforge.automation.*` methods. Hub-side callers can submit normalized events
    through the `cron.event.ingest` command.
 
 The detached hub daemon passes its workspace root as `cronOptions`, so
-normal CLI/hub startup watches `${workspaceRoot}/.cline/cron/` without a
+normal CLI/hub startup watches `${workspaceRoot}/.rimeforge/cron/` without a
 custom host needing to opt in.
 
 Programmatic hub schedules are stored as `cron_specs` with source
@@ -1146,7 +1146,7 @@ completed turn. Report and cleanup failures are logged separately.
 
 ### Key Type Locations
 
-- **`ClineCore`** — `packages/core/src/index.ts` — the main SDK orchestrator
+- **`RimeforgeCore`** — `packages/core/src/index.ts` — the main SDK orchestrator
 - **`Agent`** — `packages/agents/src/agent.ts` — the agent loop
 - **`RuntimeHost`** — `packages/core/src/runtime/host/runtime-host.ts` — execution abstraction
 - **`AgentPlugin`** — `packages/shared/src/plugin/` — plugin contract
@@ -1206,16 +1206,16 @@ state. Without it, the local behavior described below is unchanged.
 
 Composio management in the desktop sidecar and tool registration/execution in
 local runtimes (including the detached hub) require the account-scoped PostHog
-flag `CLINE_COMPOSIO_BETA` to be exactly `true`. The shared core account flag
-evaluator reads the current Cline account ID from provider settings, caches the
+flag `RIMEFORGE_COMPOSIO_BETA` to be exactly `true`. The shared core account flag
+evaluator reads the current Rimeforge account ID from provider settings, caches the
 evaluation in memory for one minute, and discards grants on account changes.
 Missing identity, provider configuration, or flag values deny access; internal
 email domains do not bypass this gate. Saved connector schemas alone cannot
 enable tools. Existing sessions recheck access before each tool execution.
-Disconnect/cancel cleanup remains available after access is removed. The Cline
+Disconnect/cancel cleanup remains available after access is removed. The Rimeforge
 API proxy must enforce the same flag server-side for authenticated requests.
 
-The connector client uses `/api/v1/connectors` with the Cline `{ success, data }`
+The connector client uses `/api/v1/connectors` with the Rimeforge `{ success, data }`
 envelope. The sidecar fetches every catalog and connection page, including empty
 pages with continuation tokens, and rejects failed, malformed, or cyclic
 pagination before caching or reconciliation. Disabled accounts (`is_disabled`)
@@ -1268,7 +1268,7 @@ cannot make Enter promote an entry from a stale queue snapshot.
 
 `core/src/remote` owns the reusable SSH environment service and standalone remote
 helper entrypoint. Clients use `RemoteEnvironmentService.connect` to obtain an
-authenticated loopback endpoint, then instantiate the ordinary `ClineCore` remote
+authenticated loopback endpoint, then instantiate the ordinary `RimeforgeCore` remote
 backend. The helper uploads are content-addressed and the remote Hub binds only
 to loopback. SSH forwards that endpoint to a local ephemeral port. The helper's
 explicit discovery record is separate from the remote account's default Hub.

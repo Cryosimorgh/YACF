@@ -1105,7 +1105,7 @@ export function ProjectFilesPanel({
 								</Button>
 							</span>
 						</div>
-						<div className="cline-chat-selectable min-h-0 flex-1 overflow-auto">
+						<div className="rimeforge-chat-selectable min-h-0 flex-1 overflow-auto">
 							{effectiveMode === "diff" && (activeScope || activeCommit) ? (
 								!activeGitDiff ||
 								(activeGitDiff.loading &&

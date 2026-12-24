@@ -156,7 +156,7 @@ describe("saveLocalProviderSettings", () => {
 			write: vi.fn(),
 			getFilePath: vi.fn().mockReturnValue("/tmp/providers.json"),
 			getProviderSettings: vi.fn().mockReturnValue({
-				provider: "cline",
+				provider: "rimeforge",
 				apiKey: "manual-old",
 				auth: {
 					accessToken: "workos:oauth-access",
@@ -171,7 +171,7 @@ describe("saveLocalProviderSettings", () => {
 			manager as unknown as ProviderSettingsManager,
 			{
 				action: "saveProviderSettings",
-				providerId: "cline",
+				providerId: "rimeforge",
 				apiKey: "manual-new",
 			} as SaveProviderSettingsActionRequest,
 		);
@@ -179,7 +179,7 @@ describe("saveLocalProviderSettings", () => {
 		expect(save).toHaveBeenCalledTimes(1);
 		expect(save).toHaveBeenCalledWith(
 			{
-				provider: "cline",
+				provider: "rimeforge",
 				apiKey: "manual-new",
 				auth: {
 					accessToken: "workos:oauth-access",

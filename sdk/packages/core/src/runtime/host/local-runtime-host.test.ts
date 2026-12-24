@@ -23,7 +23,7 @@ import {
 } from "@rimeforge/shared";
 import {
 	resolveChatWorkspacePath,
-	setClineDir,
+	setRimeforgeDir,
 	setHomeDir,
 } from "@rimeforge/shared/storage";
 import simpleGit from "simple-git";
@@ -177,36 +177,36 @@ function normalizeStartInput(
 describe("LocalRuntimeHost", () => {
 	const envSnapshot = {
 		HOME: process.env.HOME,
-		CLINE_DIR: process.env.CLINE_DIR,
-		CLINE_DATA_DIR: process.env.CLINE_DATA_DIR,
+		RIMEFORGE_DIR: process.env.RIMEFORGE_DIR,
+		RIMEFORGE_DATA_DIR: process.env.RIMEFORGE_DATA_DIR,
 	};
 	let isolatedHomeDir = "";
 
 	beforeEach(() => {
 		isolatedHomeDir = mkdtempSync(join(tmpdir(), "core-session-home-"));
 		process.env.HOME = isolatedHomeDir;
-		process.env.CLINE_DIR = join(isolatedHomeDir, ".cline");
-		delete process.env.CLINE_DATA_DIR;
+		process.env.RIMEFORGE_DIR = join(isolatedHomeDir, ".rimeforge");
+		delete process.env.RIMEFORGE_DATA_DIR;
 		setHomeDir(isolatedHomeDir);
-		setClineDir(process.env.CLINE_DIR);
+		setRimeforgeDir(process.env.RIMEFORGE_DIR);
 	});
 
 	afterEach(() => {
 		process.env.HOME = envSnapshot.HOME;
-		process.env.CLINE_DIR = envSnapshot.CLINE_DIR;
-		if (envSnapshot.CLINE_DATA_DIR === undefined) {
-			delete process.env.CLINE_DATA_DIR;
+		process.env.RIMEFORGE_DIR = envSnapshot.RIMEFORGE_DIR;
+		if (envSnapshot.RIMEFORGE_DATA_DIR === undefined) {
+			delete process.env.RIMEFORGE_DATA_DIR;
 		} else {
-			process.env.CLINE_DATA_DIR = envSnapshot.CLINE_DATA_DIR;
+			process.env.RIMEFORGE_DATA_DIR = envSnapshot.RIMEFORGE_DATA_DIR;
 		}
 		setHomeDir(envSnapshot.HOME ?? "~");
-		setClineDir(envSnapshot.CLINE_DIR ?? join("~", ".cline"));
+		setRimeforgeDir(envSnapshot.RIMEFORGE_DIR ?? join("~", ".rimeforge"));
 		rmSync(isolatedHomeDir, { recursive: true, force: true });
 	});
 
 	it("recovers stale detached command logs for non-daemon hosts", async () => {
 		const detachedLogDirectory = mkdtempSync(
-			join(tmpdir(), "cline-command-local-host-recovery-"),
+			join(tmpdir(), "rimeforge-command-local-host-recovery-"),
 		);
 		writeFileSync(join(detachedLogDirectory, "output.log"), "stale output");
 		writeFileSync(join(detachedLogDirectory, "completed-at"), "0");
@@ -271,7 +271,7 @@ describe("LocalRuntimeHost", () => {
 			});
 			expect(request).toHaveBeenCalledTimes(2);
 			expect(
-				settings.mock.calls.every(([provider]) => provider !== "cline"),
+				settings.mock.calls.every(([provider]) => provider !== "rimeforge"),
 			).toBe(true);
 		} finally {
 			await manager.dispose();
@@ -686,8 +686,8 @@ describe("LocalRuntimeHost", () => {
 			}),
 		);
 
-		// `session.started` is emitted from `ClineCore.start` (see
-		// `ClineCore.test.ts`), not from `LocalRuntimeHost`, so that the
+		// `session.started` is emitted from `RimeforgeCore.start` (see
+		// `RimeforgeCore.test.ts`), not from `LocalRuntimeHost`, so that the
 		// signal fires for every backend. We assert that it is NOT emitted
 		// here and only transport-scoped events remain.
 		expect(adapter.emit).not.toHaveBeenCalledWith(
@@ -838,8 +838,8 @@ describe("LocalRuntimeHost", () => {
 			normalizeStartInput({
 				config: createConfig({
 					sessionId,
-					providerId: "cline-pass",
-					modelId: "cline-pass/glm-5.2",
+					providerId: "rimeforge-pass",
+					modelId: "rimeforge-pass/glm-5.2",
 					apiKey: undefined,
 				}),
 				prompt: "hello",
@@ -847,11 +847,11 @@ describe("LocalRuntimeHost", () => {
 		);
 
 		expect(oauthTokenManager.resolveProviderApiKey).toHaveBeenCalledWith({
-			providerId: "cline-pass",
+			providerId: "rimeforge-pass",
 		});
 		expect(createAgent).toHaveBeenCalledWith(
 			expect.objectContaining({
-				providerId: "cline-pass",
+				providerId: "rimeforge-pass",
 				apiKey: "workos:resolved-token",
 			}),
 		);

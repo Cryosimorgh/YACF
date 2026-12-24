@@ -70,13 +70,13 @@ describe("commands during Hub startup", () => {
 		const pending = handleCommand(
 			ctx,
 			"run_provider_oauth_login",
-			{ providerId: "cline" },
+			{ providerId: "rimeforge" },
 			{ connection },
 		);
 		ctx.wsClients.delete(connection);
 		finishSetup();
 		await expect(pending).rejects.toThrow(
-			"The connection closed while Cline Hub was starting.",
+			"The connection closed while Rimeforge Hub was starting.",
 		);
 	});
 });

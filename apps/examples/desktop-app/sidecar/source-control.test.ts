@@ -189,7 +189,7 @@ describe("against a real repository", () => {
 	});
 
 	beforeEach(async () => {
-		root = mkdtempSync(join(tmpdir(), "cline-source-control-"));
+		root = mkdtempSync(join(tmpdir(), "rimeforge-source-control-"));
 		git = async (args) =>
 			(await execFileAsync("git", args, { cwd: root, encoding: "utf8" }))
 				.stdout;
@@ -231,7 +231,7 @@ describe("against a real repository", () => {
 	});
 
 	it("returns an empty state outside a repository", async () => {
-		const outside = mkdtempSync(join(tmpdir(), "cline-not-a-repo-"));
+		const outside = mkdtempSync(join(tmpdir(), "rimeforge-not-a-repo-"));
 		const noRepo: GitRunner = async (args) =>
 			(await execFileAsync("git", args, { cwd: outside, encoding: "utf8" }))
 				.stdout;
@@ -352,7 +352,7 @@ describe("against a real repository", () => {
 	});
 
 	it("unstages before the first commit by dropping index entries", async () => {
-		const fresh = mkdtempSync(join(tmpdir(), "cline-first-commit-"));
+		const fresh = mkdtempSync(join(tmpdir(), "rimeforge-first-commit-"));
 		const freshGit: GitRunner = async (args) =>
 			(await execFileAsync("git", args, { cwd: fresh, encoding: "utf8" }))
 				.stdout;
@@ -380,8 +380,8 @@ describe("against a real repository", () => {
 	});
 
 	it("fetch surfaces commits pushed elsewhere without touching the tree", async () => {
-		const remote = mkdtempSync(join(tmpdir(), "cline-remote-"));
-		const other = mkdtempSync(join(tmpdir(), "cline-clone-"));
+		const remote = mkdtempSync(join(tmpdir(), "rimeforge-remote-"));
+		const other = mkdtempSync(join(tmpdir(), "rimeforge-clone-"));
 		const run = (cwd: string) => async (args: string[]) =>
 			(await execFileAsync("git", args, { cwd, encoding: "utf8" })).stdout;
 		try {
@@ -475,7 +475,7 @@ describe("against a real repository", () => {
 	});
 
 	it("previews submodules as the commit each side points at", async () => {
-		const library = mkdtempSync(join(tmpdir(), "cline-submodule-"));
+		const library = mkdtempSync(join(tmpdir(), "rimeforge-submodule-"));
 		const run = (cwd: string) => async (args: string[]) =>
 			(await execFileAsync("git", args, { cwd, encoding: "utf8" })).stdout;
 		const lib = run(library);

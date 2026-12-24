@@ -26,7 +26,7 @@ type IntegrationsMock = {
 function mockIntegrationsCommand(handlers: IntegrationsMock) {
 	invoke.mockImplementation(
 		async (command: string, args?: Record<string, unknown>) => {
-			if (command !== "cline_integrations") {
+			if (command !== "rimeforge_integrations") {
 				throw new Error(`unexpected command: ${command}`);
 			}
 			const operation = String(args?.operation);
@@ -112,11 +112,11 @@ describe("GitHubConnectStep", () => {
 		mockIntegrationsCommand({
 			list: () => (connected ? [{ provider: "github" }] : []),
 			githubInstallUrl: () => ({
-				url: "https://github.com/apps/cline/installations/new?state=abc",
+				url: "https://github.com/apps/rimeforge/installations/new?state=abc",
 			}),
 			listGitHubRepositories: () => [
-				{ id: 1, full_name: "cline/cline", private: false },
-				{ id: 2, full_name: "cline/core-platform", private: true },
+				{ id: 1, full_name: "rimeforge/rimeforge", private: false },
+				{ id: 2, full_name: "rimeforge/core-platform", private: true },
 			],
 		});
 		const onContinue = await render();
@@ -126,7 +126,7 @@ describe("GitHubConnectStep", () => {
 			buttonByText("Connect GitHub").click();
 		});
 		expect(openExternalUrl).toHaveBeenCalledWith(
-			"https://github.com/apps/cline/installations/new?state=abc",
+			"https://github.com/apps/rimeforge/installations/new?state=abc",
 		);
 		expect(container.textContent).toContain(
 			"Finish installing the RimeForge GitHub App in your browser",
@@ -144,8 +144,8 @@ describe("GitHubConnectStep", () => {
 		});
 		expect(container.textContent).toContain("Connected");
 		expect(container.textContent).toContain("Accessible repositories");
-		expect(container.textContent).toContain("cline/cline");
-		expect(container.textContent).toContain("cline/core-platform");
+		expect(container.textContent).toContain("rimeforge/rimeforge");
+		expect(container.textContent).toContain("rimeforge/core-platform");
 
 		expect(onContinue).not.toHaveBeenCalled();
 		await act(async () => {

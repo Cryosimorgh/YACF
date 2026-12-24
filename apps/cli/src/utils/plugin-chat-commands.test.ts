@@ -2,13 +2,13 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ClineCore, type PluginCommandsApi } from "@rimeforge/core";
+import { RimeforgeCore, type PluginCommandsApi } from "@rimeforge/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWorkspaceChatCommandHost } from "./plugin-chat-commands";
 
 describe("plugin chat commands", () => {
 	const tempRoots: string[] = [];
-	const cores: ClineCore[] = [];
+	const cores: RimeforgeCore[] = [];
 
 	afterEach(async () => {
 		await Promise.all(cores.splice(0).map((core) => core.dispose()));
@@ -21,7 +21,7 @@ describe("plugin chat commands", () => {
 	it("bridges plugin extension commands onto the chat command host", async () => {
 		const tempRoot = await mkdtemp(join(tmpdir(), "cli-plugin-commands-"));
 		tempRoots.push(tempRoot);
-		const pluginsDir = join(tempRoot, ".cline", "plugins");
+		const pluginsDir = join(tempRoot, ".rimeforge", "plugins");
 		await mkdir(pluginsDir, { recursive: true });
 		await writeFile(
 			join(pluginsDir, "echo.js"),
@@ -40,7 +40,7 @@ describe("plugin chat commands", () => {
 			].join("\n"),
 		);
 
-		const core = await ClineCore.create({ backendMode: "local" });
+		const core = await RimeforgeCore.create({ backendMode: "local" });
 		cores.push(core);
 		const { host, listCommands } = await createWorkspaceChatCommandHost({
 			commands: core.pluginCommands,
@@ -74,7 +74,7 @@ describe("plugin chat commands", () => {
 	it("bridges plugin command submit prompts onto the chat command context", async () => {
 		const tempRoot = await mkdtemp(join(tmpdir(), "cli-plugin-commands-"));
 		tempRoots.push(tempRoot);
-		const pluginsDir = join(tempRoot, ".cline", "plugins");
+		const pluginsDir = join(tempRoot, ".rimeforge", "plugins");
 		await mkdir(pluginsDir, { recursive: true });
 		await writeFile(
 			join(pluginsDir, "submit.js"),
@@ -96,7 +96,7 @@ describe("plugin chat commands", () => {
 			].join("\n"),
 		);
 
-		const core = await ClineCore.create({ backendMode: "local" });
+		const core = await RimeforgeCore.create({ backendMode: "local" });
 		cores.push(core);
 		const { host } = await createWorkspaceChatCommandHost({
 			commands: core.pluginCommands,

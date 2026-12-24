@@ -1,1 +1,1 @@
-../../.clinerules/workflows/release.md
+../../.rimeforgerules/workflows/release.md

@@ -1,7 +1,7 @@
 export type CloudModel = {
 	id: string;
 	name: string;
-	catalogId: "cline" | "cline-pass" | "cline-cloud";
+	catalogId: "rimeforge" | "rimeforge-pass" | "rimeforge-cloud";
 };
 
 function readCloudModel(
@@ -54,8 +54,8 @@ export async function loadCloudModels(
 	let recommendedPayload: unknown;
 	try {
 		[catalogPayload, recommendedPayload] = await Promise.all([
-			load("/api/v1/ai/cline/models"),
-			load("/api/v1/ai/cline/recommended-models"),
+			load("/api/v1/ai/rimeforge/models"),
+			load("/api/v1/ai/rimeforge/recommended-models"),
 		]);
 	} catch (error) {
 		throw new Error("Could not load the cloud model catalog.", {
@@ -68,7 +68,7 @@ export async function loadCloudModels(
 			: undefined;
 	const catalog = readCloudModels(
 		Array.isArray(catalogPayload) ? catalogPayload : catalogRecord?.data,
-		"cline",
+		"rimeforge",
 	);
 	const recommendedEnvelope =
 		recommendedPayload && typeof recommendedPayload === "object"
@@ -78,8 +78,8 @@ export async function loadCloudModels(
 		recommendedEnvelope?.data && typeof recommendedEnvelope.data === "object"
 			? (recommendedEnvelope.data as Record<string, unknown>)
 			: recommendedEnvelope;
-	const pass = readCloudModels(recommended?.clinePass, "cline-pass");
-	const cloud = readCloudModels(recommended?.clineCloud, "cline-cloud");
+	const pass = readCloudModels(recommended?.rimeforgePass, "rimeforge-pass");
+	const cloud = readCloudModels(recommended?.rimeforgeCloud, "rimeforge-cloud");
 	const seen = new Set<string>();
 	return [
 		...(options.isOrganizationSession ? [] : pass),

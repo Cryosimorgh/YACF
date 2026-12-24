@@ -203,8 +203,8 @@ export class VscodeTelemetryPolicyService implements ITelemetryService {
 		try {
 			const hostVersion = await HostProvider.env.getHostVersion({})
 			return {
-				...(hostVersion.clineVersion ? { host_plugin_version: hostVersion.clineVersion } : {}),
-				...(hostVersion.clineType ? { cline_type: hostVersion.clineType } : {}),
+				...(hostVersion.rimeforgeVersion ? { host_plugin_version: hostVersion.rimeforgeVersion } : {}),
+				...(hostVersion.rimeforgeType ? { rimeforge_type: hostVersion.rimeforgeType } : {}),
 				...(hostVersion.platform ? { platform: hostVersion.platform } : {}),
 				...(hostVersion.version ? { platform_version: hostVersion.version } : {}),
 			}
@@ -220,7 +220,7 @@ export class VscodeTelemetryPolicyService implements ITelemetryService {
 	}
 
 	// One rule for every event and metric, required or not: nothing is
-	// sent unless both the editor's telemetry and Cline's own setting allow it.
+	// sent unless both the editor's telemetry and Rimeforge's own setting allow it.
 	private isTelemetryAllowed(): boolean {
 		return false
 	}

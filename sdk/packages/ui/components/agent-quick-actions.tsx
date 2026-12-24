@@ -23,7 +23,7 @@ export function AgentQuickActions({
 	return (
 		<div
 			className={[
-				"cline-ui-agent-quick-actions w-full overflow-hidden rounded-cline-ui-xl border border-cline-ui-border/60 bg-cline-ui-background/95 px-2 shadow-sm",
+				"rimeforge-ui-agent-quick-actions w-full overflow-hidden rounded-rimeforge-ui-xl border border-rimeforge-ui-border/60 bg-rimeforge-ui-background/95 px-2 shadow-sm",
 				className,
 			]
 				.filter(Boolean)
@@ -31,23 +31,23 @@ export function AgentQuickActions({
 		>
 			{actions.map((action) => (
 				<button
-					className="cline-ui-agent-quick-actions__item flex w-full cursor-pointer items-center justify-between gap-5 rounded-none border-0 bg-transparent p-3 text-left text-inherit transition-[background-color] duration-150 ease-in-out not-last:border-b not-last:border-cline-ui-border/80 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
+					className="rimeforge-ui-agent-quick-actions__item flex w-full cursor-pointer items-center justify-between gap-5 rounded-none border-0 bg-transparent p-3 text-left text-inherit transition-[background-color] duration-150 ease-in-out not-last:border-b not-last:border-rimeforge-ui-border/80 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
 					disabled={disabled}
 					key={action.id}
 					onClick={() => onSelect(action)}
 					type="button"
 				>
-					<span className="cline-ui-agent-quick-actions__copy min-w-0">
-						<span className="cline-ui-agent-quick-actions__label block font-cline-ui-medium text-[0.9375rem] text-cline-ui-foreground">
+					<span className="rimeforge-ui-agent-quick-actions__copy min-w-0">
+						<span className="rimeforge-ui-agent-quick-actions__label block font-rimeforge-ui-medium text-[0.9375rem] text-rimeforge-ui-foreground">
 							{action.label}
 						</span>
-						<span className="cline-ui-agent-quick-actions__description mt-0.5 block overflow-hidden text-ellipsis whitespace-nowrap text-cline-ui-muted-foreground text-cline-ui-sm">
+						<span className="rimeforge-ui-agent-quick-actions__description mt-0.5 block overflow-hidden text-ellipsis whitespace-nowrap text-rimeforge-ui-muted-foreground text-rimeforge-ui-sm">
 							{action.description}
 						</span>
 					</span>
 					<span
 						aria-hidden="true"
-						className="cline-ui-agent-quick-actions__arrow flex size-7 shrink-0 items-center justify-center rounded-cline-ui-md bg-cline-ui-primary/10 text-cline-ui-primary transition-[background-color,color] duration-150 ease-in-out"
+						className="rimeforge-ui-agent-quick-actions__arrow flex size-7 shrink-0 items-center justify-center rounded-rimeforge-ui-md bg-rimeforge-ui-primary/10 text-rimeforge-ui-primary transition-[background-color,color] duration-150 ease-in-out"
 					>
 						<svg
 							aria-hidden="true"

@@ -1,14 +1,14 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
-	completeClineDeviceAuth,
+	completeRimeforgeDeviceAuth,
 	type ITelemetryService,
 	isOAuthProvider,
 	loginLocalProvider,
 	type ProviderSettingsManager,
 	saveLocalProviderOAuthCredentials,
-	startClineDeviceAuth,
+	startRimeforgeDeviceAuth,
 } from "@rimeforge/core";
-import { getClineEnvironmentConfig } from "@rimeforge/shared";
+import { getRimeforgeEnvironmentConfig } from "@rimeforge/shared";
 import { identifyFeatureFlagsAccount } from "../../../utils/feature-flags";
 import open from "../../../utils/open";
 
@@ -20,8 +20,8 @@ export function isOnboardingOAuthProviderId(
 	return isOAuthProvider(providerId);
 }
 
-function isClineAccountOAuthProvider(providerId: string): boolean {
-	return providerId === "cline" || providerId === "cline-pass";
+function isRimeforgeAccountOAuthProvider(providerId: string): boolean {
+	return providerId === "rimeforge" || providerId === "rimeforge-pass";
 }
 
 export function runOAuthAuthFlow(input: {
@@ -62,7 +62,7 @@ export function runOAuthAuthFlow(input: {
 				existing,
 				credentials,
 			);
-			if (isClineAccountOAuthProvider(input.providerId)) {
+			if (isRimeforgeAccountOAuthProvider(input.providerId)) {
 				void identifyFeatureFlagsAccount({
 					id: credentials.accountId,
 					email: credentials.email,
@@ -92,13 +92,13 @@ export function runDeviceCodeAuthFlow(input: {
 		input.providerId,
 	);
 	const apiBaseUrl =
-		existing?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl;
+		existing?.baseUrl?.trim() || getRimeforgeEnvironmentConfig().apiBaseUrl;
 
-	// `startClineDeviceAuth` only requests the user/device code pair; the
-	// `auth_started` telemetry event is emitted by `completeClineDeviceAuth`
+	// `startRimeforgeDeviceAuth` only requests the user/device code pair; the
+	// `auth_started` telemetry event is emitted by `completeRimeforgeDeviceAuth`
 	// (which owns the actual login lifecycle), so we intentionally do NOT
-	// pass telemetry into `startClineDeviceAuth` here.
-	startClineDeviceAuth()
+	// pass telemetry into `startRimeforgeDeviceAuth` here.
+	startRimeforgeDeviceAuth()
 		.then((result) => {
 			if (input.isAborted()) return;
 			const verifyUrl =
@@ -114,7 +114,7 @@ export function runDeviceCodeAuthFlow(input: {
 				input.setStatus("Could not open browser. Visit the URL below.");
 			}
 
-			completeClineDeviceAuth({
+			completeRimeforgeDeviceAuth({
 				deviceCode: result.deviceCode,
 				expiresInSeconds: result.expiresInSeconds,
 				pollIntervalSeconds: result.pollIntervalSeconds,
@@ -130,7 +130,7 @@ export function runDeviceCodeAuthFlow(input: {
 						existing,
 						credentials,
 					);
-					if (isClineAccountOAuthProvider(input.providerId)) {
+					if (isRimeforgeAccountOAuthProvider(input.providerId)) {
 						void identifyFeatureFlagsAccount({
 							id: credentials.accountId,
 							email: credentials.email,

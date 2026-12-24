@@ -3,11 +3,11 @@ import { NodeHubClient } from "@rimeforge/core";
 import { HubCloudSessionClient } from "@rimeforge/core/cloud";
 import { ensureCliHubServer } from "../../utils/hub-runtime";
 
-/** Cloud sessions are experimental; `CLINE_CLOUD_SESSIONS=1` opts in. */
+/** Cloud sessions are experimental; `RIMEFORGE_CLOUD_SESSIONS=1` opts in. */
 export function isCloudSessionsEnabled(
 	env: NodeJS.ProcessEnv = process.env,
 ): boolean {
-	const value = env.CLINE_CLOUD_SESSIONS?.trim().toLowerCase();
+	const value = env.RIMEFORGE_CLOUD_SESSIONS?.trim().toLowerCase();
 	return value === "1" || value === "true";
 }
 
@@ -25,7 +25,7 @@ export function createCliCloudSessions(workspaceRoot: string): {
 		const next = new NodeHubClient({
 			url,
 			clientType: "cli-cloud",
-			displayName: "Cline CLI cloud sessions",
+			displayName: "Rimeforge CLI cloud sessions",
 			workspaceRoot,
 			cwd: workspaceRoot,
 		});

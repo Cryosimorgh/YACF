@@ -21,7 +21,7 @@ describe("toLiveProviderConfig", () => {
 				apiKeyEnv: "LIVE_PROVIDER_API_KEY",
 				baseUrlEnv: "LIVE_PROVIDER_BASE_URL",
 				headers: {
-					originator: "cline-live-test",
+					originator: "rimeforge-live-test",
 				},
 				headersEnv: {
 					"ChatGPT-Account-Id": "LIVE_PROVIDER_ACCOUNT_ID",
@@ -36,7 +36,7 @@ describe("toLiveProviderConfig", () => {
 			apiKey: "oauth-token",
 			baseUrl: "https://example.test/v1",
 			headers: {
-				originator: "cline-live-test",
+				originator: "rimeforge-live-test",
 				"ChatGPT-Account-Id": "acct-123",
 			},
 			reasoningEffort: "high",
@@ -57,7 +57,7 @@ describe("toLiveProviderConfig", () => {
 	it("loads OpenAI Codex OAuth credentials from saved provider settings", () => {
 		const dir = mkdtempSync(path.join(tmpdir(), "llms-live-provider-"));
 		const providersPath = path.join(dir, "providers.json");
-		vi.stubEnv("CLINE_PROVIDER_SETTINGS_PATH", providersPath);
+		vi.stubEnv("RIMEFORGE_PROVIDER_SETTINGS_PATH", providersPath);
 		writeFileSync(
 			providersPath,
 			JSON.stringify({
@@ -82,7 +82,7 @@ describe("toLiveProviderConfig", () => {
 				provider: "openai-codex",
 				model: "gpt-5.4",
 				headers: {
-					originator: "cline-live-test",
+					originator: "rimeforge-live-test",
 				},
 			}),
 		).toMatchObject({
@@ -90,7 +90,7 @@ describe("toLiveProviderConfig", () => {
 			modelId: "gpt-5.4",
 			apiKey: "saved-access-token",
 			headers: {
-				originator: "cline-live-test",
+				originator: "rimeforge-live-test",
 				"ChatGPT-Account-Id": "saved-account-id",
 			},
 		});

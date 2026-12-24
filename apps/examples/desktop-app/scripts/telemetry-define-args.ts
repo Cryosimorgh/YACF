@@ -17,14 +17,14 @@ const OPTIONAL_SECRET_ENV_VARS = [
 ] as const;
 
 /** Optional build-time overrides for packaged dogfood builds. */
-const OPTIONAL_FEATURE_ENV_VARS = ["CLINE_CODE_CLOUD_AGENTS"] as const;
+const OPTIONAL_FEATURE_ENV_VARS = ["RIMEFORGE_CODE_CLOUD_AGENTS"] as const;
 
 /**
  * Every env var `getTelemetryBuildTimeConfig` reads
  * (sdk/packages/shared/src/services/telemetry-config.ts). Always inlined,
  * defaulting to "", so a packaged binary never falls back to runtime env.
  * Mirrors BUILD_TIME_INLINED_ENV_VARS in apps/cli/script/compile-binary.ts,
- * which bakes the same set into the bundled Cline CLI (the Hub daemon).
+ * which bakes the same set into the bundled Rimeforge CLI (the Hub daemon).
  */
 const OTEL_ENV_VARS = [
 	"OTEL_TELEMETRY_ENABLED",

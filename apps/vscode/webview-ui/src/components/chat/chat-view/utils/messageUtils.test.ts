@@ -1,40 +1,40 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import type { RimeforgeMessage } from "@shared/ExtensionMessage"
 import { describe, expect, it } from "vitest"
 import { readUiMessages } from "../../../../../../src/sdk/legacy-state-reader"
 import { canRestoreWorkspaceFromMessage, filterVisibleMessages, groupLowStakesTools, isToolGroup } from "./messageUtils"
 
-const createTextMessage = (ts: number, text: string): ClineMessage => ({
+const createTextMessage = (ts: number, text: string): RimeforgeMessage => ({
 	type: "say",
 	say: "text",
 	text,
 	ts,
 })
 
-const createToolMessage = (ts: number, tool: string): ClineMessage => ({
+const createToolMessage = (ts: number, tool: string): RimeforgeMessage => ({
 	type: "say",
 	say: "tool",
 	text: JSON.stringify({ tool, path: "src/file.ts" }),
 	ts,
 })
 
-const createReasoningMessage = (ts: number, text: string): ClineMessage => ({
+const createReasoningMessage = (ts: number, text: string): RimeforgeMessage => ({
 	type: "say",
 	say: "reasoning",
 	text,
 	ts,
 })
 
-const createUserFeedbackMessage = (ts: number, text: string): ClineMessage => ({
+const createUserFeedbackMessage = (ts: number, text: string): RimeforgeMessage => ({
 	type: "say",
 	say: "user_feedback",
 	text,
 	ts,
 })
 
-const createTaskMessage = (ts: number, text: string): ClineMessage => ({
+const createTaskMessage = (ts: number, text: string): RimeforgeMessage => ({
 	type: "say",
 	say: "task",
 	text,
@@ -46,7 +46,7 @@ const createAskMessage = (
 	ask: "followup" | "plan_mode_respond",
 	options: string[],
 	selected?: string,
-): ClineMessage => ({
+): RimeforgeMessage => ({
 	type: "ask",
 	ask,
 	text: JSON.stringify(
@@ -57,7 +57,7 @@ const createAskMessage = (
 
 describe("filterVisibleMessages", () => {
 	it("keeps a saved legacy conversation visible without showing Focus Chain checklists", () => {
-		const dataDir = mkdtempSync(join(tmpdir(), "cline-legacy-chat-"))
+		const dataDir = mkdtempSync(join(tmpdir(), "rimeforge-legacy-chat-"))
 		try {
 			const taskDir = join(dataDir, "tasks", "legacy-task")
 			mkdirSync(taskDir, { recursive: true })
@@ -110,7 +110,7 @@ describe("filterVisibleMessages", () => {
 
 	it("keeps exact option feedback when it includes attachments", () => {
 		const askMessage = createAskMessage(1, "followup", ["Use this", "Use that"], "Use this")
-		const userMessage: ClineMessage = {
+		const userMessage: RimeforgeMessage = {
 			...createUserFeedbackMessage(2, "Use this"),
 			images: ["data:image/png;base64,abc"],
 		}

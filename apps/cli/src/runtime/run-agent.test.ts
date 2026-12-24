@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getCliSubscriptionUrl } from "../utils/cline-pass-errors";
+import { getCliSubscriptionUrl } from "../utils/rimeforge-pass-errors";
 
 const sessionManagerMocks = vi.hoisted(() => ({
 	start: vi.fn(),
@@ -39,51 +39,51 @@ const sessionEventsMocks = vi.hoisted(() => ({
 	),
 }));
 
-const CLINE_PASS_SUBSCRIPTION_URL =
-	"https://app.cline.bot/dashboard/subscription?personal=true";
-const SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE = `No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan: ${CLINE_PASS_SUBSCRIPTION_URL}`;
-const CLI_CLINE_PASS_SUBSCRIPTION_MESSAGE = `No access to ClinePass subscription models yet. Subscribe to ClinePass, the low cost open weights model coding plan: ${getCliSubscriptionUrl()}`;
-const CLINE_PASS_LIMIT_DETAIL_MESSAGE =
-	"You have reached your 5-hour Clinepass limit. The limit resets in 5h, please try again later.";
-const CLI_CLINE_PASS_LIMIT_MESSAGE = [
-	"ClinePass limit reached",
-	CLINE_PASS_LIMIT_DETAIL_MESSAGE,
-	"Switch to Cline usage-based billing and retry with the Cline provider.",
-	"Interactive CLI: open the model selector with /model, choose Cline, then retry.",
-	"Headless CLI: rerun with --provider cline.",
+const RIMEFORGE_PASS_SUBSCRIPTION_URL =
+	"https://app.rimeforge.bot/dashboard/subscription?personal=true";
+const SDK_RIMEFORGE_PASS_SUBSCRIPTION_MESSAGE = `No access to RimeforgePass subscription models yet. Subscribe to RimeforgePass, the low cost open weights model coding plan: ${RIMEFORGE_PASS_SUBSCRIPTION_URL}`;
+const CLI_RIMEFORGE_PASS_SUBSCRIPTION_MESSAGE = `No access to RimeforgePass subscription models yet. Subscribe to RimeforgePass, the low cost open weights model coding plan: ${getCliSubscriptionUrl()}`;
+const RIMEFORGE_PASS_LIMIT_DETAIL_MESSAGE =
+	"You have reached your 5-hour Rimeforgepass limit. The limit resets in 5h, please try again later.";
+const CLI_RIMEFORGE_PASS_LIMIT_MESSAGE = [
+	"RimeforgePass limit reached",
+	RIMEFORGE_PASS_LIMIT_DETAIL_MESSAGE,
+	"Switch to Rimeforge usage-based billing and retry with the Rimeforge provider.",
+	"Interactive CLI: open the model selector with /model, choose Rimeforge, then retry.",
+	"Headless CLI: rerun with --provider rimeforge.",
 ].join("\n");
-const CLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE =
-	"Organization accounts cannot use ClinePass subscriptions. Go to /account -> change account to switch to your personal account for ClinePass";
+const RIMEFORGE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE =
+	"Organization accounts cannot use RimeforgePass subscriptions. Go to /account -> change account to switch to your personal account for RimeforgePass";
 
 vi.mock(
 	"@rimeforge/core",
 	async (importActual: () => Promise<typeof import("@rimeforge/core")>) => ({
 		...(await importActual()),
-		getClineOrgIndividualInferenceSubscriptionMessage: () =>
-			CLINE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE,
-		getClinePassSubscriptionUrl: () => CLINE_PASS_SUBSCRIPTION_URL,
-		isClineNotSubscribedError: (error: unknown) =>
-			error instanceof Error && error.name === "ClineNotSubscribedError",
-		isClineNotSubscribedMessage: (text: string) =>
+		getRimeforgeOrgIndividualInferenceSubscriptionMessage: () =>
+			RIMEFORGE_ORG_INDIVIDUAL_INFERENCE_SUBSCRIPTION_MESSAGE,
+		getRimeforgePassSubscriptionUrl: () => RIMEFORGE_PASS_SUBSCRIPTION_URL,
+		isRimeforgeNotSubscribedError: (error: unknown) =>
+			error instanceof Error && error.name === "RimeforgeNotSubscribedError",
+		isRimeforgeNotSubscribedMessage: (text: string) =>
 			text
 				.toLowerCase()
 				.includes("the user is not subscribed to required model plan"),
-		isClineOrgIndividualInferenceSubscriptionError: (error: unknown) =>
+		isRimeforgeOrgIndividualInferenceSubscriptionError: (error: unknown) =>
 			error instanceof Error &&
-			error.name === "ClineOrgIndividualInferenceSubscriptionError",
-		isClineOrgIndividualInferenceSubscriptionMessage: (text: string) =>
+			error.name === "RimeforgeOrgIndividualInferenceSubscriptionError",
+		isRimeforgeOrgIndividualInferenceSubscriptionMessage: (text: string) =>
 			text
 				.toLowerCase()
 				.includes(
 					"organization accounts cannot use individual model inference subscriptions",
 				),
-		isClinePassLimitError: (error: unknown) =>
-			error instanceof Error && error.name === "ClinePassLimitError",
-		isClinePassLimitMessage: (text: string) => {
+		isRimeforgePassLimitError: (error: unknown) =>
+			error instanceof Error && error.name === "RimeforgePassLimitError",
+		isRimeforgePassLimitMessage: (text: string) => {
 			const normalized = text.toLowerCase();
 			return (
 				normalized.includes("you have reached your") &&
-				normalized.includes("clinepass limit") &&
+				normalized.includes("rimeforgepass limit") &&
 				normalized.includes("please try again later.")
 			);
 		},
@@ -125,7 +125,7 @@ vi.mock("./format", () => ({
 }));
 
 vi.mock("./interactive-welcome", () => ({
-	resolveClineWelcomeLine: vi.fn(async () => undefined),
+	resolveRimeforgeWelcomeLine: vi.fn(async () => undefined),
 }));
 
 vi.mock("./prompt", () => ({
@@ -652,9 +652,9 @@ describe("runAgent", () => {
 		expect(outputMocks.writeErr).toHaveBeenCalledWith("Missing API key");
 	});
 
-	it("renders ClinePass subscription errors with friendly copy when startup throws", async () => {
-		const error = new Error(SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE);
-		error.name = "ClineNotSubscribedError";
+	it("renders RimeforgePass subscription errors with friendly copy when startup throws", async () => {
+		const error = new Error(SDK_RIMEFORGE_PASS_SUBSCRIPTION_MESSAGE);
+		error.name = "RimeforgeNotSubscribedError";
 		sessionManagerMocks.start.mockRejectedValue(error);
 
 		const { runAgent } = await import("./run-agent");
@@ -670,7 +670,7 @@ describe("runAgent", () => {
 				mode: "yolo",
 				modelId: "premium-model",
 				outputMode: "text",
-				providerId: "cline-pass",
+				providerId: "rimeforge-pass",
 				systemPrompt: "system",
 				thinking: false,
 				toolPolicies: { "*": { autoApprove: true } },
@@ -681,7 +681,7 @@ describe("runAgent", () => {
 
 		expect(process.exitCode).toBe(1);
 		expect(outputMocks.writeErr).toHaveBeenCalledWith(
-			CLI_CLINE_PASS_SUBSCRIPTION_MESSAGE,
+			CLI_RIMEFORGE_PASS_SUBSCRIPTION_MESSAGE,
 		);
 	});
 
@@ -696,7 +696,7 @@ describe("runAgent", () => {
 				session_id: "session-1",
 			},
 			result: {
-				text: 'Missing API key for provider "cline".',
+				text: 'Missing API key for provider "rimeforge".',
 				usage: {
 					inputTokens: 0,
 					outputTokens: 0,
@@ -710,7 +710,7 @@ describe("runAgent", () => {
 				finishReason: "error",
 				model: {
 					id: "anthropic/claude-sonnet-4.6",
-					provider: "cline",
+					provider: "rimeforge",
 					info: {},
 				},
 				startedAt,
@@ -735,7 +735,7 @@ describe("runAgent", () => {
 				mode: "yolo",
 				modelId: "anthropic/claude-sonnet-4.6",
 				outputMode: "json",
-				providerId: "cline",
+				providerId: "rimeforge",
 				systemPrompt: "system",
 				thinking: false,
 				toolPolicies: { "*": { autoApprove: true } },
@@ -746,11 +746,11 @@ describe("runAgent", () => {
 
 		expect(process.exitCode).toBe(1);
 		expect(outputMocks.writeErr).toHaveBeenCalledWith(
-			'Missing API key for provider "cline".',
+			'Missing API key for provider "rimeforge".',
 		);
 	});
 
-	it("renders ClinePass subscription errors with friendly copy for failed results", async () => {
+	it("renders RimeforgePass subscription errors with friendly copy for failed results", async () => {
 		const startedAt = new Date("2026-03-22T00:00:00.000Z");
 		const endedAt = new Date("2026-03-22T00:00:01.000Z");
 		sessionManagerMocks.start.mockResolvedValue({
@@ -759,7 +759,7 @@ describe("runAgent", () => {
 			messagesPath: "/tmp/messages.json",
 			manifest: { session_id: "session-1" },
 			result: {
-				text: SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE,
+				text: SDK_RIMEFORGE_PASS_SUBSCRIPTION_MESSAGE,
 				usage: {
 					inputTokens: 0,
 					outputTokens: 0,
@@ -771,7 +771,7 @@ describe("runAgent", () => {
 				toolCalls: [],
 				iterations: 1,
 				finishReason: "error",
-				model: { id: "premium-model", provider: "cline-pass", info: {} },
+				model: { id: "premium-model", provider: "rimeforge-pass", info: {} },
 				startedAt,
 				endedAt,
 				durationMs: 1000,
@@ -792,7 +792,7 @@ describe("runAgent", () => {
 				mode: "yolo",
 				modelId: "premium-model",
 				outputMode: "text",
-				providerId: "cline-pass",
+				providerId: "rimeforge-pass",
 				systemPrompt: "system",
 				thinking: false,
 				toolPolicies: { "*": { autoApprove: true } },
@@ -803,17 +803,17 @@ describe("runAgent", () => {
 
 		expect(process.exitCode).toBe(1);
 		expect(outputMocks.writeErr).toHaveBeenCalledWith(
-			CLI_CLINE_PASS_SUBSCRIPTION_MESSAGE,
+			CLI_RIMEFORGE_PASS_SUBSCRIPTION_MESSAGE,
 		);
 	});
 
-	it("does not duplicate ClinePass subscription errors already displayed by agent events", async () => {
+	it("does not duplicate RimeforgePass subscription errors already displayed by agent events", async () => {
 		const startedAt = new Date("2026-03-22T00:00:00.000Z");
 		const endedAt = new Date("2026-03-22T00:00:01.000Z");
 		sessionManagerMocks.start.mockImplementation(async () => {
 			sessionEventsMocks.listener?.({
 				type: "error",
-				error: new Error(SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE),
+				error: new Error(SDK_RIMEFORGE_PASS_SUBSCRIPTION_MESSAGE),
 				recoverable: false,
 			});
 
@@ -823,7 +823,7 @@ describe("runAgent", () => {
 				messagesPath: "/tmp/messages.json",
 				manifest: { session_id: "session-1" },
 				result: {
-					text: SDK_CLINE_PASS_SUBSCRIPTION_MESSAGE,
+					text: SDK_RIMEFORGE_PASS_SUBSCRIPTION_MESSAGE,
 					usage: {
 						inputTokens: 0,
 						outputTokens: 0,
@@ -835,7 +835,7 @@ describe("runAgent", () => {
 					toolCalls: [],
 					iterations: 1,
 					finishReason: "error",
-					model: { id: "premium-model", provider: "cline-pass", info: {} },
+					model: { id: "premium-model", provider: "rimeforge-pass", info: {} },
 					startedAt,
 					endedAt,
 					durationMs: 1000,
@@ -857,7 +857,7 @@ describe("runAgent", () => {
 				mode: "yolo",
 				modelId: "premium-model",
 				outputMode: "text",
-				providerId: "cline-pass",
+				providerId: "rimeforge-pass",
 				systemPrompt: "system",
 				thinking: false,
 				toolPolicies: { "*": { autoApprove: true } },
@@ -870,7 +870,7 @@ describe("runAgent", () => {
 		expect(outputMocks.writeErr).not.toHaveBeenCalled();
 	});
 
-	it("formats ClinePass limit errors with usage-based billing guidance", async () => {
+	it("formats RimeforgePass limit errors with usage-based billing guidance", async () => {
 		const startedAt = new Date("2026-03-22T00:00:00.000Z");
 		const endedAt = new Date("2026-03-22T00:00:01.000Z");
 		sessionManagerMocks.start.mockResolvedValue({
@@ -879,7 +879,7 @@ describe("runAgent", () => {
 			messagesPath: "/tmp/messages.json",
 			manifest: { session_id: "session-1" },
 			result: {
-				text: `Error: ${CLINE_PASS_LIMIT_DETAIL_MESSAGE}`,
+				text: `Error: ${RIMEFORGE_PASS_LIMIT_DETAIL_MESSAGE}`,
 				usage: {
 					inputTokens: 0,
 					outputTokens: 0,
@@ -891,7 +891,7 @@ describe("runAgent", () => {
 				toolCalls: [],
 				iterations: 1,
 				finishReason: "error",
-				model: { id: "premium-model", provider: "cline-pass", info: {} },
+				model: { id: "premium-model", provider: "rimeforge-pass", info: {} },
 				startedAt,
 				endedAt,
 				durationMs: 1000,
@@ -912,7 +912,7 @@ describe("runAgent", () => {
 				mode: "yolo",
 				modelId: "premium-model",
 				outputMode: "text",
-				providerId: "cline-pass",
+				providerId: "rimeforge-pass",
 				systemPrompt: "system",
 				thinking: false,
 				toolPolicies: { "*": { autoApprove: true } },
@@ -923,17 +923,17 @@ describe("runAgent", () => {
 
 		expect(process.exitCode).toBe(1);
 		expect(outputMocks.writeErr).toHaveBeenCalledWith(
-			CLI_CLINE_PASS_LIMIT_MESSAGE,
+			CLI_RIMEFORGE_PASS_LIMIT_MESSAGE,
 		);
 	});
 
-	it("does not duplicate ClinePass limit errors already displayed by agent events", async () => {
+	it("does not duplicate RimeforgePass limit errors already displayed by agent events", async () => {
 		const startedAt = new Date("2026-03-22T00:00:00.000Z");
 		const endedAt = new Date("2026-03-22T00:00:01.000Z");
 		sessionManagerMocks.start.mockImplementation(async () => {
 			sessionEventsMocks.listener?.({
 				type: "error",
-				error: new Error(`Error: ${CLINE_PASS_LIMIT_DETAIL_MESSAGE}`),
+				error: new Error(`Error: ${RIMEFORGE_PASS_LIMIT_DETAIL_MESSAGE}`),
 				recoverable: false,
 			});
 
@@ -943,7 +943,7 @@ describe("runAgent", () => {
 				messagesPath: "/tmp/messages.json",
 				manifest: { session_id: "session-1" },
 				result: {
-					text: `Error: ${CLINE_PASS_LIMIT_DETAIL_MESSAGE}`,
+					text: `Error: ${RIMEFORGE_PASS_LIMIT_DETAIL_MESSAGE}`,
 					usage: {
 						inputTokens: 0,
 						outputTokens: 0,
@@ -955,7 +955,7 @@ describe("runAgent", () => {
 					toolCalls: [],
 					iterations: 1,
 					finishReason: "error",
-					model: { id: "premium-model", provider: "cline-pass", info: {} },
+					model: { id: "premium-model", provider: "rimeforge-pass", info: {} },
 					startedAt,
 					endedAt,
 					durationMs: 1000,
@@ -977,7 +977,7 @@ describe("runAgent", () => {
 				mode: "yolo",
 				modelId: "premium-model",
 				outputMode: "text",
-				providerId: "cline-pass",
+				providerId: "rimeforge-pass",
 				systemPrompt: "system",
 				thinking: false,
 				toolPolicies: { "*": { autoApprove: true } },
@@ -1252,7 +1252,7 @@ describe("runAgent", () => {
 		);
 	});
 
-	it("zeros Cline free model costs in JSON results and agent events", async () => {
+	it("zeros Rimeforge free model costs in JSON results and agent events", async () => {
 		const startedAt = new Date("2026-03-22T00:00:00.000Z");
 		const endedAt = new Date("2026-03-22T00:00:01.000Z");
 		vi.stubGlobal(
@@ -1288,7 +1288,7 @@ describe("runAgent", () => {
 				finishReason: "completed",
 				model: {
 					id: "deepseek/deepseek-v4-flash",
-					provider: "cline",
+					provider: "rimeforge",
 					info: {},
 				},
 				startedAt,
@@ -1318,7 +1318,7 @@ describe("runAgent", () => {
 
 		await expect(
 			runAgent("test prompt", {
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://rimeforge.test/api/v1",
 				cwd: process.cwd(),
 				enableAgentTeams: false,
 				enableSpawnAgent: false,
@@ -1330,7 +1330,7 @@ describe("runAgent", () => {
 				mode: "yolo",
 				modelId: "deepseek/deepseek-v4-flash",
 				outputMode: "json",
-				providerId: "cline",
+				providerId: "rimeforge",
 				systemPrompt: "system",
 				thinking: false,
 				toolPolicies: { "*": { autoApprove: true } },

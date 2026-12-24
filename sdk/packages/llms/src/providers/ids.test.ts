@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-	createClineProvider,
 	createOpenAICompatibleProvider,
 	createOpenAIProvider,
 	createSapAiCoreProvider,
@@ -101,28 +100,6 @@ describe("provider-ids", () => {
 				providerId: "openai-compatible",
 			}),
 		);
-	});
-
-	it("registers ClinePass as a distinct Cline-compatible built-in provider", async () => {
-		expect(BUILT_IN_PROVIDER_IDS).toContain("cline-pass");
-		const models = await getModelsForProvider("cline-pass");
-		const provider = await getProvider("cline-pass");
-
-		expect(provider).toMatchObject({
-			id: "cline-pass",
-			name: "ClinePass",
-			client: "openai-compatible",
-		});
-		expect(models).toHaveProperty(provider?.defaultModelId ?? "");
-
-		for (const providerId of ["cline", "cline-pass"]) {
-			const registration = BUILTIN_PROVIDER_REGISTRATIONS.find(
-				(item) => item.manifest.id === providerId,
-			);
-			await expect(registration?.loadProvider?.()).resolves.toMatchObject({
-				createProvider: createClineProvider,
-			});
-		}
 	});
 
 	it("registers Poolside as an OpenAI-compatible built-in provider", async () => {

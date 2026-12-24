@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { type StringRequest, String as StringResponse } from "@shared/proto/cline/common"
+import { type StringRequest, String as StringResponse } from "@shared/proto/rimeforge/common"
 import type { Controller } from ".."
 
 export async function manageYacfUpdates(_controller: Controller, request: StringRequest): Promise<StringResponse> {

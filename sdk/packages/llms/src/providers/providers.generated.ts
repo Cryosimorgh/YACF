@@ -6,7 +6,7 @@
  *
  * To generate a models.dev provider, ensure its upstream entry uses an AI SDK
  * package supported by catalog-live.ts. Add an ID mapping in provider-keys.ts
- * when Cline's generated ID differs from the models.dev key, and ensure the ID
+ * when Rimeforge's generated ID differs from the models.dev key, and ensure the ID
  * is not in MODELS_DEV_BLOCKED_PROVIDER_IDS. Then run:
  *   bun run build:models
  *
@@ -782,20 +782,6 @@ export const GENERATED_PROVIDER_SPECS: readonly BuiltinSpec[] = [
 		docsUrl: "https://claudin.io",
 		defaults: {
 			baseUrl: "https://api.claudin.io/v1",
-		},
-	},
-	{
-		id: "cline-pass",
-		name: "ClinePass",
-		description: "ClinePass model provider from models.dev",
-		family: "openai-compatible",
-		capabilities: ["tools", "reasoning", "prompt-cache"],
-		modelsProviderId: "cline-pass",
-		defaultModelId: "cline-pass/kimi-k3.1-pro",
-		apiKeyEnv: ["CLINE_API_KEY"],
-		docsUrl: "https://docs.cline.bot/getting-started/clinepass",
-		defaults: {
-			baseUrl: "https://api.cline.bot/api/v1",
 		},
 	},
 	{

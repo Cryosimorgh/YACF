@@ -19,7 +19,7 @@ const EVENT_COPY: Record<
 > = {
 	taskCompletion: {
 		label: "Task completed",
-		description: "When Cline finishes a task or turn.",
+		description: "When Rimeforge finishes a task or turn.",
 	},
 	approvalNeeded: {
 		label: "Approval needed",
@@ -27,7 +27,7 @@ const EVENT_COPY: Record<
 	},
 	questionAsked: {
 		label: "Question asked",
-		description: "When Cline needs an answer before continuing.",
+		description: "When Rimeforge needs an answer before continuing.",
 	},
 	sessionError: {
 		label: "Session error",
@@ -110,7 +110,7 @@ export function NotificationSettings() {
 						Desktop notifications
 					</p>
 					<p className="text-sm text-muted-foreground">
-						Notify only while the Cline window is in the background. Clicking a
+						Notify only while the Rimeforge window is in the background. Clicking a
 						notification opens its session.
 					</p>
 					{permission === "denied" ? (

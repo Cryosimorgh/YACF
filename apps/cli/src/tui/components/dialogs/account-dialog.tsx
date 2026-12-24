@@ -1,15 +1,15 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @jsxImportSource @opentui/react
-import type { ClineAccountOrganization } from "@rimeforge/core";
+import type { RimeforgeAccountOrganization } from "@rimeforge/core";
 import type { ChoiceContext } from "@opentui-ui/dialog";
 import { useDialogKeyboard } from "@opentui-ui/dialog/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import open from "../../../utils/open";
 import {
-	type ClineAccountSnapshot,
-	formatClineCredits,
-	isClineAccountAuthErrorMessage,
-} from "../../cline-account";
+	type RimeforgeAccountSnapshot,
+	formatRimeforgeCredits,
+	isRimeforgeAccountAuthErrorMessage,
+} from "../../rimeforge-account";
 import { useDialogPalette } from "../../hooks/use-theme";
 
 export type AccountDialogAction =
@@ -22,7 +22,7 @@ type AccountView = "overview" | "organizations";
 
 type AccountState =
 	| { status: "loading"; message: string }
-	| { status: "loaded"; snapshot: ClineAccountSnapshot }
+	| { status: "loaded"; snapshot: RimeforgeAccountSnapshot }
 	| { status: "unauthenticated"; message: string }
 	| { status: "error"; message: string };
 
@@ -51,7 +51,7 @@ const LOADED_ACTIONS: AccountAction[] = [
 	{
 		id: "change-model",
 		label: "Change model",
-		description: "Open the Cline model selector",
+		description: "Open the Rimeforge model selector",
 		enabled: true,
 	},
 	{
@@ -72,13 +72,13 @@ const UNAUTHENTICATED_ACTIONS: AccountAction[] = [
 	{
 		id: "login",
 		label: "Sign in or create account",
-		description: "Use Cline OAuth",
+		description: "Use Rimeforge OAuth",
 		enabled: true,
 	},
 	{
 		id: "learn-more",
 		label: "Learn more",
-		description: "Open cline.bot",
+		description: "Open rimeforge.bot",
 		enabled: true,
 	},
 ];
@@ -102,7 +102,7 @@ function formatDate(dateStr: string): string {
 	});
 }
 
-function userInitial(snapshot: ClineAccountSnapshot): string {
+function userInitial(snapshot: RimeforgeAccountSnapshot): string {
 	const candidate =
 		snapshot.user.displayName?.trim() || snapshot.user.email?.trim() || "?";
 	return candidate.charAt(0).toUpperCase();
@@ -205,7 +205,7 @@ function OrganizationRow(props: {
 	);
 }
 
-function accountActions(snapshot: ClineAccountSnapshot): AccountAction[] {
+function accountActions(snapshot: RimeforgeAccountSnapshot): AccountAction[] {
 	const actions = LOADED_ACTIONS.map((action) => {
 		if (action.id !== "change-account") {
 			return action;
@@ -221,21 +221,21 @@ function accountActions(snapshot: ClineAccountSnapshot): AccountAction[] {
 		actions.push({
 			id: "privacy-settings",
 			label: "Privacy settings",
-			description: "Manage data sharing in the Cline web app",
+			description: "Manage data sharing in the Rimeforge web app",
 			enabled: true,
 		});
 	}
 	return actions;
 }
 
-function organizationDescription(org: ClineAccountOrganization): string {
+function organizationDescription(org: RimeforgeAccountOrganization): string {
 	const roles = org.roles.length > 0 ? org.roles.join(", ") : "member";
 	return roles;
 }
 
 export function AccountDialogContent(
 	props: ChoiceContext<AccountDialogAction> & {
-		loadAccount: () => Promise<ClineAccountSnapshot>;
+		loadAccount: () => Promise<RimeforgeAccountSnapshot>;
 		switchAccount: (organizationId?: string | null) => Promise<void>;
 		onAccountChange?: () => Promise<void>;
 	},
@@ -272,7 +272,7 @@ export function AccountDialogContent(
 			const message = error instanceof Error ? error.message : String(error);
 			if (generation.current === currentGeneration) {
 				setState({
-					status: isClineAccountAuthErrorMessage(message)
+					status: isRimeforgeAccountAuthErrorMessage(message)
 						? "unauthenticated"
 						: "error",
 					message,
@@ -443,7 +443,7 @@ export function AccountDialogContent(
 	if (state.status === "loading") {
 		return (
 			<box flexDirection="column" paddingX={1} gap={1}>
-				<text fg={palette.act}>Cline Account</text>
+				<text fg={palette.act}>Rimeforge Account</text>
 				<text fg="gray">{state.message}</text>
 				<text fg="gray">Esc to close</text>
 			</box>
@@ -453,7 +453,7 @@ export function AccountDialogContent(
 	if (state.status === "error") {
 		return (
 			<box flexDirection="column" paddingX={1} gap={1}>
-				<text fg={palette.act}>Cline Account</text>
+				<text fg={palette.act}>Rimeforge Account</text>
 				<text fg="red">{state.message}</text>
 				<text fg="gray">Esc to close</text>
 			</box>
@@ -463,8 +463,8 @@ export function AccountDialogContent(
 	if (state.status === "unauthenticated") {
 		return (
 			<box flexDirection="column" paddingX={1} gap={1}>
-				<text fg={palette.act}>Cline Account</text>
-				<text>Sign in or create a Cline account.</text>
+				<text fg={palette.act}>Rimeforge Account</text>
+				<text>Sign in or create a Rimeforge account.</text>
 				<text fg="gray">
 					Get access to the latest models with regular free promos and
 					discounts.
@@ -517,12 +517,12 @@ export function AccountDialogContent(
 	const displayName =
 		loaded.user.displayName?.trim() ||
 		loaded.user.email?.trim() ||
-		"Cline user";
+		"Rimeforge user";
 	const activeAccount = loaded.activeOrganization?.name ?? "Personal account";
 
 	return (
 		<box flexDirection="column" paddingX={1} gap={1}>
-			<text fg={palette.act}>Cline Account</text>
+			<text fg={palette.act}>Rimeforge Account</text>
 
 			<box flexDirection="row" gap={2}>
 				<box
@@ -550,12 +550,12 @@ export function AccountDialogContent(
 				<AccountField label="Active account" value={activeAccount} />
 				<AccountField
 					label="Credits"
-					value={formatClineCredits(loaded.displayedBalance)}
+					value={formatRimeforgeCredits(loaded.displayedBalance)}
 				/>
 				{loaded.activeOrganization && (
 					<AccountField
 						label="Personal"
-						value={formatClineCredits(loaded.balance.balance)}
+						value={formatRimeforgeCredits(loaded.balance.balance)}
 					/>
 				)}
 				<AccountField

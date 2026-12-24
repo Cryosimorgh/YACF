@@ -1,11 +1,11 @@
-import { Empty } from "@shared/proto/cline/common"
+import { Empty } from "@shared/proto/rimeforge/common"
 import { convertProtoToApiProvider } from "@shared/proto-conversions/models/api-configuration-conversion"
 import { ApiHandlerOptions, ApiProvider } from "@/shared/api"
-import { UpdateApiConfigurationRequestNew } from "@/shared/proto/index.cline"
+import { UpdateApiConfigurationRequestNew } from "@/shared/proto/index.rimeforge"
 import { Logger } from "@/shared/services/Logger"
 import { Secrets } from "@/shared/storage/state-keys"
 import type { Controller } from "../index"
-import { clearOrganizationForClinePassProviderSelection } from "./handleClinePassProviderSelection"
+import { clearOrganizationForRimeforgePassProviderSelection } from "./handleRimeforgePassProviderSelection"
 import { normalizeProviderSwitchModel } from "./providerSwitchNormalization"
 import { createTaskApiModelShim, resolveActiveModelIdFromApiConfiguration } from "./taskApiModel"
 
@@ -145,7 +145,7 @@ export async function updateApiConfiguration(controller: Controller, request: Up
 					options,
 				),
 			)
-			clearOrganizationForClinePassProviderSelection(controller, controller.stateManager.getApiConfiguration())
+			clearOrganizationForRimeforgePassProviderSelection(controller, controller.stateManager.getApiConfiguration())
 		}
 
 		// Update the task's API model shim if there's an active task

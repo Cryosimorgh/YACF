@@ -12,12 +12,12 @@ import {
 let dataDir: string;
 
 beforeEach(() => {
-	dataDir = mkdtempSync(join(tmpdir(), "cline-keybindings-"));
-	process.env.CLINE_DATA_DIR = dataDir;
+	dataDir = mkdtempSync(join(tmpdir(), "rimeforge-keybindings-"));
+	process.env.RIMEFORGE_DATA_DIR = dataDir;
 });
 
 afterEach(() => {
-	delete process.env.CLINE_DATA_DIR;
+	delete process.env.RIMEFORGE_DATA_DIR;
 	rmSync(dataDir, { recursive: true, force: true });
 });
 

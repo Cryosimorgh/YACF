@@ -110,7 +110,7 @@ describe("RuntimeEventAdapter — model tools", () => {
 			toolCallId: "search_1",
 			toolName: "web_search",
 			execution: "provider" as const,
-			input: { query: "Cline" },
+			input: { query: "Rimeforge" },
 		};
 
 		expect(
@@ -126,7 +126,7 @@ describe("RuntimeEventAdapter — model tools", () => {
 				contentType: "tool",
 				toolName: "web_search",
 				toolCallId: "search_1",
-				input: { query: "Cline" },
+				input: { query: "Rimeforge" },
 				execution: "provider",
 			},
 		]);

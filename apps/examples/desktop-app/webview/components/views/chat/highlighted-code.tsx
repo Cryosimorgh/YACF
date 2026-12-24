@@ -178,7 +178,7 @@ export function CodeFile({
 	const gutterWidth = `${String(lines.length).length + 2}ch`;
 	return (
 		<div
-			className="cline-chat-selectable bg-background py-2"
+			className="rimeforge-chat-selectable bg-background py-2"
 			data-testid="file-contents"
 		>
 			{lines.map((tokens, index) => (
@@ -315,7 +315,7 @@ export function CodeDiff({
 	const numberWidth = `${digits + 1}ch`;
 	return (
 		<div
-			className="cline-chat-selectable bg-background py-2"
+			className="rimeforge-chat-selectable bg-background py-2"
 			data-testid="file-diff"
 		>
 			{rows.map((row, index) =>

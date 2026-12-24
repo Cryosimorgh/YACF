@@ -10,13 +10,13 @@ import {
 	resolveProviderConfig,
 	saveLocalProviderSettings,
 } from "@rimeforge/core";
-import { isClineProvider } from "@rimeforge/shared";
+import { isRimeforgeProvider } from "@rimeforge/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isChatProviderModel } from "../../../utils/chat-models";
 import {
 	getCliSubscriptionUrl,
 	getIndividualPlanFeatures,
-} from "../../../utils/cline-pass-errors";
+} from "../../../utils/rimeforge-pass-errors";
 import {
 	checkLocalCliInstalled,
 	getLocalCliInfo,
@@ -30,12 +30,12 @@ import { getCliTelemetryService } from "../../../utils/telemetry";
 import {
 	loadCurrentUserPlanFromProviderSettings,
 	loadIndividualSubscriptionPlansFromProviderSettings,
-} from "../../cline-account";
+} from "../../rimeforge-account";
 import {
 	buildFeaturedModelEntries,
-	type ClineModelPickerEntry,
-	useClineRecommendedModels,
-} from "../../components/model-selector/cline-model-picker";
+	type RimeforgeModelPickerEntry,
+	useRimeforgeRecommendedModels,
+} from "../../components/model-selector/rimeforge-model-picker";
 import {
 	type SearchableItem,
 	useSearchableList,
@@ -59,8 +59,8 @@ import {
 import { FIELD_ORDER } from "./fields";
 import { useOnboardingKeyboard } from "./keyboard";
 import {
-	CLINE_PASS_SUBSCRIPTION_OPTIONS,
-	type ClinePassSubscriptionStatus,
+	RIMEFORGE_PASS_SUBSCRIPTION_OPTIONS,
+	type RimeforgePassSubscriptionStatus,
 	canContinueLocalCliSetup,
 	DEFAULT_THINKING_LEVEL_INDEX,
 	getMainMenuOptions,
@@ -70,7 +70,7 @@ import {
 	type ProviderEntry,
 	type ReasoningEffort,
 	resolveProviderSetupRoute,
-	shouldUseFeaturedClineModelPicker,
+	shouldUseFeaturedRimeforgeModelPicker,
 	type ThinkingLevel,
 	toModelEntriesFromKnownModels,
 	toModelEntry,
@@ -95,7 +95,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 	const menuOptions = useMemo(
 		() =>
 			getMainMenuOptions({
-				isClinePassEnabled: true,
+				isRimeforgePassEnabled: true,
 			}),
 		[],
 	);
@@ -172,19 +172,19 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 	const [modelsDefaultId, setModelsDefaultId] = useState("");
 	const [customModelId, setCustomModelId] = useState("");
 	const [customModelError, setCustomModelError] = useState("");
-	const [clinePassSubscriptionStatus, setClinePassSubscriptionStatus] =
-		useState<ClinePassSubscriptionStatus>("loading");
-	const [clinePassSubscriptionError, setClinePassSubscriptionError] =
+	const [rimeforgePassSubscriptionStatus, setRimeforgePassSubscriptionStatus] =
+		useState<RimeforgePassSubscriptionStatus>("loading");
+	const [rimeforgePassSubscriptionError, setRimeforgePassSubscriptionError] =
 		useState("");
-	const [clinePassCurrentPlanName, setClinePassCurrentPlanName] = useState("");
-	const [clinePassPlanFeatures, setClinePassPlanFeatures] = useState<string[]>(
+	const [rimeforgePassCurrentPlanName, setRimeforgePassCurrentPlanName] = useState("");
+	const [rimeforgePassPlanFeatures, setRimeforgePassPlanFeatures] = useState<string[]>(
 		[],
 	);
-	const [clinePassSubscriptionSelected, setClinePassSubscriptionSelected] =
+	const [rimeforgePassSubscriptionSelected, setRimeforgePassSubscriptionSelected] =
 		useState(0);
-	const [clinePassSubscriptionOpenStatus, setClinePassSubscriptionOpenStatus] =
+	const [rimeforgePassSubscriptionOpenStatus, setRimeforgePassSubscriptionOpenStatus] =
 		useState("");
-	const clinePassSubscriptionUrl = useMemo(() => getCliSubscriptionUrl(), []);
+	const rimeforgePassSubscriptionUrl = useMemo(() => getCliSubscriptionUrl(), []);
 
 	const modelItems: SearchableItem[] = useMemo(
 		() =>
@@ -200,7 +200,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 
 	const createCustomModelItem = useCallback(
 		(_search: string, filteredItems: SearchableItem[]) => {
-			if (activeProviderId === "cline-pass") {
+			if (activeProviderId === "rimeforge-pass") {
 				return undefined;
 			}
 			if (filteredItems.some((item) => item.key === CUSTOM_MODEL_ID_ACTION)) {
@@ -218,26 +218,26 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 
 	const modelList = useSearchableList(modelItems, createCustomModelItem);
 
-	// Cline featured model picker (ClinePass gets Subscribed/Free sections)
-	const recommended = useClineRecommendedModels();
-	const clineEntries: ClineModelPickerEntry[] = useMemo(
+	// Rimeforge featured model picker (RimeforgePass gets Subscribed/Free sections)
+	const recommended = useRimeforgeRecommendedModels();
+	const rimeforgeEntries: RimeforgeModelPickerEntry[] = useMemo(
 		() =>
 			recommended.data
 				? buildFeaturedModelEntries(activeProviderId, recommended.data)
 				: [],
 		[recommended.data, activeProviderId],
 	);
-	const [clineModelSelected, setClineModelSelected] = useState(0);
-	const [clineModelReasoningIds, setClineModelReasoningIds] = useState<
+	const [rimeforgeModelSelected, setRimeforgeModelSelected] = useState(0);
+	const [rimeforgeModelReasoningIds, setRimeforgeModelReasoningIds] = useState<
 		Set<string>
 	>(new Set());
 
 	useEffect(() => {
-		// The featured picker serves both cline and cline-pass, so pool
+		// The featured picker serves both rimeforge and rimeforge-pass, so pool
 		// reasoning support from both catalogs. Display names need no catalog
-		// here: fetchClineRecommendedModels resolves them.
+		// here: fetchRimeforgeRecommendedModels resolves them.
 		void Promise.allSettled(
-			["cline", "cline-pass"].map((providerId) =>
+			["rimeforge", "rimeforge-pass"].map((providerId) =>
 				getLocalProviderModels(providerId),
 			),
 		).then((results) => {
@@ -248,7 +248,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 					if (m.supportsReasoning) ids.add(m.id);
 				}
 			}
-			setClineModelReasoningIds(ids);
+			setRimeforgeModelReasoningIds(ids);
 		});
 	}, []);
 
@@ -305,11 +305,11 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		[providerSettingsManager],
 	);
 
-	const refreshClinePassSubscriptionStatus = useCallback(() => {
-		setClinePassSubscriptionStatus("loading");
-		setClinePassSubscriptionError("");
-		setClinePassCurrentPlanName("");
-		setClinePassSubscriptionOpenStatus("");
+	const refreshRimeforgePassSubscriptionStatus = useCallback(() => {
+		setRimeforgePassSubscriptionStatus("loading");
+		setRimeforgePassSubscriptionError("");
+		setRimeforgePassCurrentPlanName("");
+		setRimeforgePassSubscriptionOpenStatus("");
 
 		loadCurrentUserPlanFromProviderSettings({ providerSettingsManager })
 			.then(
@@ -331,7 +331,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 			)
 			.then(({ currentPlanResult, availablePlansResult }) => {
 				if (availablePlansResult.status === "fulfilled") {
-					setClinePassPlanFeatures(
+					setRimeforgePassPlanFeatures(
 						getIndividualPlanFeatures(availablePlansResult.value),
 					);
 				}
@@ -341,22 +341,22 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 					const message =
 						error instanceof Error ? error.message : String(error);
 					if (message.trim().toLowerCase() === "no plan found for user") {
-						setClinePassSubscriptionStatus("unsubscribed");
+						setRimeforgePassSubscriptionStatus("unsubscribed");
 						return;
 					}
-					setClinePassSubscriptionError(message);
-					setClinePassSubscriptionStatus("error");
+					setRimeforgePassSubscriptionError(message);
+					setRimeforgePassSubscriptionStatus("error");
 					return;
 				}
 
 				const plan = currentPlanResult.value?.plan;
 				if (plan) {
-					setClinePassCurrentPlanName(
-						plan.displayName || plan.name || plan.id || "ClinePass",
+					setRimeforgePassCurrentPlanName(
+						plan.displayName || plan.name || plan.id || "RimeforgePass",
 					);
-					setClinePassSubscriptionStatus("subscribed");
+					setRimeforgePassSubscriptionStatus("subscribed");
 				} else {
-					setClinePassSubscriptionStatus("unsubscribed");
+					setRimeforgePassSubscriptionStatus("unsubscribed");
 				}
 			});
 	}, [providerSettingsManager]);
@@ -367,9 +367,9 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 			const provider = providers.find((p) => p.id === providerId);
 			setActiveProviderName(provider?.name ?? providerId);
 			setModelsDefaultId(provider?.defaultModelId ?? "");
-			if (shouldUseFeaturedClineModelPicker(providerId)) {
-				setClineModelSelected(0);
-				setStep("cline_model");
+			if (shouldUseFeaturedRimeforgeModelPicker(providerId)) {
+				setRimeforgeModelSelected(0);
+				setStep("rimeforge_model");
 			} else if (providerId === "openai-compatible") {
 				const existing =
 					providerSettingsManager.getProviderSettings(providerId);
@@ -384,25 +384,25 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		[providers, loadModelsForProvider, providerSettingsManager],
 	);
 
-	const transitionToClinePassSubscription = useCallback(() => {
-		setActiveProviderId("cline-pass");
-		const provider = providers.find((p) => p.id === "cline-pass");
-		setActiveProviderName(provider?.name ?? "ClinePass");
+	const transitionToRimeforgePassSubscription = useCallback(() => {
+		setActiveProviderId("rimeforge-pass");
+		const provider = providers.find((p) => p.id === "rimeforge-pass");
+		setActiveProviderName(provider?.name ?? "RimeforgePass");
 		setModelsDefaultId(provider?.defaultModelId ?? "");
-		setClinePassSubscriptionSelected(0);
-		setStep("cline_pass_subscription");
-		refreshClinePassSubscriptionStatus();
-	}, [providers, refreshClinePassSubscriptionStatus]);
+		setRimeforgePassSubscriptionSelected(0);
+		setStep("rimeforge_pass_subscription");
+		refreshRimeforgePassSubscriptionStatus();
+	}, [providers, refreshRimeforgePassSubscriptionStatus]);
 
 	const handleAuthComplete = useCallback(
 		(providerId: OnboardingOAuthProviderId) => {
-			if (providerId === "cline-pass") {
-				transitionToClinePassSubscription();
+			if (providerId === "rimeforge-pass") {
+				transitionToRimeforgePassSubscription();
 				return;
 			}
 			transitionToModelPicker(providerId);
 		},
-		[transitionToClinePassSubscription, transitionToModelPicker],
+		[transitionToRimeforgePassSubscription, transitionToModelPicker],
 	);
 
 	const resetAuth = useCallback(() => {
@@ -439,7 +439,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 
 	const startOAuthFlow = useCallback(
 		(providerId: OnboardingOAuthProviderId) => {
-			if (isClineProvider(providerId)) {
+			if (isRimeforgeProvider(providerId)) {
 				startDeviceCodeFlow(providerId);
 				return;
 			}
@@ -468,33 +468,33 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		],
 	);
 
-	const continueFromClinePassSubscription = useCallback(() => {
-		transitionToModelPicker("cline-pass");
+	const continueFromRimeforgePassSubscription = useCallback(() => {
+		transitionToModelPicker("rimeforge-pass");
 	}, [transitionToModelPicker]);
 
-	const openClinePassSubscriptionPage = useCallback(() => {
-		setClinePassSubscriptionOpenStatus("Opening subscription page...");
-		void open(clinePassSubscriptionUrl, { wait: false })
+	const openRimeforgePassSubscriptionPage = useCallback(() => {
+		setRimeforgePassSubscriptionOpenStatus("Opening subscription page...");
+		void open(rimeforgePassSubscriptionUrl, { wait: false })
 			.then(() => {
-				setClinePassSubscriptionOpenStatus(
+				setRimeforgePassSubscriptionOpenStatus(
 					"Opened subscription page in your browser.",
 				);
 			})
 			.catch(() => {
-				setClinePassSubscriptionOpenStatus(
-					`Could not open browser automatically. Open ${clinePassSubscriptionUrl}`,
+				setRimeforgePassSubscriptionOpenStatus(
+					`Could not open browser automatically. Open ${rimeforgePassSubscriptionUrl}`,
 				);
 			});
-	}, [clinePassSubscriptionUrl]);
+	}, [rimeforgePassSubscriptionUrl]);
 
 	useEffect(() => {
 		if (
-			step === "cline_pass_subscription" &&
-			clinePassSubscriptionStatus === "subscribed"
+			step === "rimeforge_pass_subscription" &&
+			rimeforgePassSubscriptionStatus === "subscribed"
 		) {
-			transitionToModelPicker("cline-pass");
+			transitionToModelPicker("rimeforge-pass");
 		}
-	}, [step, clinePassSubscriptionStatus, transitionToModelPicker]);
+	}, [step, rimeforgePassSubscriptionStatus, transitionToModelPicker]);
 
 	const refreshLocalCliStatus = useCallback((provider: ProviderLocalCli) => {
 		// Probing spawns the provider's CLI, so a result can land long after the
@@ -723,7 +723,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		completeModelSelection(modelId);
 	}, [customModelId, completeModelSelection]);
 
-	const saveClineModelSelection = useCallback(
+	const saveRimeforgeModelSelection = useCallback(
 		(modelId: string, modelName: string) => {
 			const existing =
 				providerSettingsManager.getProviderSettings(activeProviderId);
@@ -735,7 +735,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 				{ setLastUsed: true },
 			);
 			setSelectedModelId(modelId);
-			if (clineModelReasoningIds.has(modelId)) {
+			if (rimeforgeModelReasoningIds.has(modelId)) {
 				setSelectedModelName(modelName);
 				setThinkingSelected(DEFAULT_THINKING_LEVEL_INDEX);
 				setStep("thinking_level");
@@ -743,7 +743,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 				setStep("done");
 			}
 		},
-		[activeProviderId, clineModelReasoningIds, providerSettingsManager],
+		[activeProviderId, rimeforgeModelReasoningIds, providerSettingsManager],
 	);
 
 	const saveThinkingLevel = useCallback(
@@ -803,11 +803,11 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		menuSelected,
 		providerList,
 		modelList,
-		clineEntries,
-		clineModelSelected,
-		clinePassSubscriptionStatus,
-		clinePassSubscriptionOptions: CLINE_PASS_SUBSCRIPTION_OPTIONS,
-		clinePassSubscriptionSelected,
+		rimeforgeEntries,
+		rimeforgeModelSelected,
+		rimeforgePassSubscriptionStatus,
+		rimeforgePassSubscriptionOptions: RIMEFORGE_PASS_SUBSCRIPTION_OPTIONS,
+		rimeforgePassSubscriptionSelected,
 		thinkingSelected,
 		setStep,
 		setMenuSelected,
@@ -823,12 +823,12 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		setDeviceVerifyUrl,
 		setDeviceError,
 		setDeviceStatus,
-		setClineModelSelected,
-		setClinePassSubscriptionSelected,
+		setRimeforgeModelSelected,
+		setRimeforgePassSubscriptionSelected,
 		setThinkingSelected,
-		continueFromClinePassSubscription,
-		refreshClinePassSubscriptionStatus,
-		openClinePassSubscriptionPage,
+		continueFromRimeforgePassSubscription,
+		refreshRimeforgePassSubscriptionStatus,
+		openRimeforgePassSubscriptionPage,
 		abortOAuth: () => {
 			authAbortRef.current = true;
 		},
@@ -841,7 +841,7 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		startDeviceCodeFlow,
 		selectProvider,
 		loadModelsForProvider,
-		saveClineModelSelection,
+		saveRimeforgeModelSelection,
 		saveLocalCliConfig,
 		saveByoConfig,
 		saveModelSelection,
@@ -864,16 +864,16 @@ export function useOnboardingController(props: OnboardingControllerProps) {
 		localCli,
 		localCliChecking,
 		localCliStatus,
-		clineEntries,
-		clineModelSelected,
-		clinePassCurrentPlanName,
-		clinePassPlanFeatures,
-		clinePassSubscriptionError,
-		clinePassSubscriptionOpenStatus,
-		clinePassSubscriptionOptions: CLINE_PASS_SUBSCRIPTION_OPTIONS,
-		clinePassSubscriptionSelected,
-		clinePassSubscriptionStatus,
-		clinePassSubscriptionUrl,
+		rimeforgeEntries,
+		rimeforgeModelSelected,
+		rimeforgePassCurrentPlanName,
+		rimeforgePassPlanFeatures,
+		rimeforgePassSubscriptionError,
+		rimeforgePassSubscriptionOpenStatus,
+		rimeforgePassSubscriptionOptions: RIMEFORGE_PASS_SUBSCRIPTION_OPTIONS,
+		rimeforgePassSubscriptionSelected,
+		rimeforgePassSubscriptionStatus,
+		rimeforgePassSubscriptionUrl,
 		deviceError,
 		deviceStatus,
 		deviceUserCode,

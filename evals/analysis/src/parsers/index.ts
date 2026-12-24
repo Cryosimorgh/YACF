@@ -1,8 +1,8 @@
 /**
- * Parser exports for Cline Analysis Framework
+ * Parser exports for Rimeforge Analysis Framework
  *
  * Parsers for different benchmark types:
- * - Harbor: Real-world tasks via cline-bench
+ * - Harbor: Real-world tasks via rimeforge-bench
  */
 
 export * from "./harbor"

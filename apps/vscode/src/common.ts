@@ -11,22 +11,22 @@ import { HookProcessRegistry } from "./core/hooks/HookProcessRegistry"
 import { StateManager } from "./core/storage/StateManager"
 import { ExtensionRegistryInfo } from "./registry"
 import { registerVsCodeLmHandler } from "./sdk/vscode-lm/register-vscode-lm"
-import { registerClineClientIdentity } from "./services/ClineClientIdentity"
 import { ErrorService } from "./services/error"
 import { featureFlagsService } from "./services/feature-flags"
+import { registerRimeforgeClientIdentity } from "./services/RimeforgeClientIdentity"
 import { telemetryService } from "./services/telemetry"
-import { ClineTempManager } from "./services/temp"
+import { RimeforgeTempManager } from "./services/temp"
 import { ShowMessageType } from "./shared/proto/host/window"
 import { syncWorker } from "./shared/services/worker/sync"
 import { getLatestAnnouncementId } from "./utils/announcements"
 import { arePathsEqual } from "./utils/path"
 
 /**
- * Performs intialization for Cline that is common to all platforms.
+ * Performs intialization for Rimeforge that is common to all platforms.
  *
  * @param context
  * @returns The webview provider
- * @throws ClineConfigurationError if endpoints.json exists but is invalid
+ * @throws RimeforgeConfigurationError if endpoints.json exists but is invalid
  */
 export async function initialize(storageContext: StorageContext): Promise<WebviewProvider> {
 	// Configure the shared Logging class to use HostProvider's output channels and debug logger
@@ -34,9 +34,9 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 	Logger.subscribe((msg: string) => HostProvider.env.debugLog({ value: msg })) // Host debug logging
 
 	// Register the SDK early logger so diagnostic events from
-	// ProviderSettingsManager, RuntimeOAuthTokenManager, and Cline auth
-	// flow through Logger.debug → Cline output channel.
-	// These components operate before/outside of ClineCore sessions, so the
+	// ProviderSettingsManager, RuntimeOAuthTokenManager, and Rimeforge auth
+	// flow through Logger.debug → Rimeforge output channel.
+	// These components operate before/outside of RimeforgeCore sessions, so the
 	// session-scoped logger can't reach them.
 	setSdkLogger({
 		debug: (message) => Logger.debug(message),
@@ -44,11 +44,11 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 		error: (message) => Logger.error(message),
 	})
 
-	// Initialize ClineEndpoint configuration (reads bundled and ~/.cline/endpoints.json if present)
-	// This must be done before any other code that calls ClineEnv.config()
-	// Throws ClineConfigurationError if config file exists but is invalid
-	const { ClineEndpoint } = await import("./config")
-	await ClineEndpoint.initialize(HostProvider.get().extensionFsPath)
+	// Initialize RimeforgeEndpoint configuration (reads bundled and ~/.rimeforge/endpoints.json if present)
+	// This must be done before any other code that calls RimeforgeEnv.config()
+	// Throws RimeforgeConfigurationError if config file exists but is invalid
+	const { RimeforgeEndpoint } = await import("./config")
+	await RimeforgeEndpoint.initialize(HostProvider.get().extensionFsPath)
 
 	try {
 		await StateManager.initialize(storageContext)
@@ -60,7 +60,7 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 		})
 	}
 
-	void registerClineClientIdentity()
+	void registerRimeforgeClientIdentity()
 
 	// Register host-only SDK provider handlers (e.g. VS Code Language Model API),
 	// which depend on the `vscode` module and cannot live in the SDK package.
@@ -84,7 +84,7 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 	// Use remote config blobStoreConfig if available, otherwise fall back to env vars
 	// Remote blob storage is intentionally disabled.
 	// Clean up old temp files in background (non-blocking) and start periodic cleanup every 24 hours
-	ClineTempManager.startPeriodicCleanup()
+	RimeforgeTempManager.startPeriodicCleanup()
 
 	telemetryService.captureExtensionActivated()
 
@@ -94,7 +94,7 @@ export async function initialize(storageContext: StorageContext): Promise<Webvie
 async function showVersionUpdateAnnouncement(stateManager: StateManager) {
 	// Version checking for autoupdate notification
 	const currentVersion = ExtensionRegistryInfo.version
-	const previousVersion = stateManager.getGlobalStateKey("clineVersion")
+	const previousVersion = stateManager.getGlobalStateKey("rimeforgeVersion")
 	// Perform post-update actions if necessary
 	try {
 		if (!previousVersion || currentVersion !== previousVersion) {
@@ -115,7 +115,7 @@ async function showVersionUpdateAnnouncement(stateManager: StateManager) {
 				})
 			}
 			// Always update the main version tracker for the next launch.
-			stateManager.setGlobalState("clineVersion", currentVersion)
+			stateManager.setGlobalState("rimeforgeVersion", currentVersion)
 		}
 	} catch (error) {
 		const errorMessage = error instanceof Error ? error.message : String(error)
@@ -125,7 +125,7 @@ async function showVersionUpdateAnnouncement(stateManager: StateManager) {
 
 /**
  * Checks if this workspace was opened from the worktree quick launch button.
- * If so, opens the Cline sidebar and clears the state.
+ * If so, opens the Rimeforge sidebar and clears the state.
  */
 async function checkWorktreeAutoOpen(stateManager: StateManager): Promise<void> {
 	try {
@@ -148,8 +148,8 @@ async function checkWorktreeAutoOpen(stateManager: StateManager): Promise<void> 
 		if (arePathsEqual(currentPath, worktreeAutoOpenPath)) {
 			// Clear the state first to prevent re-triggering
 			stateManager.setGlobalState("worktreeAutoOpenPath", undefined)
-			// Open the Cline sidebar
-			await HostProvider.workspace.openClineSidebarPanel({})
+			// Open the Rimeforge sidebar
+			await HostProvider.workspace.openRimeforgeSidebarPanel({})
 		}
 	} catch (error) {
 		Logger.error("Error checking worktree auto-open", error)
@@ -157,7 +157,7 @@ async function checkWorktreeAutoOpen(stateManager: StateManager): Promise<void> 
 }
 
 /**
- * Performs cleanup when Cline is deactivated that is common to all platforms.
+ * Performs cleanup when Rimeforge is deactivated that is common to all platforms.
  */
 export async function tearDown(): Promise<void> {
 	try {
@@ -173,7 +173,7 @@ export async function tearDown(): Promise<void> {
 		// Clean up hook discovery cache
 		HookDiscoveryCache.getInstance().dispose()
 		// Stop periodic temp file cleanup
-		ClineTempManager.stopPeriodicCleanup()
+		RimeforgeTempManager.stopPeriodicCleanup()
 	} finally {
 		try {
 			await StateManager.get().flushPendingState()

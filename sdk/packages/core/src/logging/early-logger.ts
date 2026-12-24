@@ -1,12 +1,12 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
- * Early SDK logger for components that operate before/outside of `ClineCore`
+ * Early SDK logger for components that operate before/outside of `RimeforgeCore`
  * sessions, plus a secret-hashing helper for credential diagnostics.
  *
- * `ClineCore.create({ logger })` receives a `BasicLogger` but it is only
+ * `RimeforgeCore.create({ logger })` receives a `BasicLogger` but it is only
  * threaded to session-scoped components. `ProviderSettingsManager`,
- * `RuntimeOAuthTokenManager`, and the Cline auth functions in `cline.ts` are
- * constructed or called before `ClineCore` exists or outside a session.
+ * `RuntimeOAuthTokenManager`, and the Rimeforge auth functions in `rimeforge.ts` are
+ * constructed or called before `RimeforgeCore` exists or outside a session.
  * Hosts call `setSdkLogger()` once at startup and every early component picks
  * it up without threading loggers through every constructor.
  *

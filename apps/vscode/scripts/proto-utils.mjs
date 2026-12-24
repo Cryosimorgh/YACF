@@ -15,7 +15,7 @@ function addTypeNameToFqn(name, fqn) {
 	}
 	typeNameToFQN.set(name, fqn)
 }
-// Get the fully qualified name for a proto type, e.g. getFqn('StringRequest') returns 'cline.StringRequest'
+// Get the fully qualified name for a proto type, e.g. getFqn('StringRequest') returns 'rimeforge.StringRequest'
 export function getFqn(name) {
 	if (!typeNameToFQN.has(name)) {
 		throw Error(`No FQN for ${name}`)
@@ -48,11 +48,11 @@ export async function loadServicesFromProtoDescriptor() {
 		}
 	}
 	const protobusServices = {}
-	for (const [name, def] of Object.entries(proto.cline)) {
+	for (const [name, def] of Object.entries(proto.rimeforge)) {
 		if (def && "service" in def) {
 			protobusServices[name] = def
 		} else {
-			addTypeNameToFqn(name, `proto.cline.${name}`)
+			addTypeNameToFqn(name, `proto.rimeforge.${name}`)
 		}
 	}
 	return { protobusServices, hostServices }

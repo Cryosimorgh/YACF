@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto";
-import { buildCloudHandoffDashboardUrl, type ClineCore } from "@rimeforge/core";
+import { buildCloudHandoffDashboardUrl, type RimeforgeCore } from "@rimeforge/core";
 import {
 	type CloudCreationOptions,
 	type CloudHubScope,
@@ -13,7 +13,7 @@ import type { MessageWithMetadata } from "@rimeforge/llms";
 import {
 	type AgentMode,
 	createMediaBudgetState,
-	getClineEnvironmentConfig,
+	getRimeforgeEnvironmentConfig,
 	validateAndReserveImageMedia,
 } from "@rimeforge/shared";
 import {
@@ -79,7 +79,7 @@ function assertCloudHandoffAvailable(): void {
 
 async function assertHandoffIdle(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: RimeforgeCore,
 	sessionId: string,
 ): Promise<void> {
 	if (hasActiveSessionSend(ctx, sessionId))
@@ -346,7 +346,7 @@ async function handleHandoffOnce(
 				? {
 						sessionId,
 						dashboardUrl: buildCloudHandoffDashboardUrl(
-							getClineEnvironmentConfig().appBaseUrl,
+							getRimeforgeEnvironmentConfig().appBaseUrl,
 							sessionId,
 						),
 					}
@@ -440,7 +440,7 @@ async function handleHandoffOnce(
 	}
 	assertHandoffAccount(ctx, cloud, scope);
 	const dashboardUrl = buildCloudHandoffDashboardUrl(
-		getClineEnvironmentConfig().appBaseUrl,
+		getRimeforgeEnvironmentConfig().appBaseUrl,
 		sessionId,
 	);
 	const result = {

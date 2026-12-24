@@ -1,7 +1,7 @@
 {
 	"$schema": "https://schema.tauri.app/config/2",
 	"productName": "RimeForge Beta",
-	"identifier": "bot.cline.app.beta",
+	"identifier": "bot.rimeforge.app.beta",
 	"bundle": {
 		"linux": {
 			"deb": {
@@ -19,7 +19,7 @@
 	"plugins": {
 		"updater": {
 			"endpoints": [
-				"https://github.com/cline/cline/releases/download/desktop-beta/latest.json"
+				"https://github.com/rimeforge/rimeforge/releases/download/desktop-beta/latest.json"
 			]
 		}
 	}

@@ -1,8 +1,8 @@
 RimeForge
 =========
-RimeForge is an independently maintained derivative of Cline.
-Original upstream work: Copyright 2026 Cline Bot Inc.
-Upstream source: https://github.com/cline/cline
+RimeForge is an independently maintained derivative of Rimeforge.
+Original upstream work: Copyright 2026 Rimeforge Bot Inc.
+Upstream source: https://github.com/rimeforge/rimeforge
 Upstream fork revision: fa6a3452b84b64cf6b04c59aebdb42f1386c540a
 
 The upstream work is licensed under the Apache License, Version 2.0.

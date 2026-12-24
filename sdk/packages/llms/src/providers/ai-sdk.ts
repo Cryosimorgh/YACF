@@ -629,8 +629,8 @@ function buildAiSdkRuntimeContext(
 		...(typeof metadata.clientVersion === "string"
 			? { clientVersion: metadata.clientVersion }
 			: {}),
-		...(typeof metadata.clineCoreVersion === "string"
-			? { clineCoreVersion: metadata.clineCoreVersion }
+		...(typeof metadata.coreVersion === "string"
+			? { coreVersion: metadata.coreVersion }
 			: {}),
 		...(tags && tags.length > 0 ? { tags } : {}),
 		...(typeof metadata.conversationId === "string"
@@ -1128,7 +1128,6 @@ export function normalizeUsage(
 		| undefined,
 	providerMetadata?: unknown,
 	pricingValue?: unknown,
-	selection?: Pick<GatewayStreamRequest, "providerId" | "modelId">,
 ): GatewayNormalizedUsage {
 	const usage =
 		usageValue && typeof usageValue === "object"
@@ -1253,22 +1252,8 @@ export function normalizeUsage(
 		[usage, rawUsage, providerUsage ?? {}],
 		REASONING_TOKEN_PATHS,
 	);
-	const pricing = pricingValue as Record<string, unknown> | undefined;
-	// Cline's included models have no per-request charge, even when the
-	// response includes the upstream inference or market cost.
-	const includedClineUsage =
-		selection?.providerId === "cline-pass" ||
-		(selection?.providerId === "cline" &&
-			(selection.modelId.startsWith("cline-pass/") ||
-				selection.modelId.startsWith("cline-free/") ||
-				selection.modelId.endsWith(":free") ||
-				(pricing?.input === 0 &&
-					pricing?.output === 0 &&
-					(pricing.cacheRead ?? 0) === 0 &&
-					(pricing.cacheWrite ?? 0) === 0)));
-	const resolvedTotalCost = includedClineUsage
-		? 0
-		: totalCost !== undefined
+	const resolvedTotalCost =
+		totalCost !== undefined
 			? totalCost
 			: hasExplicitCost
 				? undefined
@@ -1953,7 +1938,7 @@ async function* emitAiSdkEvents(
 	if (usageToEmit) {
 		yield {
 			type: "usage",
-			usage: normalizeUsage(usageToEmit, metadataToUse, pricingValue, request),
+			usage: normalizeUsage(usageToEmit, metadataToUse, pricingValue),
 		};
 	}
 
@@ -1977,9 +1962,9 @@ async function createProviderModule(
 	context: GatewayProviderContext,
 ): Promise<ProviderFactoryResult> {
 	switch (kind) {
-		case "cline": {
-			const { createClineProviderModule } = await import("./vendors/cline");
-			return createClineProviderModule(config, context);
+		case "rimeforge": {
+			const { createRimeforgeProviderModule } = await import("./vendors/rimeforge");
+			return createRimeforgeProviderModule(config, context);
 		}
 		case "openai": {
 			const { createOpenAIProviderModule } = await import("./vendors/openai");
@@ -2054,7 +2039,7 @@ async function createProviderModule(
  *
  * All-empty turns (no text, no reasoning, no tool call) are a cross-provider
  * phenomenon: production telemetry shows them on hosted backends (openrouter,
- * cline, generic OpenAI-compatible endpoints), not just local Ollama. An
+ * generic OpenAI-compatible endpoints), not just local Ollama. An
  * empty assistant turn is a hard failure in the agent runtime ("Model
  * returned empty response"), so a single transient flake kills the task.
  * The same telemetry shows mid-stream network deaths (UND_ERR_SOCKET,
@@ -2261,8 +2246,7 @@ function createAiSdkProvider(
 								result.usage as Record<string, unknown>,
 								result.providerMetadata,
 								context.model.metadata?.pricing,
-								request,
-							),
+								),
 						};
 					}
 					yield { type: "finish", reason: "stop" };
@@ -2412,7 +2396,7 @@ function resolveModelProviderKind(
 }
 
 export const createOpenAIProvider = createAiSdkProvider("openai");
-export const createClineProvider = createAiSdkProvider("cline");
+export const createRimeforgeProvider = createAiSdkProvider("rimeforge");
 export const createOpenAICompatibleProvider =
 	createAiSdkProvider("openai-compatible");
 export const createAnthropicProvider = createAiSdkProvider("anthropic");

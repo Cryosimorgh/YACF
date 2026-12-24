@@ -28,7 +28,7 @@
 	"liteLlmBaseUrl": null,
 	"liteLlmApiKey": null,
 	"liteLlmModelId": null,
-	"clineApiKey": null,
+	"rimeforgeApiKey": null,
 	"taskHistory": [],
 	"remoteRulesToggles": {},
 	"remoteWorkflowToggles": {},

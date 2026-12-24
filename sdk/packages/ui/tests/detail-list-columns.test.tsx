@@ -116,7 +116,7 @@ describe("DetailList columns", () => {
 		).toBeNull();
 		expect(dom.container.querySelector("dt")?.textContent).toBe("Status");
 		expect(
-			dom.container.querySelector(".cline-ui-detail-list-item__trailing-text")
+			dom.container.querySelector(".rimeforge-ui-detail-list-item__trailing-text")
 				?.textContent,
 		).toBe("Connected");
 		expect(

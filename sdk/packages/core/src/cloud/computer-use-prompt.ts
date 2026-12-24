@@ -3,7 +3,7 @@ import { MODEL_COLLECTIONS_BY_PROVIDER_ID } from "@rimeforge/llms";
 import { modelSupportsImageInput } from "@rimeforge/shared";
 
 /** Lets local development enable cloud computer use without the rollout flag. */
-export const CLOUD_COMPUTER_USE_ENV = "CLINE_CLOUD_COMPUTER_USE";
+export const CLOUD_COMPUTER_USE_ENV = "RIMEFORGE_CLOUD_COMPUTER_USE";
 
 /**
  * Screenshots only help a model that can see them. Models missing from the
@@ -11,7 +11,7 @@ export const CLOUD_COMPUTER_USE_ENV = "CLINE_CLOUD_COMPUTER_USE";
  * model whose `read_files` would reject images.
  */
 export function cloudModelSupportsImages(modelId: string): boolean {
-	const info = MODEL_COLLECTIONS_BY_PROVIDER_ID.cline?.models?.[modelId];
+	const info = MODEL_COLLECTIONS_BY_PROVIDER_ID.rimeforge?.models?.[modelId];
 	return info ? modelSupportsImageInput(info) : false;
 }
 

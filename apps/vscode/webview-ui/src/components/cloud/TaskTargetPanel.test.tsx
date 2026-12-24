@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 		branch?: string
 		workspaceRepoUrl?: string
 	},
-	clineUser: undefined as { uid: string } | undefined,
+	rimeforgeUser: undefined as { uid: string } | undefined,
 	hostName: undefined as string | undefined,
 	connection: undefined as
 		| {
@@ -30,9 +30,9 @@ vi.mock("@/context/ExtensionStateContext", () => ({
 	useExtensionState: () => ({ cloudTaskTarget: mocks.cloudTaskTarget, hostName: mocks.hostName }),
 }))
 
-vi.mock("@/context/ClineAuthContext", () => ({
-	useClineAuth: () => ({ clineUser: mocks.clineUser }),
-	useClineSignIn: () => ({ handleSignIn: vi.fn() }),
+vi.mock("@/context/RimeforgeAuthContext", () => ({
+	useRimeforgeAuth: () => ({ rimeforgeUser: mocks.rimeforgeUser }),
+	useRimeforgeSignIn: () => ({ handleSignIn: vi.fn() }),
 }))
 
 vi.mock("@/hooks/useGitHubConnection", () => ({
@@ -47,7 +47,13 @@ vi.mock("@/services/grpc-client", () => ({
 	},
 }))
 
-const clineRepo = { id: 7, name: "cline", fullName: "cline/cline", url: "https://github.com/cline/cline", defaultBranch: "main" }
+const rimeforgeRepo = {
+	id: 7,
+	name: "rimeforge",
+	fullName: "rimeforge/rimeforge",
+	url: "https://github.com/rimeforge/rimeforge",
+	defaultBranch: "main",
+}
 
 describe("TaskTargetPanel", () => {
 	afterEach(() => vi.unstubAllGlobals())
@@ -63,7 +69,7 @@ describe("TaskTargetPanel", () => {
 			},
 		)
 		mocks.cloudTaskTarget = { target: "cloud" }
-		mocks.clineUser = undefined
+		mocks.rimeforgeUser = undefined
 		mocks.hostName = undefined
 		mocks.connection = undefined
 		mocks.getRepositoryBranches.mockResolvedValue({ branches: [] })
@@ -73,8 +79,8 @@ describe("TaskTargetPanel", () => {
 	it("shows sign-in onboarding when Cloud is selected while signed out", async () => {
 		render(<TaskTargetPanel />)
 
-		expect(await screen.findByText("Run Cline in the cloud")).toBeInTheDocument()
-		expect(screen.getByRole("button", { name: /Sign in to Cline/i })).toBeInTheDocument()
+		expect(await screen.findByText("Run Rimeforge in the cloud")).toBeInTheDocument()
+		expect(screen.getByRole("button", { name: /Sign in to Rimeforge/i })).toBeInTheDocument()
 	})
 
 	it("names the host editor in the onboarding copy", async () => {
@@ -86,24 +92,24 @@ describe("TaskTargetPanel", () => {
 	})
 
 	it("shows repository onboarding when GitHub has no accessible repositories", async () => {
-		mocks.clineUser = { uid: "user-1" }
+		mocks.rimeforgeUser = { uid: "user-1" }
 		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [] }
 
 		render(<TaskTargetPanel />)
 
-		expect(await screen.findByText("Give Cline access to a repository")).toBeInTheDocument()
+		expect(await screen.findByText("Give Rimeforge access to a repository")).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: /Manage repository access/i })).toBeInTheDocument()
 	})
 
 	it("shows the repository and branch the extension resolved and loads that repository's branches", async () => {
-		mocks.clineUser = { uid: "user-1" }
-		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [clineRepo] }
-		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: clineRepo.url, branch: "feature/cloud" }
+		mocks.rimeforgeUser = { uid: "user-1" }
+		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [rimeforgeRepo] }
+		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: rimeforgeRepo.url, branch: "feature/cloud" }
 		mocks.getRepositoryBranches.mockResolvedValue({ branches: ["main", "develop"] })
 
 		render(<TaskTargetPanel />)
 
-		expect(await screen.findByText("cline/cline")).toBeInTheDocument()
+		expect(await screen.findByText("rimeforge/rimeforge")).toBeInTheDocument()
 		expect(screen.getByText("feature/cloud")).toBeInTheDocument()
 		expect(mocks.getRepositoryBranches).toHaveBeenCalledWith(expect.objectContaining({ repositoryId: 7 }))
 		expect(mocks.chooseCloudTaskTarget).not.toHaveBeenCalled()
@@ -113,13 +119,13 @@ describe("TaskTargetPanel", () => {
 		const otherRepo = {
 			id: 9,
 			name: "other",
-			fullName: "cline/other",
-			url: "https://github.com/cline/other",
+			fullName: "rimeforge/other",
+			url: "https://github.com/rimeforge/other",
 			defaultBranch: "main",
 		}
-		mocks.clineUser = { uid: "user-1" }
-		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [clineRepo, otherRepo] }
-		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: clineRepo.url, branch: "main" }
+		mocks.rimeforgeUser = { uid: "user-1" }
+		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [rimeforgeRepo, otherRepo] }
+		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: rimeforgeRepo.url, branch: "main" }
 		mocks.getRepositoryBranches.mockResolvedValueOnce({ branches: ["main", "develop"] })
 
 		const { rerender } = render(<TaskTargetPanel />)
@@ -136,9 +142,9 @@ describe("TaskTargetPanel", () => {
 	})
 
 	it("sends Local as one choice and nothing else, even while GitHub is still answering", async () => {
-		mocks.clineUser = { uid: "user-1" }
-		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [clineRepo] }
-		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: clineRepo.url, branch: "main" }
+		mocks.rimeforgeUser = { uid: "user-1" }
+		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [rimeforgeRepo] }
+		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: rimeforgeRepo.url, branch: "main" }
 		mocks.getRepositoryBranches.mockReturnValue(new Promise(() => {}))
 
 		render(<TaskTargetPanel />)
@@ -149,9 +155,9 @@ describe("TaskTargetPanel", () => {
 	})
 
 	it("hides the previous repository's branches while the new repository loads and ignores a cleared request", async () => {
-		mocks.clineUser = { uid: "user-1" }
-		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [clineRepo] }
-		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: clineRepo.url }
+		mocks.rimeforgeUser = { uid: "user-1" }
+		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [rimeforgeRepo] }
+		mocks.cloudTaskTarget = { target: "cloud", repositoryId: 7, repoUrl: rimeforgeRepo.url }
 		let resolveBranches!: (value: { branches: string[] }) => void
 		mocks.getRepositoryBranches.mockResolvedValueOnce({ branches: ["a-only"] }).mockImplementationOnce(
 			() =>
@@ -174,12 +180,12 @@ describe("TaskTargetPanel", () => {
 	})
 
 	it("warns when the workspace's repository is not accessible to the GitHub App", async () => {
-		mocks.clineUser = { uid: "user-1" }
-		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [clineRepo] }
+		mocks.rimeforgeUser = { uid: "user-1" }
+		mocks.connection = { signedIn: true, connected: true, connectUrl: "", repositories: [rimeforgeRepo] }
 		mocks.cloudTaskTarget = {
 			target: "cloud",
 			repositoryId: 7,
-			repoUrl: clineRepo.url,
+			repoUrl: rimeforgeRepo.url,
 			workspaceRepoUrl: "https://github.com/other/private",
 		}
 

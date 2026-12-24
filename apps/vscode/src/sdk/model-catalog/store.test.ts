@@ -1,7 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { syncStoredProviderRegistration } from "@rimeforge/core"
 import { type ApiConfiguration, type ModelInfo, openAiModelInfoSafeDefaults } from "@shared/api"
-import { ApiFormat } from "@shared/proto/cline/models"
+import { ApiFormat } from "@shared/proto/rimeforge/models"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { ProviderConfigChange } from "./contracts"
 import { parseProviderId } from "./provider-id"

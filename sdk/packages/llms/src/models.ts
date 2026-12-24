@@ -2,12 +2,12 @@ export {
 	getGeneratedModelsForProvider,
 	getGeneratedProviderModels,
 } from "./catalog/catalog.generated-access";
+export { GENERATED_RIMEFORGE_RECOMMENDED_MODELS } from "./catalog/rimeforge-recommended.generated";
 export {
 	fetchLiveProviderModels,
 	fetchModelsDevProviderModels,
 	sortModelsByReleaseDate,
 } from "./catalog/catalog-live";
-export { GENERATED_CLINE_RECOMMENDED_MODELS } from "./catalog/cline-recommended.generated";
 export { filterImageOutputModels } from "./catalog/model-filters";
 export type { ModelIdAliasRule } from "./catalog/model-id-aliases";
 export {

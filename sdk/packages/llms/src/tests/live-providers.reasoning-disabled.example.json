@@ -1,9 +1,9 @@
 {
 	"version": 1,
 	"providers": {
-		"cline-glm-4.6-thinking-off": {
+		"rimeforge-glm-4.6-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "z-ai/glm-4.6",
 				"reasoning": {
 					"enabled": false
@@ -15,9 +15,9 @@
 				"requireNoReasoningSignal": true
 			}
 		},
-		"cline-glm-4.7-thinking-off": {
+		"rimeforge-glm-4.7-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "z-ai/glm-4.7",
 				"reasoning": {
 					"enabled": false
@@ -29,9 +29,9 @@
 				"requireNoReasoningSignal": true
 			}
 		},
-		"cline-glm-5-thinking-off": {
+		"rimeforge-glm-5-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "z-ai/glm-5",
 				"reasoning": {
 					"enabled": false
@@ -197,9 +197,9 @@
 				"requireNoReasoningChunk": true
 			}
 		},
-		"cline-gpt-5.4-thinking-off": {
+		"rimeforge-gpt-5.4-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "openai/gpt-5.4",
 				"reasoning": {
 					"enabled": false
@@ -211,9 +211,9 @@
 				"requireNoReasoningChunk": true
 			}
 		},
-		"cline-gpt-5.3-codex-thinking-off": {
+		"rimeforge-gpt-5.3-codex-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "openai/gpt-5.3-codex",
 				"reasoning": {
 					"enabled": false
@@ -310,9 +310,9 @@
 				"requireNoReasoningChunk": true
 			}
 		},
-		"cline-deepseek-v3.2-thinking-off": {
+		"rimeforge-deepseek-v3.2-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "deepseek/deepseek-v3.2",
 				"reasoning": {
 					"enabled": false
@@ -324,9 +324,9 @@
 				"requireNoReasoningChunk": true
 			}
 		},
-		"cline-kimi-k2.6-thinking-off": {
+		"rimeforge-kimi-k2.6-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "moonshotai/kimi-k2.6",
 				"reasoning": {
 					"enabled": false
@@ -338,9 +338,9 @@
 				"requireNoReasoningChunk": true
 			}
 		},
-		"cline-qwen3-next-instruct": {
+		"rimeforge-qwen3-next-instruct": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "qwen/qwen3-next-80b-a3b-instruct"
 			},
 			"prompt": "Answer with only the number: what is 47*83?",
@@ -349,9 +349,9 @@
 				"requireNoReasoningChunk": true
 			}
 		},
-		"cline-grok-4.20-beta-thinking-off": {
+		"rimeforge-grok-4.20-beta-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "x-ai/grok-4.20-beta",
 				"reasoning": {
 					"enabled": false
@@ -363,9 +363,9 @@
 				"requireNoReasoningChunk": true
 			}
 		},
-		"cline-grok-4.1-fast-thinking-off": {
+		"rimeforge-grok-4.1-fast-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "x-ai/grok-4.1-fast",
 				"reasoning": {
 					"enabled": false
@@ -377,9 +377,9 @@
 				"requireNoReasoningChunk": true
 			}
 		},
-		"cline-mistral-medium-thinking-off": {
+		"rimeforge-mistral-medium-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "mistralai/mistral-medium-3.1",
 				"reasoning": {
 					"enabled": false
@@ -391,9 +391,9 @@
 				"requireNoReasoningChunk": true
 			}
 		},
-		"cline-claude-sonnet-thinking-off": {
+		"rimeforge-claude-sonnet-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "anthropic/claude-sonnet-4.6",
 				"reasoning": {
 					"enabled": false
@@ -405,9 +405,9 @@
 				"requireNoReasoningChunk": true
 			}
 		},
-		"cline-gemini-flash-lite-thinking-off": {
+		"rimeforge-gemini-flash-lite-thinking-off": {
 			"settings": {
-				"provider": "cline",
+				"provider": "rimeforge",
 				"model": "google/gemini-3.1-flash-lite-preview",
 				"reasoning": {
 					"enabled": false

@@ -3,7 +3,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { basename } from "node:path";
 import {
 	augmentNodeCommandForDebug,
-	withResolvedClineBuildEnv,
+	withResolvedRimeforgeBuildEnv,
 } from "@rimeforge/shared";
 import {
 	MAX_NODE_TIMER_DELAY_MS,
@@ -83,7 +83,7 @@ function isChildAvailable(child: ChildProcess): boolean {
 	return isChildRunning(child) && child.connected;
 }
 
-export const CLINE_JS_RUNTIME_PATH_ENV = "CLINE_JS_RUNTIME_PATH";
+export const RIMEFORGE_JS_RUNTIME_PATH_ENV = "RIMEFORGE_JS_RUNTIME_PATH";
 
 function isRuntimeExecutable(value: string | undefined): boolean {
 	const trimmed = value?.trim();
@@ -131,7 +131,7 @@ export function resolveSubprocessRuntimeExecutable(
 ): string {
 	const env = options.env ?? process.env;
 	const explicit =
-		options.runtimeExecutable?.trim() || env[CLINE_JS_RUNTIME_PATH_ENV]?.trim();
+		options.runtimeExecutable?.trim() || env[RIMEFORGE_JS_RUNTIME_PATH_ENV]?.trim();
 	if (explicit) {
 		return explicit;
 	}
@@ -306,7 +306,7 @@ export class SubprocessSandbox {
 		});
 		const executable =
 			command[0] ?? resolveSubprocessRuntimeExecutable(this.options);
-		const env = { ...withResolvedClineBuildEnv(process.env) };
+		const env = { ...withResolvedRimeforgeBuildEnv(process.env) };
 		if (this.options.launcher) delete env.BUN_BE_BUN;
 		else if (isCompiledBunExecutable(executable)) env.BUN_BE_BUN = "1";
 		const child = spawn(executable, command.slice(1), {

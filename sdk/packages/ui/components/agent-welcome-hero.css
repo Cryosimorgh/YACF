@@ -1,4 +1,4 @@
-.cline-ui-agent-welcome-hero {
+.rimeforge-ui-agent-welcome-hero {
 	--welcome-hero-width: 1200px;
 	--welcome-hero-height: 220px;
 	--welcome-hero-viewport-gutter: 16px;
@@ -14,14 +14,14 @@
 	);
 	--welcome-grid-mask: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDQwMCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0wLjMgMFY0MDBNNDAuMyAwVjQwME04MC4zIDBWNDAwTTEyMC4zIDBWNDAwTTE2MC4zIDBWNDAwTTIwMC4zIDBWNDAwTTI0MC4zIDBWNDAwTTI4MC4zIDBWNDAwTTMyMC4zIDBWNDAwTTM2MC4zIDBWNDAwIiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjAuNiIvPgo8cGF0aCBkPSJNMCAwLjNINDAwTTAgNDAuM0g0MDBNMCA4MC4zSDQwME0wIDEyMC4zSDQwME0wIDE2MC4zSDQwME0wIDIwMC4zSDQwME0wIDI0MC4zSDQwME0wIDI4MC4zSDQwME0wIDMyMC4zSDQwME0wIDM2MC4zSDQwMCIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIwLjYiLz4KPHBhdGggZD0iTTAgMEw0MDAgNDAwTTQwMCAwTDAgNDAwIiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjAuNiIvPgo8L3N2Zz4K");
 	--welcome-grid-tile-size: 400px;
-	/* RimeForge star mark (4-point star) — replaces the legacy Cline bot silhouette. */
+	/* RimeForge star mark (4-point star) — replaces the legacy Rimeforge bot silhouette. */
 	--welcome-inner-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iYmxhY2siIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTIgMyAxMCA4IDEyIDUgMTQgOCAyMiAzIDIwIDEwIDE1IDE0IDE4IDEzIDE2IDE4IDEyIDIyIDggMTggNiAxMyA5IDE0IDQgMTBaIE02IDcgMTAgMTEgOCAxMVogTTE4IDcgMTYgMTEgMTQgMTFaIE0xMCAxNCAxMiAxMSAxNCAxNCAxMiAxN1oiLz48L3N2Zz4=");
 	--welcome-bot-top: -2px;
 	--welcome-bot-offset-x: -100px;
 	--welcome-bot-width: 204px;
 	--welcome-bot-height: 192px;
 	--welcome-bot-fill-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iYmxhY2siIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTIgMyAxMCA4IDEyIDUgMTQgOCAyMiAzIDIwIDEwIDE1IDE0IDE4IDEzIDE2IDE4IDEyIDIyIDggMTggNiAxMyA5IDE0IDQgMTBaIE02IDcgMTAgMTEgOCAxMVogTTE4IDcgMTYgMTEgMTQgMTFaIE0xMCAxNCAxMiAxMSAxNCAxNCAxMiAxN1oiLz48L3N2Zz4=");
-	/* RimeForge star mark outline — replaces the legacy Cline bot silhouette. */
+	/* RimeForge star mark outline — replaces the legacy Rimeforge bot silhouette. */
 	--welcome-bot-outline-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxIiBkPSJNMiAzIDEwIDggMTIgNSAxNCA4IDIyIDMgMjAgMTAgMTUgMTQgMTggMTMgMTYgMTggMTIgMjIgOCAxOCA2IDEzIDkgMTQgNCAxMFoiLz48L3N2Zz4=");
 	--welcome-eye-top: 83px;
 	--welcome-eye-width: 18px;
@@ -53,7 +53,7 @@
 	transform: translateX(-50%);
 }
 
-.cline-ui-agent-welcome-hero[data-welcome-hero-layout="full-bleed"] {
+.rimeforge-ui-agent-welcome-hero[data-welcome-hero-layout="full-bleed"] {
 	--welcome-hero-width: 100vw;
 	--welcome-hero-height: 100%;
 	--welcome-hero-viewport-gutter: 0px;
@@ -62,13 +62,13 @@
 	--welcome-grid-layer-mask: none;
 }
 
-.cline-ui-agent-welcome-hero[data-welcome-hero-layout="wide-grid"] {
+.rimeforge-ui-agent-welcome-hero[data-welcome-hero-layout="wide-grid"] {
 	--welcome-hero-width: 1600px;
 	--welcome-grid-height: 960px;
 	--welcome-grid-initial-y: 370px;
 }
 
-.cline-ui-agent-welcome-hero__grid {
+.rimeforge-ui-agent-welcome-hero__grid {
 	position: absolute;
 	z-index: 0;
 	top: 50%;
@@ -81,7 +81,7 @@
 	transform: translateY(-50%);
 }
 
-.cline-ui-agent-welcome-hero__grid::before {
+.rimeforge-ui-agent-welcome-hero__grid::before {
 	position: absolute;
 	inset: 0;
 	content: "";
@@ -101,9 +101,9 @@
 	opacity: var(--welcome-grid-opacity);
 }
 
-.cline-ui-agent-welcome-hero__inner,
-.cline-ui-agent-welcome-hero__bot-fill,
-.cline-ui-agent-welcome-hero__bot-outline {
+.rimeforge-ui-agent-welcome-hero__inner,
+.rimeforge-ui-agent-welcome-hero__bot-fill,
+.rimeforge-ui-agent-welcome-hero__bot-outline {
 	position: absolute;
 	display: block;
 	top: var(--welcome-bot-top);
@@ -120,7 +120,7 @@
 	mask-size: 100% 100%;
 }
 
-.cline-ui-agent-welcome-hero__inner {
+.rimeforge-ui-agent-welcome-hero__inner {
 	z-index: 1;
 	background: color-mix(
 		in srgb,
@@ -131,7 +131,7 @@
 	mask-image: var(--welcome-inner-mask);
 }
 
-.cline-ui-agent-welcome-hero__bot-fill {
+.rimeforge-ui-agent-welcome-hero__bot-fill {
 	z-index: 2;
 	background: color-mix(
 		in srgb,
@@ -142,7 +142,7 @@
 	mask-image: var(--welcome-bot-fill-mask);
 }
 
-.cline-ui-agent-welcome-hero__bot-outline {
+.rimeforge-ui-agent-welcome-hero__bot-outline {
 	z-index: 3;
 	background: color-mix(
 		in srgb,
@@ -153,7 +153,7 @@
 	mask-image: var(--welcome-bot-outline-mask);
 }
 
-.cline-ui-agent-welcome-hero__eye {
+.rimeforge-ui-agent-welcome-hero__eye {
 	/* The RimeForge star mark has no bot eyes; keep the spans (they still
 		exist in the markup for pointer tracking) but render nothing. */
 	display: none;
@@ -179,23 +179,23 @@
 	transform: translate(var(--welcome-eye-x), var(--welcome-eye-y));
 }
 
-.cline-ui-agent-welcome-hero__eye--left {
+.rimeforge-ui-agent-welcome-hero__eye--left {
 	left: calc(50% + var(--welcome-eye-left-offset-x));
 }
 
-.cline-ui-agent-welcome-hero__eye--right {
+.rimeforge-ui-agent-welcome-hero__eye--right {
 	left: calc(50% + var(--welcome-eye-right-offset-x));
 }
 
-.dark .cline-ui-agent-welcome-hero,
-.cline-ui-agent-welcome-hero.dark {
+.dark .rimeforge-ui-agent-welcome-hero,
+.rimeforge-ui-agent-welcome-hero.dark {
 	--welcome-hero-color: oklch(from var(--primary) 0.9 calc(c * 0.8) h);
 	--welcome-grid-opacity: 0.2;
 	--welcome-inner-opacity: 6%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.cline-ui-agent-welcome-hero__grid::before {
+	.rimeforge-ui-agent-welcome-hero__grid::before {
 		background: radial-gradient(
 			ellipse 44% 41.25% at var(--welcome-grid-initial-x)
 				var(--welcome-grid-initial-y),
@@ -204,7 +204,7 @@
 		);
 	}
 
-	.cline-ui-agent-welcome-hero__eye {
+	.rimeforge-ui-agent-welcome-hero__eye {
 		transform: none;
 	}
 }

@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setClineDir, setHomeDir } from "@rimeforge/shared/storage";
+import { setRimeforgeDir, setHomeDir } from "@rimeforge/shared/storage";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { readGlobalSettings, writeGlobalSettings } from "./global-settings";
 import { uninstallPlugin } from "./plugin-uninstall";
@@ -12,8 +12,8 @@ describe("plugin uninstall service", () => {
 	let root = "";
 	let home = "";
 	let originalHome: string | undefined;
-	let originalClineDir: string | undefined;
-	let originalClineDataDir: string | undefined;
+	let originalRimeforgeDir: string | undefined;
+	let originalRimeforgeDataDir: string | undefined;
 	let originalGlobalSettingsPath: string | undefined;
 	let originalMcpSettingsPath: string | undefined;
 
@@ -21,22 +21,22 @@ describe("plugin uninstall service", () => {
 		root = mkdtempSync(join(tmpdir(), "core-plugin-uninstall-"));
 		home = join(root, "home");
 		originalHome = process.env.HOME;
-		originalClineDir = process.env.CLINE_DIR;
-		originalClineDataDir = process.env.CLINE_DATA_DIR;
-		originalGlobalSettingsPath = process.env.CLINE_GLOBAL_SETTINGS_PATH;
-		originalMcpSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
+		originalRimeforgeDir = process.env.RIMEFORGE_DIR;
+		originalRimeforgeDataDir = process.env.RIMEFORGE_DATA_DIR;
+		originalGlobalSettingsPath = process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH;
+		originalMcpSettingsPath = process.env.RIMEFORGE_MCP_SETTINGS_PATH;
 		process.env.HOME = home;
-		process.env.CLINE_DIR = join(home, ".cline");
-		process.env.CLINE_DATA_DIR = join(home, ".cline", "data");
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = join(
+		process.env.RIMEFORGE_DIR = join(home, ".rimeforge");
+		process.env.RIMEFORGE_DATA_DIR = join(home, ".rimeforge", "data");
+		process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = join(
 			home,
-			".cline",
+			".rimeforge",
 			"data",
 			"settings",
 			"global-settings.json",
 		);
 		setHomeDir(home);
-		setClineDir(process.env.CLINE_DIR);
+		setRimeforgeDir(process.env.RIMEFORGE_DIR);
 	});
 
 	afterEach(() => {
@@ -45,25 +45,25 @@ describe("plugin uninstall service", () => {
 		} else {
 			process.env.HOME = originalHome;
 		}
-		if (originalClineDir === undefined) {
-			delete process.env.CLINE_DIR;
+		if (originalRimeforgeDir === undefined) {
+			delete process.env.RIMEFORGE_DIR;
 		} else {
-			process.env.CLINE_DIR = originalClineDir;
+			process.env.RIMEFORGE_DIR = originalRimeforgeDir;
 		}
-		if (originalClineDataDir === undefined) {
-			delete process.env.CLINE_DATA_DIR;
+		if (originalRimeforgeDataDir === undefined) {
+			delete process.env.RIMEFORGE_DATA_DIR;
 		} else {
-			process.env.CLINE_DATA_DIR = originalClineDataDir;
+			process.env.RIMEFORGE_DATA_DIR = originalRimeforgeDataDir;
 		}
 		if (originalGlobalSettingsPath === undefined) {
-			delete process.env.CLINE_GLOBAL_SETTINGS_PATH;
+			delete process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH;
 		} else {
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = originalGlobalSettingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = originalGlobalSettingsPath;
 		}
 		if (originalMcpSettingsPath === undefined) {
-			delete process.env.CLINE_MCP_SETTINGS_PATH;
+			delete process.env.RIMEFORGE_MCP_SETTINGS_PATH;
 		} else {
-			process.env.CLINE_MCP_SETTINGS_PATH = originalMcpSettingsPath;
+			process.env.RIMEFORGE_MCP_SETTINGS_PATH = originalMcpSettingsPath;
 		}
 		rmSync(root, { recursive: true, force: true });
 	});
@@ -71,7 +71,7 @@ describe("plugin uninstall service", () => {
 	it("uninstalls an installed package plugin by package name", async () => {
 		const installPath = join(
 			home,
-			".cline",
+			".rimeforge",
 			"plugins",
 			"_installed",
 			"local",
@@ -83,8 +83,8 @@ describe("plugin uninstall service", () => {
 			join(installPath, "package.json"),
 			JSON.stringify(
 				{
-					name: "cline-installed-plugin-test",
-					cline: {
+					name: "rimeforge-installed-plugin-test",
+					rimeforge: {
 						plugins: [{ paths: ["./package/index.ts"] }],
 					},
 				},
@@ -95,7 +95,7 @@ describe("plugin uninstall service", () => {
 		);
 		await writeFile(
 			join(installPath, "package", "package.json"),
-			JSON.stringify({ name: "cline-internal-bundled-skills-demo" }, null, 2),
+			JSON.stringify({ name: "rimeforge-internal-bundled-skills-demo" }, null, 2),
 			"utf8",
 		);
 		await writeFile(
@@ -108,7 +108,7 @@ describe("plugin uninstall service", () => {
 		});
 
 		const result = await uninstallPlugin({
-			name: "cline-internal-bundled-skills-demo",
+			name: "rimeforge-internal-bundled-skills-demo",
 		});
 
 		expect(result.installPath).toBe(installPath);
@@ -121,8 +121,8 @@ describe("plugin uninstall service", () => {
 	});
 
 	it("uninstalls a direct plugin file by path", async () => {
-		const pluginPath = join(home, ".cline", "plugins", "direct-plugin.ts");
-		await mkdir(join(home, ".cline", "plugins"), { recursive: true });
+		const pluginPath = join(home, ".rimeforge", "plugins", "direct-plugin.ts");
+		await mkdir(join(home, ".rimeforge", "plugins"), { recursive: true });
 		await writeFile(
 			pluginPath,
 			"export default { name: 'direct', manifest: { capabilities: ['tools'] } };",
@@ -138,10 +138,10 @@ describe("plugin uninstall service", () => {
 	it.skipIf(process.platform === "win32")(
 		"keeps plugin files when MCP settings cleanup fails",
 		async () => {
-			const pluginPath = join(home, ".cline", "plugins", "mcp-plugin.ts");
-			const settingsPath = join(root, "cline_mcp_settings.json");
-			process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
-			await mkdir(join(home, ".cline", "plugins"), { recursive: true });
+			const pluginPath = join(home, ".rimeforge", "plugins", "mcp-plugin.ts");
+			const settingsPath = join(root, "rimeforge_mcp_settings.json");
+			process.env.RIMEFORGE_MCP_SETTINGS_PATH = settingsPath;
+			await mkdir(join(home, ".rimeforge", "plugins"), { recursive: true });
 			await writeFile(
 				pluginPath,
 				"export default { name: 'mcp-plugin', manifest: { capabilities: ['mcp'] } };",
@@ -188,7 +188,7 @@ describe("plugin uninstall service", () => {
 	it.skipIf(process.platform === "win32")(
 		"keeps disabled plugin settings if file deletion fails",
 		async () => {
-			const pluginRoot = join(home, ".cline", "plugins");
+			const pluginRoot = join(home, ".rimeforge", "plugins");
 			const pluginPath = join(pluginRoot, "locked-plugin.ts");
 			await mkdir(pluginRoot, { recursive: true });
 			await writeFile(

@@ -94,7 +94,7 @@ export const CORE_TELEMETRY_EVENTS = {
 		AGENT_TEAM_CREATED: "task.agent_team_created",
 		SUBAGENT_STARTED: "task.subagent_started",
 		SUBAGENT_COMPLETED: "task.subagent_completed",
-		COMPACTION_CANCELLED_TOTAL: "cline.compaction.cancelled.total",
+		COMPACTION_CANCELLED_TOTAL: "rimeforge.compaction.cancelled.total",
 		COMPACTION_EXECUTED: "task.compaction_executed",
 		COMPACTION_SKIPPED: "task.compaction_skipped",
 		COMPACTION_BUDGET_EMERGENCY: "task.compaction_budget_emergency",
@@ -442,7 +442,7 @@ export function captureTaskRestarted(
  * Distinguishes the trigger that produced a `task.completed` telemetry event.
  *
  * - `submit_and_exit`: the assistant explicitly declared completion by
- *   invoking the canonical completion tool. Parity with original Cline's
+ *   invoking the canonical completion tool. Parity with original Rimeforge's
  *   `attempt_completion`-anchored emission.
  * - `shutdown`: the session lifecycle completed (typically a non-interactive
  *   single-run that finished without an explicit completion tool). Acts as a

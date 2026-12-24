@@ -1,12 +1,12 @@
-# Cline SDK Examples
+# Rimeforge SDK Examples
 
-Learn how to build with the Cline SDK through working examples, ordered from simple to complex.
+Learn how to build with the Rimeforge SDK through working examples, ordered from simple to complex.
 
 ## SDK Skill
-If you use a coding agent (Claude Code, Codex, Cline, etc.), install the [Cline SDK skill](https://github.com/cline/sdk-skill) to give your agent context on the SDK's APIs and best practices to help you build with the Cline SDK.
+If you use a coding agent (Claude Code, Codex, Rimeforge, etc.), install the [Rimeforge SDK skill](https://github.com/rimeforge/sdk-skill) to give your agent context on the SDK's APIs and best practices to help you build with the Rimeforge SDK.
 
 ```bash
-npx skills add cline/sdk-skill
+npx skills add rimeforge/sdk-skill
 ```
 
 Prompt it to scaffold agents, create custom tools, wire up plugins, configure providers, and more.
@@ -19,7 +19,7 @@ All examples live in this directory. Each is a standalone project with its own `
 cd apps/examples/<example-name>
 bun install
 bun run build:sdk
-export CLINE_API_KEY="cline_..."
+export RIMEFORGE_API_KEY="rimeforge_..."
 bun dev
 ```
 
@@ -33,7 +33,7 @@ Requires Node.js 22+.
 |---------|-------------|----------|
 | [quickstart](./quickstart) | Send one prompt, stream the response. ~15 lines of code. | `Agent`, `subscribe`, `run()` |
 | [cli-agent](./cli-agent) | Interactive terminal chat with a shell tool. | `createTool`, multi-turn `run()`/`continue()`, streaming |
-| [cline-core-cli-agent](./cline-core-cli-agent) | Interactive terminal chat powered by ClineCore. | `ClineCore.create()`, `cline.start()`, `cline.send()`, built-in tools, streaming |
+| [rimeforge-core-cli-agent](./rimeforge-core-cli-agent) | Interactive terminal chat powered by RimeforgeCore. | `RimeforgeCore.create()`, `rimeforge.start()`, `rimeforge.send()`, built-in tools, streaming |
 
 ### Intermediate
 
@@ -64,5 +64,5 @@ npm add @rimeforge/sdk
 
 - [SDK package docs](../../sdk/packages/README.md)
 - [Architecture guide](../../sdk/ARCHITECTURE.md)
-- [Plugin examples](../../sdk/examples/plugins) - extend the Cline SDK and CLI with custom tools and event hooks
-- [Hook examples](../../sdk/examples/hooks) - lifecycle hooks for logging, blocking, and injection for Cline SDK and CLI
+- [Plugin examples](../../sdk/examples/plugins) - extend the Rimeforge SDK and CLI with custom tools and event hooks
+- [Hook examples](../../sdk/examples/hooks) - lifecycle hooks for logging, blocking, and injection for Rimeforge SDK and CLI

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { ClineAuthProvider, useClineAuth } from "@/context/ClineAuthContext"
+import { RimeforgeAuthProvider, useRimeforgeAuth } from "@/context/RimeforgeAuthContext"
 import AccountView from "./AccountView"
 
 vi.mock("./CreditBalance", () => ({
@@ -21,8 +21,8 @@ vi.mock("@/context/ExtensionStateContext", () => ({
 	useExtensionState: () => ({ remoteConfigSettings: {}, environment: "production", cloudSessionsEnabled: false }),
 }))
 
-vi.mock("@/hooks/useClinePassPromo", () => ({
-	useClinePassPromo: () => ({ isClinePassEnabled: false }),
+vi.mock("@/hooks/useRimeforgePassPromo", () => ({
+	useRimeforgePassPromo: () => ({ isRimeforgePassEnabled: false }),
 }))
 
 vi.mock("@/services/grpc-client", () => ({
@@ -59,26 +59,26 @@ function deferred<T>() {
 	return { promise, resolve, reject }
 }
 
-const user = { uid: "user-1", email: "user@example.com", displayName: "User", appBaseUrl: "https://app.cline.bot" }
+const user = { uid: "user-1", email: "user@example.com", displayName: "User", appBaseUrl: "https://app.rimeforge.bot" }
 const organization = { active: true, memberId: "member-1", name: "Organization", organizationId: "org-1", roles: ["member"] }
 
 function ConnectedAccountView({ visible = true }: { visible?: boolean }) {
-	const { clineUser, organizations, activeOrganization } = useClineAuth()
+	const { rimeforgeUser, organizations, activeOrganization } = useRimeforgeAuth()
 	return visible ? (
 		<AccountView
 			activeOrganization={activeOrganization}
-			clineUser={clineUser}
 			onDone={vi.fn()}
 			organizations={organizations}
+			rimeforgeUser={rimeforgeUser}
 		/>
 	) : null
 }
 
 async function renderAccount() {
 	const view = render(
-		<ClineAuthProvider>
+		<RimeforgeAuthProvider>
 			<ConnectedAccountView />
-		</ClineAuthProvider>,
+		</RimeforgeAuthProvider>,
 	)
 	await waitFor(() => expect((screen.getByLabelText("Account") as HTMLSelectElement).value).toBe(organization.organizationId))
 	return view
@@ -150,14 +150,14 @@ describe("AccountView organization switch", () => {
 		const view = await renderAccount()
 		fireEvent.change(screen.getByLabelText("Account"), { target: { value: user.uid } })
 		view.rerender(
-			<ClineAuthProvider>
+			<RimeforgeAuthProvider>
 				<ConnectedAccountView visible={false} />
-			</ClineAuthProvider>,
+			</RimeforgeAuthProvider>,
 		)
 		view.rerender(
-			<ClineAuthProvider>
+			<RimeforgeAuthProvider>
 				<ConnectedAccountView />
-			</ClineAuthProvider>,
+			</RimeforgeAuthProvider>,
 		)
 		expect(screen.getByLabelText("Account")).toBeDisabled()
 		await act(async () => {

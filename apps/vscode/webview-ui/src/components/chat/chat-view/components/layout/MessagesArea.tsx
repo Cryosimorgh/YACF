@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { promptStops } from "../../utils/promptSections"
-import type { ClineMessage } from "@shared/ExtensionMessage"
+
+import type { RimeforgeMessage } from "@shared/ExtensionMessage"
 import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Virtuoso } from "react-virtuoso"
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { useThinkingLoaderRow } from "../../hooks/useThinkingLoaderRow"
 import type { ChatState, MessageHandlers, ScrollBehavior } from "../../types/chatTypes"
 import { isPendingResponseUnconfirmed } from "../../utils/pendingResponse"
+import { promptStops } from "../../utils/promptSections"
 import { appendQuote } from "../../utils/quoteDraft"
 import { createMessageRenderer } from "../messages/MessageRenderer"
 
@@ -19,7 +20,7 @@ import { createMessageRenderer } from "../messages/MessageRenderer"
 const WAITING_ROW_TS = Number.MIN_SAFE_INTEGER
 
 // Synthetic placeholder rendered while waiting for the model with no visible rows streaming.
-const WAITING_ROW: ClineMessage = {
+const WAITING_ROW: RimeforgeMessage = {
 	ts: WAITING_ROW_TS,
 	type: "say",
 	say: "reasoning",
@@ -28,9 +29,9 @@ const WAITING_ROW: ClineMessage = {
 }
 
 interface MessagesAreaProps {
-	task: ClineMessage
-	groupedMessages: (ClineMessage | ClineMessage[])[]
-	modifiedMessages: ClineMessage[]
+	task: RimeforgeMessage
+	groupedMessages: (RimeforgeMessage | RimeforgeMessage[])[]
+	modifiedMessages: RimeforgeMessage[]
 	scrollBehavior: ScrollBehavior
 	chatState: ChatState
 	messageHandlers: MessageHandlers
@@ -48,16 +49,24 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 	chatState,
 	messageHandlers,
 }) => {
-	const { clineMessages, turnState } = useExtensionState()
+	const { rimeforgeMessages, turnState } = useExtensionState()
 	const [autoCollapseActivity, setAutoCollapseActivity] = useState(() => {
-		try { return localStorage.getItem("rimeforge.autoCollapseActivity") !== "false" } catch { return true }
+		try {
+			return localStorage.getItem("rimeforge.autoCollapseActivity") !== "false"
+		} catch {
+			return true
+		}
 	})
 	const toggleAutoCollapse = () => {
 		const next = !autoCollapseActivity
 		setAutoCollapseActivity(next)
-		try { localStorage.setItem("rimeforge.autoCollapseActivity", String(next)) } catch { /* webview storage unavailable */ }
+		try {
+			localStorage.setItem("rimeforge.autoCollapseActivity", String(next))
+		} catch {
+			/* webview storage unavailable */
+		}
 	}
-	const lastRawMessage = useMemo(() => clineMessages.at(-1), [clineMessages])
+	const lastRawMessage = useMemo(() => rimeforgeMessages.at(-1), [rimeforgeMessages])
 
 	const {
 		virtuosoRef,
@@ -79,8 +88,8 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 		if (!scrolledPastUserMessage) {
 			return -1
 		}
-		return clineMessages.findIndex((msg) => msg.ts === scrolledPastUserMessage.ts)
-	}, [clineMessages, scrolledPastUserMessage])
+		return rimeforgeMessages.findIndex((msg) => msg.ts === scrolledPastUserMessage.ts)
+	}, [rimeforgeMessages, scrolledPastUserMessage])
 
 	// Handler to scroll to the scrolled past user message
 	const handleScrollToUserMessage = useCallback(() => {
@@ -90,9 +99,12 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 	}, [scrollToMessage, scrolledPastUserMessageIndex])
 
 	const { expandedRows, inputValue, setActiveQuote } = chatState
-	const addQuote = useCallback((text: string | null) => {
-		if (text !== null) setActiveQuote((current) => appendQuote(current, text))
-	}, [setActiveQuote])
+	const addQuote = useCallback(
+		(text: string | null) => {
+			if (text !== null) setActiveQuote((current) => appendQuote(current, text))
+		},
+		[setActiveQuote],
+	)
 	const lastVisibleRow = useMemo(() => groupedMessages.at(-1), [groupedMessages])
 	const lastVisibleMessage = useMemo(() => {
 		const lastRow = lastVisibleRow
@@ -105,7 +117,11 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 	// streaming TurnState has not round-tripped yet, so the replica's turnState is stale
 	// (idle/completed/awaiting_*). Let the loader show optimistically so "Thinking..." renders
 	// the moment the send happens instead of popping in after the state post.
-	const forcePendingResponseLoader = isPendingResponseUnconfirmed(chatState.pendingResponse, turnState, clineMessages.length)
+	const forcePendingResponseLoader = isPendingResponseUnconfirmed(
+		chatState.pendingResponse,
+		turnState,
+		rimeforgeMessages.length,
+	)
 
 	// Keep loader in the message flow (not footer). Show/hide logic (waiting heuristic,
 	// waiting -> reasoning handoff guard, and anti-flash debounce on turn end) lives in the hook.
@@ -126,7 +142,7 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 	// goes back to being an in-list row (unchanged behavior).
 	const showEmptyListLoader = showThinkingLoaderRow && groupedMessages.length === 0
 
-	const displayedGroupedMessages = useMemo<(ClineMessage | ClineMessage[])[]>(() => {
+	const displayedGroupedMessages = useMemo<(RimeforgeMessage | RimeforgeMessage[])[]>(() => {
 		if (!showThinkingLoaderRow || showEmptyListLoader) {
 			return groupedMessages
 		}
@@ -209,7 +225,7 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 
 	const stops = useMemo(() => promptStops(task, displayedGroupedMessages), [task, displayedGroupedMessages])
 	const [visibleStart, setVisibleStart] = useState(0)
-	const activeStop = stops.reduce((selected, stop, i) => stop.index <= visibleStart ? i : selected, 0)
+	const activeStop = stops.reduce((selected, stop, i) => (stop.index <= visibleStart ? i : selected), 0)
 	const navigateToPrompt = (index: number) => {
 		disableAutoScrollRef.current = true
 		setVisibleStart(index)
@@ -239,8 +255,19 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 			</div>
 
 			<div className="grow flex relative min-h-0" ref={scrollContainerRef}>
-				<nav aria-label="Prompt history" className="absolute right-0 top-1/2 z-20 flex max-h-[70%] -translate-y-1/2 flex-col items-center gap-0.5 overflow-y-auto rounded-l-md bg-[var(--vscode-editor-background)] px-0.5 py-1">
-					<button type="button" aria-label="Automatically collapse reasoning and activity" aria-pressed={autoCollapseActivity} title={autoCollapseActivity ? "Auto-collapse reasoning: on" : "Auto-collapse reasoning: off"} className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-sm hover:bg-[var(--vscode-list-hoverBackground)] focus-visible:outline", autoCollapseActivity && "text-[var(--vscode-focusBorder)]")} onClick={toggleAutoCollapse}>
+				<nav
+					aria-label="Prompt history"
+					className="absolute right-0 top-1/2 z-20 flex max-h-[70%] -translate-y-1/2 flex-col items-center gap-0.5 overflow-y-auto rounded-l-md bg-[var(--vscode-editor-background)] px-0.5 py-1">
+					<button
+						aria-label="Automatically collapse reasoning and activity"
+						aria-pressed={autoCollapseActivity}
+						className={cn(
+							"flex h-5 w-5 shrink-0 items-center justify-center rounded-sm hover:bg-[var(--vscode-list-hoverBackground)] focus-visible:outline",
+							autoCollapseActivity && "text-[var(--vscode-focusBorder)]",
+						)}
+						onClick={toggleAutoCollapse}
+						title={autoCollapseActivity ? "Auto-collapse reasoning: on" : "Auto-collapse reasoning: off"}
+						type="button">
 						<span className={autoCollapseActivity ? "codicon codicon-collapse-all" : "codicon codicon-expand-all"} />
 					</button>
 					{stops.map((stop, i) => (
@@ -252,7 +279,12 @@ export const MessagesArea: React.FC<MessagesAreaProps> = ({
 							onClick={() => navigateToPrompt(stop.index)}
 							title={`${i + 1}. ${stop.text.slice(0, 160)}`}
 							type="button">
-							<span className={cn("h-2 w-2 rounded-full border border-[var(--vscode-descriptionForeground)]", i === activeStop && "bg-[var(--vscode-focusBorder)] border-[var(--vscode-focusBorder)]")} />
+							<span
+								className={cn(
+									"h-2 w-2 rounded-full border border-[var(--vscode-descriptionForeground)]",
+									i === activeStop && "bg-[var(--vscode-focusBorder)] border-[var(--vscode-focusBorder)]",
+								)}
+							/>
 						</button>
 					))}
 				</nav>

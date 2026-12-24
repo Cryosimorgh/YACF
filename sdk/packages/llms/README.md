@@ -1,6 +1,6 @@
 # [experimental] @rimeforge/llms
 
-`@rimeforge/llms` is the model and provider layer for the Cline SDK. It gives
+`@rimeforge/llms` is the model and provider layer for the Rimeforge SDK. It gives
 you typed provider settings, model catalogs, shared gateway contracts, and
 AI SDK-backed handler creation for supported LLM backends.
 
@@ -146,14 +146,14 @@ Batch models continue to use `transcribeAudio`.
 
 ## More Examples
 
-- Workspace overview: [README.md](https://github.com/cline/cline/blob/main/README.md)
-- API and architecture references: [DOC.md](https://github.com/cline/cline/blob/main/DOC.md), [ARCHITECTURE.md](https://github.com/cline/cline/blob/main/ARCHITECTURE.md)
+- Workspace overview: [README.md](https://github.com/rimeforge/rimeforge/blob/main/README.md)
+- API and architecture references: [DOC.md](https://github.com/rimeforge/rimeforge/blob/main/DOC.md), [ARCHITECTURE.md](https://github.com/rimeforge/rimeforge/blob/main/ARCHITECTURE.md)
 
 ## Live Provider Smoke Test
 
 Use this for API-key-backed provider validation against real endpoints.
 
-1. Ensure provider keys are present in your environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `CLINE_API_KEY`, etc.).
+1. Ensure provider keys are present in your environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `RIMEFORGE_API_KEY`, etc.).
 2. Use the sample config at `packages/llms/src/tests/live-providers.example.json` as the providers list.
 3. Run:
 
@@ -188,9 +188,9 @@ Optional:
 - Point `LLMS_LIVE_REASONING_PROVIDERS_PATH` to a custom file for reasoning-enabled suites.
 - Point `LLMS_LIVE_TOOL_PROVIDERS_PATH` to a custom file for tool-use suites.
 - Use `apiKeyEnv`, `baseUrlEnv`, and `headersEnv` in a provider entry when a live config needs secrets without writing them to JSON.
-- When recording provider cassettes for committed replay tests, set `CLINE_VCR=record` and `CLINE_VCR_INCLUDE_REQUEST_BODY=1` so playback also verifies the sanitized request body contract.
+- When recording provider cassettes for committed replay tests, set `RIMEFORGE_VCR=record` and `RIMEFORGE_VCR_INCLUDE_REQUEST_BODY=1` so playback also verifies the sanitized request body contract.
 
-OpenAI Codex subscription live runs use the saved OAuth credentials from `~/.cline/data/settings/providers.json` after `cline auth --provider openai-codex`. Point the plain or reasoning suite at `packages/llms/src/tests/live-providers.openai-codex.example.json` or `packages/llms/src/tests/live-providers.openai-codex.reasoning.example.json`.
+OpenAI Codex subscription live runs use the saved OAuth credentials from `~/.rimeforge/data/settings/providers.json` after `rimeforge auth --provider openai-codex`. Point the plain or reasoning suite at `packages/llms/src/tests/live-providers.openai-codex.example.json` or `packages/llms/src/tests/live-providers.openai-codex.reasoning.example.json`.
 
 Per-provider live assertions are configured in the JSON via `expectations`:
 
@@ -203,7 +203,7 @@ Per-provider live assertions are configured in the JSON via `expectations`:
 - `requireToolCall`: fail unless at least one `tool_calls` chunk is emitted.
 
 In reasoning suites, set `requireReasoningSignal: true` to require either a reasoning chunk or provider-reported hidden reasoning tokens (provider-dependent; can be flaky on some endpoints).
-To check that disabling reasoning actually suppresses reasoning output across models, use `packages/llms/src/tests/live-providers.reasoning-disabled.example.json`; it covers direct and routed provider paths across `cline`, `openai`, `openrouter`, `anthropic`, `gemini`, `vercel-ai-gateway`, `zai`, and `deepseek` where model support exists, with `reasoning.enabled: false` and the strongest available no-reasoning expectation for each provider.
+To check that disabling reasoning actually suppresses reasoning output across models, use `packages/llms/src/tests/live-providers.reasoning-disabled.example.json`; it covers direct and routed provider paths across `rimeforge`, `openai`, `openrouter`, `anthropic`, `gemini`, `vercel-ai-gateway`, `zai`, and `deepseek` where model support exists, with `reasoning.enabled: false` and the strongest available no-reasoning expectation for each provider.
 
 Common live failure classes:
 

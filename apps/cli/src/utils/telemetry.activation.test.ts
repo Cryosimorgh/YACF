@@ -12,9 +12,9 @@ vi.mock("@rimeforge/core", () => ({
 	captureExtensionActivated: hoisted.captureExtensionActivated,
 	identifyAccount: hoisted.identifyAccount,
 	// CLI telemetry singleton path normally pulls in
-	// `createConfiguredTelemetryHandle` and `createClineTelemetryServiceConfig`;
+	// `createConfiguredTelemetryHandle` and `createRimeforgeTelemetryServiceConfig`;
 	// stub them so the test never spins up a real OpenTelemetry provider.
-	createClineTelemetryServiceConfig: vi.fn(() => ({})),
+	createRimeforgeTelemetryServiceConfig: vi.fn(() => ({})),
 	createConfiguredTelemetryHandle: vi.fn(() => ({
 		telemetry: undefined,
 		provider: undefined,
@@ -67,7 +67,7 @@ describe("captureCliExtensionActivated", () => {
 		const account = {
 			id: "user-1",
 			email: "user@example.com",
-			provider: "cline",
+			provider: "rimeforge",
 			organizationId: "org-1",
 			organizationName: "Acme Corp",
 			memberId: "member-9",
@@ -106,7 +106,7 @@ describe("identifyTelemetryAccount", () => {
 			organizationId: "org-2",
 			organizationName: "Beta Inc",
 			memberId: "member-7",
-			provider: "cline",
+			provider: "rimeforge",
 		};
 		identifyTelemetryAccount(account);
 		expect(hoisted.identifyAccount).toHaveBeenCalledWith(undefined, account);

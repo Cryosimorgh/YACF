@@ -3,7 +3,7 @@ import type {
 	AgentEvent,
 	AgentMode,
 	CheckpointEntry,
-	ClineSubscriptionPlan,
+	RimeforgeSubscriptionPlan,
 	TeamEvent,
 } from "@rimeforge/core";
 import type { HubCloudSessionClient } from "@rimeforge/core/cloud";
@@ -20,7 +20,7 @@ import type {
 import type { HistoryExportFormat } from "../session/history-export";
 import type { RepoStatus } from "../utils/repo-status";
 import type { CliCompactionMode, Config } from "../utils/types";
-import type { ClineAccountSnapshot } from "./cline-account";
+import type { RimeforgeAccountSnapshot } from "./rimeforge-account";
 import type {
 	InteractiveConfigData,
 	InteractiveConfigItem,
@@ -174,9 +174,9 @@ export interface TuiProps {
 	/** Notifies when additional commands may have changed (the active session changed). */
 	subscribeAdditionalSlashCommands?: (listener: () => void) => () => void;
 	loadWelcomeLine?: () => Promise<string | undefined>;
-	loadClineAccount: () => Promise<ClineAccountSnapshot>;
-	loadIndividualSubscriptionPlans?: () => Promise<ClineSubscriptionPlan[]>;
-	switchClineAccount: (organizationId?: string | null) => Promise<void>;
+	loadRimeforgeAccount: () => Promise<RimeforgeAccountSnapshot>;
+	loadIndividualSubscriptionPlans?: () => Promise<RimeforgeSubscriptionPlan[]>;
+	switchRimeforgeAccount: (organizationId?: string | null) => Promise<void>;
 	loadConfigData: (
 		options?: LoadInteractiveConfigDataOptions,
 	) => Promise<InteractiveConfigData>;
@@ -210,7 +210,7 @@ export interface TuiProps {
 	onExit: () => void;
 	/**
 	 * Exit the TUI and run the CLI self-update afterwards. Invoked when the
-	 * user accepts the "Hub was updated by another Cline installation" dialog.
+	 * user accepts the "Hub was updated by another Rimeforge installation" dialog.
 	 */
 	onHubUpdateRestart?: () => void;
 	onRunningChange: (isRunning: boolean) => void;

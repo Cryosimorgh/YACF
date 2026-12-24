@@ -1,6 +1,6 @@
 import { getLocalModelsStatus as readLocalModelsStatus } from "@rimeforge/core"
 import { isLocalRuntime } from "@rimeforge/shared"
-import { String as ProtoString, type StringRequest } from "@shared/proto/cline/common"
+import { String as ProtoString, type StringRequest } from "@shared/proto/rimeforge/common"
 import type { Controller } from ".."
 
 /**

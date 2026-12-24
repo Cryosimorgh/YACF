@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 /**
- * AgentRuntime contract types (ported from clinee `@rimeforge/shared`).
+ * AgentRuntime contract types (ported from rimeforgee `@rimeforge/shared`).
  *
  * These are the canonical type definitions consumed by `AgentRuntime`.
  *
@@ -554,12 +554,12 @@ export interface AgentRuntimeConfig {
 	 * This is intentionally separate from the host-owned session id.
 	 */
 	distinctId?: string;
-	/** Calling client surface, for example `cline-vscode` or `cline-sdk`. */
+	/** Calling client surface, for example `rimeforge-vscode` or `rimeforge-sdk`. */
 	clientName?: string;
 	/** Calling client version, such as the VS Code extension version. */
 	clientVersion?: string;
-	/** Version of the Cline Core SDK executing the runtime. */
-	clineCoreVersion?: string;
+	/** Version of the Core SDK executing the runtime. */
+	coreVersion?: string;
 	/**
 	 * Core/hub runtime session identifier.
 	 *

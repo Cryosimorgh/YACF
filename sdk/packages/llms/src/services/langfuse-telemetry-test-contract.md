@@ -7,9 +7,9 @@ equivalence claim: the direct-export ownership contract deliberately changes.
 
 | Baseline guarantee | Combined coverage / intentional change |
 | --- | --- |
-| Non-Cline exclusion before/after initialization; Cline/ClinePass enablement | `keeps third-party providers disabled before and after direct initialization`; `shares one isolated exporter between concurrent Cline backend requests` |
+| Non-Rimeforge exclusion before/after initialization; Rimeforge/RimeforgePass enablement | `keeps third-party providers disabled before and after direct initialization`; `shares one isolated exporter between concurrent Rimeforge backend requests` |
 | Flush before shutdown | `uses direct credentials even when a non-relay host owns an immutable tracer` asserts SDK-owned flush-before-shutdown and no host cleanup |
-| Direct/proxy relay marker suppresses duplicate direct export | `recognizes a relay marker directly on the global provider`, `never registers cleanup or touches the host when direct export is declined`, `takes the relay path even after direct integration has been cached`, and real-stream direct/relay coexistence |
+| Direct/proxy relay marker suppresses duplicate direct export | `recognizes a relay marker directly on the global provider`, `never registers cleanup or touches the host when direct export is derimeforged`, `takes the relay path even after direct integration has been cached`, and real-stream direct/relay coexistence |
 | Direct exporter attaches to mutable host or proxy delegate | **Replaced intentionally:** it now uses an isolated provider and never attaches to a foreign host. Real-stream host-alive-after-cleanup and unrelated-call checks protect isolation |
 | Minified/no-op global provider can be replaced; reject registration failure or immutable foreign slot | **Replaced intentionally:** direct export no longer claims a global slot, so foreign immutability/rejected registration is not a reason to disable valid credentials. The immutable-host test proves direct export succeeds without modifying the host |
 | Direct content/opt-out behavior | Existing direct-path decision and direct-opt-out tests retained; real-stream direct export proves integration selection |

@@ -7,7 +7,7 @@ import {
 	setConnectorCliLaunchSpec,
 } from "@rimeforge/shared";
 
-const CLINE_CLI_PATH_ENV = "CLINE_CLI_PATH";
+const RIMEFORGE_CLI_PATH_ENV = "RIMEFORGE_CLI_PATH";
 
 type MenubarConnectorCliLaunchOptions = {
 	env?: NodeJS.ProcessEnv;
@@ -20,7 +20,7 @@ export function resolveMenubarConnectorCliLaunchSpec(
 	options: MenubarConnectorCliLaunchOptions = {},
 ): ConnectorCliLaunchSpec {
 	const env = options.env ?? process.env;
-	const explicitCliPath = env[CLINE_CLI_PATH_ENV]?.trim();
+	const explicitCliPath = env[RIMEFORGE_CLI_PATH_ENV]?.trim();
 	if (explicitCliPath) {
 		return {
 			launcher: explicitCliPath,
@@ -49,7 +49,7 @@ export function resolveMenubarConnectorCliLaunchSpec(
 	}
 
 	return {
-		launcher: "cline",
+		launcher: "rimeforge",
 		connectArgsPrefix: ["connect"],
 		cwd: workspaceRoot,
 	};

@@ -4,7 +4,7 @@ import { version } from "../package.json";
 
 const mocks = vi.hoisted(() => ({
 	captureExtensionActivated: vi.fn(),
-	createClineTelemetryServiceConfig: vi.fn((config: unknown) => config),
+	createRimeforgeTelemetryServiceConfig: vi.fn((config: unknown) => config),
 	createConfiguredTelemetryHandle: vi.fn(),
 	disposeTelemetry: vi.fn(async () => {}),
 	disposeLogger: vi.fn(),
@@ -25,7 +25,7 @@ vi.mock("@rimeforge/core", async () => {
 	return {
 		...actual,
 		captureExtensionActivated: mocks.captureExtensionActivated,
-		createClineTelemetryServiceConfig: mocks.createClineTelemetryServiceConfig,
+		createRimeforgeTelemetryServiceConfig: mocks.createRimeforgeTelemetryServiceConfig,
 		createConfiguredTelemetryHandle: mocks.createConfiguredTelemetryHandle,
 		identifyAccount: mocks.identifyAccount,
 		ProviderSettingsManager: class {
@@ -64,11 +64,11 @@ describe("desktop observability", () => {
 		const { createDesktopObservability } = await import("./observability");
 		const observability = createDesktopObservability();
 
-		expect(mocks.createClineTelemetryServiceConfig).toHaveBeenCalledWith({
+		expect(mocks.createRimeforgeTelemetryServiceConfig).toHaveBeenCalledWith({
 			metadata: expect.objectContaining({
 				extension_version: version,
-				cline_type: "desktop",
-				platform: "Cline Desktop",
+				rimeforge_type: "desktop",
+				platform: "Rimeforge Desktop",
 				platform_version: version,
 			}),
 		});
@@ -77,7 +77,7 @@ describe("desktop observability", () => {
 		);
 		expect(mocks.identifyAccount).toHaveBeenCalledWith(telemetry, {
 			id: "account-1",
-			provider: "cline",
+			provider: "rimeforge",
 			organizationId: "org-1",
 			organizationName: "Acme",
 			memberId: "member-1",

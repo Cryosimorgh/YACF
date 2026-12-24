@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { resolveClineDir } from "./paths";
+import { resolveRimeforgeDir } from "./paths";
 import {
 	isWorkspaceTrusted,
 	resolveTrustedWorkspacesPath,
@@ -10,19 +10,19 @@ import {
 } from "./workspace-trust";
 
 describe("workspace trust", () => {
-	const originalDataDir = process.env.CLINE_DATA_DIR;
+	const originalDataDir = process.env.RIMEFORGE_DATA_DIR;
 	let dataDir = "";
 
 	beforeEach(() => {
 		dataDir = mkdtempSync(join(tmpdir(), "workspace-trust-"));
-		process.env.CLINE_DATA_DIR = dataDir;
+		process.env.RIMEFORGE_DATA_DIR = dataDir;
 	});
 
 	afterEach(() => {
 		if (originalDataDir === undefined) {
-			delete process.env.CLINE_DATA_DIR;
+			delete process.env.RIMEFORGE_DATA_DIR;
 		} else {
-			process.env.CLINE_DATA_DIR = originalDataDir;
+			process.env.RIMEFORGE_DATA_DIR = originalDataDir;
 		}
 		rmSync(dataDir, { recursive: true, force: true });
 	});
@@ -49,10 +49,10 @@ describe("workspace trust", () => {
 		).toEqual({ trustedWorkspaces: [repo] });
 	});
 
-	it("never prompts for Cline's own directories", () => {
+	it("never prompts for Rimeforge's own directories", () => {
 		expect(isWorkspaceTrusted(join(dataDir, "workspaces", "chat"))).toBe(true);
 		expect(
-			isWorkspaceTrusted(join(resolveClineDir(), "worktrees", "repo", "abc")),
+			isWorkspaceTrusted(join(resolveRimeforgeDir(), "worktrees", "repo", "abc")),
 		).toBe(true);
 	});
 });

@@ -18,7 +18,7 @@ describe("getGitDiff", () => {
 	}
 
 	beforeEach(async () => {
-		repoDir = await mkdtemp(path.join(tmpdir(), "cline-git-diff-"))
+		repoDir = await mkdtemp(path.join(tmpdir(), "rimeforge-git-diff-"))
 		await git("init")
 		await git('config user.email "test@example.com"')
 		await git('config user.name "Test"')
@@ -116,7 +116,7 @@ describe("searchCommits", () => {
 	}
 
 	beforeEach(async () => {
-		repoDir = await mkdtemp(path.join(tmpdir(), "cline-search-commits-"))
+		repoDir = await mkdtemp(path.join(tmpdir(), "rimeforge-search-commits-"))
 		await git(["init"])
 		await git(["config", "user.email", "test@example.com"])
 		await git(["config", "user.name", "Test"])

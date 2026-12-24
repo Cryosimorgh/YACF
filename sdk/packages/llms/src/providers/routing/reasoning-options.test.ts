@@ -160,7 +160,7 @@ describe("normalizeReasoningRequest", () => {
 		).toBeUndefined();
 	});
 
-	it("ignores Cline Fable's advertised off control because backend reasoning is mandatory", () => {
+	it("ignores Fable's advertised off control because backend reasoning is mandatory", () => {
 		const controls: ModelReasoningOption[] = [
 			{ type: "toggle" },
 			{ type: "effort", values: ["low", "medium", "high", "xhigh"] },
@@ -174,7 +174,7 @@ describe("normalizeReasoningRequest", () => {
 				makeRequest(
 					{ enabled: false },
 					{
-						providerId: "cline",
+						providerId: "openrouter",
 						modelId: "anthropic/claude-fable-5",
 					},
 				),
@@ -192,7 +192,7 @@ describe("normalizeReasoningRequest", () => {
 				),
 				context,
 			).reasoning,
-		).toEqual({ enabled: false });
+		).toBeUndefined();
 	});
 
 	it("uses conservative effort values for custom models without metadata", () => {

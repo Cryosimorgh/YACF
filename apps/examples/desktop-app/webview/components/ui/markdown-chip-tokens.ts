@@ -1,6 +1,6 @@
 import { stripMentionTrailingPunctuation } from "@/lib/composer-tokens";
 
-export const CHIP_TOKEN_TAG = "cline-chip-token";
+export const CHIP_TOKEN_TAG = "rimeforge-chip-token";
 
 type MarkdownNode = {
 	type: string;

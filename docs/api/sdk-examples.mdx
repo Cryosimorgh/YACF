@@ -1,18 +1,18 @@
 ---
 title: "Code Examples"
 sidebarTitle: "Code Examples"
-description: "Use the Cline API from Python, Node.js, curl, the Cline CLI, and the VS Code extension."
+description: "Use the Rimeforge API from Python, Node.js, curl, the Rimeforge CLI, and the VS Code extension."
 ---
 
-The Cline API is OpenAI-compatible, so any library or tool that works with OpenAI also works with the Cline API. Just change the base URL and API key.
+The Rimeforge API is OpenAI-compatible, so any library or tool that works with OpenAI also works with the Rimeforge API. Just change the base URL and API key.
 
 ## curl
 
 ### Non-Streaming
 
 ```bash
-curl -X POST https://api.cline.bot/api/v1/chat/completions \
-  -H "Authorization: Bearer $CLINE_API_KEY" \
+curl -X POST https://api.rimeforge.bot/api/v1/chat/completions \
+  -H "Authorization: Bearer $RIMEFORGE_API_KEY" \
   -H "Content-Type: application/json" \
   -H "X-Response-Format: openai" \
   -d '{
@@ -25,8 +25,8 @@ curl -X POST https://api.cline.bot/api/v1/chat/completions \
 ### Streaming
 
 ```bash
-curl -X POST https://api.cline.bot/api/v1/chat/completions \
-  -H "Authorization: Bearer $CLINE_API_KEY" \
+curl -X POST https://api.rimeforge.bot/api/v1/chat/completions \
+  -H "Authorization: Bearer $RIMEFORGE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "anthropic/claude-sonnet-4-6",
@@ -39,13 +39,13 @@ curl -X POST https://api.cline.bot/api/v1/chat/completions \
 
 ### OpenAI SDK
 
-The [OpenAI Python SDK](https://github.com/openai/openai-python) works with the Cline API by setting `base_url`. Send the `X-Response-Format: openai` header so non-streaming responses use the standard OpenAI shape:
+The [OpenAI Python SDK](https://github.com/openai/openai-python) works with the Rimeforge API by setting `base_url`. Send the `X-Response-Format: openai` header so non-streaming responses use the standard OpenAI shape:
 
 ```python
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://api.cline.bot/api/v1",
+    base_url="https://api.rimeforge.bot/api/v1",
     api_key="YOUR_API_KEY",
     default_headers={"X-Response-Format": "openai"},
 )
@@ -64,7 +64,7 @@ print(response.choices[0].message.content)
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://api.cline.bot/api/v1",
+    base_url="https://api.rimeforge.bot/api/v1",
     api_key="YOUR_API_KEY",
 )
 
@@ -88,7 +88,7 @@ from openai import OpenAI
 import json
 
 client = OpenAI(
-    base_url="https://api.cline.bot/api/v1",
+    base_url="https://api.rimeforge.bot/api/v1",
     api_key="YOUR_API_KEY",
     default_headers={"X-Response-Format": "openai"},
 )
@@ -132,7 +132,7 @@ If you prefer not to use the OpenAI SDK:
 import requests
 
 response = requests.post(
-    "https://api.cline.bot/api/v1/chat/completions",
+    "https://api.rimeforge.bot/api/v1/chat/completions",
     headers={
         "Authorization": "Bearer YOUR_API_KEY",
         "Content-Type": "application/json",
@@ -153,13 +153,13 @@ print(data["choices"][0]["message"]["content"])
 
 ### OpenAI SDK
 
-The [OpenAI Node.js SDK](https://github.com/openai/openai-node) works with the Cline API by setting `baseURL`. Send the `X-Response-Format: openai` header so non-streaming responses use the standard OpenAI shape:
+The [OpenAI Node.js SDK](https://github.com/openai/openai-node) works with the Rimeforge API by setting `baseURL`. Send the `X-Response-Format: openai` header so non-streaming responses use the standard OpenAI shape:
 
 ```typescript
 import OpenAI from "openai"
 
 const client = new OpenAI({
-  baseURL: "https://api.cline.bot/api/v1",
+  baseURL: "https://api.rimeforge.bot/api/v1",
   apiKey: "YOUR_API_KEY",
   defaultHeaders: { "X-Response-Format": "openai" },
 })
@@ -178,7 +178,7 @@ console.log(response.choices[0].message.content)
 import OpenAI from "openai"
 
 const client = new OpenAI({
-  baseURL: "https://api.cline.bot/api/v1",
+  baseURL: "https://api.rimeforge.bot/api/v1",
   apiKey: "YOUR_API_KEY",
 })
 
@@ -200,7 +200,7 @@ console.log()
 ### Using fetch
 
 ```typescript
-const response = await fetch("https://api.cline.bot/api/v1/chat/completions", {
+const response = await fetch("https://api.rimeforge.bot/api/v1/chat/completions", {
   method: "POST",
   headers: {
     Authorization: "Bearer YOUR_API_KEY",
@@ -218,50 +218,50 @@ const data = await response.json()
 console.log(data.choices[0].message.content)
 ```
 
-## Cline CLI
+## Rimeforge CLI
 
-The [Cline CLI](/cli/cli-reference) is the fastest way to use the Cline API from your terminal. It handles authentication, streaming, and tool execution for you.
+The [Rimeforge CLI](/cli/cli-reference) is the fastest way to use the Rimeforge API from your terminal. It handles authentication, streaming, and tool execution for you.
 
 ### Setup
 
 ```bash
 # Install
-npm install -g @anthropic-ai/cline
+npm install -g @anthropic-ai/rimeforge
 
-# Authenticate with a Cline API key
-cline auth -p cline -k "YOUR_API_KEY" -m anthropic/claude-sonnet-4-6
+# Authenticate with a Rimeforge API key
+rimeforge auth -p rimeforge -k "YOUR_API_KEY" -m anthropic/claude-sonnet-4-6
 ```
 
 ### Run Tasks
 
 ```bash
 # Simple prompt
-cline "Explain what a REST API is."
+rimeforge "Explain what a REST API is."
 
 # Pipe input
-cat README.md | cline "Summarize this document."
+cat README.md | rimeforge "Summarize this document."
 
 # Use a specific model
-cline -m google/gemini-2.5-pro "Analyze this codebase."
+rimeforge -m google/gemini-2.5-pro "Analyze this codebase."
 
 # YOLO mode for automation
-cline -y "Run tests and fix failures."
+rimeforge -y "Run tests and fix failures."
 ```
 
 See the [CLI Reference](/cli/cli-reference) for all commands and options.
 
 ## VS Code / JetBrains
 
-The Cline extension handles the API integration for you:
+The Rimeforge extension handles the API integration for you:
 
-1. Open the Cline panel in your editor
-2. Select **Cline** as the provider in the model picker
-3. Sign in with your Cline account
-4. Start chatting or give Cline a task
+1. Open the Rimeforge panel in your editor
+2. Select **Rimeforge** as the provider in the model picker
+3. Sign in with your Rimeforge account
+4. Start chatting or give Rimeforge a task
 
 Your API key is managed automatically. No manual configuration needed.
 
-For setup instructions, see [Installing Cline](/getting-started/installing-cline) and [Authorizing with Cline](/getting-started/authorizing-with-cline).
+For setup instructions, see [Installing Rimeforge](/getting-started/installing-rimeforge) and [Authorizing with Rimeforge](/getting-started/authorizing-with-rimeforge).
 
 ## Related
 
@@ -276,6 +276,6 @@ For setup instructions, see [Installing Cline](/getting-started/installing-cline
     Browse available models.
   </Card>
   <Card title="CLI Reference" icon="terminal" href="/cli/cli-reference">
-    Complete Cline CLI command reference.
+    Complete Rimeforge CLI command reference.
   </Card>
 </CardGroup>

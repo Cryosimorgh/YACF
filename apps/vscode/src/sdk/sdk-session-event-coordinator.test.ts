@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { CoreSessionEvent } from "@rimeforge/core"
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import type { RimeforgeMessage } from "@shared/ExtensionMessage"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MessageTranslatorState } from "./message-translator"
 import { PROVIDER_FAILURE_ERROR_TYPE, PROVIDER_FAILURE_PHASE } from "./provider-failure-telemetry"
@@ -21,7 +21,7 @@ describe("SdkSessionEventCoordinator", () => {
 	})
 
 	it("translates and emits session messages, then posts state", async () => {
-		const message: ClineMessage = { ts: 1, type: "say", say: "text", text: "hello" }
+		const message: RimeforgeMessage = { ts: 1, type: "say", say: "text", text: "hello" }
 		const { coordinator, options, event } = makeCoordinator({
 			translation: {
 				messages: [message],
@@ -128,7 +128,7 @@ describe("SdkSessionEventCoordinator", () => {
 	})
 
 	it("marks a submitted queued prompt as a new streaming turn", async () => {
-		const message: ClineMessage = { ts: 1, type: "say", say: "user_feedback", text: "queued prompt" }
+		const message: RimeforgeMessage = { ts: 1, type: "say", say: "user_feedback", text: "queued prompt" }
 		const { coordinator, options } = makeCoordinator({
 			translation: {
 				messages: [message],
@@ -248,9 +248,9 @@ describe("SdkSessionEventCoordinator", () => {
 		})
 	})
 
-	it("zeros usage and api request message cost for free Cline models", async () => {
+	it("zeros usage and api request message cost for free Rimeforge models", async () => {
 		const { coordinator, options, event } = makeCoordinator({
-			isClineFreeModel: vi.fn().mockResolvedValue(true),
+			isRimeforgeFreeModel: vi.fn().mockResolvedValue(true),
 			task: { taskId: "task-1" },
 			translation: {
 				messages: [
@@ -288,7 +288,7 @@ describe("SdkSessionEventCoordinator", () => {
 	})
 
 	it("leaves mistake-limit recovery to the SDK callback instead of mutating tool-error events", async () => {
-		const message: ClineMessage = { ts: 1, type: "say", say: "tool", text: "{}", partial: false }
+		const message: RimeforgeMessage = { ts: 1, type: "say", say: "tool", text: "{}", partial: false }
 		const { coordinator, options, event } = makeCoordinator({
 			translation: {
 				messages: [message],
@@ -316,7 +316,10 @@ describe("SdkSessionEventCoordinator", () => {
 		})
 		const event = {
 			type: "agent_event",
-			payload: { sessionId: "session-123", event: { type: "error", error: new Error("request cancelled"), recoverable: false } },
+			payload: {
+				sessionId: "session-123",
+				event: { type: "error", error: new Error("request cancelled"), recoverable: false },
+			},
 		} as unknown as CoreSessionEvent
 		await coordinator.handleSessionEvent(event)
 		expect(options.messages.appendAndEmit).not.toHaveBeenCalled()
@@ -471,7 +474,7 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		captureProviderApiError: vi.fn(),
 		beginProviderFailureTelemetryTurn: vi.fn(),
 		translateSessionEvent: vi.fn(() => input.translation ?? { messages: [], sessionEnded: false, turnComplete: false }),
-		isClineFreeModel: input.isClineFreeModel,
+		isRimeforgeFreeModel: input.isRimeforgeFreeModel,
 	} as unknown as SdkSessionEventCoordinatorOptions & {
 		sessions: SdkSessionEventCoordinatorOptions["sessions"] & {
 			getActiveSession: ReturnType<typeof vi.fn>
@@ -508,9 +511,9 @@ interface MakeCoordinatorInput {
 	activeSession: ReturnType<typeof makeActiveSession>
 	task: { taskId: string }
 	turnPhase: "streaming" | "resumable"
-	isClineFreeModel: () => Promise<boolean>
+	isRimeforgeFreeModel: () => Promise<boolean>
 	translation: {
-		messages: ClineMessage[]
+		messages: RimeforgeMessage[]
 		sessionEnded: boolean
 		turnComplete: boolean
 		toolError?: boolean

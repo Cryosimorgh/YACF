@@ -183,7 +183,7 @@ export interface CronRunnerOptions {
 	) => void;
 	/** Default runtime workspace for the hub/daemon process. */
 	workspaceRoot: string;
-	/** Cron spec source/report location. Defaults to global `~/.cline/cron`. */
+	/** Cron spec source/report location. Defaults to global `~/.rimeforge/cron`. */
 	specs?: ResolveCronSpecsDirOptions;
 	logger?: BasicLogger;
 	telemetry?: ITelemetryService;
@@ -685,7 +685,7 @@ export class CronRunner {
 		const additional = mergeRulesForSystemPrompt(undefined, notes);
 		const metadata = await buildWorkspaceMetadata(workspaceRoot);
 		const base = buildRimeForgeSystemPrompt({
-			ide: "Cline Cron",
+			ide: "Rimeforge Cron",
 			workspaceRoot,
 			workspaceName: basename(workspaceRoot),
 			metadata,

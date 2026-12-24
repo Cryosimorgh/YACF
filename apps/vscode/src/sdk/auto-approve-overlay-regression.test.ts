@@ -22,7 +22,7 @@ import type { Controller } from "@/core/controller"
 import { updateAutoApprovalSettings } from "@/core/controller/state/updateAutoApprovalSettings"
 import { StateManager } from "@/core/storage/StateManager"
 import { DEFAULT_AUTO_APPROVAL_SETTINGS } from "@/shared/AutoApprovalSettings"
-import { AutoApprovalSettingsRequest } from "@/shared/proto/cline/state"
+import { AutoApprovalSettingsRequest } from "@/shared/proto/rimeforge/state"
 import { createStorageContext } from "@/shared/storage/storage-context"
 import { SdkTaskControlCoordinator, type SdkTaskControlCoordinatorOptions } from "./sdk-task-control-coordinator"
 import type { TaskProxy } from "./task-proxy"
@@ -32,7 +32,7 @@ vi.mock("@/services/logging/distinctId", () => ({
 }))
 
 describe("auto-approve settings after New Task (#13260)", () => {
-	let clineDir: string
+	let rimeforgeDir: string
 	let stateManager: StateManager
 	let task: TaskProxy | undefined
 	// What the webview last received via subscribeToState. It only accepts
@@ -92,8 +92,8 @@ describe("auto-approve settings after New Task (#13260)", () => {
 	}
 
 	beforeAll(async () => {
-		clineDir = await fs.mkdtemp(path.join(os.tmpdir(), "cline-13260-regression-"))
-		await StateManager.initialize(createStorageContext({ clineDir, workspacePath: clineDir }))
+		rimeforgeDir = await fs.mkdtemp(path.join(os.tmpdir(), "rimeforge-13260-regression-"))
+		await StateManager.initialize(createStorageContext({ rimeforgeDir, workspacePath: rimeforgeDir }))
 		stateManager = StateManager.get()
 	})
 
@@ -107,7 +107,7 @@ describe("auto-approve settings after New Task (#13260)", () => {
 	afterAll(async () => {
 		await StateManager.get().flushPendingState()
 		await StateManager.get().reInitialize()
-		await fs.rm(clineDir, { recursive: true, force: true })
+		await fs.rm(rimeforgeDir, { recursive: true, force: true })
 	})
 
 	it("keeps checkboxes working after a mid-task toggle followed by New Task", async () => {

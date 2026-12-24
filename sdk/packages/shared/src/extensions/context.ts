@@ -8,25 +8,25 @@ import type {
 } from "./contribution-registry";
 
 /**
- * The IDE or client surface the user is running Cline from.
+ * The IDE or client surface the user is running Rimeforge from.
  */
 export type ClientName =
-	| "cline-vscode"
-	| "cline-jetbrains"
-	| "cline-cli"
-	| "cline-sdk"
-	| "cline-kanban"
-	| "cline-acp"
-	| "cline-platform"
+	| "rimeforge-vscode"
+	| "rimeforge-jetbrains"
+	| "rimeforge-cli"
+	| "rimeforge-sdk"
+	| "rimeforge-kanban"
+	| "rimeforge-acp"
+	| "rimeforge-platform"
 	| (string & {});
 
 /**
  * Identity of the calling client and host surface.
  */
 export interface ClientContext {
-	/** Client type emitted to Cline request headers, e.g. "VSCode Extension", "cline-cli", "cline-sdk" */
+	/** Client type emitted to Rimeforge request headers, e.g. "VSCode Extension", "rimeforge-cli", "rimeforge-sdk" */
 	name: ClientName;
-	/** Cline client/extension semver string, e.g. "3.12.0" */
+	/** Rimeforge client/extension semver string, e.g. "3.12.0" */
 	version?: string;
 	/** Host platform display name, e.g. "Visual Studio Code", "Cursor", "cli" */
 	platform?: string;
@@ -42,7 +42,7 @@ export interface ClientContext {
 export interface UserContext {
 	/** PostHog / analytics distinct ID (an account or anonymous machine ID). */
 	distinctId?: string;
-	/** Authenticated Cline account ID, or null when explicitly signed out. */
+	/** Authenticated Rimeforge account ID, or null when explicitly signed out. */
 	accountId?: string | null;
 	email?: string;
 	organizationId?: string;
@@ -64,7 +64,7 @@ export interface WorkspaceContext extends WorkspaceInfo {
 	/** Human-readable workspace name shown in the system prompt */
 	workspaceName?: string;
 	/**
-	 * Pre-serialized workspace metadata block that replaces {{CLINE_METADATA}}
+	 * Pre-serialized workspace metadata block that replaces {{RIMEFORGE_METADATA}}
 	 * in the system prompt template.
 	 */
 	metadata?: string;
@@ -93,7 +93,7 @@ export interface ExtensionContext {
 	session?: AgentExtensionSessionContext;
 	/**
 	 * Host-provided automation ingress for plugins. Present when the session is
-	 * started through a ClineCore instance with automation enabled.
+	 * started through a RimeforgeCore instance with automation enabled.
 	 */
 	automation?: AgentExtensionAutomationContext;
 	logger?: BasicLogger;

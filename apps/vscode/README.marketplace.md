@@ -105,11 +105,11 @@ Up to 20 attachments per prompt, approximately 20 MB per file. Images require mo
 
 RimeForge runs its extension and project memory locally, but sends the conversation, relevant code and tool outputs to the API endpoint you choose. Only use endpoints you trust. Tool approvals and file access settings remain important; agent-generated code and commands require review.
 
-The extension has a separate identity (`Cryosimorgh.rimeforge`) and storage directory from Cline. Windows desktop VS Code is the currently tested target. Other platforms are not currently validated.
+The extension has a separate identity (`Cryosimorgh.rimeforge`) and storage directory from Rimeforge. Windows desktop VS Code is the currently tested target. Other platforms are not currently validated.
 
 ## Open source
 
-RimeForge is a fork of [Cline](https://github.com/cline/cline), distributed under Apache-2.0. The original license and notices remain applicable.
+RimeForge is a fork of [Rimeforge](https://github.com/rimeforge/rimeforge), distributed under Apache-2.0. The original license and notices remain applicable.
 
 [Source code](https://github.com/Cryosimorgh/YACF) · [License](https://github.com/Cryosimorgh/YACF/blob/main/LICENSE) · [Issues](https://github.com/Cryosimorgh/YACF/issues)
 

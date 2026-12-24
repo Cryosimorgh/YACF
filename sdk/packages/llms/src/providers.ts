@@ -42,29 +42,29 @@ import {
 } from "./providers/types";
 
 export {
+	RimeforgeFreeModelLimitError,
+	RimeforgeNotSubscribedError,
+	RimeforgeOrgIndividualInferenceSubscriptionError,
+	RimeforgePassLimitError,
+	extractRimeforgeFreeModelLimitResetTime,
+	extractRimeforgePassLimitMessage,
+	getRimeforgeNotSubscribedMessage,
+	getRimeforgeOrgIndividualInferenceSubscriptionMessage,
+	getRimeforgePassSubscriptionUrl,
+	isRimeforgeFreeModelLimitError,
+	isRimeforgeFreeModelLimitMessage,
+	isRimeforgeModelNotFoundMessage,
+	isRimeforgeNotSubscribedError,
+	isRimeforgeNotSubscribedMessage,
+	isRimeforgeOrgIndividualInferenceSubscriptionError,
+	isRimeforgeOrgIndividualInferenceSubscriptionMessage,
+	isRimeforgePassLimitError,
+	isRimeforgePassLimitMessage,
+} from "./providers/errors";
+export {
 	classifyProviderError,
 	isRetryableProviderError,
 } from "./providers/error-classification";
-export {
-	ClineFreeModelLimitError,
-	ClineNotSubscribedError,
-	ClineOrgIndividualInferenceSubscriptionError,
-	ClinePassLimitError,
-	extractClineFreeModelLimitResetTime,
-	extractClinePassLimitMessage,
-	getClineNotSubscribedMessage,
-	getClineOrgIndividualInferenceSubscriptionMessage,
-	getClinePassSubscriptionUrl,
-	isClineFreeModelLimitError,
-	isClineFreeModelLimitMessage,
-	isClineModelNotFoundMessage,
-	isClineNotSubscribedError,
-	isClineNotSubscribedMessage,
-	isClineOrgIndividualInferenceSubscriptionError,
-	isClineOrgIndividualInferenceSubscriptionMessage,
-	isClinePassLimitError,
-	isClinePassLimitMessage,
-} from "./providers/errors";
 export {
 	getRegisteredHandler,
 	getRegisteredHandlerAsync,

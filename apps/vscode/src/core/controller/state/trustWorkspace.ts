@@ -1,4 +1,4 @@
-import { Empty, type StringRequest } from "@shared/proto/cline/common"
+import { Empty, type StringRequest } from "@shared/proto/rimeforge/common"
 import type { Controller } from "../index"
 
 /**

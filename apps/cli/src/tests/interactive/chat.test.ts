@@ -2,7 +2,7 @@
 // CLI Interactive use cases - main chat view
 //
 // Covers:
-//   - `cline` launches interactive view (authed / unauthed)
+//   - `rimeforge` launches interactive view (authed / unauthed)
 //   - /settings navigation and tab verification
 //   - /models view
 //   - /history view
@@ -19,8 +19,8 @@
 
 import { expect, test } from "@microsoft/tui-test";
 import type { Terminal } from "@microsoft/tui-test/lib/terminal/term";
-import { CLINE_BIN, TERMINAL_WIDE } from "../helpers/constants.js";
-import { clineEnv } from "../helpers/env.js";
+import { RIMEFORGE_BIN, TERMINAL_WIDE } from "../helpers/constants.js";
+import { rimeforgeEnv } from "../helpers/env.js";
 import {
 	toggleAutoApproveAll,
 	waitForChatReady,
@@ -31,11 +31,11 @@ import {
 	typeAndSubmit,
 } from "../helpers/terminal.js";
 
-test.describe("cline (authenticated) - shows chat view", () => {
+test.describe("rimeforge (authenticated) - shows chat view", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: [] },
+		program: { file: RIMEFORGE_BIN, args: [] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: rimeforgeEnv("default"),
 	});
 
 	test("shows interactive chat view", async ({ terminal }) => {
@@ -45,9 +45,9 @@ test.describe("cline (authenticated) - shows chat view", () => {
 
 test.describe("Auto-approve all - Shift+Tab toggle", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: [] },
+		program: { file: RIMEFORGE_BIN, args: [] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: rimeforgeEnv("default"),
 	});
 
 	test("Shift+Tab toggles auto-approve-all setting", async ({ terminal }) => {
@@ -61,9 +61,9 @@ test.describe("Auto-approve all - Shift+Tab toggle", () => {
 
 test.describe("Dialog dismissal - panel is fully removed", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: [] },
+		program: { file: RIMEFORGE_BIN, args: [] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: rimeforgeEnv("default"),
 	});
 
 	type Background = {

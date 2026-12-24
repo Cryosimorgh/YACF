@@ -4,11 +4,11 @@ import { Controller } from "../index"
 
 export async function getAvailableTerminalProfiles(
 	_controller: Controller,
-	_request: proto.cline.EmptyRequest,
-): Promise<proto.cline.TerminalProfiles> {
+	_request: proto.rimeforge.EmptyRequest,
+): Promise<proto.rimeforge.TerminalProfiles> {
 	const profiles = getTerminalProfilesFromShell()
 
-	return proto.cline.TerminalProfiles.create({
+	return proto.rimeforge.TerminalProfiles.create({
 		profiles: profiles.map((profile) => ({
 			id: profile.id,
 			name: profile.name,

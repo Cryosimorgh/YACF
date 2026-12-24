@@ -15,14 +15,14 @@ export {
 	FEATURE_FLAGS,
 	FeatureFlagDefaultValue,
 } from "@rimeforge/shared";
-export { ClineCore } from "./ClineCore";
+export { RimeforgeCore } from "./RimeforgeCore";
 export type {
-	ClineCoreListHistoryOptions,
-	ClineCoreOptions,
-	ClineCoreStartInput,
+	RimeforgeCoreListHistoryOptions,
+	RimeforgeCoreOptions,
+	RimeforgeCoreStartInput,
 	HubOptions,
 	RemoteOptions,
-} from "./cline-core/types";
+} from "./rimeforge-core/types";
 export type {
 	AgentPluginPackageDiagnostic,
 	AgentPluginPackageDiagnosticScope,

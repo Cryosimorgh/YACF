@@ -4,7 +4,7 @@ import {
 	captureSdkError,
 	ensureLoopbackProxyBypass,
 	initVcr,
-	resolveClineBuildEnv,
+	resolveRimeforgeBuildEnv,
 } from "@rimeforge/shared";
 import {
 	resolveAgentPluginPathsWithDiagnostics,
@@ -35,7 +35,7 @@ import {
 } from "./shutdown-coordinator";
 import { createHubDaemonTelemetry } from "./telemetry";
 
-initVcr(process.env.CLINE_VCR);
+initVcr(process.env.RIMEFORGE_VCR);
 
 let resolveHubDaemonReady!: () => void;
 let rejectHubDaemonReady!: (error: unknown) => void;
@@ -278,7 +278,7 @@ async function main(): Promise<void> {
 			port: endpoint.port,
 			pathname: endpoint.pathname,
 			owner:
-				resolveClineBuildEnv() === "production"
+				resolveRimeforgeBuildEnv() === "production"
 					? resolveProductionHubOwnerContext()
 					: resolveSharedHubOwnerContext(),
 			telemetry: daemonTelemetry.telemetry,

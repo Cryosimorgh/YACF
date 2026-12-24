@@ -2,10 +2,10 @@ import { isWorkspaceTrusted, trustWorkspace } from "@rimeforge/shared/storage";
 import { writeErr } from "./output";
 
 /**
- * Checks the allow list before Cline starts in a folder, since the folder's
+ * Checks the allow list before Rimeforge starts in a folder, since the folder's
  * rules, skills, hooks, and plugins load automatically. In a terminal an
  * untrusted folder is asked about; with nobody there to answer it is refused.
- * `CLINE_TRUST_WORKSPACE=1` opts a run in without either. Resolves to false
+ * `RIMEFORGE_TRUST_WORKSPACE=1` opts a run in without either. Resolves to false
  * when the run should not continue.
  */
 export async function ensureWorkspaceTrusted(
@@ -13,14 +13,14 @@ export async function ensureWorkspaceTrusted(
 	interactive: boolean,
 ): Promise<boolean> {
 	if (
-		process.env.CLINE_TRUST_WORKSPACE === "1" ||
+		process.env.RIMEFORGE_TRUST_WORKSPACE === "1" ||
 		isWorkspaceTrusted(workspaceRoot)
 	) {
 		return true;
 	}
 	if (!interactive) {
 		writeErr(
-			`${workspaceRoot} is not a trusted folder. Run \`cline\` there in a terminal to trust it, or set CLINE_TRUST_WORKSPACE=1.`,
+			`${workspaceRoot} is not a trusted folder. Run \`rimeforge\` there in a terminal to trust it, or set RIMEFORGE_TRUST_WORKSPACE=1.`,
 		);
 		return false;
 	}
@@ -28,7 +28,7 @@ export async function ensureWorkspaceTrusted(
 	p.intro(workspaceRoot);
 	p.log.message(
 		[
-			"Cline automatically loads rules, skills, hooks, and plugins from this",
+			"Rimeforge automatically loads rules, skills, hooks, and plugins from this",
 			"folder, and can read, edit, and run its files. Only continue if you",
 			"trust where it came from.",
 		].join("\n"),

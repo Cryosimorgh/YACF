@@ -19,7 +19,7 @@ describe("SqliteTeamStore v2", () => {
 	let store: SqliteTeamStore;
 
 	beforeEach(() => {
-		dir = mkdtempSync(join(tmpdir(), "cline-team-store-"));
+		dir = mkdtempSync(join(tmpdir(), "rimeforge-team-store-"));
 		store = new SqliteTeamStore({ teamDir: dir, eventRetentionPerTeam: 5 });
 		store.init();
 	});

@@ -1,14 +1,14 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { resolveClineDataDir } from "@rimeforge/shared/storage";
-import { getCliSubscriptionUrl } from "../utils/cline-pass-errors";
+import { resolveRimeforgeDataDir } from "@rimeforge/shared/storage";
+import { getCliSubscriptionUrl } from "../utils/rimeforge-pass-errors";
 
-export const CLINE_PASS_NOTICE_ID = "cline-cli-cline-pass-intro";
-const DESKTOP_NOTICE_ID = "cline-cli-desktop-launch";
-const FORCE_NOTICE_ENV = "CLINE_FORCE_CLINE_PASS_NOTICE";
-// Historically named for the ClinePass promo; disables every startup notice.
-const DISABLE_NOTICE_ENV = "CLINE_DISABLE_CLINE_PASS_NOTICE";
-const DESKTOP_APP_URL = "https://cline.bot/desktop";
+export const RIMEFORGE_PASS_NOTICE_ID = "rimeforge-cli-rimeforge-pass-intro";
+const DESKTOP_NOTICE_ID = "rimeforge-cli-desktop-launch";
+const FORCE_NOTICE_ENV = "RIMEFORGE_FORCE_RIMEFORGE_PASS_NOTICE";
+// Historically named for the RimeforgePass promo; disables every startup notice.
+const DISABLE_NOTICE_ENV = "RIMEFORGE_DISABLE_RIMEFORGE_PASS_NOTICE";
+const DESKTOP_APP_URL = "https://rimeforge.bot/desktop";
 
 export interface CliMigrationNotice {
 	id: string;
@@ -22,30 +22,30 @@ export interface CliMigrationNoticeOptions {
 	activeProviderId?: string;
 }
 
-function getClinePassNotice(): CliMigrationNotice {
+function getRimeforgePassNotice(): CliMigrationNotice {
 	return {
-		id: CLINE_PASS_NOTICE_ID,
-		title: "Try ClinePass",
-		body: "ClinePass is a $9.99/month subscription plan to get access to the latest open-weight coding models with enough quota for day-to-day work, at a much lower cost than paying API costs directly.",
+		id: RIMEFORGE_PASS_NOTICE_ID,
+		title: "Try RimeforgePass",
+		body: "RimeforgePass is a $9.99/month subscription plan to get access to the latest open-weight coding models with enough quota for day-to-day work, at a much lower cost than paying API costs directly.",
 		url: getCliSubscriptionUrl(),
-		openLabel: "Open ClinePass",
+		openLabel: "Open RimeforgePass",
 	};
 }
 
 function getDesktopNotice(): CliMigrationNotice {
 	return {
 		id: DESKTOP_NOTICE_ID,
-		title: "Introducing Cline Desktop",
+		title: "Introducing Rimeforge Desktop",
 		body: [
-			"A native app for working with open weights models. Use it with ClinePass and our free models, or BYOK.",
+			"A native app for working with open weights models. Use it with RimeforgePass and our free models, or BYOK.",
 			"- Import tasks from Claude Code and Codex",
-			"- Run Cline on a regular schedule",
+			"- Run Rimeforge on a regular schedule",
 			"- Use web search tool and voice input",
 			"- Browse Marketplace for plugins, MCPs, and skills",
 			"Available for macOS and Windows.",
 		].join("\n"),
 		url: DESKTOP_APP_URL,
-		openLabel: "Get Cline Desktop",
+		openLabel: "Get Rimeforge Desktop",
 	};
 }
 
@@ -91,23 +91,23 @@ function isForceNoticeEnabled(env: NodeJS.ProcessEnv): boolean {
 	return env[FORCE_NOTICE_ENV]?.trim() === "1";
 }
 
-export function shouldSuppressClineCliMigrationNoticeForActiveProvider(
+export function shouldSuppressRimeforgeCliMigrationNoticeForActiveProvider(
 	activeProviderId: string | undefined,
 	env: NodeJS.ProcessEnv = process.env,
 ): boolean {
 	return (
-		activeProviderId?.trim() === "cline-pass" && !isForceNoticeEnabled(env)
+		activeProviderId?.trim() === "rimeforge-pass" && !isForceNoticeEnabled(env)
 	);
 }
 
 export function resolveCliNoticeStatePath(
-	dataDir = resolveClineDataDir(),
+	dataDir = resolveRimeforgeDataDir(),
 ): string {
 	return join(dataDir, "settings", "cli-notices.json");
 }
 
-export function getClineCliMigrationNotice(
-	dataDir = resolveClineDataDir(),
+export function getRimeforgeCliMigrationNotice(
+	dataDir = resolveRimeforgeDataDir(),
 	env: NodeJS.ProcessEnv = process.env,
 	options: CliMigrationNoticeOptions = {},
 ): CliMigrationNotice | undefined {
@@ -119,15 +119,15 @@ export function getClineCliMigrationNotice(
 		return undefined;
 	}
 	// At most one notice per launch, oldest first, so a user who has already
-	// dismissed the ClinePass intro sees the desktop launch on their next start.
+	// dismissed the RimeforgePass intro sees the desktop launch on their next start.
 	if (
-		!shouldSuppressClineCliMigrationNoticeForActiveProvider(
+		!shouldSuppressRimeforgeCliMigrationNoticeForActiveProvider(
 			options.activeProviderId,
 			env,
 		) &&
-		(forceNotice || !noticeState.shown[CLINE_PASS_NOTICE_ID])
+		(forceNotice || !noticeState.shown[RIMEFORGE_PASS_NOTICE_ID])
 	) {
-		return getClinePassNotice();
+		return getRimeforgePassNotice();
 	}
 	if (!noticeState.shown[DESKTOP_NOTICE_ID]) {
 		return getDesktopNotice();
@@ -135,9 +135,9 @@ export function getClineCliMigrationNotice(
 	return undefined;
 }
 
-export function markClineCliMigrationNoticeShown(
-	dataDir = resolveClineDataDir(),
-	noticeId = CLINE_PASS_NOTICE_ID,
+export function markRimeforgeCliMigrationNoticeShown(
+	dataDir = resolveRimeforgeDataDir(),
+	noticeId = RIMEFORGE_PASS_NOTICE_ID,
 ): void {
 	const noticePath = resolveCliNoticeStatePath(dataDir);
 	const noticeState = readNoticeState(noticePath);

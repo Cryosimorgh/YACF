@@ -206,7 +206,7 @@ export function combineUserInstructionConfigServices(
 		createSkillsExecutor: (allowedSkillNames) =>
 			createCombinedSkillsExecutor(services, allowedSkillNames),
 		createExtension: (options): AgentExtension => ({
-			name: "cline-combined-user-instructions",
+			name: "rimeforge-combined-user-instructions",
 			manifest: {
 				capabilities: [
 					options.includeRules ? "rules" : undefined,
@@ -221,7 +221,7 @@ export function combineUserInstructionConfigServices(
 			setup(api) {
 				if (options.includeRules) {
 					api.registerRule({
-						id: "cline-combined-user-instructions:rules",
+						id: "rimeforge-combined-user-instructions:rules",
 						source: "combined-user-instructions",
 						content: () =>
 							loadRulesForSystemPromptFromRecords(

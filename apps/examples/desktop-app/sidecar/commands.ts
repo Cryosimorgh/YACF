@@ -23,7 +23,7 @@ import {
 } from "node:path";
 import { promisify } from "node:util";
 import type {
-	ClineAccountActionRequest,
+	RimeforgeAccountActionRequest,
 	CoreSettingsSnapshot,
 	ProviderCapability,
 	ProviderClient,
@@ -34,14 +34,14 @@ import type {
 	SaveProviderSettingsActionRequest,
 } from "@rimeforge/core";
 import {
-	ClineAccountService,
-	type ClineAccountUser,
+	RimeforgeAccountService,
+	type RimeforgeAccountUser,
 	clearAccountTelemetryIdentity,
 	createConfiguredStreamingTranscriptionSession,
 	createHubMcpApi,
 	createHubProvidersApi,
 	createUserInstructionConfigService,
-	executeClineAccountAction,
+	executeRimeforgeAccountAction,
 	getCoreBuiltinToolCatalog,
 	getLocalTranscriptionModels,
 	getProviderAuthHandler,
@@ -50,11 +50,11 @@ import {
 	listHookConfigFiles,
 	normalizeOAuthProvider,
 	ProviderSettingsManager,
-	persistClineAccountTelemetryIdentity,
+	persistRimeforgeAccountTelemetryIdentity,
 	RemoteEnvironmentService,
 	readGlobalSettings,
 	readSessionCheckpointHistory,
-	resolveClineAccountTelemetryIdentity,
+	resolveRimeforgeAccountTelemetryIdentity,
 	resolveSessionBackend,
 	resolveAgentConfigSearchPaths as resolveSharedAgentConfigSearchPaths,
 	SESSION_IMPORT_TOOLS,
@@ -71,10 +71,10 @@ import {
 import { CloudSessionApi } from "@rimeforge/core/cloud";
 import { resolveAudioTranscriptionRoute } from "@rimeforge/llms";
 import {
-	CLINE_DEFAULT_MODEL_ID,
+	RIMEFORGE_DEFAULT_MODEL_ID,
 	formatSessionSearchPreview,
 	formatSessionSearchTitle,
-	getClineEnvironmentConfig,
+	getRimeforgeEnvironmentConfig,
 	isCanonicalBase64,
 	ONE_TIME_SCHEDULE_CRON_PATTERN,
 	ONE_TIME_SCHEDULE_RUN_AT_METADATA_KEY,
@@ -84,26 +84,26 @@ import { readFileSyncStrippingUtf8Bom } from "@rimeforge/shared/node";
 import {
 	isWorkspaceTrusted,
 	resolveChatWorkspacePath,
-	resolveClineDir,
+	resolveRimeforgeDir,
 	trustWorkspace,
 } from "@rimeforge/shared/storage";
 import { z } from "zod";
 import packageJson from "../package.json";
-import { CLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT } from "../webview/lib/cline-account-state";
+import { RIMEFORGE_ACCOUNT_NOT_AUTHENTICATED_RESULT } from "../webview/lib/rimeforge-account-state";
 import { MAX_RECORDED_AUDIO_BYTES } from "../webview/lib/voice-input-limits";
 import { resolveDesktopTelemetryUser } from "./client-context";
 import {
-	getClineAccountId,
-	getClineApiBaseUrl,
-	resolveFreshClineAuthToken,
-} from "./cline-auth";
+	getRimeforgeAccountId,
+	getRimeforgeApiBaseUrl,
+	resolveFreshRimeforgeAuthToken,
+} from "./rimeforge-auth";
 import {
 	getCloudSessionManager,
 	resetCloudSessionManager,
 } from "./cloud-sessions";
 import {
-	listClineGitHubRepositories,
-	listClineIntegrations,
+	listRimeforgeGitHubRepositories,
+	listRimeforgeIntegrations,
 	resolveGitHubInstallUrl,
 } from "./commands-integrations";
 import {
@@ -525,16 +525,16 @@ function syncAccountContextFromResult(
 	result: unknown,
 ): void {
 	if (operation === "fetchMe") {
-		const user = result as ClineAccountUser | undefined;
+		const user = result as RimeforgeAccountUser | undefined;
 		if (user?.id) {
-			const identity = resolveClineAccountTelemetryIdentity(user);
+			const identity = resolveRimeforgeAccountTelemetryIdentity(user);
 			ctx.telemetryUser = resolveDesktopTelemetryUser({
 				accountId: identity.id,
 				email: identity.email,
 				organizationId: identity.organizationId,
 			});
 			identifyAccount(ctx.telemetry, identity);
-			persistClineAccountTelemetryIdentity(manager, identity);
+			persistRimeforgeAccountTelemetryIdentity(manager, identity);
 			void identifyDesktopFeatureFlagsAccount(
 				{ id: user.id, email: user.email },
 				{ logger: ctx.logger, telemetry: ctx.telemetry },
@@ -548,7 +548,7 @@ function syncAccountContextFromSettings(
 	ctx: SidecarContext,
 	manager: ProviderSettingsManager,
 ): void {
-	const auth = manager.getProviderSettings("cline")?.auth;
+	const auth = manager.getProviderSettings("rimeforge")?.auth;
 	const accountId = auth?.accountId?.trim();
 	if (!auth || !accountId) {
 		syncSignedOutAccountContext(ctx);
@@ -560,7 +560,7 @@ function syncAccountContextFromSettings(
 	});
 	identifyAccount(ctx.telemetry, {
 		id: accountId,
-		provider: "cline",
+		provider: "rimeforge",
 		organizationId: auth.organizationId,
 		organizationName: auth.organizationName,
 		memberId: auth.memberId,
@@ -980,15 +980,15 @@ async function listGitBranches(
 	return { current, branches };
 }
 
-/** Where task worktrees live; honors `CLINE_DIR` like the rest of the Cline dir. */
+/** Where task worktrees live; honors `RIMEFORGE_DIR` like the rest of the Rimeforge dir. */
 function taskWorktreesRoot(): string {
-	return join(resolveClineDir(), "worktrees");
+	return join(resolveRimeforgeDir(), "worktrees");
 }
 
 /**
  * Creates a git worktree for the repo containing `cwd` and checks out a fresh
  * branch in it, so a task can run isolated from the user's working tree.
- * Mirrors the CLI's `--worktree` layout: `~/.cline/worktrees/<id>/<repo>`.
+ * Mirrors the CLI's `--worktree` layout: `~/.rimeforge/worktrees/<id>/<repo>`.
  */
 async function createGitWorktree(
 	cwd: string,
@@ -1002,7 +1002,7 @@ async function createGitWorktree(
 	});
 	const repoRoot = stdout.trim();
 	const id = randomUUID().replaceAll("-", "").slice(0, 5);
-	const branch = `cline/${id}`;
+	const branch = `rimeforge/${id}`;
 	const worktreePath = join(
 		taskWorktreesRoot(),
 		id,
@@ -1017,17 +1017,17 @@ async function createGitWorktree(
 	return { path: worktreePath, branch };
 }
 
-/** True for paths of the exact `~/.cline/worktrees/<id>/<repo>` shape. */
+/** True for paths of the exact `~/.rimeforge/worktrees/<id>/<repo>` shape. */
 function isTaskWorktreePath(path: string): boolean {
 	return path.length > 0 && dirname(dirname(path)) === taskWorktreesRoot();
 }
 
 /**
  * Removes a worktree created by `createGitWorktree`, discarding any
- * uncommitted work in it, and deletes its `cline/<id>` branch. Only that
+ * uncommitted work in it, and deletes its `rimeforge/<id>` branch. Only that
  * generated branch is deleted: if the task switched the worktree to another
  * branch, that branch (and its commits) is kept. Paths outside
- * `~/.cline/worktrees` are left alone. Best-effort: failures are logged.
+ * `~/.rimeforge/worktrees` are left alone. Best-effort: failures are logged.
  */
 async function removeTaskWorktree(
 	ctx: SidecarContext,
@@ -1037,7 +1037,7 @@ async function removeTaskWorktree(
 		execFileAsync("git", ["-C", worktreePath, ...args], {
 			encoding: "utf8",
 		}).then((result) => result.stdout.trim());
-	const branch = `cline/${basename(dirname(worktreePath))}`;
+	const branch = `rimeforge/${basename(dirname(worktreePath))}`;
 	let repoRoot: string | undefined;
 	try {
 		const commonDir = await git([
@@ -1205,7 +1205,7 @@ async function listWorkspaceDirectories(
 		args: [
 			"-c",
 			REMOTE_DIRECTORY_LIST_SCRIPT,
-			"cline-list-workspace-directories",
+			"rimeforge-list-workspace-directories",
 			currentPath,
 		],
 	});
@@ -1377,8 +1377,8 @@ async function handleRoutineScheduleCommand(
 			...timing,
 			prompt,
 			modelSelection: {
-				providerId: asTrimmedString(args?.provider) ?? "cline",
-				modelId: asTrimmedString(args?.model) ?? CLINE_DEFAULT_MODEL_ID,
+				providerId: asTrimmedString(args?.provider) ?? "rimeforge",
+				modelId: asTrimmedString(args?.model) ?? RIMEFORGE_DEFAULT_MODEL_ID,
 			},
 			mode: readHubScheduleMode(args, "yolo"),
 			workspaceRoot,
@@ -1411,8 +1411,8 @@ async function handleRoutineScheduleCommand(
 			...timing,
 			prompt,
 			modelSelection: {
-				providerId: asTrimmedString(args?.provider) ?? "cline",
-				modelId: asTrimmedString(args?.model) ?? CLINE_DEFAULT_MODEL_ID,
+				providerId: asTrimmedString(args?.provider) ?? "rimeforge",
+				modelId: asTrimmedString(args?.model) ?? RIMEFORGE_DEFAULT_MODEL_ID,
 			},
 			...(mode === undefined ? {} : { mode }),
 			workspaceRoot,
@@ -1979,7 +1979,7 @@ export async function handleCommand(
 		// Its close cleanup already ran, so nothing could cancel work (such as a
 		// browser sign-in) started for a connection that left while waiting.
 		if (options?.connection && !ctx.wsClients.has(options.connection)) {
-			throw new Error("The connection closed while Cline Hub was starting.");
+			throw new Error("The connection closed while Rimeforge Hub was starting.");
 		}
 	}
 	const explicitEnvironment = requestedEnvironmentId(args);
@@ -2253,7 +2253,7 @@ export async function handleCommand(
 				"Artifact access is not available for local sessions yet.",
 			);
 		}
-		const accountId = getClineAccountId();
+		const accountId = getRimeforgeAccountId();
 		try {
 			return await cloud.getArtifactDownloadUrl(sessionId, artifactId);
 		} catch (error) {
@@ -2265,16 +2265,16 @@ export async function handleCommand(
 		}
 		// A busy older Hub stays running during upgrades; do not interrupt its sessions.
 		const checkAccount = () => {
-			if (!accountId || getClineAccountId() !== accountId) {
-				throw new Error("Cline account changed during artifact access");
+			if (!accountId || getRimeforgeAccountId() !== accountId) {
+				throw new Error("Rimeforge account changed during artifact access");
 			}
 		};
 		checkAccount();
 		const api = new CloudSessionApi({
-			apiBaseUrl: getClineApiBaseUrl().replace(/\/api\/v1\/*$/, ""),
-			appBaseUrl: getClineEnvironmentConfig().appBaseUrl,
+			apiBaseUrl: getRimeforgeApiBaseUrl().replace(/\/api\/v1\/*$/, ""),
+			appBaseUrl: getRimeforgeEnvironmentConfig().appBaseUrl,
 			getAuthToken: async () => {
-				const token = await resolveFreshClineAuthToken(
+				const token = await resolveFreshRimeforgeAuthToken(
 					new ProviderSettingsManager(),
 					ctx,
 				);
@@ -2444,16 +2444,16 @@ export async function handleCommand(
 		const result = await upgradeManagedHub({
 			workspaceRoot: ctx.localWorkspaceRoot,
 			force: true,
-			reason: "Cline Desktop hub update",
+			reason: "Rimeforge Desktop hub update",
 		});
 		if (result.outcome === "hub_not_older") {
 			throw new Error(
-				"The running Cline Hub is newer than this app, so it was not replaced. Update Cline instead.",
+				"The running Rimeforge Hub is newer than this app, so it was not replaced. Update Rimeforge instead.",
 			);
 		}
 		if (result.outcome === "still_busy") {
 			throw new Error(
-				"The running Cline Hub picked up new sessions before it could be replaced, so it was left running. Try again.",
+				"The running Rimeforge Hub picked up new sessions before it could be replaced, so it was left running. Try again.",
 			);
 		}
 		// The mismatch is resolved: a null broadcast closes the dialog in
@@ -2729,8 +2729,8 @@ export async function handleCommand(
 		// Never let the source tool's provider become the resume target: when
 		// the caller sends no selection, use the app default like other
 		// server-started sessions do.
-		const provider = asTrimmedString(args?.provider) ?? "cline";
-		const model = asTrimmedString(args?.model) ?? CLINE_DEFAULT_MODEL_ID;
+		const provider = asTrimmedString(args?.provider) ?? "rimeforge";
+		const model = asTrimmedString(args?.model) ?? RIMEFORGE_DEFAULT_MODEL_ID;
 		const results = await importer.importMany(
 			requests,
 			(result, index) => {
@@ -2968,8 +2968,8 @@ export async function handleCommand(
 		return { opened: true };
 	}
 
-	// ── Cline account ──────────────────────────────────────────────────
-	if (command === "cline_account") {
+	// ── Rimeforge account ──────────────────────────────────────────────────
+	if (command === "rimeforge_account") {
 		const operation = String(args?.operation ?? "").trim();
 		if (!operation) throw new Error("operation is required");
 		const manager = new ProviderSettingsManager();
@@ -2977,23 +2977,23 @@ export async function handleCommand(
 		// token up front and return a typed result the webview can act on
 		// instead of letting the account service throw a generic error that
 		// would be captured as error telemetry and shown raw to the user.
-		const authToken = await resolveFreshClineAuthToken(manager, ctx);
+		const authToken = await resolveFreshRimeforgeAuthToken(manager, ctx);
 		if (!authToken) {
 			// Backstop for credentials that go away without a settings write —
 			// an expired or server-revoked token. Explicit sign-out is handled
 			// at its source in `save_provider_settings`; this catches the rest
 			// so a stale account never keeps serving its rollout cohort.
 			syncSignedOutAccountContext(ctx);
-			return CLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
+			return RIMEFORGE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
 		}
-		const settings = manager.getProviderSettings("cline");
-		const accountService = new ClineAccountService({
+		const settings = manager.getProviderSettings("rimeforge");
+		const accountService = new RimeforgeAccountService({
 			apiBaseUrl:
-				settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+				settings?.baseUrl?.trim() || getRimeforgeEnvironmentConfig().apiBaseUrl,
 			getAuthToken: async () => authToken,
 		});
-		const result = await executeClineAccountAction(
-			args as ClineAccountActionRequest,
+		const result = await executeRimeforgeAccountAction(
+			args as RimeforgeAccountActionRequest,
 			accountService,
 		);
 		if (operation === "switchAccount") {
@@ -3013,18 +3013,18 @@ export async function handleCommand(
 		return result;
 	}
 
-	// ── Cline integrations (GitHub App) ────────────────────────────────
-	if (command === "cline_integrations") {
+	// ── Rimeforge integrations (GitHub App) ────────────────────────────────
+	if (command === "rimeforge_integrations") {
 		const operation = String(args?.operation ?? "").trim();
 		if (!operation) throw new Error("operation is required");
 		const manager = new ProviderSettingsManager();
 
-		const authToken = await resolveFreshClineAuthToken(manager, ctx);
+		const authToken = await resolveFreshRimeforgeAuthToken(manager, ctx);
 		if (!authToken) {
-			return CLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
+			return RIMEFORGE_ACCOUNT_NOT_AUTHENTICATED_RESULT;
 		}
-		const settings = manager.getProviderSettings("cline");
-		const environment = getClineEnvironmentConfig();
+		const settings = manager.getProviderSettings("rimeforge");
+		const environment = getRimeforgeEnvironmentConfig();
 		const requestOptions = {
 			apiBaseUrl: settings?.baseUrl?.trim() || environment.apiBaseUrl,
 			appBaseUrl: environment.appBaseUrl,
@@ -3032,14 +3032,14 @@ export async function handleCommand(
 		};
 		switch (operation) {
 			case "list":
-				return await listClineIntegrations(requestOptions);
+				return await listRimeforgeIntegrations(requestOptions);
 			case "listGitHubRepositories":
-				return await listClineGitHubRepositories(requestOptions);
+				return await listRimeforgeGitHubRepositories(requestOptions);
 			case "githubInstallUrl":
 				return await resolveGitHubInstallUrl(requestOptions);
 			default:
 				throw new Error(
-					`Unsupported Cline integrations operation: ${operation}`,
+					`Unsupported Rimeforge integrations operation: ${operation}`,
 				);
 		}
 	}
@@ -3094,7 +3094,7 @@ export async function handleCommand(
 	// ── Provider management ────────────────────────────────────────────
 	if (command === "list_provider_catalog") {
 		const providers = createHubProvidersApi(await ensureSharedHubClient(ctx));
-		return await providers.list({ isClinePassEnabled: true });
+		return await providers.list({ isRimeforgePassEnabled: true });
 	}
 	if (command === "list_transcription_models") {
 		const manager = new ProviderSettingsManager();
@@ -3110,7 +3110,7 @@ export async function handleCommand(
 			providerId: String(args?.provider ?? "").trim(),
 		});
 	}
-	if (command === "list_cline_recommended_models") {
+	if (command === "list_rimeforge_recommended_models") {
 		return await createHubProvidersApi(
 			await ensureSharedHubClient(ctx),
 		).recommendedModels();
@@ -3252,18 +3252,18 @@ export async function handleCommand(
 	}
 	if (command === "save_provider_settings") {
 		const providers = createHubProvidersApi(await ensureSharedHubClient(ctx));
-		const { clineCredentialsChanged, ...saved } = await providers.saveSettings({
+		const { rimeforgeCredentialsChanged, ...saved } = await providers.saveSettings({
 			...readProviderSettingsUpdate(args),
 			providerId: String(args?.provider ?? "").trim(),
 			enabled: typeof args?.enabled === "boolean" ? args.enabled : undefined,
 			apiKey: typeof args?.api_key === "string" ? args.api_key : undefined,
 			baseUrl: typeof args?.base_url === "string" ? args.base_url : undefined,
 		});
-		if (clineCredentialsChanged) {
+		if (rimeforgeCredentialsChanged) {
 			// Reset also notifies viewers; ordinary preference changes keep the view.
 			await resetCloudSessionManager(ctx);
 		}
-		if (saved.providerId === "cline" || saved.providerId === "cline-pass") {
+		if (saved.providerId === "rimeforge" || saved.providerId === "rimeforge-pass") {
 			// Sign-out clears auth through this command rather than an account action.
 			// Update identity immediately instead of waiting for the next account fetch.
 			syncAccountContextFromSettings(ctx, new ProviderSettingsManager());
@@ -3344,7 +3344,7 @@ export async function handleCommand(
 		);
 		const storageProviderId =
 			getProviderAuthHandler(providerId)?.storageProviderId ?? providerId;
-		if (storageProviderId === "cline") {
+		if (storageProviderId === "rimeforge") {
 			// Re-scope cached cloud sessions after sign-in.
 			await resetCloudSessionManager(ctx);
 		}
@@ -3752,7 +3752,7 @@ export async function handleCommand(
 	}
 
 	// Rolls back a worktree from `create_git_worktree` whose session never
-	// started. Only the generated `~/.cline/worktrees/<id>/<repo>` shape is
+	// started. Only the generated `~/.rimeforge/worktrees/<id>/<repo>` shape is
 	// accepted, since removal also deletes the `<id>` parent directory.
 	if (command === "remove_git_worktree") {
 		const path = typeof args?.path === "string" ? args.path.trim() : "";

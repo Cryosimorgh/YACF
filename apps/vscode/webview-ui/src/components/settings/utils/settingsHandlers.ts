@@ -1,4 +1,4 @@
-import { McpDisplayMode, UpdateSettingsRequest } from "@shared/proto/cline/state"
+import { McpDisplayMode, UpdateSettingsRequest } from "@shared/proto/rimeforge/state"
 import { StateServiceClient } from "@/services/grpc-client"
 
 /**

@@ -1,6 +1,6 @@
 ## Plugin slash commands
 
-Use `core.pluginCommands` on an existing `ClineCore` (local or hub-backed), or
+Use `core.pluginCommands` on an existing `RimeforgeCore` (local or hub-backed), or
 `client.pluginCommands` on an existing `HubSessionClient`. Hosts with a
 `NodeHubClient` can use `createHubPluginCommandsApi(client)` from `@rimeforge/core`.
 These APIs reuse the runtime and connection; clients do not load plugins or own
@@ -43,7 +43,7 @@ either budget does not trigger another whole-turn retry.
 
 Cached text excludes native image data. Cache admission uses the persisted JSON/string model-preview size for the truncation threshold; YAML size controls only cache capacity. Plain strings stay unchanged; structured cached text is serialized as YAML, preserving multiline payloads as literal blocks without automatic wrapping. Original history and tool events keep their existing format. Recovery uses the existing `read_files` output and per-line limits; disabling that tool does not disable caching or remove recovery notices.
 
-Tools created with `createTool` may set `resultPolicy: "cache-oversized"`. Core enables this for MCP and Composio tools. Original output remains in history and events; synchronous model preparation sends a bounded preview with a `cline://cache/<encoded-session-id>/<result-id>.result.txt` URI for cached oversized responses. Use `read_files` with `start_line`/`end_line` to read omitted content. Shell and filesystem search tools do not support these URIs. The stateless agent runtime does not own a cache.
+Tools created with `createTool` may set `resultPolicy: "cache-oversized"`. Core enables this for MCP and Composio tools. Original output remains in history and events; synchronous model preparation sends a bounded preview with a `rimeforge://cache/<encoded-session-id>/<result-id>.result.txt` URI for cached oversized responses. Use `read_files` with `start_line`/`end_line` to read omitted content. Shell and filesystem search tools do not support these URIs. The stateless agent runtime does not own a cache.
 
 Entries expire after five further model iterations without a cache read, across follow-up turns. Explicit reads refresh expiry; model requests do not. A 16 MiB UTF-8 text limit per session evicts least recently read entries; individually larger results have no recovery URI. Shutdown, history reset, and restore clear the cache, and resume does not regenerate entries. Missing reads instruct the agent to refetch with an appropriate read/query tool without repeating side-effecting actions. Evicting cached text does not remove original conversation output or change earlier recovery notices; URI references remain until the cache is cleared. Cache-miss feedback appears only when an agent attempts to read missing content.
 
@@ -335,7 +335,7 @@ callback; `cancelLocalModelPull` stops it. Base URLs and API keys come from
 the `ollama` and `lmstudio` provider settings.
 
 `@rimeforge/shared` (also exported for browsers) holds the pieces a UI needs:
-`LOCAL_MODEL_CATALOG`, the curated models with the context window Cline runs
+`LOCAL_MODEL_CATALOG`, the curated models with the context window Rimeforge runs
 each at, and `evaluateLocalModelFit` / `getRecommendedLocalModel`, which
 check a model's memory needs against the hardware.
 
@@ -352,7 +352,7 @@ fingerprint through a trusted channel and enroll it using your SSH client. Unkno
 or changed keys are rejected before inspection, upload, or execution.
 
 ```ts
-import { ClineCore, RemoteEnvironmentService } from "@rimeforge/core";
+import { RimeforgeCore, RemoteEnvironmentService } from "@rimeforge/core";
 
 const environments = new RemoteEnvironmentService({
   helperBinaryDirectory: "/opt/my-client/remote-helpers",
@@ -360,7 +360,7 @@ const environments = new RemoteEnvironmentService({
 });
 const profile = await environments.upsert({ name: "Build host", host: "builder" });
 const connection = await environments.connect(profile.id);
-const core = await ClineCore.create({
+const core = await RimeforgeCore.create({
   clientName: "my-client",
   backendMode: "remote",
   remote: {
@@ -385,31 +385,31 @@ The service also exposes `list`, `upsert`, `delete`, `test`, `disconnect`, `run`
 Each service instance has a unique remote Hub discovery record, so another
 client connecting to the same host cannot stop its Hub.
 Connect/disconnect/profile mutations are serialized; concurrent connects reuse
-one tunnel. Dispose the `ClineCore` runtime before disconnecting its environment.
+one tunnel. Dispose the `RimeforgeCore` runtime before disconnecting its environment.
 Do not expose the connection's authentication token to a browser or logs.
 
-Profiles default to `~/.cline/data/settings/remote-environments.json`, written
+Profiles default to `~/.rimeforge/data/settings/remote-environments.json`, written
 atomically with mode 0600. They contain identity-file paths, never private keys.
 Options include `profilesPath`, `sshPath`, `knownHostsPath`, process timeouts,
 `helperBinaryPath`, and `helperBinaryDirectory`. The corresponding helper/SSH
-configuration variables are `CLINE_REMOTE_HELPER_BINARY`,
-`CLINE_REMOTE_HELPER_DIRECTORY`, `CLINE_SSH_PATH`, and
-`CLINE_SSH_KNOWN_HOSTS_FILE`.
+configuration variables are `RIMEFORGE_REMOTE_HELPER_BINARY`,
+`RIMEFORGE_REMOTE_HELPER_DIRECTORY`, `RIMEFORGE_SSH_PATH`, and
+`RIMEFORGE_SSH_KNOWN_HOSTS_FILE`.
 
-Remote Hubs are CLI-managed. Clients package the self-contained Cline CLI
+Remote Hubs are CLI-managed. Clients package the self-contained Rimeforge CLI
 binary (`apps/cli`, compiled with Bun) for each remote OS and architecture; the
-service stages it on the host and runs `cline hub ensure --json --discovery-path
-<path> ...` to start or reuse a loopback Hub, and `cline hub stop
+service stages it on the host and runs `rimeforge hub ensure --json --discovery-path
+<path> ...` to start or reuse a loopback Hub, and `rimeforge hub stop
 --discovery-path <path>` to stop it. Use `remoteHelperBinaryFilename({ platform,
-arch })` for the bundled filename (`cline-<target-triple>`). Linux and macOS on
+arch })` for the bundled filename (`rimeforge-<target-triple>`). Linux and macOS on
 x64/arm64 are supported. The CLI must be built from the same SDK build as the
 client; missing binaries produce an explicit error, without installing a
 runtime from the network. Agent tools and persistence run remotely; the host
 only manages SSH and forwards the authenticated hub connection.
 
 Clients whose own process cannot host the Hub daemon can call
-`setHubDaemonLauncher({ command: "/path/to/cline" })` so detached Hubs they
-start are launched through the Cline CLI.
+`setHubDaemonLauncher({ command: "/path/to/rimeforge" })` so detached Hubs they
+start are launched through the Rimeforge CLI.
 The launcher also accepts `args` and child-only `env` overrides. For an Electron
 executable, pass `ELECTRON_RUN_AS_NODE: "1"` in `env`. Required Hub daemon markers
 take precedence over these overrides.
@@ -425,7 +425,7 @@ an SSH environment.
 
 | Method | Hub command |
 | --- | --- |
-| `list({ isClinePassEnabled })` | `providers.list` |
+| `list({ isRimeforgePassEnabled })` | `providers.list` |
 | `listModels({ providerId, includeCloudModels })` | `providers.models.list` |
 | `recommendedModels()` | `providers.models.recommended` |
 | `saveSettings({ providerId, ...settings })` | `providers.settings.save` |
@@ -434,14 +434,14 @@ an SSH environment.
 
 The network-free catalog includes saved voice selection and authentication
 metadata. Model discovery uses current provider credentials and omits bundled
-known-model overrides; Cline cloud models are included only when explicitly
+known-model overrides; Rimeforge cloud models are included only when explicitly
 requested. Recommended models retain the bundled offline fallback.
 
 Settings writes merge nested configuration. Null or empty-string nested values
-remove individual fields. Disabling Cline Pass also removes its shared Cline
+remove individual fields. Disabling Rimeforge Pass also removes its shared Rimeforge
 credentials, and disabling a provider clears applicable legacy secrets so they
 cannot restore the removed credentials. `saveSettings` returns
-`clineCredentialsChanged` alongside the saved provider id, enabled state, and
+`rimeforgeCredentialsChanged` alongside the saved provider id, enabled state, and
 settings path, allowing hosts to update account and cloud views. Provider API
 calls do not automatically resend dispatched requests after a connection loss.
 OAuth login and audio transcription remain separate APIs.
@@ -678,7 +678,7 @@ numeric exit is reported as `exitCode`.
 
 `AgentTool` and `createTool` accept optional `successContext` text. The agent runtime appends it after the iteration’s tool results, once after-tool hooks have run, without changing the tool output. It reaches the model as a user-role context message with `displayRole: "system"`, hidden from client transcripts. Errors, skipped calls, and hooks that stop execution do not add it. It is retained as conversation history and remains subject to context compaction.
 
-`createAskQuestionTool` and the question tool from `createDefaultTools` use this field to remind the model to continue after an answer, in both direct `Agent` and `ClineCore` sessions.
+`createAskQuestionTool` and the question tool from `createDefaultTools` use this field to remind the model to continue after an answer, in both direct `Agent` and `RimeforgeCore` sessions.
 
 ## Symlinked instruction files
 
@@ -733,7 +733,7 @@ it.
 For sessions, set `mcpApps: true` in the session config (`CoreRuntimeFeatures`).
 The runtime builder then advertises the extension to every settings and Agent
 Plugin MCP server it connects, and the session gains an MCP Apps runtime that
-uses those same connections. Hosts reach it through `ClineCore`:
+uses those same connections. Hosts reach it through `RimeforgeCore`:
 
 - `resolveMcpAppTool(sessionId, toolName)` maps an agent tool name (as it
   appears in tool events, for example `weather__show_weather`) to

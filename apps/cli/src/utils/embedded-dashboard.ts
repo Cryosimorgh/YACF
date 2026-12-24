@@ -1,7 +1,7 @@
-declare const __CLINE_DASHBOARD_RUNTIME_DIR__: string | undefined;
+declare const __RIMEFORGE_DASHBOARD_RUNTIME_DIR__: string | undefined;
 
 export function resolveEmbeddedDashboard(): string | undefined {
-	return typeof __CLINE_DASHBOARD_RUNTIME_DIR__ === "undefined"
+	return typeof __RIMEFORGE_DASHBOARD_RUNTIME_DIR__ === "undefined"
 		? undefined
-		: __CLINE_DASHBOARD_RUNTIME_DIR__;
+		: __RIMEFORGE_DASHBOARD_RUNTIME_DIR__;
 }

@@ -40,7 +40,7 @@ describe("CronEventIngress", () => {
 	let ingress: CronEventIngress;
 
 	beforeEach(() => {
-		dir = mkdtempSync(join(tmpdir(), "cline-event-ingress-"));
+		dir = mkdtempSync(join(tmpdir(), "rimeforge-event-ingress-"));
 		store = new SqliteCronStore({ dbPath: join(dir, "cron.db") });
 		nowMs = Date.parse("2026-04-23T10:00:00.000Z");
 		ingress = new CronEventIngress({ store, now: () => nowMs });

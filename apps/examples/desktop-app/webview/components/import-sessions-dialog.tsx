@@ -49,7 +49,7 @@ type ImportSessionsDialogProps = {
  * Provider/model a new chat would start with right now, resolved the same
  * way a new chat resolves it (remembered selection, then the built-in
  * default). Imported sessions are stamped with it so "continue this in
- * Cline" runs on what the user actually uses instead of the source tool's
+ * Rimeforge" runs on what the user actually uses instead of the source tool's
  * provider. Reading model-selection storage directly is not enough: the
  * composer only records a model when the user picks one explicitly, so
  * anyone on the default model has no entry there.

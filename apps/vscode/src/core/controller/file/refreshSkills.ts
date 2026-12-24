@@ -1,7 +1,8 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { type CoreSettingsItem, createCoreSettingsService } from "@rimeforge/core"
+
 import { parseRemoteSkillEntries } from "@core/context/instructions/user-instructions/skills"
-import { RefreshedSkills, SkillInfo } from "@shared/proto/cline/file"
+import { type CoreSettingsItem, createCoreSettingsService } from "@rimeforge/core"
+import { RefreshedSkills, SkillInfo } from "@shared/proto/rimeforge/file"
 import { HostProvider } from "@/hosts/host-provider"
 import { Controller } from ".."
 

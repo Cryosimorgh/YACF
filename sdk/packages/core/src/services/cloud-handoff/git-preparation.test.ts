@@ -18,8 +18,8 @@ import {
 
 const transport = vi.hoisted(() => ({
 	remote: "",
-	fetchUrl: "https://github.com/cline/todo-app",
-	pushUrl: "https://github.com/cline/todo-app",
+	fetchUrl: "https://github.com/rimeforge/todo-app",
+	pushUrl: "https://github.com/rimeforge/todo-app",
 	rejectFetch: false,
 	rejection: new Error("rejected: synthetic-private-token"),
 	beforeFetch: () => {},
@@ -78,7 +78,7 @@ beforeEach(() => {
 	repo = join(temporary, "repo");
 	mkdirSync(repo);
 	transport.remote = join(temporary, "remote.git");
-	transport.fetchUrl = transport.pushUrl = "https://github.com/cline/todo-app";
+	transport.fetchUrl = transport.pushUrl = "https://github.com/rimeforge/todo-app";
 	transport.rejectFetch = false;
 	transport.rejection = new Error("rejected: synthetic-private-token");
 	transport.beforeFetch = () => {};
@@ -331,7 +331,7 @@ describe("cloud handoff Git preparation", () => {
 		const originalStatus = git("status", "--porcelain");
 		const originalRefs = git("show-ref", "--heads", "--tags");
 		const originalConfig = readFileSync(join(repo, ".git/config"));
-		transport.pushUrl = "https://synthetic-token@github.com/cline/todo-app";
+		transport.pushUrl = "https://synthetic-token@github.com/rimeforge/todo-app";
 		transport.rejectFetch = true;
 		const plan = await inspectHandoffGit(join(repo, "sub"));
 		expect(plan.files.map((file) => file.path).sort()).toEqual([
@@ -342,7 +342,7 @@ describe("cloud handoff Git preparation", () => {
 		expect(git("write-tree")).toBe(beforeIndex);
 		expect(git("branch", "--show-current")).toBe("main");
 		expect(plan).not.toHaveProperty("pushUrl");
-		transport.pushUrl = "git@github.com:cline/todo-app.git";
+		transport.pushUrl = "git@github.com:rimeforge/todo-app.git";
 		const published = await applyHandoffGit(plan);
 		expect(git("status", "--porcelain")).toBe(originalStatus);
 		expect(git("write-tree")).toBe(beforeIndex);
@@ -418,15 +418,15 @@ describe("cloud handoff Git preparation", () => {
 	});
 
 	it.each([
-		{ fetchUrl: "https://github.com/cline/another" },
-		{ pushUrl: "https://github.com/cline/another" },
+		{ fetchUrl: "https://github.com/rimeforge/another" },
+		{ pushUrl: "https://github.com/rimeforge/another" },
 		{
 			fetchUrl:
-				"https://github.com/cline/todo-app#fragment\nhttps://github.com/cline/another",
+				"https://github.com/rimeforge/todo-app#fragment\nhttps://github.com/rimeforge/another",
 		},
 		{
 			pushUrl:
-				"https://github.com/cline/todo-app#fragment\nhttps://github.com/cline/another",
+				"https://github.com/rimeforge/todo-app#fragment\nhttps://github.com/rimeforge/another",
 		},
 	])("rejects changed or multiple publication destinations: %j", async (changed) => {
 		const plan = await inspectHandoffGit(repo);

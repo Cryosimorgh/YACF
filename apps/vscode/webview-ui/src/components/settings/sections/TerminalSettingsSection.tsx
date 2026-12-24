@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { UpdateTerminalConnectionTimeoutResponse } from "@shared/proto/index.cline"
+import { UpdateTerminalConnectionTimeoutResponse } from "@shared/proto/index.rimeforge"
 import { VSCodeCheckbox, VSCodeDropdown, VSCodeOption, VSCodeTextField } from "@vscode/webview-ui-toolkit/react"
 import React, { useState } from "react"
 import { PlatformType } from "@/config/platform.config"
@@ -131,8 +131,8 @@ const TerminalSettingsSection: React.FC<TerminalSettingsSectionProps> = ({ rende
 									)}
 								</div>
 								<p className="text-xs text-(--vscode-descriptionForeground)">
-									Set how long RimeForge waits for shell integration to activate before executing commands. Increase
-									this value if you experience terminal connection timeouts.
+									Set how long RimeForge waits for shell integration to activate before executing commands.
+									Increase this value if you experience terminal connection timeouts.
 								</p>
 							</div>
 
@@ -145,8 +145,9 @@ const TerminalSettingsSection: React.FC<TerminalSettingsSectionProps> = ({ rende
 									</VSCodeCheckbox>
 								</div>
 								<p className="text-xs text-(--vscode-descriptionForeground)">
-									When enabled, RimeForge will reuse existing terminal windows that aren't in the current working
-									directory. Disable this if you experience issues with task lockout after a terminal command.
+									When enabled, RimeForge will reuse existing terminal windows that aren't in the current
+									working directory. Disable this if you experience issues with task lockout after a terminal
+									command.
 								</p>
 							</div>
 						</>
@@ -177,7 +178,7 @@ const TerminalSettingsSection: React.FC<TerminalSettingsSectionProps> = ({ rende
 							<strong>Having terminal issues?</strong> Check our{" "}
 							<a
 								className="text-(--vscode-textLink-foreground) underline hover:no-underline"
-								href="https://docs.cline.bot/troubleshooting/terminal-quick-fixes"
+								href="https://docs.rimeforge.bot/troubleshooting/terminal-quick-fixes"
 								rel="noopener noreferrer"
 								target="_blank">
 								Terminal Quick Fixes
@@ -185,7 +186,7 @@ const TerminalSettingsSection: React.FC<TerminalSettingsSectionProps> = ({ rende
 							or the{" "}
 							<a
 								className="text-(--vscode-textLink-foreground) underline hover:no-underline"
-								href="https://docs.cline.bot/troubleshooting/terminal-integration-guide"
+								href="https://docs.rimeforge.bot/troubleshooting/terminal-integration-guide"
 								rel="noopener noreferrer"
 								target="_blank">
 								Complete Troubleshooting Guide

@@ -13,10 +13,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDesktopLoggerAdapter, DESKTOP_LOG_MAX_BYTES } from "./logging";
 
 const originalEnv = {
-	CLINE_LOG_ENABLED: process.env.CLINE_LOG_ENABLED,
-	CLINE_LOG_LEVEL: process.env.CLINE_LOG_LEVEL,
-	CLINE_LOG_NAME: process.env.CLINE_LOG_NAME,
-	CLINE_LOG_PATH: process.env.CLINE_LOG_PATH,
+	RIMEFORGE_LOG_ENABLED: process.env.RIMEFORGE_LOG_ENABLED,
+	RIMEFORGE_LOG_LEVEL: process.env.RIMEFORGE_LOG_LEVEL,
+	RIMEFORGE_LOG_NAME: process.env.RIMEFORGE_LOG_NAME,
+	RIMEFORGE_LOG_PATH: process.env.RIMEFORGE_LOG_PATH,
 };
 
 afterEach(() => {
@@ -28,11 +28,11 @@ afterEach(() => {
 
 describe("desktop sidecar logging", () => {
 	it("writes structured SDK logs to the configured file", () => {
-		const directory = mkdtempSync(join(tmpdir(), "cline-code-logging-"));
+		const directory = mkdtempSync(join(tmpdir(), "rimeforge-code-logging-"));
 		const destination = join(directory, "sidecar.log");
-		process.env.CLINE_LOG_PATH = destination;
-		process.env.CLINE_LOG_LEVEL = "debug";
-		delete process.env.CLINE_LOG_ENABLED;
+		process.env.RIMEFORGE_LOG_PATH = destination;
+		process.env.RIMEFORGE_LOG_LEVEL = "debug";
+		delete process.env.RIMEFORGE_LOG_ENABLED;
 
 		try {
 			const adapter = createDesktopLoggerAdapter();
@@ -42,16 +42,16 @@ describe("desktop sidecar logging", () => {
 			const contents = readFileSync(destination, "utf8");
 			expect(contents).toContain("desktop runtime event");
 			expect(contents).toContain('"sessionId":"session-1"');
-			expect(adapter.runtimeConfig.name).toBe("cline-code.sidecar");
+			expect(adapter.runtimeConfig.name).toBe("rimeforge-code.sidecar");
 		} finally {
 			rmSync(directory, { recursive: true, force: true });
 		}
 	});
 
 	it("warns once before falling back to stderr when the log file cannot open", () => {
-		const directory = mkdtempSync(join(tmpdir(), "cline-code-fallback-"));
-		process.env.CLINE_LOG_PATH = directory;
-		delete process.env.CLINE_LOG_ENABLED;
+		const directory = mkdtempSync(join(tmpdir(), "rimeforge-code-fallback-"));
+		process.env.RIMEFORGE_LOG_PATH = directory;
+		delete process.env.RIMEFORGE_LOG_ENABLED;
 		const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
 
 		try {
@@ -71,10 +71,10 @@ describe("desktop sidecar logging", () => {
 	});
 
 	it("rotates the active log before a write exceeds the size limit", () => {
-		const directory = mkdtempSync(join(tmpdir(), "cline-code-rotation-"));
+		const directory = mkdtempSync(join(tmpdir(), "rimeforge-code-rotation-"));
 		const destination = join(directory, "sidecar.log");
-		process.env.CLINE_LOG_PATH = destination;
-		delete process.env.CLINE_LOG_ENABLED;
+		process.env.RIMEFORGE_LOG_PATH = destination;
+		delete process.env.RIMEFORGE_LOG_ENABLED;
 
 		try {
 			mkdirSync(directory, { recursive: true });

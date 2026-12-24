@@ -1,8 +1,9 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+
+import { type Check, FIXTURE_COUNT, family, type Report, type summarize, type Trial } from "@shared/ClarifyBenchmark"
+import { ClarifyBenchmarkRequest, type YacfApiProfile, YacfProfileRequest } from "@shared/proto/rimeforge/models"
 import { useEffect, useState } from "react"
-import { ClarifyBenchmarkRequest, YacfProfileRequest, type YacfApiProfile } from "@shared/proto/cline/models"
 import { ModelsServiceClient } from "@/services/grpc-client"
-import { family, FIXTURE_COUNT, type Report, type Trial, type Check, type summarize } from "@shared/ClarifyBenchmark"
 
 type Snapshot = Report & { summary: ReturnType<typeof summarize> }
 const button =
@@ -13,8 +14,8 @@ const pct = (v: number | null) => (v === null ? "—" : (v * 100).toFixed(1) + "
 const checks = (list: Check[] | undefined) =>
 	list?.map((check, i) => (
 		<div
-			key={i}
-			className={check.pass ? "text-[var(--vscode-testing-iconPassed,#73c991)]" : "text-[var(--vscode-errorForeground)]"}>
+			className={check.pass ? "text-[var(--vscode-testing-iconPassed,#73c991)]" : "text-[var(--vscode-errorForeground)]"}
+			key={i}>
 			{check.pass ? "✓" : "✗"} {check.name}
 		</div>
 	))
@@ -212,10 +213,10 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 		<div className="mx-3 mb-1 text-xs">
 			{!defaultOpen && (
 				<button
-					type="button"
-					className="inline-flex items-center gap-1 text-description cursor-pointer border-0 bg-transparent py-1"
 					aria-expanded={open}
-					onClick={() => setOpen(!open)}>
+					className="inline-flex items-center gap-1 text-description cursor-pointer border-0 bg-transparent py-1"
+					onClick={() => setOpen(!open)}
+					type="button">
 					<span className="codicon codicon-beaker" /> Clarify benchmark &amp; inspector
 				</button>
 			)}
@@ -226,13 +227,13 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 						Uses real API tokens and public searches. A different model must judge results. No current chat data is
 						sent.
 					</p>
-					<fieldset disabled={running || pending} className="border-0 p-0 m-0 grid gap-1">
+					<fieldset className="border-0 p-0 m-0 grid gap-1" disabled={running || pending}>
 						<legend>Benchmark task</legend>
 						<select
 							aria-label="Benchmark task"
 							className={field}
-							value={custom ? "custom" : "suite"}
-							onChange={(e) => setCustom(e.target.value === "custom")}>
+							onChange={(e) => setCustom(e.target.value === "custom")}
+							value={custom ? "custom" : "suite"}>
 							<option value="suite">Built-in coding suite · 5 projects</option>
 							<option value="custom">Custom prompt</option>
 						</select>
@@ -242,19 +243,19 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 									Benchmark prompt
 									<textarea
 										className={field}
-										rows={7}
 										maxLength={24000}
-										value={customPrompt}
 										onChange={(e) => setCustomPrompt(e.target.value)}
+										rows={7}
+										value={customPrompt}
 									/>
 								</label>
 								<label>
 									Judging criteria (one per line)
 									<textarea
 										className={field}
+										onChange={(e) => setCriteria(e.target.value)}
 										rows={4}
 										value={criteriaText}
-										onChange={(e) => setCriteria(e.target.value)}
 									/>
 								</label>
 								<p>
@@ -267,8 +268,8 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 									<input
 										className={field}
 										maxLength={120}
-										value={projectQuery}
 										onChange={(e) => setProject(e.target.value)}
+										value={projectQuery}
 									/>
 								</label>
 								<label>
@@ -276,8 +277,8 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 									<input
 										className={field}
 										maxLength={120}
-										value={solutionQuery}
 										onChange={(e) => setSolution(e.target.value)}
+										value={solutionQuery}
 									/>
 								</label>
 							</>
@@ -286,28 +287,28 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 						{profiles.map((p) => (
 							<label key={p.id}>
 								<input
-									type="checkbox"
 									checked={ids.includes(p.id)}
 									disabled={!ids.includes(p.id) && ids.length >= 3}
 									onChange={(e) => setIds(e.target.checked ? [...ids, p.id] : ids.filter((id) => id !== p.id))}
+									type="checkbox"
 								/>{" "}
 								{p.name} · {p.modelId}
 							</label>
 						))}
 						<label>
 							<input
-								type="checkbox"
 								checked={strictFamily}
 								onChange={(e) => {
 									setStrictFamily(e.target.checked)
 									setJudge("")
 								}}
+								type="checkbox"
 							/>{" "}
 							Require a different recognized judge family (model ID heuristic)
 						</label>
 						<label>
 							Independent judge
-							<select className={field} value={judge} onChange={(e) => setJudge(e.target.value)}>
+							<select className={field} onChange={(e) => setJudge(e.target.value)} value={judge}>
 								<option value="">Choose a separate model</option>
 								{profiles
 									.filter((p) => compatible(p.id))
@@ -320,7 +321,7 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 						</label>
 						<label>
 							Repeats
-							<select className={field} value={repeats} onChange={(e) => setRepeats(Number(e.target.value))}>
+							<select className={field} onChange={(e) => setRepeats(Number(e.target.value))} value={repeats}>
 								{[2, 3, 4, 5].map((n) => (
 									<option key={n}>{n}</option>
 								))}
@@ -355,7 +356,7 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 						</button>
 					)}
 					{error && (
-						<div role="alert" className="text-[var(--vscode-errorForeground)]">
+						<div className="text-[var(--vscode-errorForeground)]" role="alert">
 							{error}
 						</div>
 					)}
@@ -388,7 +389,7 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 												"Δ vs A",
 												"W/T/L",
 											].map((x) => (
-												<th key={x} className="p-1">
+												<th className="p-1" key={x}>
 													{x}
 												</th>
 											))}
@@ -397,8 +398,8 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 									<tbody>
 										{report.summary.map((s) => (
 											<tr
-												key={s.model + s.arm}
-												className="border-t border-[var(--vscode-widget-border,#666)]">
+												className="border-t border-[var(--vscode-widget-border,#666)]"
+												key={s.model + s.arm}>
 												<td className="p-1">
 													{s.model}
 													<br />
@@ -456,8 +457,8 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 								<summary>Token totals and latency</summary>
 								{report.summary.map((s) => (
 									<div
-										key={s.model + s.arm}
-										className="py-1 border-t border-[var(--vscode-widget-border,#666)]">
+										className="py-1 border-t border-[var(--vscode-widget-border,#666)]"
+										key={s.model + s.arm}>
 										<b>
 											{s.model} / {s.arm}
 										</b>
@@ -485,8 +486,8 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 										Inspect trial
 										<select
 											className={field}
-											value={selected}
-											onChange={(e) => setSelected(Number(e.target.value))}>
+											onChange={(e) => setSelected(Number(e.target.value))}
+											value={selected}>
 											{report.trials.map((t, i) => (
 												<option key={i} value={i}>
 													{t.model} · {t.fixture} · {t.arm} · #{t.repeat}
@@ -499,7 +500,6 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 							)}
 							<p>Audit export contains prompts, sources, code and model responses. Review before sharing.</p>
 							<button
-								type="button"
 								className={button}
 								onClick={async () => {
 									if (audit) {
@@ -514,15 +514,16 @@ export default function ClarifyInspector({ defaultOpen = false }: { defaultOpen?
 									} catch (e) {
 										setError(String(e))
 									}
-								}}>
+								}}
+								type="button">
 								{audit ? "Hide snapshot" : "Export audit snapshot (JSON)"}
 							</button>
 							{audit && (
 								<textarea
 									aria-label="Benchmark JSON report"
-									readOnly
 									className={field + " h-32"}
 									onFocus={(e) => e.target.select()}
+									readOnly
 									value={audit}
 								/>
 							)}

@@ -1,7 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @vitest-environment jsdom
 
-import { CLINE_DEFAULT_MODEL_ID } from "@rimeforge/shared/browser";
+import { RIMEFORGE_DEFAULT_MODEL_ID } from "@rimeforge/shared/browser";
 import {
 	act,
 	Fragment,
@@ -105,7 +105,7 @@ vi.mock("@/lib/provider-model-catalog", () => ({
 	subscribeToProviderCatalogInvalidation:
 		subscribeToProviderCatalogInvalidationMock,
 	subscribeToProviderModels: subscribeToProviderModelsMock,
-	VOICE_INPUT_SETTINGS_CHANGED_EVENT: "cline:test-voice-input-settings-changed",
+	VOICE_INPUT_SETTINGS_CHANGED_EVENT: "rimeforge:test-voice-input-settings-changed",
 }));
 
 vi.mock("@/lib/streaming-transcription", () => ({
@@ -128,9 +128,9 @@ beforeEach(() => {
 	window.localStorage.removeItem(REASONING_SELECTION_STORAGE_KEY);
 	loadProviderModelCatalogMock.mockReset().mockResolvedValue({
 		providers: [],
-		enabledProviderIds: ["cline"],
-		providerModels: { cline: ["test-model"] },
-		providerReasoningModels: { cline: [] },
+		enabledProviderIds: ["rimeforge"],
+		providerModels: { rimeforge: ["test-model"] },
+		providerReasoningModels: { rimeforge: [] },
 		voiceInput: null,
 	});
 	loadProviderModelsMock.mockReset().mockResolvedValue([]);
@@ -161,9 +161,9 @@ afterEach(async () => {
 });
 
 const workspaceValue = {
-	workspaceRoot: "/workspace/cline",
-	workspaces: ["/workspace/cline"],
-	listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+	workspaceRoot: "/workspace/rimeforge",
+	workspaces: ["/workspace/rimeforge"],
+	listWorkspaces: vi.fn(async () => ["/workspace/rimeforge"]),
 	refreshWorkspaces: vi.fn(async () => undefined),
 	switchWorkspace: vi.fn(async () => true),
 	pickWorkspaceDirectory: vi.fn(async () => null),
@@ -181,9 +181,9 @@ function providerCatalog(
 ) {
 	return {
 		providers: [],
-		enabledProviderIds: ["cline"],
-		providerModels: { cline: ["test-model"] },
-		providerReasoningModels: { cline: [] },
+		enabledProviderIds: ["rimeforge"],
+		providerModels: { rimeforge: ["test-model"] },
+		providerReasoningModels: { rimeforge: [] },
 		voiceInput,
 	};
 }
@@ -238,7 +238,7 @@ async function renderVoiceComposer({
 				<WorkspaceProvider value={workspaceValue}>
 					<ChatInputBar
 						environmentId="local"
-						workspaceRoot="/workspace/cline"
+						workspaceRoot="/workspace/rimeforge"
 						readOnly={readOnly}
 						placeholder={placeholder}
 						cloudHandoffAvailable={cloudHandoffAvailable}
@@ -268,7 +268,7 @@ async function renderVoiceComposer({
 						onSwitchGitBranch={vi.fn(async () => true)}
 						promptDraft={{ version: promptVersion, value: prompt }}
 						promptsInQueue={[]}
-						provider="cline"
+						provider="rimeforge"
 						reasoningEffort="low"
 						status={status}
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -322,7 +322,7 @@ function DraftComposer({
 				onSwitchGitBranch={vi.fn(async () => true)}
 				promptDraft={promptDraft}
 				promptsInQueue={[]}
-				provider="cline"
+				provider="rimeforge"
 				reasoningEffort="low"
 				status="idle"
 				summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -448,7 +448,7 @@ describe("ChatInputBar", () => {
 			if (name !== "list_plugin_commands") return { runtimeCommands: [] };
 			if (!available) throw new Error("hub connection lost");
 			return {
-				workspacePath: "/workspace/cline",
+				workspacePath: "/workspace/rimeforge",
 				status: "ready",
 				commands: [{ name: "restored", description: "Recovered command" }],
 			};
@@ -698,7 +698,7 @@ describe("ChatInputBar", () => {
 			model: "text-only",
 		});
 		await act(async () => {
-			subscribeToProviderModelsMock.mock.calls.at(-1)?.[0]("cline", [
+			subscribeToProviderModelsMock.mock.calls.at(-1)?.[0]("rimeforge", [
 				{ id: "text-only", name: "Text only", inputModalities: ["text"] },
 			]);
 		});
@@ -855,7 +855,7 @@ describe("ChatInputBar", () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			...providerCatalog(null),
 			providerModelDetails: {
-				cline: [
+				rimeforge: [
 					{ id: "test-model", name: "Text only", inputModalities: ["text"] },
 				],
 			},
@@ -1001,18 +1001,18 @@ describe("ChatInputBar", () => {
 	it("allows cloud image and model selection without replacing local defaults", async () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
-			enabledProviderIds: ["cline", "cline-pass", "cline-cloud"],
+			enabledProviderIds: ["rimeforge", "rimeforge-pass", "rimeforge-cloud"],
 			providerNames: {
-				cline: "Cline Usage-Billing",
-				"cline-pass": "ClinePass",
-				"cline-cloud": "ClineFree",
+				rimeforge: "Rimeforge Usage-Billing",
+				"rimeforge-pass": "RimeforgePass",
+				"rimeforge-cloud": "RimeforgeFree",
 			},
 			providerModels: {
-				"cline-pass": ["cline-pass/pass-model"],
-				"cline-cloud": ["cline-cloud/free-model"],
-				cline: ["cline-test", "cline-alt"],
+				"rimeforge-pass": ["rimeforge-pass/pass-model"],
+				"rimeforge-cloud": ["rimeforge-cloud/free-model"],
+				rimeforge: ["rimeforge-test", "rimeforge-alt"],
 			},
-			providerReasoningModels: { anthropic: [], cline: [] },
+			providerReasoningModels: { anthropic: [], rimeforge: [] },
 		});
 		const localSelection = {
 			lastProvider: "anthropic",
@@ -1067,7 +1067,7 @@ describe("ChatInputBar", () => {
 						promptsInQueue={[]}
 						provider="anthropic"
 						reasoningEffort="low"
-						repoUrl="https://github.com/cline/cline"
+						repoUrl="https://github.com/rimeforge/rimeforge"
 						status="idle"
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
 						thinking
@@ -1079,7 +1079,7 @@ describe("ChatInputBar", () => {
 		});
 
 		await vi.waitFor(() => {
-			expect(onProviderChange).toHaveBeenCalledWith("cline");
+			expect(onProviderChange).toHaveBeenCalledWith("rimeforge");
 		});
 		const initialCatalogLoads = loadProviderModelCatalogMock.mock.calls.length;
 		const catalogInvalidated =
@@ -1097,7 +1097,7 @@ describe("ChatInputBar", () => {
 		const providerModelsListener =
 			subscribeToProviderModelsMock.mock.calls[0]?.[0];
 		await act(async () => {
-			providerModelsListener?.("cline", [
+			providerModelsListener?.("rimeforge", [
 				{ id: "local-only-model", name: "Local only" },
 			]);
 		});
@@ -1109,7 +1109,7 @@ describe("ChatInputBar", () => {
 			container.querySelector<HTMLInputElement>('input[type="file"]')?.accept,
 		).toBe("image/*");
 		expect(container.querySelector("#git-branch-btn")).toBeNull();
-		expect(container.textContent).toContain("cline/cline / feature/cloud");
+		expect(container.textContent).toContain("rimeforge/rimeforge / feature/cloud");
 		expect(
 			container.querySelector<HTMLButtonElement>(
 				'[aria-label="Model and provider"]',
@@ -1136,25 +1136,25 @@ describe("ChatInputBar", () => {
 		expect(loadProviderModelsMock).not.toHaveBeenCalled();
 		const alternateModel = Array.from(
 			container.querySelectorAll<HTMLButtonElement>(
-				".cline-ui-search-combobox__option",
+				".rimeforge-ui-search-combobox__option",
 			),
-		).find((button) => button.textContent?.includes("cline-alt"));
+		).find((button) => button.textContent?.includes("rimeforge-alt"));
 		expect(alternateModel).not.toBeUndefined();
 		expect(container.textContent).not.toContain("Local only");
 		await act(async () => alternateModel?.click());
-		expect(onModelChange).toHaveBeenCalledWith("cline-alt");
+		expect(onModelChange).toHaveBeenCalledWith("rimeforge-alt");
 		expect(readModelSelectionStorageFromWindow("cloud")).toEqual({
-			lastProvider: "cline",
-			lastModelByProvider: { cline: "cline-alt" },
+			lastProvider: "rimeforge",
+			lastModelByProvider: { rimeforge: "rimeforge-alt" },
 		});
 		for (const [label, model] of [
-			["ClinePass", "cline-pass/pass-model"],
-			["ClineFree", "cline-cloud/free-model"],
+			["RimeforgePass", "rimeforge-pass/pass-model"],
+			["RimeforgeFree", "rimeforge-cloud/free-model"],
 		]) {
 			await act(async () =>
 				container
 					.querySelector<HTMLButtonElement>(
-						'[aria-label="Provider: Cline Usage-Billing"]',
+						'[aria-label="Provider: Rimeforge Usage-Billing"]',
 					)
 					?.click(),
 			);
@@ -1166,7 +1166,7 @@ describe("ChatInputBar", () => {
 			expect(onModelChange).toHaveBeenLastCalledWith(model);
 		}
 		expect(
-			onProviderChange.mock.calls.every(([provider]) => provider === "cline"),
+			onProviderChange.mock.calls.every(([provider]) => provider === "rimeforge"),
 		).toBe(true);
 		expect(
 			JSON.parse(
@@ -1176,27 +1176,27 @@ describe("ChatInputBar", () => {
 	});
 
 	it.each([
-		["an offered model", "cline-test", true, "cline-pass", undefined],
+		["an offered model", "rimeforge-test", true, "rimeforge-pass", undefined],
 		[
-			"a local ClinePass free model",
-			"cline-free/free-model",
+			"a local RimeforgePass free model",
+			"rimeforge-free/free-model",
 			true,
-			"cline-pass",
-			"cline-pass/first-pass",
+			"rimeforge-pass",
+			"rimeforge-pass/first-pass",
 		],
 		[
-			"an unoffered model for a local Cline user",
-			"cline-pass/retired",
+			"an unoffered model for a local Rimeforge user",
+			"rimeforge-pass/retired",
 			true,
-			"cline",
-			CLINE_DEFAULT_MODEL_ID,
+			"rimeforge",
+			RIMEFORGE_DEFAULT_MODEL_ID,
 		],
 		[
-			"a local ClinePass model on an organization account",
-			"cline-pass/retired",
+			"a local RimeforgePass model on an organization account",
+			"rimeforge-pass/retired",
 			false,
-			"cline-pass",
-			CLINE_DEFAULT_MODEL_ID,
+			"rimeforge-pass",
+			RIMEFORGE_DEFAULT_MODEL_ID,
 		],
 	])("starts a new cloud chat on %s", async (_label, model, hasPass, localProvider, expected) => {
 		window.localStorage.clear();
@@ -1210,14 +1210,14 @@ describe("ChatInputBar", () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
 			enabledProviderIds: hasPass
-				? ["cline", "cline-pass", "cline-cloud"]
-				: ["cline", "cline-cloud"],
+				? ["rimeforge", "rimeforge-pass", "rimeforge-cloud"]
+				: ["rimeforge", "rimeforge-cloud"],
 			providerModels: {
-				cline: ["cline-test", CLINE_DEFAULT_MODEL_ID],
-				"cline-pass": hasPass
-					? ["cline-pass/first-pass", "cline-pass/second-pass"]
+				rimeforge: ["rimeforge-test", RIMEFORGE_DEFAULT_MODEL_ID],
+				"rimeforge-pass": hasPass
+					? ["rimeforge-pass/first-pass", "rimeforge-pass/second-pass"]
 					: [],
-				"cline-cloud": ["cline-cloud/free-model"],
+				"rimeforge-cloud": ["rimeforge-cloud/free-model"],
 			},
 			providerReasoningModels: {},
 		});
@@ -1252,7 +1252,7 @@ describe("ChatInputBar", () => {
 						onSwitchGitBranch={vi.fn(async () => false)}
 						promptDraft={{ version: 0, value: "" }}
 						promptsInQueue={[]}
-						provider="cline"
+						provider="rimeforge"
 						reasoningEffort="low"
 						status="idle"
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -1335,7 +1335,7 @@ describe("ChatInputBar", () => {
 							onSwitchGitBranch={vi.fn(async () => false)}
 							promptDraft={{ version: 0, value: prompt }}
 							promptsInQueue={[]}
-							provider="cline"
+							provider="rimeforge"
 							reasoningEffort="low"
 							repoUrl={repoUrl}
 							status="idle"
@@ -1366,7 +1366,7 @@ describe("ChatInputBar", () => {
 		});
 		expect(onSend).not.toHaveBeenCalled();
 
-		await render("https://github.com/cline/cline");
+		await render("https://github.com/rimeforge/rimeforge");
 		expect(sendButton?.disabled).toBe(true);
 		await act(async () =>
 			promptInput?.dispatchEvent(
@@ -1385,7 +1385,7 @@ describe("ChatInputBar", () => {
 		expect(onSend).toHaveBeenCalledWith("Continue in cloud");
 
 		onSend.mockClear();
-		await render("https://github.com/cline/cline", "", [
+		await render("https://github.com/rimeforge/rimeforge", "", [
 			{ id: "image-1", name: "image.png", isImage: true },
 		]);
 		const imageOnlySendButton = container.querySelector<HTMLButtonElement>(
@@ -1401,9 +1401,9 @@ describe("ChatInputBar", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/rimeforge",
+						workspaces: ["/workspace/rimeforge"],
+						listWorkspaces: vi.fn(async () => ["/workspace/rimeforge"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -1434,7 +1434,7 @@ describe("ChatInputBar", () => {
 						onSwitchGitBranch={vi.fn(async () => true)}
 						promptDraft={{ version: 0, value: "" }}
 						promptsInQueue={[]}
-						provider="cline"
+						provider="rimeforge"
 						reasoningEffort="low"
 						status="idle"
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -1702,7 +1702,7 @@ describe("ChatInputBar", () => {
 		],
 		[
 			new DOMException("Permission denied", "NotAllowedError"),
-			"Check the microphone permission for Cline and try again.",
+			"Check the microphone permission for Rimeforge and try again.",
 		],
 	])("shows speech failures in chat with a configured model: %s", async (error, description) => {
 		loadProviderModelCatalogMock.mockResolvedValue(
@@ -1743,7 +1743,7 @@ describe("ChatInputBar", () => {
 
 		await act(async () => {
 			window.dispatchEvent(
-				new Event("cline:test-voice-input-settings-changed"),
+				new Event("rimeforge:test-voice-input-settings-changed"),
 			);
 		});
 		expect(loadProviderModelCatalogMock).toHaveBeenCalledTimes(3);
@@ -1829,7 +1829,7 @@ describe("ChatInputBar", () => {
 		);
 		await act(async () => {
 			window.dispatchEvent(
-				new Event("cline:test-voice-input-settings-changed"),
+				new Event("rimeforge:test-voice-input-settings-changed"),
 			);
 		});
 		await vi.waitFor(() =>
@@ -1851,9 +1851,9 @@ describe("ChatInputBar", () => {
 				root.render(
 					<WorkspaceProvider
 						value={{
-							workspaceRoot: "/workspace/cline",
-							workspaces: ["/workspace/cline"],
-							listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+							workspaceRoot: "/workspace/rimeforge",
+							workspaces: ["/workspace/rimeforge"],
+							listWorkspaces: vi.fn(async () => ["/workspace/rimeforge"]),
 							refreshWorkspaces: vi.fn(async () => undefined),
 							switchWorkspace: vi.fn(async () => true),
 							pickWorkspaceDirectory: vi.fn(async () => null),
@@ -1885,7 +1885,7 @@ describe("ChatInputBar", () => {
 							onRemovePromptInQueue={vi.fn()}
 							promptDraft={{ version: 0, value: "" }}
 							promptsInQueue={[]}
-							provider="cline"
+							provider="rimeforge"
 							reasoningEffort="high"
 							status={status}
 							summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -1899,12 +1899,12 @@ describe("ChatInputBar", () => {
 
 		await render("idle");
 		await vi.waitFor(() => {
-			expect(loadProviderModelsMock).toHaveBeenCalledWith("cline");
+			expect(loadProviderModelsMock).toHaveBeenCalledWith("rimeforge");
 		});
 		const providerModelsListener =
 			subscribeToProviderModelsMock.mock.calls[0]?.[0];
 		await act(async () => {
-			providerModelsListener?.("cline", [
+			providerModelsListener?.("rimeforge", [
 				{ id: "test-model", name: "Refreshed model" },
 			]);
 		});
@@ -2003,7 +2003,7 @@ describe("ChatInputBar", () => {
 
 		expect(workspaceTrigger?.disabled).toBe(true);
 		expect(workspaceTrigger?.className).toContain("max-[560px]:size-7");
-		expect(workspaceTrigger?.textContent).toContain("cline");
+		expect(workspaceTrigger?.textContent).toContain("rimeforge");
 		expect(workspaceTrigger?.textContent).toContain("main");
 		const workspaceFooterSlot =
 			workspaceTrigger?.parentElement?.parentElement?.parentElement;
@@ -2033,18 +2033,18 @@ describe("ChatInputBar", () => {
 	it("selects High from the supported model thinking menu", async () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
-			enabledProviderIds: ["cline"],
-			providerModels: { cline: ["test-model"] },
-			providerReasoningModels: { cline: ["test-model"] },
+			enabledProviderIds: ["rimeforge"],
+			providerModels: { rimeforge: ["test-model"] },
+			providerReasoningModels: { rimeforge: ["test-model"] },
 		});
 		const onReasoningChange = vi.fn();
 		await act(async () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/rimeforge",
+						workspaces: ["/workspace/rimeforge"],
+						listWorkspaces: vi.fn(async () => ["/workspace/rimeforge"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -2076,7 +2076,7 @@ describe("ChatInputBar", () => {
 						onRemovePromptInQueue={vi.fn()}
 						promptDraft={{ version: 0, value: "" }}
 						promptsInQueue={[]}
-						provider="cline"
+						provider="rimeforge"
 						reasoningEffort="low"
 						status="idle"
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -2120,7 +2120,7 @@ describe("ChatInputBar", () => {
 			JSON.parse(
 				window.localStorage.getItem(REASONING_SELECTION_STORAGE_KEY) ?? "{}",
 			),
-		).toEqual({ cline: "high" });
+		).toEqual({ rimeforge: "high" });
 	});
 
 	it.each([
@@ -2129,13 +2129,13 @@ describe("ChatInputBar", () => {
 	] as const)("seeds an unset thinking level from the remembered provider choice (%s) instead of Low", async (remembered) => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
-			enabledProviderIds: ["cline"],
-			providerModels: { cline: ["test-model"] },
-			providerReasoningModels: { cline: ["test-model"] },
+			enabledProviderIds: ["rimeforge"],
+			providerModels: { rimeforge: ["test-model"] },
+			providerReasoningModels: { rimeforge: ["test-model"] },
 		});
 		window.localStorage.setItem(
 			REASONING_SELECTION_STORAGE_KEY,
-			JSON.stringify({ cline: remembered, anthropic: "high" }),
+			JSON.stringify({ rimeforge: remembered, anthropic: "high" }),
 		);
 		const onReasoningChange = vi.fn();
 		await act(async () => {
@@ -2166,7 +2166,7 @@ describe("ChatInputBar", () => {
 						onRemovePromptInQueue={vi.fn()}
 						promptDraft={{ version: 0, value: "" }}
 						promptsInQueue={[]}
-						provider="cline"
+						provider="rimeforge"
 						reasoningEffort={undefined}
 						status="idle"
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -2191,11 +2191,11 @@ describe("ChatInputBar", () => {
 	it("applies the new provider's remembered thinking level when switching providers", async () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
-			enabledProviderIds: ["anthropic", "cline"],
-			providerModels: { anthropic: ["claude-test"], cline: ["test-model"] },
+			enabledProviderIds: ["anthropic", "rimeforge"],
+			providerModels: { anthropic: ["claude-test"], rimeforge: ["test-model"] },
 			providerReasoningModels: {
 				anthropic: ["claude-test"],
-				cline: ["test-model"],
+				rimeforge: ["test-model"],
 			},
 		});
 		window.localStorage.setItem(
@@ -2242,7 +2242,7 @@ describe("ChatInputBar", () => {
 				);
 			});
 
-		await renderBar("cline", "test-model");
+		await renderBar("rimeforge", "test-model");
 		await vi.waitFor(() => {
 			expect(
 				container.querySelector<HTMLButtonElement>(
@@ -2276,9 +2276,9 @@ describe("ChatInputBar", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/rimeforge",
+						workspaces: ["/workspace/rimeforge"],
+						listWorkspaces: vi.fn(async () => ["/workspace/rimeforge"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -2322,7 +2322,7 @@ describe("ChatInputBar", () => {
 								steer: true,
 							},
 						]}
-						provider="cline"
+						provider="rimeforge"
 						reasoningEffort="low"
 						status="running"
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -2455,9 +2455,9 @@ describe("ChatInputBar", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/rimeforge",
+						workspaces: ["/workspace/rimeforge"],
+						listWorkspaces: vi.fn(async () => ["/workspace/rimeforge"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -2495,7 +2495,7 @@ describe("ChatInputBar", () => {
 								steer: false,
 							},
 						]}
-						provider="cline"
+						provider="rimeforge"
 						reasoningEffort="low"
 						status="running"
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -2537,8 +2537,8 @@ describe("ChatInputBar", () => {
 		window.localStorage.setItem(
 			MODEL_SELECTION_STORAGE_KEY,
 			JSON.stringify({
-				lastProvider: "cline",
-				lastModelByProvider: { cline: "test-model" },
+				lastProvider: "rimeforge",
+				lastModelByProvider: { rimeforge: "test-model" },
 			}),
 		);
 		loadProviderModelCatalogMock.mockResolvedValue({
@@ -2554,9 +2554,9 @@ describe("ChatInputBar", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/rimeforge",
+						workspaces: ["/workspace/rimeforge"],
+						listWorkspaces: vi.fn(async () => ["/workspace/rimeforge"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -2611,8 +2611,8 @@ describe("ChatInputBar", () => {
 				window.localStorage.getItem(MODEL_SELECTION_STORAGE_KEY),
 			),
 		).toEqual({
-			lastProvider: "cline",
-			lastModelByProvider: { cline: "test-model" },
+			lastProvider: "rimeforge",
+			lastModelByProvider: { rimeforge: "test-model" },
 		});
 
 		// An explicit pick in the model dropdown DOES update the remembered
@@ -2631,7 +2631,7 @@ describe("ChatInputBar", () => {
 		).toEqual({
 			lastProvider: "openrouter",
 			lastModelByProvider: {
-				cline: "test-model",
+				rimeforge: "test-model",
 				openrouter: "user-picked-model",
 			},
 		});
@@ -2639,12 +2639,12 @@ describe("ChatInputBar", () => {
 		window.localStorage.removeItem(MODEL_SELECTION_STORAGE_KEY);
 	});
 
-	it("renders the cline model picker with recommended and free sections", async () => {
+	it("renders the rimeforge model picker with recommended and free sections", async () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
-			enabledProviderIds: ["cline"],
+			enabledProviderIds: ["rimeforge"],
 			providerModels: {
-				cline: [
+				rimeforge: [
 					"anthropic/claude-opus-5",
 					"deepseek/deepseek-v4-flash",
 					"zzz/other-model",
@@ -2652,7 +2652,7 @@ describe("ChatInputBar", () => {
 			},
 			// Tier data arrives on the models themselves, stamped by the SDK.
 			providerModelDetails: {
-				cline: [
+				rimeforge: [
 					{
 						id: "anthropic/claude-opus-5",
 						name: "Claude Opus 5",
@@ -2668,8 +2668,8 @@ describe("ChatInputBar", () => {
 					{ id: "zzz/other-model", name: "Other Model" },
 				],
 			},
-			providerNames: { cline: "Cline" },
-			providerReasoningModels: { cline: [] },
+			providerNames: { rimeforge: "Rimeforge" },
+			providerReasoningModels: { rimeforge: [] },
 		});
 
 		await act(async () => {
@@ -2699,7 +2699,7 @@ describe("ChatInputBar", () => {
 						onSwitchGitBranch={vi.fn(async () => true)}
 						promptDraft={{ version: 0, value: "" }}
 						promptsInQueue={[]}
-						provider="cline"
+						provider="rimeforge"
 						reasoningEffort="low"
 						status="idle"
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -2715,7 +2715,7 @@ describe("ChatInputBar", () => {
 			'[aria-label^="Provider:"]',
 		);
 		await vi.waitFor(() => {
-			expect(providerTrigger?.textContent).toContain("Cline");
+			expect(providerTrigger?.textContent).toContain("Rimeforge");
 		});
 		const modelTrigger = container.querySelector<HTMLButtonElement>(
 			'[aria-label^="Model:"]',
@@ -2726,14 +2726,14 @@ describe("ChatInputBar", () => {
 		await act(async () => modelTrigger?.click());
 		// Opening re-fetches so the tiers reflect the current feed.
 		expect(loadProviderModelsMock).toHaveBeenCalledTimes(2);
-		expect(loadProviderModelsMock).toHaveBeenLastCalledWith("cline");
+		expect(loadProviderModelsMock).toHaveBeenLastCalledWith("rimeforge");
 		const panel = document.querySelector('[role="dialog"]');
 		expect(panel?.textContent).toContain("Recommended");
 		expect(panel?.textContent).toContain("Free");
 		expect(panel?.textContent).toContain("All models");
 		expect(panel?.textContent).toContain("Most intelligent model");
 		expect(
-			panel?.querySelector(".cline-ui-search-combobox__badge")?.textContent,
+			panel?.querySelector(".rimeforge-ui-search-combobox__badge")?.textContent,
 		).toBe("NEW");
 		// Featured entries lead; the rest of the catalog follows.
 		const optionLabels = [
@@ -2747,13 +2747,13 @@ describe("ChatInputBar", () => {
 	it("opens model settings from the provider picker's set-up row", async () => {
 		loadProviderModelCatalogMock.mockResolvedValue({
 			providers: [],
-			enabledProviderIds: ["cline", "cline-pass"],
+			enabledProviderIds: ["rimeforge", "rimeforge-pass"],
 			providerModels: {
-				cline: ["anthropic/claude-opus-5"],
-				"cline-pass": ["anthropic/claude-opus-5"],
+				rimeforge: ["anthropic/claude-opus-5"],
+				"rimeforge-pass": ["anthropic/claude-opus-5"],
 			},
 			providerModelDetails: {},
-			providerNames: { cline: "Cline", "cline-pass": "Cline Pass" },
+			providerNames: { rimeforge: "Rimeforge", "rimeforge-pass": "Rimeforge Pass" },
 			providerReasoningModels: {},
 		});
 		const onOpenModelSettings = vi.fn();
@@ -2787,7 +2787,7 @@ describe("ChatInputBar", () => {
 						onSwitchGitBranch={vi.fn(async () => true)}
 						promptDraft={{ version: 0, value: "" }}
 						promptsInQueue={[]}
-						provider="cline"
+						provider="rimeforge"
 						reasoningEffort="low"
 						status="idle"
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -2801,29 +2801,29 @@ describe("ChatInputBar", () => {
 			'[aria-label^="Provider:"]',
 		);
 		await vi.waitFor(() => {
-			expect(providerTrigger?.textContent).toContain("Cline");
+			expect(providerTrigger?.textContent).toContain("Rimeforge");
 		});
 
 		await act(async () => providerTrigger?.click());
 		const panel = document.querySelector('[role="dialog"]');
 		const options = [...(panel?.querySelectorAll('[role="option"]') ?? [])];
-		// Both Cline entries list (one sign-in configures both); the set-up
+		// Both Rimeforge entries list (one sign-in configures both); the set-up
 		// row trails the real providers.
 		expect(options.map((option) => option.textContent)).toEqual([
-			"Cline",
-			"Cline Pass",
+			"Rimeforge",
+			"Rimeforge Pass",
 			"Set up another provider",
 		]);
 
 		await act(async () => (options[2] as HTMLButtonElement).click());
 		expect(onOpenModelSettings).toHaveBeenCalledTimes(1);
 		expect(onProviderChange).not.toHaveBeenCalled();
-		// The row is an action, not a selection: the trigger still shows Cline.
-		expect(providerTrigger?.textContent).toContain("Cline");
+		// The row is an action, not a selection: the trigger still shows Rimeforge.
+		expect(providerTrigger?.textContent).toContain("Rimeforge");
 		expect(document.querySelector('[role="dialog"]')).toBeNull();
 	});
 
-	describe("cline-pass picker offer", () => {
+	describe("rimeforge-pass picker offer", () => {
 		const renderComposer = async (props: {
 			executionTarget?: "cloud" | "local";
 			hasActiveSession?: boolean;
@@ -2882,37 +2882,37 @@ describe("ChatInputBar", () => {
 			const onProviderChange = vi.fn();
 			const props = {
 				model: "openai/gpt-5",
-				provider: "cline-pass",
+				provider: "rimeforge-pass",
 				onModelChange,
 				onProviderChange,
 			};
 			await renderComposer({ ...props, status: "running" });
-			await act(async () => selectChatModel("cline", "test-model"));
-			expect(onProviderChange).not.toHaveBeenCalledWith("cline");
+			await act(async () => selectChatModel("rimeforge", "test-model"));
+			expect(onProviderChange).not.toHaveBeenCalledWith("rimeforge");
 
 			await renderComposer({ ...props, status: "idle" });
-			expect(onProviderChange).toHaveBeenCalledWith("cline");
+			expect(onProviderChange).toHaveBeenCalledWith("rimeforge");
 			expect(onModelChange).toHaveBeenCalledWith("test-model");
 		});
 
 		beforeEach(() => {
-			// The ClinePass offer: one subscribed and one free model, stamped
+			// The RimeforgePass offer: one subscribed and one free model, stamped
 			// by the SDK onto ProviderModel.featured. The catalog additionally
 			// contains a stale unstamped model outside the offer, which the
 			// picker hides while the subscribed tier is non-empty.
 			loadProviderModelCatalogMock.mockResolvedValue({
 				providers: [],
-				enabledProviderIds: ["cline", "cline-pass"],
+				enabledProviderIds: ["rimeforge", "rimeforge-pass"],
 				providerModels: {
-					cline: ["test-model"],
-					"cline-pass": [
+					rimeforge: ["test-model"],
+					"rimeforge-pass": [
 						"openai/gpt-5",
 						"google/gemini-flash",
 						"legacy/stale-model",
 					],
 				},
 				providerModelDetails: {
-					"cline-pass": [
+					"rimeforge-pass": [
 						{
 							id: "openai/gpt-5",
 							name: "GPT-5",
@@ -2926,8 +2926,8 @@ describe("ChatInputBar", () => {
 						{ id: "legacy/stale-model", name: "Stale Legacy" },
 					],
 				},
-				providerNames: { cline: "Cline", "cline-pass": "ClinePass" },
-				providerReasoningModels: { cline: [], "cline-pass": [] },
+				providerNames: { rimeforge: "Rimeforge", "rimeforge-pass": "RimeforgePass" },
+				providerReasoningModels: { rimeforge: [], "rimeforge-pass": [] },
 			});
 		});
 
@@ -2936,7 +2936,7 @@ describe("ChatInputBar", () => {
 		});
 
 		const kimi: ProviderModel = {
-			id: "cline-pass/kimi-k3",
+			id: "rimeforge-pass/kimi-k3",
 			name: "Kimi K3",
 			featured: { tier: "subscribed", rank: 0, tags: [] },
 		};
@@ -2949,14 +2949,14 @@ describe("ChatInputBar", () => {
 		function mockBundledCatalog() {
 			loadProviderModelCatalogMock.mockResolvedValue({
 				providers: [],
-				enabledProviderIds: ["cline", "cline-pass"],
+				enabledProviderIds: ["rimeforge", "rimeforge-pass"],
 				providerModels: {
-					cline: ["test-model"],
-					"cline-pass": [flash.id],
+					rimeforge: ["test-model"],
+					"rimeforge-pass": [flash.id],
 				},
-				providerModelDetails: { "cline-pass": [flash] },
-				providerNames: { cline: "Cline", "cline-pass": "ClinePass" },
-				providerReasoningModels: { cline: [], "cline-pass": [] },
+				providerModelDetails: { "rimeforge-pass": [flash] },
+				providerNames: { rimeforge: "Rimeforge", "rimeforge-pass": "RimeforgePass" },
+				providerReasoningModels: { rimeforge: [], "rimeforge-pass": [] },
 			});
 		}
 
@@ -2966,8 +2966,8 @@ describe("ChatInputBar", () => {
 		])("preserves the saved model through a delayed live catalog %s", async (outcome) => {
 			mockBundledCatalog();
 			const selection = {
-				lastProvider: "cline-pass",
-				lastModelByProvider: { "cline-pass": kimi.id },
+				lastProvider: "rimeforge-pass",
+				lastModelByProvider: { "rimeforge-pass": kimi.id },
 			};
 			window.localStorage.setItem(
 				MODEL_SELECTION_STORAGE_KEY,
@@ -2984,10 +2984,10 @@ describe("ChatInputBar", () => {
 			const onModelChange = vi.fn();
 			await renderComposer({
 				model: kimi.id,
-				provider: "cline-pass",
+				provider: "rimeforge-pass",
 				onModelChange,
 			});
-			expect(loadProviderModelsMock).toHaveBeenCalledWith("cline-pass");
+			expect(loadProviderModelsMock).toHaveBeenCalledWith("rimeforge-pass");
 			expect(onModelChange).not.toHaveBeenCalled();
 			expect(
 				container.querySelector('[aria-label^="Model:"]')?.textContent,
@@ -3011,7 +3011,7 @@ describe("ChatInputBar", () => {
 		it("keeps the live model name while the picker-open refresh is in flight", async () => {
 			mockBundledCatalog();
 			loadProviderModelsMock.mockResolvedValue([flash, kimi]);
-			await renderComposer({ model: kimi.id, provider: "cline-pass" });
+			await renderComposer({ model: kimi.id, provider: "rimeforge-pass" });
 			const modelTrigger = container.querySelector<HTMLButtonElement>(
 				'[aria-label^="Model:"]',
 			);
@@ -3030,7 +3030,7 @@ describe("ChatInputBar", () => {
 			// Only the live list is re-fetched; re-applying the bundled catalog
 			// (which lacks kimi) would flash the raw id in the trigger.
 			expect(modelTrigger?.textContent).toContain(kimi.name);
-			expect(loadProviderModelsMock).toHaveBeenLastCalledWith("cline-pass");
+			expect(loadProviderModelsMock).toHaveBeenLastCalledWith("rimeforge-pass");
 			expect(loadProviderModelCatalogMock).not.toHaveBeenCalled();
 			await act(async () => resolveModels([flash, kimi]));
 			expect(modelTrigger?.textContent).toContain(kimi.name);
@@ -3050,7 +3050,7 @@ describe("ChatInputBar", () => {
 			const onModelChange = vi.fn();
 			await renderComposer({
 				model: flash.id,
-				provider: "cline-pass",
+				provider: "rimeforge-pass",
 				onModelChange,
 			});
 			await act(async () =>
@@ -3066,7 +3066,7 @@ describe("ChatInputBar", () => {
 			expect(onModelChange).toHaveBeenCalledWith(kimi.id);
 			await renderComposer({
 				model: kimi.id,
-				provider: "cline-pass",
+				provider: "rimeforge-pass",
 				onModelChange,
 			});
 			onModelChange.mockClear();
@@ -3077,7 +3077,7 @@ describe("ChatInputBar", () => {
 				root = createRoot(container);
 				const initial = getInitialChatConfig();
 				expect(initial).toMatchObject({
-					provider: "cline-pass",
+					provider: "rimeforge-pass",
 					model: kimi.id,
 				});
 				let resolveModels!: (models: ProviderModel[]) => void;
@@ -3097,7 +3097,7 @@ describe("ChatInputBar", () => {
 				).toContain(kimi.id);
 				await act(async () => resolveModels([flash, kimi]));
 			} else {
-				await act(async () => publishModels("cline-pass", [flash]));
+				await act(async () => publishModels("rimeforge-pass", [flash]));
 			}
 			expect(onModelChange).not.toHaveBeenCalled();
 			expect(
@@ -3110,15 +3110,15 @@ describe("ChatInputBar", () => {
 			window.localStorage.setItem(
 				MODEL_SELECTION_STORAGE_KEY,
 				JSON.stringify({
-					lastProvider: "cline",
-					lastModelByProvider: { cline: "test-model", "cline-pass": kimi.id },
+					lastProvider: "rimeforge",
+					lastModelByProvider: { rimeforge: "test-model", "rimeforge-pass": kimi.id },
 				}),
 			);
 			const onModelChange = vi.fn();
 			const onProviderChange = vi.fn();
 			await renderComposer({
 				model: "test-model",
-				provider: "cline",
+				provider: "rimeforge",
 				onModelChange,
 				onProviderChange,
 			});
@@ -3129,16 +3129,16 @@ describe("ChatInputBar", () => {
 			);
 			const option = [
 				...document.querySelectorAll<HTMLButtonElement>('[role="option"]'),
-			].find((entry) => entry.textContent?.includes("ClinePass"));
+			].find((entry) => entry.textContent?.includes("RimeforgePass"));
 			expect(option).toBeTruthy();
 			await act(async () => option?.click());
-			expect(onProviderChange).toHaveBeenCalledWith("cline-pass");
+			expect(onProviderChange).toHaveBeenCalledWith("rimeforge-pass");
 			expect(onModelChange).toHaveBeenCalledWith(kimi.id);
 			expect(onModelChange).not.toHaveBeenCalledWith(flash.id);
 			expect(
 				parseModelSelectionStorage(
 					window.localStorage.getItem(MODEL_SELECTION_STORAGE_KEY),
-				).lastModelByProvider["cline-pass"],
+				).lastModelByProvider["rimeforge-pass"],
 			).toBe(kimi.id);
 		});
 
@@ -3146,15 +3146,15 @@ describe("ChatInputBar", () => {
 			window.localStorage.setItem(
 				MODEL_SELECTION_STORAGE_KEY,
 				JSON.stringify({
-					lastProvider: "cline-pass",
-					lastModelByProvider: { "cline-pass": "legacy/stale-model" },
+					lastProvider: "rimeforge-pass",
+					lastModelByProvider: { "rimeforge-pass": "legacy/stale-model" },
 				}),
 			);
 			const onModelChange = vi.fn();
 			await renderComposer({
 				model: "",
 				onModelChange,
-				provider: "cline-pass",
+				provider: "rimeforge-pass",
 			});
 
 			// The default selection must come from the visible offer, not the
@@ -3178,14 +3178,14 @@ describe("ChatInputBar", () => {
 			window.localStorage.setItem(
 				MODEL_SELECTION_STORAGE_KEY,
 				JSON.stringify({
-					lastProvider: "cline",
-					lastModelByProvider: { cline: "test-model" },
+					lastProvider: "rimeforge",
+					lastModelByProvider: { rimeforge: "test-model" },
 				}),
 			);
 			const onModelChange = vi.fn();
 			await renderComposer({
 				model: "",
-				provider: "cline-pass",
+				provider: "rimeforge-pass",
 				onModelChange,
 			});
 			expect(onModelChange).toHaveBeenCalledWith(flash.id);
@@ -3197,7 +3197,7 @@ describe("ChatInputBar", () => {
 			await renderComposer({
 				model: "legacy/stale-model",
 				onModelChange,
-				provider: "cline-pass",
+				provider: "rimeforge-pass",
 			});
 
 			// The session's configured model stays active…
@@ -3241,7 +3241,7 @@ describe("ChatInputBar", () => {
 				executionTarget: "cloud",
 				hasActiveSession: true,
 				model: "selected-model",
-				provider: "cline",
+				provider: "rimeforge",
 				onModelChange,
 			});
 			if (result === "failed") {
@@ -3267,9 +3267,9 @@ describe("ChatInputBar", () => {
 			await renderComposer({
 				executionTarget: "cloud",
 				hasActiveSession: true,
-				model: "cline-cloud/claude-sonnet-4.6",
+				model: "rimeforge-cloud/claude-sonnet-4.6",
 				onModelChange,
-				provider: "cline",
+				provider: "rimeforge",
 			});
 
 			expect(onModelChange).not.toHaveBeenCalled();
@@ -3278,7 +3278,7 @@ describe("ChatInputBar", () => {
 			);
 			await vi.waitFor(() => {
 				expect(modelTrigger?.textContent).toContain(
-					"cline-cloud/claude-sonnet-4.6",
+					"rimeforge-cloud/claude-sonnet-4.6",
 				);
 			});
 		});
@@ -3287,10 +3287,10 @@ describe("ChatInputBar", () => {
 			window.localStorage.setItem(
 				MODEL_SELECTION_STORAGE_KEY,
 				JSON.stringify({
-					lastProvider: "cline",
+					lastProvider: "rimeforge",
 					lastModelByProvider: {
-						cline: "test-model",
-						"cline-pass": "legacy/stale-model",
+						rimeforge: "test-model",
+						"rimeforge-pass": "legacy/stale-model",
 					},
 				}),
 			);
@@ -3300,7 +3300,7 @@ describe("ChatInputBar", () => {
 				model: "test-model",
 				onModelChange,
 				onProviderChange,
-				provider: "cline",
+				provider: "rimeforge",
 			});
 
 			const providerTrigger = container.querySelector<HTMLButtonElement>(
@@ -3308,13 +3308,13 @@ describe("ChatInputBar", () => {
 			);
 			await act(async () => providerTrigger?.click());
 			const panel = document.querySelector('[role="dialog"]');
-			const clinePassOption = [
+			const rimeforgePassOption = [
 				...(panel?.querySelectorAll<HTMLButtonElement>('[role="option"]') ??
 					[]),
-			].find((option) => option.textContent?.includes("ClinePass"));
-			await act(async () => clinePassOption?.click());
+			].find((option) => option.textContent?.includes("RimeforgePass"));
+			await act(async () => rimeforgePassOption?.click());
 
-			expect(onProviderChange).toHaveBeenCalledWith("cline-pass");
+			expect(onProviderChange).toHaveBeenCalledWith("rimeforge-pass");
 			// The hidden remembered model is not restored; the selection falls
 			// back to the offer and the remembered slot is repaired.
 			expect(onModelChange).toHaveBeenCalledWith("openai/gpt-5");
@@ -3323,10 +3323,10 @@ describe("ChatInputBar", () => {
 					window.localStorage.getItem(MODEL_SELECTION_STORAGE_KEY),
 				),
 			).toEqual({
-				lastProvider: "cline-pass",
+				lastProvider: "rimeforge-pass",
 				lastModelByProvider: {
-					cline: "test-model",
-					"cline-pass": "openai/gpt-5",
+					rimeforge: "test-model",
+					"rimeforge-pass": "openai/gpt-5",
 				},
 			});
 		});
@@ -3343,9 +3343,9 @@ describe("ChatInputBar", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/rimeforge",
+						workspaces: ["/workspace/rimeforge"],
+						listWorkspaces: vi.fn(async () => ["/workspace/rimeforge"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -3376,7 +3376,7 @@ describe("ChatInputBar", () => {
 						onSwitchGitBranch={vi.fn(async () => true)}
 						promptDraft={{ version: 0, value: "" }}
 						promptsInQueue={[]}
-						provider="cline"
+						provider="rimeforge"
 						reasoningEffort="low"
 						status="idle"
 						summary={{ toolCalls: 0, tokensIn: 0, tokensOut: 0 }}
@@ -3405,7 +3405,7 @@ describe("ChatInputBar", () => {
 		};
 
 		await act(async () => {
-			subscribeToProviderModelsMock.mock.calls.at(-1)?.[0]("cline", [
+			subscribeToProviderModelsMock.mock.calls.at(-1)?.[0]("rimeforge", [
 				{
 					id: "test-model",
 					name: "Test model",
@@ -3480,9 +3480,9 @@ describe("ChatInputBar token ring", () => {
 			root.render(
 				<WorkspaceProvider
 					value={{
-						workspaceRoot: "/workspace/cline",
-						workspaces: ["/workspace/cline"],
-						listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+						workspaceRoot: "/workspace/rimeforge",
+						workspaces: ["/workspace/rimeforge"],
+						listWorkspaces: vi.fn(async () => ["/workspace/rimeforge"]),
 						refreshWorkspaces: vi.fn(async () => undefined),
 						switchWorkspace: vi.fn(async () => true),
 						pickWorkspaceDirectory: vi.fn(async () => null),
@@ -3515,7 +3515,7 @@ describe("ChatInputBar token ring", () => {
 						onSwitchGitBranch={vi.fn(async () => true)}
 						promptDraft={{ version: 0, value: "" }}
 						promptsInQueue={[]}
-						provider="cline"
+						provider="rimeforge"
 						reasoningEffort="low"
 						status="idle"
 						summary={summary}
@@ -3567,7 +3567,7 @@ describe("ChatInputBar token ring", () => {
 		expect(ring?.getAttribute("height")).toBe("22");
 		expect(ring?.getAttribute("width")).toBe("22");
 		const progressCircle = trigger?.querySelector(
-			"circle.stroke-cline-ui-error-text",
+			"circle.stroke-rimeforge-ui-error-text",
 		);
 		expect(progressCircle?.getAttribute("stroke-width")).toBe("4");
 		const circumference = 2 * Math.PI * 8.5;
@@ -3599,7 +3599,7 @@ describe("ChatInputBar token ring", () => {
 			1000,
 		);
 		expect(
-			belowWarning?.querySelector("circle.stroke-cline-ui-primary"),
+			belowWarning?.querySelector("circle.stroke-rimeforge-ui-primary"),
 		).not.toBeNull();
 
 		const warning = await renderTokenUsage(
@@ -3607,7 +3607,7 @@ describe("ChatInputBar token ring", () => {
 			1000,
 		);
 		expect(
-			warning?.querySelector("circle.stroke-cline-ui-warning-text"),
+			warning?.querySelector("circle.stroke-rimeforge-ui-warning-text"),
 		).not.toBeNull();
 
 		const critical = await renderTokenUsage(
@@ -3615,7 +3615,7 @@ describe("ChatInputBar token ring", () => {
 			1000,
 		);
 		expect(
-			critical?.querySelector("circle.stroke-cline-ui-error-text"),
+			critical?.querySelector("circle.stroke-rimeforge-ui-error-text"),
 		).not.toBeNull();
 	});
 
@@ -3649,11 +3649,11 @@ describe("ChatInputBar token ring", () => {
 		const outputSegment = panel?.querySelector<HTMLElement>(
 			'[data-token-kind="output"]',
 		);
-		expect(uncachedSegment?.classList.contains("bg-cline-ui-primary")).toBe(
+		expect(uncachedSegment?.classList.contains("bg-rimeforge-ui-primary")).toBe(
 			true,
 		);
 		expect(uncachedSegment?.style.width).toBe("37.5%");
-		expect(cachedSegment?.classList.contains("bg-cline-ui-primary/60")).toBe(
+		expect(cachedSegment?.classList.contains("bg-rimeforge-ui-primary/60")).toBe(
 			true,
 		);
 		expect(cachedSegment?.style.backgroundImage).toContain("linear-gradient");
@@ -3675,7 +3675,7 @@ describe("ChatInputBar token ring", () => {
 			128_000,
 		);
 		const progressCircle = trigger?.querySelector(
-			"circle.stroke-cline-ui-error-text",
+			"circle.stroke-rimeforge-ui-error-text",
 		);
 		expect(progressCircle?.getAttribute("stroke-dashoffset")).toBe("0");
 	});
@@ -3705,9 +3705,9 @@ describe("ChatInputBar compact layout", () => {
 				root.render(
 					<WorkspaceProvider
 						value={{
-							workspaceRoot: "/workspace/cline",
-							workspaces: ["/workspace/cline"],
-							listWorkspaces: vi.fn(async () => ["/workspace/cline"]),
+							workspaceRoot: "/workspace/rimeforge",
+							workspaces: ["/workspace/rimeforge"],
+							listWorkspaces: vi.fn(async () => ["/workspace/rimeforge"]),
 							refreshWorkspaces: vi.fn(async () => undefined),
 							switchWorkspace: vi.fn(async () => true),
 							pickWorkspaceDirectory: vi.fn(async () => null),
@@ -3739,7 +3739,7 @@ describe("ChatInputBar compact layout", () => {
 							onSwitchGitBranch={vi.fn(async () => true)}
 							promptDraft={{ version: 0, value: "" }}
 							promptsInQueue={[]}
-							provider="cline"
+							provider="rimeforge"
 							reasoningEffort="low"
 							status="idle"
 							summary={{ additions: 0, deletions: 0 }}

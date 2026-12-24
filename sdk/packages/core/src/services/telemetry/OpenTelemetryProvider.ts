@@ -171,7 +171,7 @@ export class OpenTelemetryProvider {
 		this.options = options;
 		const resource = resourceFromAttributes({
 			...options.resourceAttributes,
-			[ATTR_SERVICE_NAME]: options.serviceName ?? "cline",
+			[ATTR_SERVICE_NAME]: options.serviceName ?? "rimeforge",
 			...(options.serviceVersion
 				? { [ATTR_SERVICE_VERSION]: options.serviceVersion }
 				: {}),
@@ -196,7 +196,7 @@ export class OpenTelemetryProvider {
 	 * Returns a tracer for manual spans. Requires {@link OpenTelemetryProviderOptions.tracesExporter}
 	 * so that a {@link NodeTracerProvider} is registered.
 	 */
-	getTracer(name = "cline", version?: string): Tracer {
+	getTracer(name = "rimeforge", version?: string): Tracer {
 		return trace.getTracer(name, version ?? this.options.serviceVersion);
 	}
 

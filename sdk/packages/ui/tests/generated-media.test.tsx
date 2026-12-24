@@ -9,7 +9,7 @@ import { GeneratedMediaContent } from "../components/index.js";
 
 let container: HTMLDivElement;
 let root: Root;
-const createObjectURL = vi.fn(() => "blob:cline-generated-media");
+const createObjectURL = vi.fn(() => "blob:rimeforge-generated-media");
 const revokeObjectURL = vi.fn();
 
 beforeEach(() => {
@@ -66,7 +66,7 @@ describe("GeneratedMediaContent", () => {
 			`generated-${modality}`,
 		);
 		expect(element?.getAttribute(modality === "file" ? "href" : "src")).toBe(
-			"blob:cline-generated-media",
+			"blob:rimeforge-generated-media",
 		);
 		expect(createObjectURL).toHaveBeenCalledOnce();
 	});
@@ -143,7 +143,7 @@ describe("GeneratedMediaContent", () => {
 			<GeneratedMediaContent media={media("audio", "audio/mpeg")} />,
 		);
 
-		expect(revokeObjectURL).toHaveBeenCalledWith("blob:cline-generated-media");
+		expect(revokeObjectURL).toHaveBeenCalledWith("blob:rimeforge-generated-media");
 	});
 });
 it("shows a styled fallback for native image load errors", async () => {

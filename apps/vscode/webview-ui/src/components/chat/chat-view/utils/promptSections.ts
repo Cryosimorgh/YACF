@@ -1,22 +1,35 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import type { RimeforgeMessage } from "@shared/ExtensionMessage"
 
-export type ChatItem = ClineMessage | ClineMessage[]
-export type ActivityGroup = ClineMessage[] & { activityRows: ChatItem[] }
+export type ChatItem = RimeforgeMessage | RimeforgeMessage[]
+export type ActivityGroup = RimeforgeMessage[] & { activityRows: ChatItem[] }
 
 export function isActivityGroup(item: ChatItem): item is ActivityGroup {
 	return Array.isArray(item) && "activityRows" in item
 }
 
-function isActivity(message: ClineMessage): boolean {
+function isActivity(message: RimeforgeMessage): boolean {
 	// All asks stay visible: approval, follow-up, retry and completion controls.
 	if (message.type !== "say") return false
 	return [
-		"reasoning", "tool", "command", "command_output", "browser_action_launch",
-		"browser_action", "browser_action_result", "mcp_server_request_started",
-		"mcp_server_response", "mcp_notification", "use_mcp_server", "hook_status",
-		"hook_output_stream", "subagent", "use_subagents", "compaction",
-		"conditional_rules_applied", "load_mcp_documentation",
+		"reasoning",
+		"tool",
+		"command",
+		"command_output",
+		"browser_action_launch",
+		"browser_action",
+		"browser_action_result",
+		"mcp_server_request_started",
+		"mcp_server_response",
+		"mcp_notification",
+		"use_mcp_server",
+		"hook_status",
+		"hook_output_stream",
+		"subagent",
+		"use_subagents",
+		"compaction",
+		"conditional_rules_applied",
+		"load_mcp_documentation",
 	].includes(message.say ?? "")
 }
 
@@ -28,9 +41,13 @@ function isActivityRow(row: ChatItem): boolean {
 	const messages = Array.isArray(row) ? row : [row]
 	// A browser group can contain explanatory text, but never swallow asks,
 	// errors, user prompts or completion rows.
-	return messages.length > 0 && messages.some(isActivity) &&
-		messages.every(message => isActivity(message) ||
-			(Array.isArray(row) && message.type === "say" && message.say === "text"))
+	return (
+		messages.length > 0 &&
+		messages.some(isActivity) &&
+		messages.every(
+			(message) => isActivity(message) || (Array.isArray(row) && message.type === "say" && message.say === "text"),
+		)
+	)
 }
 
 /** Group the full contiguous work stack, including interleaved progress text.
@@ -67,12 +84,16 @@ export function groupActivity(rows: ChatItem[]): ChatItem[] {
 	return result
 }
 
-export function promptStops(task: ClineMessage, rows: ChatItem[]) {
+export function promptStops(task: RimeforgeMessage, rows: ChatItem[]) {
 	const stops = [{ ts: task.ts, index: 0, text: task.text || "Initial prompt" }]
 	rows.forEach((row, index) => {
 		for (const message of Array.isArray(row) ? row : [row]) {
-			if (message.type === "say" && message.say === "user_feedback" && message.ts !== task.ts &&
-				(message.text?.trim() || message.files?.length || message.images?.length)) {
+			if (
+				message.type === "say" &&
+				message.say === "user_feedback" &&
+				message.ts !== task.ts &&
+				(message.text?.trim() || message.files?.length || message.images?.length)
+			) {
 				stops.push({ ts: message.ts, index, text: message.text || "Attachment prompt" })
 			}
 		}

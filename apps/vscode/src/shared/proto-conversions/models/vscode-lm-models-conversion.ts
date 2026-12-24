@@ -1,4 +1,4 @@
-import { LanguageModelChatSelector } from "@shared/proto/cline/models"
+import { LanguageModelChatSelector } from "@shared/proto/rimeforge/models"
 
 /**
  * Represents a VS Code language model in the native VS Code format

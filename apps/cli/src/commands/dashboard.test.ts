@@ -6,20 +6,20 @@ import { runDashboardCommand, waitForProcessShutdown } from "./dashboard";
 
 const ENV_KEYS = [
 	"WORKSPACE_ROOT",
-	"CLINE_DIR",
-	"CLINE_SANDBOX",
-	"CLINE_SANDBOX_DATA_DIR",
-	"CLINE_DATA_DIR",
-	"CLINE_DB_DATA_DIR",
-	"CLINE_SESSION_DATA_DIR",
-	"CLINE_TEAM_DATA_DIR",
-	"CLINE_PROVIDER_SETTINGS_PATH",
-	"CLINE_HOOKS_LOG_PATH",
+	"RIMEFORGE_DIR",
+	"RIMEFORGE_SANDBOX",
+	"RIMEFORGE_SANDBOX_DATA_DIR",
+	"RIMEFORGE_DATA_DIR",
+	"RIMEFORGE_DB_DATA_DIR",
+	"RIMEFORGE_SESSION_DATA_DIR",
+	"RIMEFORGE_TEAM_DATA_DIR",
+	"RIMEFORGE_PROVIDER_SETTINGS_PATH",
+	"RIMEFORGE_HOOKS_LOG_PATH",
 	"HOST",
-	"CLINE_HUB_DASHBOARD_PORT",
+	"RIMEFORGE_HUB_DASHBOARD_PORT",
 	"PUBLIC_URL",
 	"ROOM_SECRET",
-	"CLINE_HUB_WEBVIEW_DIST_DIR",
+	"RIMEFORGE_HUB_WEBVIEW_DIST_DIR",
 ] as const;
 
 const originalEnv = Object.fromEntries(
@@ -46,8 +46,8 @@ describe("runDashboardCommand", () => {
 		let observedEnv:
 			| {
 					workspaceRoot: string | undefined;
-					clineDir: string | undefined;
-					clineDataDir: string | undefined;
+					rimeforgeDir: string | undefined;
+					rimeforgeDataDir: string | undefined;
 					providerSettingsPath: string | undefined;
 					host: string | undefined;
 					port: string | undefined;
@@ -56,14 +56,14 @@ describe("runDashboardCommand", () => {
 					webviewDistDir: string | undefined;
 			  }
 			| undefined;
-		const webviewDistDir = mkdtempSync(join(tmpdir(), "cline-webview-dist-"));
+		const webviewDistDir = mkdtempSync(join(tmpdir(), "rimeforge-webview-dist-"));
 		mkdirSync(webviewDistDir, { recursive: true });
-		process.env.CLINE_HUB_WEBVIEW_DIST_DIR = webviewDistDir;
+		process.env.RIMEFORGE_HUB_WEBVIEW_DIST_DIR = webviewDistDir;
 
 		const exitCode = await runDashboardCommand({
-			configDir: "/tmp/cline-config",
+			configDir: "/tmp/rimeforge-config",
 			cwd: "sdk",
-			dataDir: ".cline-dashboard-data",
+			dataDir: ".rimeforge-dashboard-data",
 			host: "127.0.0.1",
 			port: "9090",
 			publicUrl: "http://127.0.0.1:9090",
@@ -75,14 +75,14 @@ describe("runDashboardCommand", () => {
 			startServer: async () => {
 				observedEnv = {
 					workspaceRoot: process.env.WORKSPACE_ROOT,
-					clineDir: process.env.CLINE_DIR,
-					clineDataDir: process.env.CLINE_DATA_DIR,
-					providerSettingsPath: process.env.CLINE_PROVIDER_SETTINGS_PATH,
+					rimeforgeDir: process.env.RIMEFORGE_DIR,
+					rimeforgeDataDir: process.env.RIMEFORGE_DATA_DIR,
+					providerSettingsPath: process.env.RIMEFORGE_PROVIDER_SETTINGS_PATH,
 					host: process.env.HOST,
-					port: process.env.CLINE_HUB_DASHBOARD_PORT,
+					port: process.env.RIMEFORGE_HUB_DASHBOARD_PORT,
 					publicUrl: process.env.PUBLIC_URL,
 					roomSecret: process.env.ROOM_SECRET,
-					webviewDistDir: process.env.CLINE_HUB_WEBVIEW_DIST_DIR,
+					webviewDistDir: process.env.RIMEFORGE_HUB_WEBVIEW_DIST_DIR,
 				};
 				return {
 					listenUrl: "http://127.0.0.1:9090/",
@@ -103,10 +103,10 @@ describe("runDashboardCommand", () => {
 		expect(exitCode).toBe(0);
 		expect(observedEnv).toEqual({
 			workspaceRoot: resolve("sdk"),
-			clineDir: "/tmp/cline-config",
-			clineDataDir: resolve("sdk", ".cline-dashboard-data"),
+			rimeforgeDir: "/tmp/rimeforge-config",
+			rimeforgeDataDir: resolve("sdk", ".rimeforge-dashboard-data"),
 			providerSettingsPath: join(
-				resolve("sdk", ".cline-dashboard-data"),
+				resolve("sdk", ".rimeforge-dashboard-data"),
 				"settings",
 				"providers.json",
 			),
@@ -118,11 +118,11 @@ describe("runDashboardCommand", () => {
 		});
 		expect(opened).toEqual(["http://127.0.0.1:9090/?roomSecret=secret"]);
 		expect(stop).toHaveBeenCalledTimes(1);
-		expect(output.join("\n")).toContain("Cline dashboard listening at");
+		expect(output.join("\n")).toContain("Rimeforge dashboard listening at");
 		expect(output.join("\n")).toContain("ws://127.0.0.1:25463/hub");
 		expect(errors).toEqual([]);
 		expect(process.env.WORKSPACE_ROOT).toBe(originalEnv.WORKSPACE_ROOT);
-		expect(process.env.CLINE_HUB_WEBVIEW_DIST_DIR).toBe(webviewDistDir);
+		expect(process.env.RIMEFORGE_HUB_WEBVIEW_DIST_DIR).toBe(webviewDistDir);
 	});
 
 	it("honors --no-open behavior", async () => {

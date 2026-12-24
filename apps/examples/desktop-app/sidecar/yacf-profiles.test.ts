@@ -20,8 +20,8 @@ const validateProfile = validateYacfProfile;
 let dataDir: string;
 
 beforeEach(() => {
-	dataDir = mkdtempSync(join(tmpdir(), "cline-yacf-profiles-"));
-	// resolveClineDataDir() honors RIMEFORGE_DATA_DIR on every call.
+	dataDir = mkdtempSync(join(tmpdir(), "rimeforge-yacf-profiles-"));
+	// resolveRimeforgeDataDir() honors RIMEFORGE_DATA_DIR on every call.
 	process.env.RIMEFORGE_DATA_DIR = dataDir;
 });
 

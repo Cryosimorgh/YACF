@@ -3,7 +3,7 @@
  * Allows switching between different analytics providers (PostHog, etc.)
  */
 
-import type { ClineAccountUserInfo } from "../../auth/AuthService"
+import type { RimeforgeAccountUserInfo } from "../../auth/AuthService"
 
 /**
  * JSON-serializable primitive types for telemetry properties
@@ -66,7 +66,7 @@ export interface ITelemetryProvider {
 	 * @param userInfo The user's information
 	 * @param properties Optional additional JSON-serializable properties
 	 */
-	identifyUser(userInfo: ClineAccountUserInfo, properties?: TelemetryProperties): void
+	identifyUser(userInfo: RimeforgeAccountUserInfo, properties?: TelemetryProperties): void
 
 	/**
 	 * Check if telemetry is currently enabled
@@ -86,7 +86,7 @@ export interface ITelemetryProvider {
 	/**
 	 * Record a counter metric (cumulative value that only increases)
 	 * Providers that don't support metrics may implement this as a no-op.
-	 * @param name Metric name (e.g., "cline.tokens.input")
+	 * @param name Metric name (e.g., "rimeforge.tokens.input")
 	 * @param value Amount to increment by (default 1)
 	 * @param attributes Optional metric attributes including userId, ulid (JSON-serializable)
 	 */
@@ -95,7 +95,7 @@ export interface ITelemetryProvider {
 	/**
 	 * Record a histogram metric (distribution of values for percentile analysis)
 	 * Providers that don't support metrics may implement this as a no-op.
-	 * @param name Metric name (e.g., "cline.api.duration_seconds")
+	 * @param name Metric name (e.g., "rimeforge.api.duration_seconds")
 	 * @param value Value to record
 	 * @param attributes Optional metric attributes including userId, ulid (JSON-serializable)
 	 */
@@ -104,7 +104,7 @@ export interface ITelemetryProvider {
 	/**
 	 * Record a gauge metric (point-in-time value that can go up or down)
 	 * Providers that don't support metrics may implement this as a no-op.
-	 * @param name Metric name (e.g., "cline.workspace.active_roots")
+	 * @param name Metric name (e.g., "rimeforge.workspace.active_roots")
 	 * @param value Current value, or null to retire the series identified by name + attributes
 	 * @param attributes Optional metric attributes including userId, ulid (JSON-serializable). When retiring a series pass the same attribute set that was used when recording it.
 	 */

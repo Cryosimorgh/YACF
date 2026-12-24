@@ -12,7 +12,7 @@ function createProviderSettingsManager(settings?: ProviderSettings) {
 function createStartInput() {
 	return {
 		config: {
-			providerId: "cline",
+			providerId: "rimeforge",
 			modelId: "anthropic/claude-haiku-4.5",
 			apiKey: "test-key",
 			cwd: "/tmp/project-startup",

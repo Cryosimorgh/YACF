@@ -214,8 +214,8 @@ function getPackageExportPath(specifier: string): string {
 	return `.${specifier.slice(packageName.length)}`;
 }
 
-function isClineSdkSpecifier(specifier: string): boolean {
-	return getPackageName(specifier).startsWith("@cline/");
+function isRimeforgeSdkSpecifier(specifier: string): boolean {
+	return getPackageName(specifier).startsWith("@rimeforge/");
 }
 
 function hasInstalledDependency(
@@ -304,7 +304,7 @@ function getHostPackageSearchRoots(): string[] {
 	const roots = [MODULE_DIR];
 	const runtimeDirectory = resolvePluginRuntimeDirectory();
 	if (runtimeDirectory) roots.unshift(runtimeDirectory);
-	const wrapperPath = process.env.CLINE_WRAPPER_PATH?.trim();
+	const wrapperPath = process.env.RIMEFORGE_WRAPPER_PATH?.trim();
 	if (wrapperPath) {
 		roots.push(dirname(dirname(wrapperPath)));
 	}
@@ -362,11 +362,11 @@ function findHostPackageRoot(packageName: string): string | null {
 }
 
 function isPackageBasedPlugin(pluginFilePath: string): boolean {
-	// Walk up from the plugin file looking for a package.json with a `cline`
+	// Walk up from the plugin file looking for a package.json with a `rimeforge`
 	// manifest. Stop at the first package.json we encounter; if it doesn't
-	// declare `cline` we've left the plugin boundary (e.g. hit the workspace
+	// declare `rimeforge` we've left the plugin boundary (e.g. hit the workspace
 	// root).  Also cap the traversal so we never wander far from the plugin
-	// search root (.cline/plugins).
+	// search root (.rimeforge/plugins).
 	const MAX_DEPTH = 4;
 	let current = dirname(pluginFilePath);
 	for (let depth = 0; depth < MAX_DEPTH; depth++) {
@@ -374,7 +374,7 @@ function isPackageBasedPlugin(pluginFilePath: string): boolean {
 		if (existsSync(packageJsonPath)) {
 			try {
 				const pkg = JSON.parse(readFileSync(packageJsonPath, "utf8"));
-				return pkg != null && typeof pkg === "object" && "cline" in pkg;
+				return pkg != null && typeof pkg === "object" && "rimeforge" in pkg;
 			} catch {
 				return false;
 			}
@@ -471,7 +471,7 @@ function assertPluginDependenciesInstalled(
 				Object.hasOwn(WORKSPACE_ALIASES, specifier) ||
 				Object.hasOwn(WORKSPACE_ALIASES, getPackageName(specifier)) ||
 				hasInstalledDependency(pluginPath, specifier) ||
-				(isClineSdkSpecifier(specifier) &&
+				(isRimeforgeSdkSpecifier(specifier) &&
 					resolvesFromHostRuntime(specifier)) ||
 				(preferHostRuntimeDependencies && resolvesFromHostRuntime(specifier))
 			) {
@@ -587,7 +587,7 @@ function collectPluginImportAliases(
 	for (const specifier of staticSpecifiers) {
 		if (
 			isBareSpecifier(specifier) &&
-			(isClineSdkSpecifier(specifier) || preferHostRuntimeDependencies)
+			(isRimeforgeSdkSpecifier(specifier) || preferHostRuntimeDependencies)
 		) {
 			hostRuntimeSpecifiers.add(specifier);
 		}
@@ -735,7 +735,7 @@ export async function importPluginModule(
 	const runtimeDirectory = resolvePluginRuntimeDirectory();
 	const nativeSdkModules = Object.entries(sortedAliases)
 		.filter(([specifier, target]) => {
-			if (!runtimeDirectory || !isClineSdkSpecifier(specifier)) return false;
+			if (!runtimeDirectory || !isRimeforgeSdkSpecifier(specifier)) return false;
 			const path = relative(runtimeDirectory, target);
 			return !path.startsWith("..") && !isAbsolute(path);
 		})

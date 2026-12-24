@@ -12,8 +12,8 @@
  * so provider-safe normalization and hard truncation remain the final pass.
  *
  * CLI usage:
- *   cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/custom-compaction.ts --cwd .
- *   cline -i "Search the codebase for dispatcher usage, then summarize it"
+ *   rimeforge plugin install https://github.com/rimeforge/rimeforge/blob/main/sdk/examples/plugins/custom-compaction.ts --cwd .
+ *   rimeforge -i "Search the codebase for dispatcher usage, then summarize it"
  */
 
 import type { AgentPlugin, Message, ToolResultContent } from "@rimeforge/core";

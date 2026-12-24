@@ -1,6 +1,6 @@
 // Bumped from v1 when the default became a share of the main content area,
 // so earlier fixed widths do not pin the panel narrow.
-const WIDTH_STORAGE_KEY = "cline.code.workspace-panel-width.v2";
+const WIDTH_STORAGE_KEY = "rimeforge.code.workspace-panel-width.v2";
 const FALLBACK_WIDTH = 680;
 const MIN_WIDTH = 360;
 const MIN_CONVERSATION_WIDTH = 420;

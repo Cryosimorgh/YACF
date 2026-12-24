@@ -15,7 +15,7 @@ import type {
 /**
  * Writes a markdown report for a completed or failed cron run.
  * Reports live under `<cron-specs-dir>/reports/<run-id>.md`.
- * By default that is `~/.cline/cron/reports/<run-id>.md`.
+ * By default that is `~/.rimeforge/cron/reports/<run-id>.md`.
  * and are derived artifacts — the database is still the operational source
  * of truth.
  */
@@ -39,7 +39,7 @@ export interface CronRunReportData {
 
 export interface WriteReportOptions {
 	/**
-	 * Cron spec source/report location. Defaults to global `~/.cline/cron`.
+	 * Cron spec source/report location. Defaults to global `~/.rimeforge/cron`.
 	 * Pass `{ scope: "workspace", workspaceRoot }` to write reports beside a
 	 * future workspace-scoped cron specs directory.
 	 */

@@ -23,7 +23,7 @@ function createProviderSettingsManager(settings?: ProviderSettings) {
 function createStartInput() {
 	return {
 		config: {
-			providerId: "cline",
+			providerId: "rimeforge",
 			modelId: "anthropic/claude-haiku-4.5",
 			apiKey: "test-key",
 			cwd: "/tmp/project",
@@ -47,11 +47,11 @@ function createSpawnTool() {
 }
 
 describe("prepareLocalRuntimeBootstrap", () => {
-	const previousGlobalSettingsPath = process.env.CLINE_GLOBAL_SETTINGS_PATH;
+	const previousGlobalSettingsPath = process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH;
 	let resetModulesAfterEach = false;
 
 	afterEach(() => {
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = previousGlobalSettingsPath;
+		process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = previousGlobalSettingsPath;
 		vi.doUnmock("../extensions/plugin/plugin-config-loader");
 		if (resetModulesAfterEach) {
 			vi.resetModules();
@@ -98,7 +98,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 		setHomeDir(homeRoot);
 		try {
 			const globalSettingsPath = join(root, "global-settings.json");
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = globalSettingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = globalSettingsPath;
 			const workspaceRoot = join(root, "workspace");
 			mkdirSync(workspaceRoot, { recursive: true });
 			const pluginRoot = join(homeRoot, ".agents", "plugins", "portable");
@@ -252,7 +252,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 			},
 			sessionId: "sess-1",
 			providerSettingsManager: createProviderSettingsManager({
-				provider: "cline",
+				provider: "rimeforge",
 				model: "anthropic/claude-haiku-4.5",
 				modelCatalog: {
 					loadLatestOnInit: false,
@@ -368,7 +368,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 		resetModulesAfterEach = true;
 		const tempRoot = mkdtempSync(join(tmpdir(), "local-bootstrap-global-"));
 		const settingsPath = join(tempRoot, "global-settings.json");
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+		process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 		writeFileSync(
 			settingsPath,
 			JSON.stringify({ disabledTools: ["blocked_tool"] }, null, 2),
@@ -446,13 +446,13 @@ describe("prepareLocalRuntimeBootstrap", () => {
 					modelId?: string;
 				}) => ({
 					extensions:
-						providerId === "cline" && modelId === "anthropic/claude-haiku-4.5"
+						providerId === "rimeforge" && modelId === "anthropic/claude-haiku-4.5"
 							? [
 									{
 										name: "plugin-compatible",
 										manifest: {
 											capabilities: ["tools"],
-											providerIds: ["cline"],
+											providerIds: ["rimeforge"],
 											modelIds: ["anthropic/claude-haiku-4.5"],
 										},
 										setup: (api: {
@@ -479,7 +479,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 								],
 					failures: [],
 					pluginPaths:
-						providerId === "cline" && modelId === "anthropic/claude-haiku-4.5"
+						providerId === "rimeforge" && modelId === "anthropic/claude-haiku-4.5"
 							? ["/tmp/compatible-plugin.js"]
 							: [],
 					warnings: [],
@@ -530,7 +530,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 			mkdtempSync(join(tmpdir(), "core-plugin-policy-bootstrap-")),
 		);
 		setHomeDir(join(root, "home"));
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = join(root, "global-settings.json");
+		process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = join(root, "global-settings.json");
 		const { PluginRegistry, resetProcessPluginRegistryForTests } = await import(
 			"../extensions/plugin/plugin-registry"
 		);
@@ -615,9 +615,9 @@ describe("prepareLocalRuntimeBootstrap", () => {
 			mkdtempSync(join(tmpdir(), "core-plugin-new-sessions-")),
 		);
 		setHomeDir(join(root, "home"));
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = join(root, "global-settings.json");
+		process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = join(root, "global-settings.json");
 		const workspace = join(root, "workspace");
-		const pluginDir = join(workspace, ".cline", "plugins");
+		const pluginDir = join(workspace, ".rimeforge", "plugins");
 		mkdirSync(pluginDir, { recursive: true });
 		const { PluginRegistry, resetProcessPluginRegistryForTests } = await import(
 			"../extensions/plugin/plugin-registry"
@@ -875,8 +875,8 @@ describe("prepareLocalRuntimeBootstrap", () => {
 	});
 
 	it.each([
-		"cline",
-		"cline-pass",
+		"rimeforge",
+		"rimeforge-pass",
 	])("adds required source request headers for %s", async (providerId) => {
 		const { prepareLocalRuntimeBootstrap } = await import(
 			"./local-runtime-bootstrap"
@@ -885,8 +885,8 @@ describe("prepareLocalRuntimeBootstrap", () => {
 		const input = createStartInput();
 		input.config.providerId = providerId;
 		input.config.modelId =
-			providerId === "cline-pass"
-				? "cline-pass/test-model"
+			providerId === "rimeforge-pass"
+				? "rimeforge-pass/test-model"
 				: "anthropic/claude-haiku-4.5";
 		const config = input.config as typeof input.config & {
 			headers: Record<string, string>;
@@ -913,10 +913,10 @@ describe("prepareLocalRuntimeBootstrap", () => {
 			input,
 			localRuntime: {
 				extensionContext: {
-					client: { name: "cline-cli", version: "3.0.38" },
+					client: { name: "rimeforge-cli", version: "3.0.38" },
 				},
 			},
-			sessionId: "sess-cline-headers",
+			sessionId: "sess-rimeforge-headers",
 			providerSettingsManager: createProviderSettingsManager({
 				provider: providerId,
 				model: input.config.modelId,
@@ -936,16 +936,16 @@ describe("prepareLocalRuntimeBootstrap", () => {
 		});
 
 		expect(bootstrap.providerConfig.headers).toMatchObject({
-			"HTTP-Referer": "https://cline.bot",
-			"X-Title": "Cline",
-			"User-Agent": "Cline/3.0.38",
+			"HTTP-Referer": "https://rimeforge.bot",
+			"X-Title": "Rimeforge",
+			"User-Agent": "Rimeforge/3.0.38",
 			"X-IS-MULTIROOT": "false",
-			"X-CLIENT-TYPE": "cline-cli",
+			"X-CLIENT-TYPE": "rimeforge-cli",
 			"X-CLIENT-VERSION": "3.0.38",
 			"X-PLATFORM": "cli",
 			"X-PLATFORM-VERSION": "3.0.38",
 			"X-CORE-VERSION": corePackageVersion,
-			"X-Task-ID": "sess-cline-headers",
+			"X-Task-ID": "sess-rimeforge-headers",
 			"x-config": "config",
 			"x-provider-config": "provider-config",
 			"x-shared": "config-wins",
@@ -963,7 +963,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 			headers: Record<string, string>;
 		};
 		config.headers = {
-			"X-CLIENT-TYPE": "cline-cli",
+			"X-CLIENT-TYPE": "rimeforge-cli",
 			"X-CLIENT-VERSION": "3.0.38",
 		};
 
@@ -981,12 +981,12 @@ describe("prepareLocalRuntimeBootstrap", () => {
 		});
 
 		expect(bootstrap.config.extensionContext?.client).toEqual({
-			name: "cline-cli",
+			name: "rimeforge-cli",
 			version: "3.0.38",
 		});
 		expect(bootstrap.providerConfig.headers).toMatchObject({
-			"User-Agent": "Cline/3.0.38",
-			"X-CLIENT-TYPE": "cline-cli",
+			"User-Agent": "Rimeforge/3.0.38",
+			"X-CLIENT-TYPE": "rimeforge-cli",
 			"X-CLIENT-VERSION": "3.0.38",
 		});
 	});
@@ -1009,7 +1009,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 			input,
 			localRuntime: {
 				extensionContext: {
-					client: { name: "cline-vscode", version: "9.9.9" },
+					client: { name: "rimeforge-vscode", version: "9.9.9" },
 				},
 			},
 			sessionId: "sess-local-client",
@@ -1024,12 +1024,12 @@ describe("prepareLocalRuntimeBootstrap", () => {
 		});
 
 		expect(bootstrap.config.extensionContext?.client).toEqual({
-			name: "cline-vscode",
+			name: "rimeforge-vscode",
 			version: "9.9.9",
 		});
 	});
 
-	it("uses host request headers for Cline providers on core sessions", async () => {
+	it("uses host request headers for Rimeforge providers on core sessions", async () => {
 		const { prepareLocalRuntimeBootstrap } = await import(
 			"./local-runtime-bootstrap"
 		);
@@ -1058,7 +1058,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 			},
 			sessionId: "sess-non-cli",
 			providerSettingsManager: createProviderSettingsManager({
-				provider: "cline",
+				provider: "rimeforge",
 				model: input.config.modelId,
 				headers: {
 					"x-stored": "stored",
@@ -1074,9 +1074,9 @@ describe("prepareLocalRuntimeBootstrap", () => {
 		});
 
 		expect(bootstrap.providerConfig.headers).toMatchObject({
-			"HTTP-Referer": "https://cline.bot",
-			"X-Title": "Cline",
-			"User-Agent": "Cline/9.9.9",
+			"HTTP-Referer": "https://rimeforge.bot",
+			"X-Title": "Rimeforge",
+			"User-Agent": "Rimeforge/9.9.9",
 			"X-IS-MULTIROOT": "true",
 			"X-CLIENT-TYPE": "VSCode Extension",
 			"X-CLIENT-VERSION": "9.9.9",
@@ -1123,7 +1123,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 		});
 
 		expect(bootstrap.providerConfig.headers).toMatchObject({
-			originator: "cline",
+			originator: "rimeforge",
 			session_id: "sess-codex",
 			"ChatGPT-Account-Id": "acct-123",
 			"x-stored": "stored",
@@ -1180,7 +1180,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 		});
 
 		expect(bootstrap.providerConfig.headers).toMatchObject({
-			originator: "cline",
+			originator: "rimeforge",
 			session_id: "sess-codex-invariants",
 			"ChatGPT-Account-Id": "acct-stored",
 			"x-config": "config",
@@ -1188,7 +1188,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 			"x-shared": "config-wins",
 		});
 		expect(bootstrap.providerConfig.headers?.["User-Agent"]).toMatch(
-			/^Cline\//,
+			/^Rimeforge\//,
 		);
 	});
 
@@ -1232,7 +1232,7 @@ describe("prepareLocalRuntimeBootstrap", () => {
 		});
 
 		expect(bootstrap.providerConfig.headers).toMatchObject({
-			originator: "cline",
+			originator: "rimeforge",
 			session_id: "sess-codex-derived",
 			"ChatGPT-Account-Id": "acct-derived",
 		});

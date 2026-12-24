@@ -1,4 +1,4 @@
-import { StringRequest } from "@shared/proto/cline/common"
+import { StringRequest } from "@shared/proto/rimeforge/common"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { getLmStudioModels } from "../getLmStudioModels"
 

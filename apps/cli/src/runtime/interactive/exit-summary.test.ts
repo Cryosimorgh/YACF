@@ -18,7 +18,7 @@ function makeSessionRecord(
 		exitCode: null,
 		status: "running",
 		interactive: true,
-		provider: "cline",
+		provider: "rimeforge",
 		model: "openai/gpt-5.3-codex",
 		cwd: "/tmp/project",
 		workspaceRoot: "/tmp/project",
@@ -64,7 +64,7 @@ describe("interactive exit summary", () => {
 		expect(summary).toEqual({
 			sessionId: "sess_123",
 			startedAt: "2026-04-29T10:00:00.000Z",
-			provider: "cline",
+			provider: "rimeforge",
 			model: "openai/gpt-5.3-codex",
 			cwd: "/tmp/project",
 			messageCount: 2,
@@ -76,7 +76,7 @@ describe("interactive exit summary", () => {
 		const output = formatInteractiveExitSummary({
 			sessionId: "sess_123",
 			startedAt: "2026-04-29T10:00:00.000Z",
-			provider: "cline",
+			provider: "rimeforge",
 			model: "openai/gpt-5.3-codex",
 			cwd: "/tmp/project",
 			messageCount: 2,
@@ -85,11 +85,11 @@ describe("interactive exit summary", () => {
 
 		expect(output).toContain("Session Summary");
 		expect(output).toContain("  ID        sess_123");
-		expect(output).toContain("  Model     cline:openai/gpt-5.3-codex");
+		expect(output).toContain("  Model     rimeforge:openai/gpt-5.3-codex");
 		expect(output).toContain("  Messages  2");
 		expect(output).toContain("  Cost      $0.250000");
 		expect(output).toContain("  Continue  ");
-		expect(output).toContain("cline --id sess_123");
+		expect(output).toContain("rimeforge --id sess_123");
 	});
 
 	it("formats an invalid start time without leaking NaN", () => {

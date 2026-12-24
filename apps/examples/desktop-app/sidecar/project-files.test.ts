@@ -20,7 +20,7 @@ import {
 let root: string;
 
 beforeEach(() => {
-	root = mkdtempSync(join(tmpdir(), "cline-project-files-"));
+	root = mkdtempSync(join(tmpdir(), "rimeforge-project-files-"));
 	mkdirSync(join(root, ".git"));
 	mkdirSync(join(root, "src"));
 	writeFileSync(join(root, "src", "index.ts"), "export const a = 1;\n");
@@ -103,14 +103,14 @@ describe("parseRemoteListing", () => {
 
 describe("REMOTE_LIST_SCRIPT", () => {
 	it("marks folders, follows folder links, and keeps dotfiles and broken links", () => {
-		const outside = mkdtempSync(join(tmpdir(), "cline-linked-folder-"));
+		const outside = mkdtempSync(join(tmpdir(), "rimeforge-linked-folder-"));
 		try {
 			symlinkSync(outside, join(root, "linked"));
 			symlinkSync(join(root, "missing-target"), join(root, "dangling"));
 			writeFileSync(join(root, ".env"), "X=1\n");
 			const output = execFileSync(
 				"sh",
-				["-c", REMOTE_LIST_SCRIPT, "cline-list-project-entries", root],
+				["-c", REMOTE_LIST_SCRIPT, "rimeforge-list-project-entries", root],
 				{ encoding: "utf8" },
 			);
 			const entries = parseRemoteListing(root, output).entries.map((entry) => [

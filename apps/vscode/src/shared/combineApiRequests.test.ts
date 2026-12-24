@@ -1,19 +1,19 @@
 import { describe, it } from "bun:test"
 import { strict as assert } from "node:assert"
 import { combineApiRequests } from "./combineApiRequests"
-import type { ClineMessage } from "./ExtensionMessage"
+import type { RimeforgeMessage } from "./ExtensionMessage"
 
 function started(ts: number, text: string) {
-	return { ts, type: "say", say: "api_req_started", text } as ClineMessage
+	return { ts, type: "say", say: "api_req_started", text } as RimeforgeMessage
 }
 
 function finished(ts: number, text: string) {
-	return { ts, type: "say", say: "api_req_finished", text } as ClineMessage
+	return { ts, type: "say", say: "api_req_finished", text } as RimeforgeMessage
 }
 
 describe("combineApiRequests", () => {
 	it("merges a started request with its following finished payload", () => {
-		const messages: ClineMessage[] = [
+		const messages: RimeforgeMessage[] = [
 			started(1, JSON.stringify({ request: "GET /api/data" })),
 			finished(2, JSON.stringify({ cost: 0.005, tokensIn: 10, tokensOut: 5 })),
 		]
@@ -31,7 +31,7 @@ describe("combineApiRequests", () => {
 	})
 
 	it("keeps an api_req_started without a matching finished payload", () => {
-		const messages: ClineMessage[] = [started(1, JSON.stringify({ request: "A" }))]
+		const messages: RimeforgeMessage[] = [started(1, JSON.stringify({ request: "A" }))]
 
 		const combined = combineApiRequests(messages)
 
@@ -40,9 +40,9 @@ describe("combineApiRequests", () => {
 	})
 
 	it("does not throw on a malformed api_req_started payload and keeps the row", () => {
-		const messages: ClineMessage[] = [
+		const messages: RimeforgeMessage[] = [
 			started(1, "{not-json"),
-			{ ts: 2, type: "say", say: "text", text: "hello" } as ClineMessage,
+			{ ts: 2, type: "say", say: "text", text: "hello" } as RimeforgeMessage,
 		]
 
 		const combined = combineApiRequests(messages)
@@ -52,7 +52,7 @@ describe("combineApiRequests", () => {
 	})
 
 	it("does not throw on a malformed api_req_finished payload", () => {
-		const messages: ClineMessage[] = [started(1, JSON.stringify({ request: "A", cost: 0.1 })), finished(2, "{not-json")]
+		const messages: RimeforgeMessage[] = [started(1, JSON.stringify({ request: "A", cost: 0.1 })), finished(2, "{not-json")]
 
 		const combined = combineApiRequests(messages)
 

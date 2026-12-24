@@ -17,18 +17,18 @@ import type { HubSessionClient, HubSessionRow } from "@rimeforge/core";
 import {
 	ensureParentDir,
 	getProcessStartToken,
-	resolveClineDataDir,
+	resolveRimeforgeDataDir,
 } from "@rimeforge/core";
 import {
-	CLINE_RUN_AS_HUB_DAEMON_ENV,
-	withResolvedClineBuildEnv,
+	RIMEFORGE_RUN_AS_HUB_DAEMON_ENV,
+	withResolvedRimeforgeBuildEnv,
 } from "@rimeforge/shared";
 import { createCliLoggerAdapter } from "../logging/adapter";
 import { logSpawnedProcess } from "../logging/process";
 import { resolveCliLaunchSpec } from "../utils/internal-launch";
 
-export const CLINE_CONNECTOR_DETACHED_CHILD_ENV =
-	"CLINE_CONNECTOR_DETACHED_CHILD";
+export const RIMEFORGE_CONNECTOR_DETACHED_CHILD_ENV =
+	"RIMEFORGE_CONNECTOR_DETACHED_CHILD";
 
 /**
  * Internal success from a detached connect when an instance is already running.
@@ -163,11 +163,11 @@ function buildDetachedConnectorEnv(
 	env: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
 	const childEnv = {
-		...withResolvedClineBuildEnv(env),
+		...withResolvedRimeforgeBuildEnv(env),
 		[childEnvKey]: "1",
-		[CLINE_CONNECTOR_DETACHED_CHILD_ENV]: "1",
+		[RIMEFORGE_CONNECTOR_DETACHED_CHILD_ENV]: "1",
 	};
-	delete childEnv[CLINE_RUN_AS_HUB_DAEMON_ENV];
+	delete childEnv[RIMEFORGE_RUN_AS_HUB_DAEMON_ENV];
 	return childEnv;
 }
 
@@ -178,7 +178,7 @@ export function resolveConnectorDebugLogPath(
 	const safeAdapter = adapterName.replace(/[^a-zA-Z0-9._-]+/g, "_");
 	const safeKey = instanceKey.replace(/[^a-zA-Z0-9._-]+/g, "_");
 	return join(
-		resolveClineDataDir(),
+		resolveRimeforgeDataDir(),
 		"logs",
 		"connectors",
 		safeAdapter,
@@ -335,7 +335,7 @@ export function writeJsonFile(path: string, value: unknown): void {
 /**
  * Atomically claim a connector state path for this process.
  *
- * Uses O_EXCL so two concurrent `cline connect` launches cannot both observe
+ * Uses O_EXCL so two concurrent `rimeforge connect` launches cannot both observe
  * "no running instance" and both proceed. Returns undefined when another live
  * connector already owns the path (or a concurrent claim won the race).
  */

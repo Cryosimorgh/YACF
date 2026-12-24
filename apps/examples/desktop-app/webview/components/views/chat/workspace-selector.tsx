@@ -226,7 +226,7 @@ export function WorkspaceSelector({
 		b.toLowerCase().includes(search.toLowerCase()),
 	);
 
-	// The catalog excludes non-project paths (home, Desktop, ~/.cline), but an
+	// The catalog excludes non-project paths (home, Desktop, ~/.rimeforge), but an
 	// explicitly opened workspace must stay visible while it is active.
 	const availableWorkspaces = useMemo(() => {
 		const byNormalizedPath = new Map<string, string>();

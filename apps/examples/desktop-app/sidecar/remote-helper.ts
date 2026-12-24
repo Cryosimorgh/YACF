@@ -7,12 +7,12 @@ import {
 } from "@rimeforge/core";
 import { resolveDesktopCliPath } from "./cli-runtime";
 
-/** Base name of the Cline CLI binary the desktop app bundles (Tauri externalBin). */
-export const DESKTOP_CLI_BINARY_NAME = "cline-cli";
+/** Base name of the Rimeforge CLI binary the desktop app bundles (Tauri externalBin). */
+export const DESKTOP_CLI_BINARY_NAME = "rimeforge-cli";
 
 // Tauri's Linux bundles (deb, rpm, AppImage) install binaries under `usr/bin`
 // and resources under `usr/lib/<productName>`. The product name differs per
-// release channel ("Cline", "Cline Beta"), so scan the sibling lib directory.
+// release channel ("Rimeforge", "Rimeforge Beta"), so scan the sibling lib directory.
 export function linuxResourceCandidates(
 	executableDirectory: string,
 	relativePath: string,
@@ -96,7 +96,7 @@ export function resolveDesktopRemoteHelper(
 	} = {},
 ): string | undefined {
 	const env = options.env ?? process.env;
-	if (env.CLINE_REMOTE_HELPER_BINARY) return env.CLINE_REMOTE_HELPER_BINARY;
+	if (env.RIMEFORGE_REMOTE_HELPER_BINARY) return env.RIMEFORGE_REMOTE_HELPER_BINARY;
 	const filename = remoteHelperBinaryFilename(target);
 	const execPath = options.execPath ?? process.execPath;
 	const executableDirectory = dirname(execPath);
@@ -104,8 +104,8 @@ export function resolveDesktopRemoteHelper(
 	const platform = options.platform ?? process.platform;
 	const bundledPath = join("bin", "remote-helpers", filename);
 	return [
-		...(env.CLINE_REMOTE_HELPER_DIRECTORY
-			? [join(env.CLINE_REMOTE_HELPER_DIRECTORY, filename)]
+		...(env.RIMEFORGE_REMOTE_HELPER_DIRECTORY
+			? [join(env.RIMEFORGE_REMOTE_HELPER_DIRECTORY, filename)]
 			: []),
 		...(target.platform === "darwin" && platform === "darwin"
 			? macCliCandidates(target, resolveDesktopCliPath(env), cwd)

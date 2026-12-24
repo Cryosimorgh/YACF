@@ -34,14 +34,14 @@ function asMs(value: unknown): number | undefined {
 	return Number.isFinite(num) && num > 0 ? num : undefined;
 }
 
-/** opencode provider ids that differ from Cline's for the same vendor. */
-const OPENCODE_TO_CLINE_PROVIDER: Record<string, string> = {
+/** opencode provider ids that differ from Rimeforge's for the same vendor. */
+const OPENCODE_TO_RIMEFORGE_PROVIDER: Record<string, string> = {
 	openai: "openai-native",
 	google: "gemini",
 };
 
-function toClineProviderId(providerId: string): string {
-	return OPENCODE_TO_CLINE_PROVIDER[providerId] ?? providerId;
+function toRimeforgeProviderId(providerId: string): string {
+	return OPENCODE_TO_RIMEFORGE_PROVIDER[providerId] ?? providerId;
 }
 
 export interface OpencodeAdapterOptions {
@@ -73,7 +73,7 @@ export class OpencodeImportAdapter implements SessionImportAdapter {
 
 	private openSnapshot(): SqliteDb {
 		if (this.snapshot) return this.snapshot.db;
-		const dir = mkdtempSync(join(tmpdir(), "cline-opencode-import-"));
+		const dir = mkdtempSync(join(tmpdir(), "rimeforge-opencode-import-"));
 		try {
 			const copied = join(dir, "opencode.db");
 			copyFileSync(this.dbPath, copied);
@@ -271,7 +271,7 @@ export class OpencodeImportAdapter implements SessionImportAdapter {
 				// tool_result forms the next user message) to keep the
 				// user/assistant structure providers expect.
 				if (typeof data.providerID === "string" && data.providerID.trim()) {
-					provider = toClineProviderId(data.providerID.trim());
+					provider = toRimeforgeProviderId(data.providerID.trim());
 				}
 				if (typeof data.modelID === "string" && data.modelID.trim()) {
 					model = data.modelID.trim();

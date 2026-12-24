@@ -115,20 +115,20 @@ describe("parseRolloutAssignment", () => {
 });
 
 describe("identity prefix", () => {
-	it("maps the nightly manifest name to the cline-nightly namespace", () => {
-		expect(idPrefix("cline-nightly")).toBe("cline-nightly");
+	it("maps the nightly manifest name to the rimeforge-nightly namespace", () => {
+		expect(idPrefix("rimeforge-nightly")).toBe("rimeforge-nightly");
 	});
 
-	it("maps everything else (stable claude-dev, unknown, missing) to cline", () => {
-		expect(idPrefix("claude-dev")).toBe("cline");
-		expect(idPrefix("some-fork")).toBe("cline");
-		expect(idPrefix(undefined)).toBe("cline");
+	it("maps everything else (stable claude-dev, unknown, missing) to rimeforge", () => {
+		expect(idPrefix("claude-dev")).toBe("rimeforge");
+		expect(idPrefix("some-fork")).toBe("rimeforge");
+		expect(idPrefix(undefined)).toBe("rimeforge");
 	});
 
 	it("derives the setting section and context key from the prefix", () => {
-		expect(settingSection("cline")).toBe("cline.rollout");
-		expect(settingSection("cline-nightly")).toBe("cline-nightly.rollout");
-		expect(bundleContextKey("cline")).toBe("cline.sdkBundle");
-		expect(bundleContextKey("cline-nightly")).toBe("cline-nightly.sdkBundle");
+		expect(settingSection("rimeforge")).toBe("rimeforge.rollout");
+		expect(settingSection("rimeforge-nightly")).toBe("rimeforge-nightly.rollout");
+		expect(bundleContextKey("rimeforge")).toBe("rimeforge.sdkBundle");
+		expect(bundleContextKey("rimeforge-nightly")).toBe("rimeforge-nightly.sdkBundle");
 	});
 });

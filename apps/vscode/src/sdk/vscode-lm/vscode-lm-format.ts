@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-// Converts Cline SDK messages (@rimeforge/llms `Message`) into VS Code Language
+// Converts Rimeforge SDK messages (@rimeforge/llms `Message`) into VS Code Language
 // Model API messages (`vscode.LanguageModelChatMessage`).
 //
 // SDK content blocks (text / image / tool_use / tool_result) map onto VS Code LM
@@ -30,7 +30,7 @@ export function asObjectSafe(value: unknown): object {
 		}
 		return {}
 	} catch (error) {
-		Logger.warn("Cline <Language Model API>: Failed to parse object:", error)
+		Logger.warn("Rimeforge <Language Model API>: Failed to parse object:", error)
 		return {}
 	}
 }

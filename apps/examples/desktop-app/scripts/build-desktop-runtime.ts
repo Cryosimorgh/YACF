@@ -15,8 +15,8 @@ import {
 
 // The desktop app ships two runtime artifacts and no app-specific executable:
 //
-// - The Cline CLI, compiled self-contained for this target (Tauri externalBin
-//   `bin/cline-cli`). `cline-cli hub ensure` starts or reuses the CLI-managed
+// - The Rimeforge CLI, compiled self-contained for this target (Tauri externalBin
+//   `bin/rimeforge-cli`). `rimeforge-cli hub ensure` starts or reuses the CLI-managed
 //   Hub, and the Hub daemon is that same binary.
 // - The desktop backend (sidecar/ sources: the UI command router plus its
 //   HTTP/WebSocket server) as one JS bundle, executed on the CLI's embedded
@@ -28,7 +28,7 @@ import {
 const APP_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const BIN_DIR = "src-tauri/bin";
-export const DESKTOP_CLI_NAME = "cline-cli";
+export const DESKTOP_CLI_NAME = "rimeforge-cli";
 export const DESKTOP_BACKEND_BUNDLE = `${BIN_DIR}/desktop-backend/index.js`;
 export const REMOTE_CLI_DIR = `${BIN_DIR}/remote-helpers`;
 
@@ -92,7 +92,7 @@ const compileDesktopCli = async (
 		// intranet endpoints signed by a corporate CA (LiteLLM proxies, MITM
 		// firewalls) fails with "unable to get local issuer certificate". Bake
 		// --use-system-ca in so the Hub also trusts the OS Keychain/cert store,
-		// as the npm wrapper does. `BUN_BE_BUN=1 cline-cli run` ignores baked-in
+		// as the npm wrapper does. `BUN_BE_BUN=1 rimeforge-cli run` ignores baked-in
 		// flags, so main.rs passes it again when launching the backend.
 		execArgv: ["--use-system-ca"],
 	});
@@ -104,7 +104,7 @@ const bundleDesktopBackend = async (): Promise<void> => {
 	// Telemetry config must be inlined into the bundle: a packaged app launched
 	// from Finder/the Dock has no OTEL_* env at runtime, so without this the
 	// backend silently ships with telemetry disabled. Verify with
-	// `BUN_BE_BUN=1 cline-cli run <bundle> --telemetry-selfcheck`.
+	// `BUN_BE_BUN=1 rimeforge-cli run <bundle> --telemetry-selfcheck`.
 	// The script runner does not mount the CLI's bunfs. Ship the same runtime
 	// artifact beside the backend, just as npm and VS Code hosts do.
 	const runtime = `${APP_ROOT}/${BIN_DIR}/desktop-backend/plugin-runtime`;
@@ -152,7 +152,7 @@ const buildRemoteClis = async (): Promise<void> => {
 	]) {
 		await compileDesktopCli(
 			targetTriple,
-			`${REMOTE_CLI_DIR}/cline-${targetTriple}`,
+			`${REMOTE_CLI_DIR}/rimeforge-${targetTriple}`,
 		);
 	}
 };

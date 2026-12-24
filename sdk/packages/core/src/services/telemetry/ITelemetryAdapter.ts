@@ -25,7 +25,7 @@ export type {
 
 /**
  * Telemetry adapter that an SDK consumer implements (or uses via the
- * provided {@link OpenTelemetryAdapter}) to receive Cline telemetry events.
+ * provided {@link OpenTelemetryAdapter}) to receive Rimeforge telemetry events.
  *
  * The interface intentionally mirrors ITelemetryProvider from the extension
  * so that shared logic can be re-used or compared easily.

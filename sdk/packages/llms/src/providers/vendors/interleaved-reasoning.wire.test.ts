@@ -108,11 +108,12 @@ describe("interleaved reasoning history", () => {
 	it.each([
 		"reflection/beam-free",
 		"reflection/beam-1.0-501b-a23b",
-	])("fills for %s on the built-in Cline provider", async (modelId) => {
+	])("fills for %s on the built-in openai-compatible provider", async (modelId) => {
 		const assistant = await assistantWire({
-			providerId: "cline",
+			providerId: "openai-compatible",
 			modelId,
 			assistant: text,
+			metadata: { interleavedReasoningField: "reasoning_content" },
 		});
 		expect(assistant.reasoning_content).toBe(" ");
 	});

@@ -16,7 +16,7 @@ import { ALL_DEFAULT_TOOL_NAMES } from "../../extensions/tools/constants";
 import { validateCronSchedule } from "../schedule/scheduler";
 
 /**
- * Markdown frontmatter parser for `.cline/cron/*.md` automation specs.
+ * Markdown frontmatter parser for `.rimeforge/cron/*.md` automation specs.
  *
  * Lives in @rimeforge/core because it depends on `yaml`. The spec types
  * themselves live in @rimeforge/shared so other packages can consume them

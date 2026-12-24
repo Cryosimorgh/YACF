@@ -1,6 +1,6 @@
 import type { ProviderModelsResult } from "@/sdk/model-catalog/contracts"
 import { providerAllowsCustomModelIds } from "@/sdk/model-catalog/custom-model-ids"
-import { ResolveModelInfoRequest, ResolveModelInfoResponse } from "@/shared/proto/cline/models"
+import { ResolveModelInfoRequest, ResolveModelInfoResponse } from "@/shared/proto/rimeforge/models"
 import { toProtobufModelInfo } from "@/shared/proto-conversions/models/typeConversion"
 import { type ProviderCatalogController, parseProviderIdRequest } from "./providerCatalogShared"
 

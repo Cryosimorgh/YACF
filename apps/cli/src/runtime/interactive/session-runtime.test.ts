@@ -885,9 +885,9 @@ describe("createInteractiveSessionRuntime", () => {
 		const manager = makeManager();
 		const config = {
 			...createConfig(),
-			providerId: "cline",
+			providerId: "rimeforge",
 			modelId: "anthropic/claude-sonnet-4.6",
-			apiKey: "cline-key",
+			apiKey: "rimeforge-key",
 		};
 		const messages: Message[] = [
 			{ role: "user", content: [{ type: "text", text: "hello" }] },
@@ -900,9 +900,9 @@ describe("createInteractiveSessionRuntime", () => {
 			1,
 			expect.objectContaining({
 				config: expect.objectContaining({
-					providerId: "cline",
+					providerId: "rimeforge",
 					modelId: "anthropic/claude-sonnet-4.6",
-					apiKey: "cline-key",
+					apiKey: "rimeforge-key",
 				}),
 			}),
 		);

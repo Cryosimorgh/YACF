@@ -2,7 +2,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { attachmentKind, MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
-import { DroppedFileRequest, DroppedFileResponse } from "@shared/proto/cline/file"
+import { DroppedFileRequest, DroppedFileResponse } from "@shared/proto/rimeforge/file"
 import { resolveDataDirFromEnv } from "@shared/storage/storage-context"
 import { URI } from "vscode-uri"
 import { prepareAttachment } from "@/integrations/misc/process-files"

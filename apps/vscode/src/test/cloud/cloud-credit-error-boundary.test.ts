@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { CloudSessionHost } from "@/sdk/cloud-session-host"
 import { MessageTranslatorState, translateSessionEvent } from "@/sdk/message-translator"
 import { CloudSessionsService } from "@/services/cloud/CloudSessionsService"
-import type { ClineMessage } from "@/shared/ExtensionMessage"
+import type { RimeforgeMessage } from "@/shared/ExtensionMessage"
 import { type LocalCloudEnvironment, startLocalCloudEnvironment } from "./local-cloud-environment"
 
 describe("cloud insufficient-credit failures through the real Hub", () => {
@@ -26,7 +26,7 @@ describe("cloud insufficient-credit failures through the real Hub", () => {
 			getAuthToken: async () => environment?.accessToken,
 			getActiveOrganizationId: () => undefined,
 		})
-		const record = await service.createSession({ modelId: "fixture-model", repoUrl: "https://github.com/cline/fixture" })
+		const record = await service.createSession({ modelId: "fixture-model", repoUrl: "https://github.com/rimeforge/fixture" })
 		const owned = await environment.activateSession(record.id)
 		const taskId = record.metadata.taskId
 		if (!taskId) throw new Error("Local cloud session did not return a task id")
@@ -45,10 +45,10 @@ describe("cloud insufficient-credit failures through the real Hub", () => {
 			interactive: true,
 			prompt: undefined,
 			config: {
-				providerId: "cline",
+				providerId: "rimeforge",
 				modelId: "fixture-model",
 				apiKey: "fixture-key",
-				systemPrompt: "normal Cline guidance",
+				systemPrompt: "normal Rimeforge guidance",
 				enableTools: false,
 				enableSpawnAgent: false,
 				enableAgentTeams: false,
@@ -60,7 +60,7 @@ describe("cloud insufficient-credit failures through the real Hub", () => {
 		expect(host.status).toBe("failed")
 
 		const state = new MessageTranslatorState()
-		const messages: ClineMessage[] = []
+		const messages: RimeforgeMessage[] = []
 		let turnComplete = false
 		for (const event of events) {
 			const result = translateSessionEvent(event, state)
@@ -74,7 +74,7 @@ describe("cloud insufficient-credit failures through the real Hub", () => {
 		expect(failed).toHaveLength(1)
 		expect(JSON.parse(failed[0].text ?? "{}")).toMatchObject({
 			code: "insufficient_credits",
-			providerId: "cline",
+			providerId: "rimeforge",
 			details: { message: "Not enough credits available" },
 		})
 	})

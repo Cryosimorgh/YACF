@@ -96,19 +96,19 @@ describe("cli e2e", () => {
 		return {
 			...process.env,
 			HOME: homeDir,
-			CLINE_DIR: path.join(homeDir, ".cline"),
-			CLINE_DATA_DIR: dataDir,
-			CLINE_DB_DATA_DIR: path.join(dataDir, "db"),
-			CLINE_SESSION_DATA_DIR: sessionDir,
-			CLINE_TEAM_DATA_DIR: teamDir,
-			CLINE_SESSION_BACKEND_MODE: "local",
-			CLINE_PROVIDER_SETTINGS_PATH: path.join(
+			RIMEFORGE_DIR: path.join(homeDir, ".rimeforge"),
+			RIMEFORGE_DATA_DIR: dataDir,
+			RIMEFORGE_DB_DATA_DIR: path.join(dataDir, "db"),
+			RIMEFORGE_SESSION_DATA_DIR: sessionDir,
+			RIMEFORGE_TEAM_DATA_DIR: teamDir,
+			RIMEFORGE_SESSION_BACKEND_MODE: "local",
+			RIMEFORGE_PROVIDER_SETTINGS_PATH: path.join(
 				dataDir,
 				"settings",
 				"providers.json",
 			),
-			CLINE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
-			CLINE_TRUST_WORKSPACE: "1",
+			RIMEFORGE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
+			RIMEFORGE_TRUST_WORKSPACE: "1",
 			...overrides,
 		};
 	};
@@ -220,8 +220,8 @@ describe("cli e2e", () => {
 
 	it("emits the same config JSON for either flag placement without a TTY", () => {
 		const env = createIsolatedEnv({
-			CLINE_NO_AUTO_UPDATE: "1",
-			CLINE_TELEMETRY_DISABLED: "1",
+			RIMEFORGE_NO_AUTO_UPDATE: "1",
+			RIMEFORGE_TELEMETRY_DISABLED: "1",
 		});
 		const options = { env, cwd: env.HOME, stdin: "" };
 		const local = runCli(["config", "--json"], options);
@@ -256,7 +256,7 @@ describe("cli e2e", () => {
 	it("refuses an untrusted folder without a TTY unless opted in", () => {
 		const workspace = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-untrusted-"));
 		tempDirs.push(workspace);
-		const untrustedEnv = createIsolatedEnv({ CLINE_TRUST_WORKSPACE: "0" });
+		const untrustedEnv = createIsolatedEnv({ RIMEFORGE_TRUST_WORKSPACE: "0" });
 
 		for (const args of [
 			["say hello"],
@@ -286,7 +286,7 @@ describe("cli e2e", () => {
 
 	it("prints hub help when no subcommand is provided", () => {
 		const result = runCli(["hub"], {
-			env: createIsolatedEnv({ CLINE_RUN_AS_HUB_DAEMON: undefined }),
+			env: createIsolatedEnv({ RIMEFORGE_RUN_AS_HUB_DAEMON: undefined }),
 		});
 		expect(result.status).toBe(0);
 		expect(asText(result.stdout)).toContain("Usage: hub [options] [command]");
@@ -297,7 +297,7 @@ describe("cli e2e", () => {
 
 	it("prints hub dashboard help without starting a server", () => {
 		const result = runCli(["hub", "dashboard", "--help"], {
-			env: createIsolatedEnv({ CLINE_RUN_AS_HUB_DAEMON: undefined }),
+			env: createIsolatedEnv({ RIMEFORGE_RUN_AS_HUB_DAEMON: undefined }),
 		});
 		expect(result.status).toBe(0);
 		const output = asText(result.stdout);
@@ -333,7 +333,7 @@ describe("cli e2e", () => {
 			env: {
 				...createIsolatedEnv(),
 				HOME: homeDir,
-				CLINE_DATA_DIR: dataDir,
+				RIMEFORGE_DATA_DIR: dataDir,
 			},
 		});
 		expect(result.status).toBe(1);
@@ -350,7 +350,7 @@ describe("cli e2e", () => {
 			env: {
 				...createIsolatedEnv(),
 				HOME: homeDir,
-				CLINE_SESSION_DATA_DIR: sessionDir,
+				RIMEFORGE_SESSION_DATA_DIR: sessionDir,
 			},
 		});
 
@@ -367,7 +367,7 @@ describe("cli e2e", () => {
 			env: {
 				...createIsolatedEnv(),
 				HOME: homeDir,
-				CLINE_SESSION_DATA_DIR: sessionDir,
+				RIMEFORGE_SESSION_DATA_DIR: sessionDir,
 			},
 		});
 
@@ -388,7 +388,7 @@ describe("cli e2e", () => {
 	it("lists enabled workflows in text mode", () => {
 		const workspace = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-workflows-"));
 		tempDirs.push(workspace);
-		const workflowsDir = path.join(workspace, ".clinerules", "workflows");
+		const workflowsDir = path.join(workspace, ".rimeforgerules", "workflows");
 		mkdirSync(workflowsDir, { recursive: true });
 		writeFileSync(
 			path.join(workflowsDir, "release.md"),
@@ -424,7 +424,7 @@ Do not list this.`,
 	it("lists workflows from workspace root when run in a subdirectory", () => {
 		const workspace = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-workflows-"));
 		tempDirs.push(workspace);
-		const workflowsDir = path.join(workspace, ".clinerules", "workflows");
+		const workflowsDir = path.join(workspace, ".rimeforgerules", "workflows");
 		const nestedDir = path.join(workspace, "packages", "app");
 		mkdirSync(workflowsDir, { recursive: true });
 		mkdirSync(nestedDir, { recursive: true });
@@ -452,7 +452,7 @@ Release checklist.`,
 	it("lists enabled workflows in json mode", () => {
 		const workspace = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-workflows-"));
 		tempDirs.push(workspace);
-		const workflowsDir = path.join(workspace, ".clinerules", "workflows");
+		const workflowsDir = path.join(workspace, ".rimeforgerules", "workflows");
 		mkdirSync(workflowsDir, { recursive: true });
 		writeFileSync(
 			path.join(workflowsDir, "review.md"),
@@ -474,14 +474,14 @@ Review checklist.`,
 		expect(parsed.some((workflow) => workflow.name === "review")).toBe(true);
 	});
 
-	it("includes Documents/Cline workflows", () => {
+	it("includes Documents/Rimeforge workflows", () => {
 		const homeDir = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-home-"));
 		const workspace = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-workspace-"));
 		tempDirs.push(homeDir, workspace);
 		const docsWorkflowsDir = path.join(
 			homeDir,
 			"Documents",
-			"Cline",
+			"Rimeforge",
 			"Workflows",
 		);
 		mkdirSync(docsWorkflowsDir, { recursive: true });
@@ -508,7 +508,7 @@ Release from docs path.`,
 	it("lists enabled rules", () => {
 		const workspace = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-rules-"));
 		tempDirs.push(workspace);
-		const rulesDir = path.join(workspace, ".clinerules");
+		const rulesDir = path.join(workspace, ".rimeforgerules");
 		mkdirSync(rulesDir, { recursive: true });
 		writeFileSync(
 			path.join(rulesDir, "rule.md"),
@@ -532,7 +532,7 @@ Do not force push.`,
 	it("lists enabled skills", () => {
 		const workspace = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-skills-"));
 		tempDirs.push(workspace);
-		const skillsDir = path.join(workspace, ".clinerules", "skills", "commit");
+		const skillsDir = path.join(workspace, ".rimeforgerules", "skills", "commit");
 		mkdirSync(skillsDir, { recursive: true });
 		writeFileSync(
 			path.join(skillsDir, "SKILL.md"),
@@ -553,15 +553,15 @@ Create a concise commit message.`,
 		expect(asText(result.stdout)).toContain(path.join(skillsDir, "SKILL.md"));
 	});
 
-	it("includes Documents/Cline rules and skills", () => {
+	it("includes Documents/Rimeforge rules and skills", () => {
 		const homeDir = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-home-"));
 		const workspace = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-workspace-"));
 		tempDirs.push(homeDir, workspace);
-		const docsRulesDir = path.join(homeDir, "Documents", "Cline", "Rules");
+		const docsRulesDir = path.join(homeDir, "Documents", "Rimeforge", "Rules");
 		const docsSkillsDir = path.join(
 			homeDir,
 			"Documents",
-			"Cline",
+			"Rimeforge",
 			"Skills",
 			"review",
 		);
@@ -609,8 +609,8 @@ Skill from docs path.`,
 		const homeDir = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-home-"));
 		const workspace = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-workspace-"));
 		tempDirs.push(homeDir, workspace);
-		const globalAgentsDir = path.join(homeDir, ".cline", "agents");
-		const workspaceAgentsDir = path.join(workspace, ".cline", "agents");
+		const globalAgentsDir = path.join(homeDir, ".rimeforge", "agents");
+		const workspaceAgentsDir = path.join(workspace, ".rimeforge", "agents");
 		mkdirSync(globalAgentsDir, { recursive: true });
 		mkdirSync(workspaceAgentsDir, { recursive: true });
 		writeFileSync(
@@ -637,7 +637,7 @@ Break work into clear steps.`,
 			env: {
 				...createIsolatedEnv(),
 				HOME: homeDir,
-				CLINE_DIR: path.join(homeDir, ".cline"),
+				RIMEFORGE_DIR: path.join(homeDir, ".rimeforge"),
 			},
 		});
 		expect(textResult.status).toBe(0);
@@ -656,7 +656,7 @@ Break work into clear steps.`,
 			env: {
 				...createIsolatedEnv(),
 				HOME: homeDir,
-				CLINE_DIR: path.join(homeDir, ".cline"),
+				RIMEFORGE_DIR: path.join(homeDir, ".rimeforge"),
 			},
 		});
 		expect(jsonResult.status).toBe(0);
@@ -678,12 +678,12 @@ Break work into clear steps.`,
 		const dataDir = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-data-"));
 		const workspace = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-workspace-"));
 		tempDirs.push(homeDir, dataDir, workspace);
-		const workspacePluginsDir = path.join(workspace, ".cline", "plugins");
-		const userPluginsDir = path.join(homeDir, ".cline", "plugins");
+		const workspacePluginsDir = path.join(workspace, ".rimeforge", "plugins");
+		const userPluginsDir = path.join(homeDir, ".rimeforge", "plugins");
 		const documentsPluginsDir = path.join(
 			homeDir,
 			"Documents",
-			"Cline",
+			"Rimeforge",
 			"Plugins",
 		);
 		mkdirSync(workspacePluginsDir, { recursive: true });
@@ -710,8 +710,8 @@ Break work into clear steps.`,
 			env: {
 				...createIsolatedEnv(),
 				HOME: homeDir,
-				CLINE_DIR: path.join(homeDir, ".cline"),
-				CLINE_DATA_DIR: dataDir,
+				RIMEFORGE_DIR: path.join(homeDir, ".rimeforge"),
+				RIMEFORGE_DATA_DIR: dataDir,
 			},
 		});
 		expect(textResult.status).toBe(0);
@@ -734,8 +734,8 @@ Break work into clear steps.`,
 			env: {
 				...createIsolatedEnv(),
 				HOME: homeDir,
-				CLINE_DIR: path.join(homeDir, ".cline"),
-				CLINE_DATA_DIR: dataDir,
+				RIMEFORGE_DIR: path.join(homeDir, ".rimeforge"),
+				RIMEFORGE_DATA_DIR: dataDir,
 			},
 		});
 		expect(jsonResult.status).toBe(0);
@@ -751,19 +751,19 @@ Break work into clear steps.`,
 		expect(
 			parsed.some((plugin) =>
 				plugin.path.endsWith(
-					path.join(".cline", "plugins", "workspace-plugin.ts"),
+					path.join(".rimeforge", "plugins", "workspace-plugin.ts"),
 				),
 			),
 		).toBe(true);
 		expect(
 			parsed.some((plugin) =>
-				plugin.path.endsWith(path.join(".cline", "plugins", "user-plugin.js")),
+				plugin.path.endsWith(path.join(".rimeforge", "plugins", "user-plugin.js")),
 			),
 		).toBe(true);
 		expect(
 			parsed.some((plugin) =>
 				plugin.path.endsWith(
-					path.join("Documents", "Cline", "Plugins", "docs-plugin.ts"),
+					path.join("Documents", "Rimeforge", "Plugins", "docs-plugin.ts"),
 				),
 			),
 		).toBe(true);
@@ -772,7 +772,7 @@ Break work into clear steps.`,
 	it("lists configured mcp servers", () => {
 		const tempRoot = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-mcp-"));
 		tempDirs.push(tempRoot);
-		const settingsPath = path.join(tempRoot, "cline_mcp_settings.json");
+		const settingsPath = path.join(tempRoot, "rimeforge_mcp_settings.json");
 		writeFileSync(
 			settingsPath,
 			JSON.stringify(
@@ -802,7 +802,7 @@ Break work into clear steps.`,
 		const textResult = runCli(["config", "mcp"], {
 			env: {
 				...createIsolatedEnv(),
-				CLINE_MCP_SETTINGS_PATH: settingsPath,
+				RIMEFORGE_MCP_SETTINGS_PATH: settingsPath,
 			},
 		});
 		expect(textResult.status).toBe(0);
@@ -815,7 +815,7 @@ Break work into clear steps.`,
 		const jsonResult = runCli(["config", "mcp", "--json"], {
 			env: {
 				...createIsolatedEnv(),
-				CLINE_MCP_SETTINGS_PATH: settingsPath,
+				RIMEFORGE_MCP_SETTINGS_PATH: settingsPath,
 			},
 		});
 		expect(jsonResult.status).toBe(0);
@@ -855,14 +855,14 @@ Break work into clear steps.`,
 
 		expect(result.status).toBe(1);
 		expect(asText(result.stderr)).toContain(
-			"cline mcp install opens the MCP wizard and requires a TTY.",
+			"rimeforge mcp install opens the MCP wizard and requires a TTY.",
 		);
 	});
 
 	it("routes mcp uninstall and its rm alias", () => {
 		const tempRoot = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-mcp-rm-"));
 		tempDirs.push(tempRoot);
-		const settingsPath = path.join(tempRoot, "cline_mcp_settings.json");
+		const settingsPath = path.join(tempRoot, "rimeforge_mcp_settings.json");
 		const writeSettings = () => {
 			writeFileSync(
 				settingsPath,
@@ -894,7 +894,7 @@ Break work into clear steps.`,
 
 		writeSettings();
 		const uninstallResult = runCli(["mcp", "uninstall", "docs"], {
-			env: { ...createIsolatedEnv(), CLINE_MCP_SETTINGS_PATH: settingsPath },
+			env: { ...createIsolatedEnv(), RIMEFORGE_MCP_SETTINGS_PATH: settingsPath },
 		});
 		expect(uninstallResult.status).toBe(0);
 		expect(asText(uninstallResult.stdout)).toContain(
@@ -904,7 +904,7 @@ Break work into clear steps.`,
 
 		writeSettings();
 		const aliasResult = runCli(["mcp", "rm", "remote", "--json"], {
-			env: { ...createIsolatedEnv(), CLINE_MCP_SETTINGS_PATH: settingsPath },
+			env: { ...createIsolatedEnv(), RIMEFORGE_MCP_SETTINGS_PATH: settingsPath },
 		});
 		expect(aliasResult.status).toBe(0);
 		expect(JSON.parse(asText(aliasResult.stdout).trim())).toEqual({
@@ -915,7 +915,7 @@ Break work into clear steps.`,
 
 		writeSettings();
 		const missingResult = runCli(["mcp", "remove", "missing"], {
-			env: { ...createIsolatedEnv(), CLINE_MCP_SETTINGS_PATH: settingsPath },
+			env: { ...createIsolatedEnv(), RIMEFORGE_MCP_SETTINGS_PATH: settingsPath },
 		});
 		expect(missingResult.status).toBe(1);
 		expect(asText(missingResult.stderr)).toContain(
@@ -929,7 +929,7 @@ Break work into clear steps.`,
 		const dataDir = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-data-"));
 		const workspace = mkdtempSync(path.join(os.tmpdir(), "cli-e2e-workspace-"));
 		tempDirs.push(homeDir, dataDir, workspace);
-		const workspacePluginsDir = path.join(workspace, ".cline", "plugins");
+		const workspacePluginsDir = path.join(workspace, ".rimeforge", "plugins");
 		const globalSettingsPath = path.join(
 			dataDir,
 			"settings",
@@ -966,8 +966,8 @@ Break work into clear steps.`,
 			env: {
 				...createIsolatedEnv(),
 				HOME: homeDir,
-				CLINE_DATA_DIR: dataDir,
-				CLINE_GLOBAL_SETTINGS_PATH: globalSettingsPath,
+				RIMEFORGE_DATA_DIR: dataDir,
+				RIMEFORGE_GLOBAL_SETTINGS_PATH: globalSettingsPath,
 			},
 		});
 		expect(textResult.status).toBe(0);
@@ -990,8 +990,8 @@ Break work into clear steps.`,
 			env: {
 				...createIsolatedEnv(),
 				HOME: homeDir,
-				CLINE_DATA_DIR: dataDir,
-				CLINE_GLOBAL_SETTINGS_PATH: globalSettingsPath,
+				RIMEFORGE_DATA_DIR: dataDir,
+				RIMEFORGE_GLOBAL_SETTINGS_PATH: globalSettingsPath,
 			},
 		});
 		expect(jsonResult.status).toBe(0);
@@ -1053,7 +1053,7 @@ Break work into clear steps.`,
 		const hookPath = path.join(logDir, "hook-events.jsonl");
 		const defaultHookPath = path.join(
 			homeDir,
-			".cline",
+			".rimeforge",
 			"data",
 			"logs",
 			"hooks.jsonl",
@@ -1062,13 +1062,13 @@ Break work into clear steps.`,
 			env: {
 				...createIsolatedEnv(),
 				HOME: homeDir,
-				CLINE_SESSION_DATA_DIR: sessionDir,
-				CLINE_HOOKS_LOG_PATH: hookPath,
+				RIMEFORGE_SESSION_DATA_DIR: sessionDir,
+				RIMEFORGE_HOOKS_LOG_PATH: hookPath,
 			},
 			stdin: JSON.stringify({
 				hookName: "tool_call",
 				taskId: "conversation_1",
-				clineVersion: "",
+				rimeforgeVersion: "",
 				timestamp: new Date().toISOString(),
 				workspaceRoots: [],
 				userId: "agent_1",

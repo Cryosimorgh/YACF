@@ -63,7 +63,7 @@ async function fixture() {
 	const modelId = "test-model";
 	const git = {
 		repoUrl: "https://github.com/example/project",
-		branch: "cline/handoff-12345678-abc",
+		branch: "rimeforge/handoff-12345678-abc",
 		headSha: "a".repeat(40),
 		workspaceRelativePath: "packages/app",
 	};
@@ -84,7 +84,7 @@ async function fixture() {
 	];
 	const config = {
 		cwd: "/workspace/project/packages/app",
-		provider: "cline",
+		provider: "rimeforge",
 		model: modelId,
 		mode: "plan",
 		autoApproveTools: false,
@@ -97,7 +97,7 @@ async function fixture() {
 		sessionId: sourceSessionId,
 		status: "idle",
 		cwd: config.cwd,
-		provider: "cline",
+		provider: "rimeforge",
 		model: modelId,
 	});
 	const ctx = Object.assign(
@@ -137,7 +137,7 @@ async function fixture() {
 	const models = vi
 		.spyOn(cloud, "listModels")
 		.mockResolvedValue([
-			{ id: modelId, catalogId: "cline-cloud", name: "Test" },
+			{ id: modelId, catalogId: "rimeforge-cloud", name: "Test" },
 		]);
 	vi.spyOn(cloud, "prepareHandoffRepository").mockResolvedValue({});
 	const send = vi.spyOn(cloud, "send").mockImplementation(async (...args) => {
@@ -430,7 +430,7 @@ describe("summary cloud handoff", () => {
 		if (stage === "model")
 			f.models.mockImplementation(async () => {
 				await resetCloudSessionManager(f.ctx);
-				return [{ id: "test-model", catalogId: "cline-cloud", name: "Test" }];
+				return [{ id: "test-model", catalogId: "rimeforge-cloud", name: "Test" }];
 			});
 		await expect(
 			stage === "preview"
@@ -847,7 +847,7 @@ describe("summary cloud handoff", () => {
 			warning: expect.stringContaining(
 				dispatched !== false
 					? "delivery is unconfirmed"
-					: "Closing Cline or approving another /cloud discards this draft",
+					: "Closing Rimeforge or approving another /cloud discards this draft",
 			),
 		});
 		expect(completed).toEqual([expect.objectContaining(result)]);

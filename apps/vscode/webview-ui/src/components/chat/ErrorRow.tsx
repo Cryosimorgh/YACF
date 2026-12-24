@@ -1,23 +1,23 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import type { RimeforgeMessage } from "@shared/ExtensionMessage"
 import { memo } from "react"
-import { ClineAuthStatus } from "@/components/account/ClineAuthStatus"
-import ClineFreeModelLimitError from "@/components/chat/ClineFreeModelLimitError"
-import ClineFreePromotionEndedError from "@/components/chat/ClineFreePromotionEndedError"
-import ClinePassLimitError from "@/components/chat/ClinePassLimitError"
+import { RimeforgeAuthStatus } from "@/components/account/RimeforgeAuthStatus"
 import CreditLimitError from "@/components/chat/CreditLimitError"
 import EntitlementError from "@/components/chat/EntitlementError"
-import OrgClinePassRestrictionError from "@/components/chat/OrgClinePassRestrictionError"
+import OrgRimeforgePassRestrictionError from "@/components/chat/OrgRimeforgePassRestrictionError"
+import RimeforgeFreeModelLimitError from "@/components/chat/RimeforgeFreeModelLimitError"
+import RimeforgeFreePromotionEndedError from "@/components/chat/RimeforgeFreePromotionEndedError"
+import RimeforgePassLimitError from "@/components/chat/RimeforgePassLimitError"
 import SpendLimitError from "@/components/chat/SpendLimitError"
 import { Button } from "@/components/ui/button"
-import { useClineAuth, useClineSignIn } from "@/context/ClineAuthContext"
-import { ClineError, ClineErrorType, MODEL_NOT_FOUND_GUIDANCE } from "../../../../src/services/error/ClineError"
+import { useRimeforgeAuth, useRimeforgeSignIn } from "@/context/RimeforgeAuthContext"
+import { MODEL_NOT_FOUND_GUIDANCE, RimeforgeError, RimeforgeErrorType } from "../../../../src/services/error/RimeforgeError"
 
 const _errorColor = "var(--vscode-errorForeground)"
 
 interface ErrorRowProps {
-	message: ClineMessage
-	errorType: "error" | "mistake_limit_reached" | "diff_error" | "clineignore_error"
+	message: RimeforgeMessage
+	errorType: "error" | "mistake_limit_reached" | "diff_error" | "rimeforgeignore_error"
 	apiRequestFailedMessage?: string
 	apiReqStreamingFailedMessage?: string
 	retryFailedRequest?: () => Promise<boolean>
@@ -25,10 +25,10 @@ interface ErrorRowProps {
 
 const ErrorRow = memo((props: ErrorRowProps) => {
 	const { message, errorType, apiRequestFailedMessage, apiReqStreamingFailedMessage, retryFailedRequest } = props
-	const { clineUser } = useClineAuth()
+	const { rimeforgeUser } = useRimeforgeAuth()
 	const rawApiError = apiRequestFailedMessage || apiReqStreamingFailedMessage
 
-	const { isLoginLoading, authStatusMessage, handleSignIn } = useClineSignIn()
+	const { isLoginLoading, authStatusMessage, handleSignIn } = useRimeforgeSignIn()
 
 	const renderErrorContent = () => {
 		switch (errorType) {
@@ -36,20 +36,20 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 			case "mistake_limit_reached":
 				// Handle API request errors with special error parsing
 				if (rawApiError) {
-					// FIXME: ClineError parsing should not be applied to non-Cline providers, but it seems we're using clineErrorMessage below in the default error display
-					const clineError = ClineError.parse(rawApiError)
-					const errorMessage = clineError?._error?.message || clineError?.message || rawApiError
-					const requestId = clineError?._error?.request_id
-					const providerId = clineError?.providerId || clineError?._error?.providerId
-					// Deliberately narrower than the shared isClineManagedProvider (which
-					// also matches cline-pass): only usage-billing errors get the credit
+					// FIXME: RimeforgeError parsing should not be applied to non-Rimeforge providers, but it seems we're using rimeforgeErrorMessage below in the default error display
+					const rimeforgeError = RimeforgeError.parse(rawApiError)
+					const errorMessage = rimeforgeError?._error?.message || rimeforgeError?.message || rawApiError
+					const requestId = rimeforgeError?._error?.request_id
+					const providerId = rimeforgeError?.providerId || rimeforgeError?._error?.providerId
+					// Deliberately narrower than the shared isRimeforgeManagedProvider (which
+					// also matches rimeforge-pass): only usage-billing errors get the credit
 					// and login prompts below.
-					const isClineUsageBillingProvider = providerId === "cline"
-					const errorCode = clineError?._error?.code
+					const isRimeforgeUsageBillingProvider = providerId === "rimeforge"
+					const errorCode = rimeforgeError?._error?.code
 
-					if (clineError?.isErrorType(ClineErrorType.Balance)) {
-						const errorDetails = clineError._error?.details
-						if (isClineUsageBillingProvider || errorDetails?.buy_credits_url) {
+					if (rimeforgeError?.isErrorType(RimeforgeErrorType.Balance)) {
+						const errorDetails = rimeforgeError._error?.details
+						if (isRimeforgeUsageBillingProvider || errorDetails?.buy_credits_url) {
 							return (
 								<CreditLimitError
 									buyCreditsUrl={errorDetails?.buy_credits_url}
@@ -63,8 +63,8 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 						}
 					}
 
-					if (clineError?.isErrorType(ClineErrorType.SpendLimit)) {
-						const d = clineError._error?.details
+					if (rimeforgeError?.isErrorType(RimeforgeErrorType.SpendLimit)) {
+						const d = rimeforgeError._error?.details
 						return (
 							<SpendLimitError
 								budgetPeriod={d?.budget_period}
@@ -76,33 +76,33 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 						)
 					}
 
-					if (clineError?.isErrorType(ClineErrorType.Entitlement)) {
-						const detailMessage = clineError?._error?.details?.message || errorMessage
+					if (rimeforgeError?.isErrorType(RimeforgeErrorType.Entitlement)) {
+						const detailMessage = rimeforgeError?._error?.details?.message || errorMessage
 						return <EntitlementError message={detailMessage} retryFailedRequest={retryFailedRequest} />
 					}
 
-					if (clineError?.isErrorType(ClineErrorType.OrgClinePassRestriction)) {
-						return <OrgClinePassRestrictionError />
+					if (rimeforgeError?.isErrorType(RimeforgeErrorType.OrgRimeforgePassRestriction)) {
+						return <OrgRimeforgePassRestrictionError />
 					}
 
-					if (clineError?.isErrorType(ClineErrorType.ClinePassLimit)) {
-						const detailMessage = clineError?._error?.details?.message || errorMessage
-						return <ClinePassLimitError message={detailMessage} />
+					if (rimeforgeError?.isErrorType(RimeforgeErrorType.RimeforgePassLimit)) {
+						const detailMessage = rimeforgeError?._error?.details?.message || errorMessage
+						return <RimeforgePassLimitError message={detailMessage} />
 					}
 
-					if (clineError?.isErrorType(ClineErrorType.ClineFreeModelLimit)) {
-						const detailMessage = clineError?._error?.details?.message || errorMessage
-						return <ClineFreeModelLimitError message={detailMessage} />
+					if (rimeforgeError?.isErrorType(RimeforgeErrorType.RimeforgeFreeModelLimit)) {
+						const detailMessage = rimeforgeError?._error?.details?.message || errorMessage
+						return <RimeforgeFreeModelLimitError message={detailMessage} />
 					}
 
 					// A retired free model answers model-not-found once its promotion
 					// ends — dedicated copy plus a route into the model picker,
 					// since retrying the deleted model can never succeed.
-					if (clineError?.isErrorType(ClineErrorType.ClineFreePromotionEnded)) {
-						return <ClineFreePromotionEndedError />
+					if (rimeforgeError?.isErrorType(RimeforgeErrorType.RimeforgeFreePromotionEnded)) {
+						return <RimeforgeFreePromotionEndedError />
 					}
 
-					if (clineError?.isErrorType(ClineErrorType.RateLimit)) {
+					if (rimeforgeError?.isErrorType(RimeforgeErrorType.RateLimit)) {
 						return (
 							<p className="m-0 whitespace-pre-wrap text-error wrap-anywhere">
 								{errorMessage}
@@ -111,8 +111,8 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 						)
 					}
 
-					if (clineError?.isErrorType(ClineErrorType.QuotaExceeded)) {
-						const detailMessage = clineError?._error?.details?.message || errorMessage
+					if (rimeforgeError?.isErrorType(RimeforgeErrorType.QuotaExceeded)) {
+						const detailMessage = rimeforgeError?._error?.details?.message || errorMessage
 						return <p className="m-0 whitespace-pre-wrap text-error wrap-anywhere">{detailMessage}</p>
 					}
 
@@ -121,13 +121,14 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 					// when it can recognise the message text; add it here only
 					// when the status alone carried the verdict.
 					const notFoundGuidance =
-						clineError?.isErrorType(ClineErrorType.NotFound) && !errorMessage.includes(MODEL_NOT_FOUND_GUIDANCE)
+						rimeforgeError?.isErrorType(RimeforgeErrorType.NotFound) &&
+						!errorMessage.includes(MODEL_NOT_FOUND_GUIDANCE)
 							? `The model or endpoint was not found. ${MODEL_NOT_FOUND_GUIDANCE}`
 							: undefined
 
-					if (clineError?.isErrorType(ClineErrorType.Auth) && isClineUsageBillingProvider) {
-						return !clineUser ? (
-							// User is using Cline provider and is not logged in
+					if (rimeforgeError?.isErrorType(RimeforgeErrorType.Auth) && isRimeforgeUsageBillingProvider) {
+						return !rimeforgeUser ? (
+							// User is using Rimeforge provider and is not logged in
 							<div className="flex flex-col gap-3">
 								<div className="flex items-center justify-center rounded border border-neutral-500/30 bg-vscode-editor-background p-6 text-center text-vscode-foreground">
 									Whoops looks like you're logged out – click below to sign in
@@ -140,7 +141,7 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 										</span>
 									)}
 								</Button>
-								<ClineAuthStatus message={authStatusMessage} />
+								<RimeforgeAuthStatus message={authStatusMessage} />
 							</div>
 						) : (
 							// Don't show sign in button after the user has logged in, just ask them to retry
@@ -152,7 +153,7 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 
 					return (
 						<p className="m-0 whitespace-pre-wrap text-error wrap-anywhere flex flex-col gap-3">
-							{/* Display the well-formatted error extracted from the ClineError instance */}
+							{/* Display the well-formatted error extracted from the RimeforgeError instance */}
 
 							<header>
 								{providerId && <span className="uppercase">[{providerId}] </span>}
@@ -169,7 +170,7 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 									It seems like you're having Windows PowerShell issues, please see this{" "}
 									<a
 										className="underline text-inherit"
-										href="https://github.com/cline/cline/wiki/TroubleShooting-%E2%80%90-%22PowerShell-is-not-recognized-as-an-internal-or-external-command%22">
+										href="https://github.com/rimeforge/rimeforge/wiki/TroubleShooting-%E2%80%90-%22PowerShell-is-not-recognized-as-an-internal-or-external-command%22">
 										troubleshooting guide
 									</a>
 									.
@@ -183,7 +184,16 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 				}
 
 				// Regular error message
-				return <p className="m-0 mt-0 whitespace-pre-wrap text-error wrap-anywhere">{message.text?.replace(/^Cline ran into (?=\d+ errors in a row and stopped the task\.)/, "RimeForge ran into ").replace(/Send a message to give Cline guidance and continue the task\.$/, "Send a message to give RimeForge guidance and continue the task.")}</p>
+				return (
+					<p className="m-0 mt-0 whitespace-pre-wrap text-error wrap-anywhere">
+						{message.text
+							?.replace(/^Rimeforge ran into (?=\d+ errors in a row and stopped the task\.)/, "RimeForge ran into ")
+							.replace(
+								/Send a message to give Rimeforge guidance and continue the task\.$/,
+								"Send a message to give RimeForge guidance and continue the task.",
+							)}
+					</p>
+				)
 
 			case "diff_error":
 				return (
@@ -192,12 +202,11 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 					</div>
 				)
 
-			case "clineignore_error":
+			case "rimeforgeignore_error":
 				return (
 					<div className="flex flex-col p-2 rounded text-xs opacity-80 bg-quote text-foreground">
 						<div>
-							RimeForge tried to access <code>{message.text}</code> which is blocked by the workspace ignore
-							file.
+							RimeForge tried to access <code>{message.text}</code> which is blocked by the workspace ignore file.
 						</div>
 					</div>
 				)
@@ -207,8 +216,8 @@ const ErrorRow = memo((props: ErrorRowProps) => {
 		}
 	}
 
-	// For diff_error and clineignore_error, we don't show the header separately
-	if (errorType === "diff_error" || errorType === "clineignore_error") {
+	// For diff_error and rimeforgeignore_error, we don't show the header separately
+	if (errorType === "diff_error" || errorType === "rimeforgeignore_error") {
 		return renderErrorContent()
 	}
 

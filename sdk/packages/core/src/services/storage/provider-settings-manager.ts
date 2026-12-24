@@ -47,11 +47,11 @@ export interface SaveProviderSettingsOptions {
 }
 
 export interface ResolveLastUsedProviderSettingsOptions {
-	isClinePassEnabled?: boolean;
+	isRimeforgePassEnabled?: boolean;
 }
 
-const CLINE_PROVIDER_ID = "cline";
-const CLINE_PASS_PROVIDER_ID = "cline-pass";
+const RIMEFORGE_PROVIDER_ID = "rimeforge";
+const RIMEFORGE_PASS_PROVIDER_ID = "rimeforge-pass";
 
 /**
  * A pasted credential can carry invisible control or format characters (BOM,
@@ -171,9 +171,9 @@ export class ProviderSettingsManager {
 			const result = StoredProviderSettingsSchema.safeParse(parsed);
 			if (result.success) {
 				registerConfiguredProvidersFromSettings(result.data);
-				const clineAuth = result.data.providers["cline"]?.settings?.auth;
+				const rimeforgeAuth = result.data.providers["rimeforge"]?.settings?.auth;
 				sdkDebug(
-					`providers.read providers=[${Object.keys(result.data.providers).join(",")}] lastUsed=${result.data.lastUsedProvider ?? "none"} clineAuthPresent=${!!clineAuth?.accessToken} clineAccessTokenHash=${hashSecret(clineAuth?.accessToken)} clineRefreshTokenHash=${hashSecret(clineAuth?.refreshToken)}`,
+					`providers.read providers=[${Object.keys(result.data.providers).join(",")}] lastUsed=${result.data.lastUsedProvider ?? "none"} rimeforgeAuthPresent=${!!rimeforgeAuth?.accessToken} rimeforgeAccessTokenHash=${hashSecret(rimeforgeAuth?.accessToken)} rimeforgeRefreshTokenHash=${hashSecret(rimeforgeAuth?.refreshToken)}`,
 				);
 				return result.data;
 			}
@@ -191,7 +191,7 @@ export class ProviderSettingsManager {
 			mkdirSync(dir, { recursive: true, mode: 0o700 });
 		}
 		// Stage to a pid-unique temp file and rename into place. Concurrent
-		// Cline processes (CLI, extension, hub) share this file; a bare
+		// Rimeforge processes (CLI, extension, hub) share this file; a bare
 		// writeFileSync lets readers catch a partial file, which read() treats
 		// as empty settings — indistinguishable from being logged out.
 		const tempPath = `${this.filePath}.${process.pid}.tmp`;
@@ -242,15 +242,15 @@ export class ProviderSettingsManager {
 				: previous.lastUsedProvider,
 		};
 		this.write(next);
-		const prevClineAuth = previous.providers["cline"]?.settings?.auth;
-		const nextClineAuth =
-			validatedSettings.provider === "cline"
+		const prevRimeforgeAuth = previous.providers["rimeforge"]?.settings?.auth;
+		const nextRimeforgeAuth =
+			validatedSettings.provider === "rimeforge"
 				? validatedSettings.auth
-				: next.providers["cline"]?.settings?.auth;
+				: next.providers["rimeforge"]?.settings?.auth;
 		const authDropped =
-			!!prevClineAuth?.accessToken && !nextClineAuth?.accessToken;
+			!!prevRimeforgeAuth?.accessToken && !nextRimeforgeAuth?.accessToken;
 		sdkDebug(
-			`providers.save providerId=${providerId} tokenSource=${tokenSource} clineAuthWasPresent=${!!prevClineAuth?.accessToken} clineAuthIsPresent=${!!nextClineAuth?.accessToken} authDropped=${authDropped}`,
+			`providers.save providerId=${providerId} tokenSource=${tokenSource} rimeforgeAuthWasPresent=${!!prevRimeforgeAuth?.accessToken} rimeforgeAuthIsPresent=${!!nextRimeforgeAuth?.accessToken} authDropped=${authDropped}`,
 		);
 		return next;
 	}
@@ -308,10 +308,10 @@ export class ProviderSettingsManager {
 	): string | undefined {
 		const providerId = state.lastUsedProvider;
 		if (
-			providerId === CLINE_PASS_PROVIDER_ID &&
-			options.isClinePassEnabled === false
+			providerId === RIMEFORGE_PASS_PROVIDER_ID &&
+			options.isRimeforgePassEnabled === false
 		) {
-			return CLINE_PROVIDER_ID;
+			return RIMEFORGE_PROVIDER_ID;
 		}
 
 		return providerId;

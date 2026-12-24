@@ -1,14 +1,14 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { ProviderSettingsManager } from "@rimeforge/core";
 import {
-	completeClineDeviceAuth,
+	completeRimeforgeDeviceAuth,
 	getProviderAuthStorageId,
 	loginLocalProvider,
 	markLocalProviderEnabled,
 	saveLocalProviderOAuthCredentials,
-	startClineDeviceAuth,
+	startRimeforgeDeviceAuth,
 } from "@rimeforge/core";
-import { getClineEnvironmentConfig } from "@rimeforge/shared";
+import { getRimeforgeEnvironmentConfig } from "@rimeforge/shared";
 
 export class OAuthLoginCancelledError extends Error {
 	constructor(providerId: string) {
@@ -36,7 +36,7 @@ export type OAuthLoginDependencies = {
 };
 
 /**
- * Cline account providers sign in with the WorkOS device-code grant, whose
+ * Rimeforge account providers sign in with the WorkOS device-code grant, whose
  * browser page asks the user to confirm a short code. `loginLocalProvider`
  * runs that flow but discards the code, so use the split helpers instead and
  * surface the code through `onUserCode` for the UI to display.
@@ -48,20 +48,20 @@ async function loginProviderForDesktop(
 	onUserCode?: (userCode: string) => void,
 	signal?: AbortSignal,
 ): ReturnType<typeof loginLocalProvider> {
-	if (providerId !== "cline" && providerId !== "cline-pass") {
+	if (providerId !== "rimeforge" && providerId !== "rimeforge-pass") {
 		return loginLocalProvider(providerId, existing, openUrl);
 	}
-	const device = await startClineDeviceAuth({ signal });
+	const device = await startRimeforgeDeviceAuth({ signal });
 	signal?.throwIfAborted();
 	onUserCode?.(device.userCode);
 	openUrl(device.verificationUriComplete ?? device.verificationUri);
-	return completeClineDeviceAuth({
+	return completeRimeforgeDeviceAuth({
 		signal,
 		deviceCode: device.deviceCode,
 		expiresInSeconds: device.expiresInSeconds,
 		pollIntervalSeconds: device.pollIntervalSeconds,
 		apiBaseUrl:
-			existing?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+			existing?.baseUrl?.trim() || getRimeforgeEnvironmentConfig().apiBaseUrl,
 		provider: providerId,
 	});
 }

@@ -48,10 +48,10 @@ export function AgentContextUsage({
 	const percent = Math.round(ratio * 100);
 	const ringColorClass =
 		ratio >= 0.75
-			? "stroke-cline-ui-error-text"
+			? "stroke-rimeforge-ui-error-text"
 			: ratio >= 0.5
-				? "stroke-cline-ui-warning-text"
-				: "stroke-cline-ui-primary";
+				? "stroke-rimeforge-ui-warning-text"
+				: "stroke-rimeforge-ui-primary";
 	const contextUsageLabel = `${formatCompactTokens(totalTokens)} / ${formatCompactTokens(contextWindow)} (${percent}%)`;
 	const cachedTokens = Math.min(usage.cacheReadTokens, usage.tokensIn);
 	const uncachedInputTokens = Math.max(usage.tokensIn - cachedTokens, 0);
@@ -73,7 +73,7 @@ export function AgentContextUsage({
 				width="22"
 			>
 				<circle
-					className="stroke-cline-ui-muted-foreground/20"
+					className="stroke-rimeforge-ui-muted-foreground/20"
 					cx="11"
 					cy="11"
 					fill="none"
@@ -95,22 +95,22 @@ export function AgentContextUsage({
 		),
 		details: (
 			<div className="px-3 py-3">
-				<div className="flex items-center justify-between gap-4 text-cline-ui-sm">
-					<span className="text-cline-ui-muted-foreground">Context window</span>
-					<span className="font-cline-ui-mono text-cline-ui-sm text-cline-ui-foreground">
+				<div className="flex items-center justify-between gap-4 text-rimeforge-ui-sm">
+					<span className="text-rimeforge-ui-muted-foreground">Context window</span>
+					<span className="font-rimeforge-ui-mono text-rimeforge-ui-sm text-rimeforge-ui-foreground">
 						{contextUsageLabel}
 					</span>
 				</div>
-				<div className="mt-2 flex h-1 overflow-hidden rounded-full bg-cline-ui-muted">
+				<div className="mt-2 flex h-1 overflow-hidden rounded-full bg-rimeforge-ui-muted">
 					<div
 						aria-hidden="true"
-						className="h-full shrink-0 bg-cline-ui-primary transition-[width] duration-120"
+						className="h-full shrink-0 bg-rimeforge-ui-primary transition-[width] duration-120"
 						data-token-kind="uncached-input"
 						style={{ width: segmentWidth(uncachedInputTokens) }}
 					/>
 					<div
 						aria-hidden="true"
-						className="h-full shrink-0 bg-cline-ui-primary/60 transition-[background,width] duration-120"
+						className="h-full shrink-0 bg-rimeforge-ui-primary/60 transition-[background,width] duration-120"
 						data-token-kind="cached-input"
 						style={{
 							backgroundImage:
@@ -129,33 +129,33 @@ export function AgentContextUsage({
 						}}
 					/>
 				</div>
-				<div className="mt-3 space-y-2 text-cline-ui-sm">
+				<div className="mt-3 space-y-2 text-rimeforge-ui-sm">
 					<div className="flex items-center justify-between gap-4">
-						<span className="text-cline-ui-muted-foreground">Input tokens</span>
-						<span className="font-cline-ui-mono text-cline-ui-foreground">
+						<span className="text-rimeforge-ui-muted-foreground">Input tokens</span>
+						<span className="font-rimeforge-ui-mono text-rimeforge-ui-foreground">
 							{usage.tokensIn.toLocaleString()}
 						</span>
 					</div>
 					<div className="flex items-center justify-between gap-4">
-						<span className="text-cline-ui-muted-foreground">
+						<span className="text-rimeforge-ui-muted-foreground">
 							Output tokens
 						</span>
-						<span className="font-cline-ui-mono text-cline-ui-foreground">
+						<span className="font-rimeforge-ui-mono text-rimeforge-ui-foreground">
 							{usage.tokensOut.toLocaleString()}
 						</span>
 					</div>
 					<div className="flex items-center justify-between gap-4">
-						<span className="text-cline-ui-muted-foreground">
+						<span className="text-rimeforge-ui-muted-foreground">
 							Cached tokens
 						</span>
-						<span className="font-cline-ui-mono text-cline-ui-foreground">
+						<span className="font-rimeforge-ui-mono text-rimeforge-ui-foreground">
 							{usage.cacheReadTokens.toLocaleString()}
 						</span>
 					</div>
 					{costLabel || costLabel === 0 ? (
 						<div className="flex items-center justify-between gap-4">
-							<span className="text-cline-ui-muted-foreground">Cost</span>
-							<span className="font-cline-ui-mono text-cline-ui-foreground">
+							<span className="text-rimeforge-ui-muted-foreground">Cost</span>
+							<span className="font-rimeforge-ui-mono text-rimeforge-ui-foreground">
 								{costLabel}
 							</span>
 						</div>

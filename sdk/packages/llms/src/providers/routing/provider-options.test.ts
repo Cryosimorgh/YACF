@@ -211,8 +211,6 @@ describe("Anthropic server-side refusal fallbacks", () => {
 
 	it.each([
 		"openrouter",
-		"cline",
-		"cline-pass",
 		"bedrock",
 		"vertex",
 		"minimax",
@@ -231,8 +229,6 @@ describe("Anthropic server-side refusal fallbacks", () => {
 describe("Routed Anthropic provider failover", () => {
 	it.each([
 		"openrouter",
-		"cline",
-		"cline-pass",
 	])("enables provider failover in the transport bucket for %s", (providerId) => {
 		for (const model of [
 			{ modelId: "anthropic/claude-fable-5" },
@@ -243,19 +239,15 @@ describe("Routed Anthropic provider failover", () => {
 				makeRequest(selection),
 				makeContext(selection),
 			);
-			const bucket = providerId === "openrouter" ? "openrouter" : "cline";
+			const bucket = "openrouter";
 			expect(options[bucket]).toMatchObject({
 				provider: { allow_fallbacks: true },
 			});
-			expect(options).not.toHaveProperty("cline-pass");
-			expect(options).not.toHaveProperty("clinePass");
 		}
 	});
 
 	it.each([
 		{ providerId: "openrouter", modelId: "openai/gpt-5" },
-		{ providerId: "cline", modelId: "google/gemini-3-pro" },
-		{ providerId: "cline-pass", modelId: "unknown-model" },
 		{ providerId: "openrouter", modelId: "claude-alias", family: "qwen" },
 		{ providerId: "anthropic", modelId: "claude-fable-5" },
 		{ providerId: "bedrock", modelId: "anthropic/claude-fable-5" },
@@ -754,42 +746,6 @@ describe("composeAiSdkProviderOptions: Anthropic thinking precedence", () => {
 			],
 		},
 		{
-			name: "Cline-routed Sonnet 4.5 -> gateway reasoning, no thinking, no effort",
-			request: {
-				providerId: "cline",
-				modelId: "anthropic/claude-sonnet-4-5",
-				reasoning: { enabled: true, effort: "low" },
-			},
-			context: { family: "claude-sonnet" },
-			expect: [
-				{
-					bucket: "cline",
-					has: { reasoning: { enabled: true, max_tokens: 1024 } },
-					lacks: ["thinking"],
-				},
-			],
-		},
-		{
-			// ClinePass is served by the shared "cline" AI SDK provider (same
-			// Cline API), which only reads the "cline" providerOptions bucket.
-			// Uses an explicit budget because effort-based reasoning is portable
-			// and never reaches provider-option buckets.
-			name: "ClinePass-routed Sonnet 4.5 budget -> gateway reasoning under the shared cline bucket",
-			request: {
-				providerId: "cline-pass",
-				modelId: "anthropic/claude-sonnet-4-5",
-				reasoning: { enabled: true, budgetTokens: 2048 },
-			},
-			context: { family: "claude-sonnet" },
-			expect: [
-				{
-					bucket: "cline",
-					has: { reasoning: { enabled: true, max_tokens: 2048 } },
-					lacks: ["thinking"],
-				},
-			],
-		},
-		{
 			name: "legacy custom Claude with promptCacheStrategy -> Anthropic reasoning",
 			request: {
 				providerId: "custom-provider",
@@ -1231,16 +1187,16 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			],
 		},
 		{
-			name: "cline GLM thinking-disabled -> routed reasoning only, no thinking leak",
+			name: "openrouter GLM thinking-disabled -> routed reasoning only, no thinking leak",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "z-ai/glm-4.7",
 				reasoning: { enabled: false },
 			},
 			expect: [
 				{
-					bucket: "cline",
-					has: { reasoning: { exclude: true } },
+					bucket: "openrouter",
+					has: { reasoning: { effort: "none" } },
 					lacks: ["thinking"],
 				},
 				{
@@ -1283,45 +1239,17 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 		},
 		// Kimi K2.6 family: explicit enabled/disabled and unset defaults to enabled
 		{
-			name: "cline Kimi K2.6 family reasoning.enabled=false -> thinking.type=disabled",
+			name: "openrouter Kimi K2.6 family reasoning.enabled=false -> reasoning.effort=none, no thinking patch",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "moonshotai/kimi-k2.6",
 				reasoning: { enabled: false },
 			},
 			context: { family: "kimi-k2.6" },
 			expect: [
-				{ bucket: "cline", has: { thinking: { type: "disabled" } } },
 				{
-					bucket: "openaiCompatible",
-					has: { thinking: { type: "disabled" } },
-				},
-			],
-		},
-		{
-			name: "cline Kimi K2.6 family reasoning.enabled=true -> thinking.type=enabled",
-			request: {
-				providerId: "cline",
-				modelId: "moonshotai/kimi-k2.6",
-				reasoning: { enabled: true },
-			},
-			context: { family: "kimi-k2.6" },
-			expect: [
-				{ bucket: "cline", has: { thinking: { type: "enabled" } } },
-				{ bucket: "openaiCompatible", has: { thinking: { type: "enabled" } } },
-			],
-		},
-		{
-			name: "cline generic reasoning.enabled=false -> gateway reasoning only, no thinking patch",
-			request: {
-				providerId: "cline",
-				modelId: "gpt-5.4",
-				reasoning: { enabled: false },
-			},
-			expect: [
-				{
-					bucket: "cline",
-					has: { reasoning: { enabled: false } },
+					bucket: "openrouter",
+					has: { reasoning: { effort: "none" } },
 					lacks: ["thinking"],
 				},
 				{
@@ -1331,24 +1259,54 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			],
 		},
 		{
-			name: "cline non-K2.6 Moonshot Kimi reasoning.enabled=false -> thinking.type=disabled",
+			name: "openrouter Kimi K2.6 family reasoning.enabled=true -> thinking.type=enabled",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
+				modelId: "moonshotai/kimi-k2.6",
+				reasoning: { enabled: true },
+			},
+			context: { family: "kimi-k2.6" },
+			expect: [
+				{ bucket: "openrouter", has: { thinking: { type: "enabled" } } },
+				{ bucket: "openaiCompatible", has: { thinking: { type: "enabled" } } },
+			],
+		},
+		{
+			name: "openrouter generic reasoning.enabled=false -> gateway reasoning only, no thinking patch",
+			request: {
+				providerId: "openrouter",
+				modelId: "gpt-5.4",
+				reasoning: { enabled: false },
+			},
+			expect: [
+				{
+					bucket: "openrouter",
+					has: { reasoning: { effort: "none" } },
+					lacks: ["thinking"],
+				},
+				{
+					bucket: "openaiCompatible",
+					lacks: ["thinking", "reasoning"],
+				},
+			],
+		},
+		{
+			name: "openrouter non-K2.6 Moonshot Kimi reasoning.enabled=false -> reasoning.effort=none, no thinking patch",
+			request: {
+				providerId: "openrouter",
 				modelId: "moonshotai/kimi-k2.5",
 				reasoning: { enabled: false },
 			},
 			context: { family: "kimi-k2.5" },
 			expect: [
 				{
-					bucket: "cline",
-					has: {
-						reasoning: { enabled: false },
-						thinking: { type: "disabled" },
-					},
+					bucket: "openrouter",
+					has: { reasoning: { effort: "none" } },
+					lacks: ["thinking"],
 				},
 				{
 					bucket: "openaiCompatible",
-					has: { thinking: { type: "disabled" } },
+					lacks: ["thinking", "reasoning"],
 				},
 			],
 		},
@@ -1491,9 +1449,9 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			],
 		},
 		{
-			name: "cline qwen prompt-cache-only route reasoning.enabled=true -> cache control, no gateway reasoning",
+			name: "openrouter qwen prompt-cache-only route reasoning.enabled=true -> cache control, no gateway reasoning",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "qwen/qwen3.6-plus",
 				reasoning: { enabled: true, effort: "high" },
 			},
@@ -1517,7 +1475,7 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			},
 			expect: [
 				{
-					bucket: "cline",
+					bucket: "openrouter",
 					has: { cache_control: { type: "ephemeral" } },
 					lacks: [
 						"reasoning",
@@ -1530,9 +1488,9 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			],
 		},
 		{
-			name: "cline unregistered qwen reasoning.enabled=true -> no gateway reasoning",
+			name: "openrouter unregistered qwen reasoning.enabled=true -> no gateway reasoning",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "qwen/qwen3.7-plus",
 				reasoning: { enabled: true, effort: "high" },
 			},
@@ -1554,7 +1512,7 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			},
 			expect: [
 				{
-					bucket: "cline",
+					bucket: "openrouter",
 					lacks: [
 						"reasoning",
 						"thinking",
@@ -1570,19 +1528,19 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			],
 		},
 		{
-			name: "cline Kimi K2.6 family reasoning.enabled=false also keeps gateway reasoning shape",
+			name: "openrouter Kimi K2.6 family reasoning.enabled=false also keeps gateway reasoning shape",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "moonshotai/kimi-k2.6",
 				reasoning: { enabled: false },
 			},
 			context: { family: "kimi-k2.6" },
-			expect: [{ bucket: "cline", has: { reasoning: { enabled: false } } }],
+			expect: [{ bucket: "openrouter", has: { reasoning: { effort: "none" } } }],
 		},
 		{
-			name: "cline Claude Fable omits an unadvertised disabled control",
+			name: "openrouter Claude Fable omits an unadvertised disabled control",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "anthropic/claude-fable-5",
 				reasoning: { enabled: false },
 			},
@@ -1597,15 +1555,15 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			},
 			expect: [
 				{
-					bucket: "cline",
+					bucket: "openrouter",
 					lacks: ["reasoning", "thinking"],
 				},
 			],
 		},
 		{
-			name: "cline Claude Fable ignores an advertised toggle because reasoning is mandatory",
+			name: "openrouter Claude Fable ignores an advertised toggle because reasoning is mandatory",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "anthropic/claude-fable-5",
 				reasoning: { enabled: false },
 			},
@@ -1617,21 +1575,21 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			},
 			expect: [
 				{
-					bucket: "cline",
+					bucket: "openrouter",
 					lacks: ["reasoning", "thinking"],
 				},
 			],
 		},
 		{
-			name: "cline StepFun 3.7 Flash reasoning.enabled=false omits disabled reasoning",
+			name: "openrouter StepFun 3.7 Flash reasoning.enabled=false omits disabled reasoning",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "stepfun/step-3.7-flash",
 				reasoning: { enabled: false },
 			},
 			expect: [
 				{
-					bucket: "cline",
+					bucket: "openrouter",
 					lacks: ["reasoning", "thinking"],
 				},
 				{
@@ -1641,15 +1599,15 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			],
 		},
 		{
-			name: "cline StepFun 3.7 Flash variants reasoning.enabled=false omit disabled reasoning",
+			name: "openrouter StepFun 3.7 Flash variants reasoning.enabled=false omit disabled reasoning",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "stepfun/step-3.7-flash-v2",
 				reasoning: { enabled: false },
 			},
 			expect: [
 				{
-					bucket: "cline",
+					bucket: "openrouter",
 					lacks: ["reasoning", "thinking"],
 				},
 			],
@@ -1865,9 +1823,9 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			],
 		},
 		{
-			name: "cline MiniMax M3 reasoning enabled -> gateway reasoning without thinking leak",
+			name: "openrouter MiniMax M3 reasoning enabled -> gateway reasoning without thinking leak",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "minimax/minimax-m3",
 				reasoning: { enabled: true, effort: "high" },
 			},
@@ -1877,7 +1835,7 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			},
 			expect: [
 				{
-					bucket: "cline",
+					bucket: "openrouter",
 					has: { reasoning: { enabled: true, effort: "high" } },
 					lacks: ["thinking", "effort", "reasoningEffort", "reasoningSummary"],
 				},
@@ -1888,9 +1846,9 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			],
 		},
 		{
-			name: "cline MiniMax M3 reasoning disabled -> gateway reasoning disabled",
+			name: "openrouter MiniMax M3 reasoning disabled -> gateway reasoning.effort=none",
 			request: {
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "minimax/minimax-m3",
 				reasoning: { enabled: false },
 			},
@@ -1900,8 +1858,8 @@ describe("composeAiSdkProviderOptions: family/provider thinking patches", () => 
 			},
 			expect: [
 				{
-					bucket: "cline",
-					has: { reasoning: { enabled: false } },
+					bucket: "openrouter",
+					has: { reasoning: { effort: "none" } },
 					lacks: ["thinking"],
 				},
 				{
@@ -2661,33 +2619,5 @@ describe("composeAiSdkProviderOptions: provider-specific overlays", () => {
 		expect(result.vertex).not.toHaveProperty("reasoningEffort");
 		expect(result.vertex).not.toHaveProperty("reasoningSummary");
 		expect(result.google).toBeUndefined();
-	});
-});
-
-describe("composeAiSdkProviderOptions: ClinePass bucket normalization", () => {
-	it("keys ClinePass options to the shared cline bucket only", () => {
-		const result = composeAiSdkProviderOptions(
-			makeRequest({
-				providerId: "cline-pass",
-				modelId: "anthropic/claude-sonnet-4-5",
-				reasoning: { enabled: true, budgetTokens: 2048 },
-			}),
-			makeContext({
-				providerId: "cline-pass",
-				modelId: "anthropic/claude-sonnet-4-5",
-				family: "claude-sonnet",
-			}),
-		);
-
-		// The shared "cline" AI SDK provider serves both gateway ids and only
-		// reads the "cline" providerOptions bucket, so nothing may be emitted
-		// under the concrete "cline-pass" id or its camelCase alias.
-		expect(result.cline).toEqual(
-			expect.objectContaining({
-				reasoning: { enabled: true, max_tokens: 2048 },
-			}),
-		);
-		expect(result).not.toHaveProperty("cline-pass");
-		expect(result).not.toHaveProperty("clinePass");
 	});
 });

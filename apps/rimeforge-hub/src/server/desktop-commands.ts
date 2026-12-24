@@ -1,15 +1,15 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	addLocalProvider,
-	type ClineAccountActionRequest,
-	ClineAccountService,
+	type RimeforgeAccountActionRequest,
+	RimeforgeAccountService,
 	ensureCustomProvidersLoaded,
-	executeClineAccountAction,
+	executeRimeforgeAccountAction,
 	formatProviderOAuthApiKey,
 	getLocalProviderModels,
 	getPersistedProviderApiKey,
 	getProviderOAuthCredentialsFromSettings,
-	getValidClineCredentials,
+	getValidRimeforgeCredentials,
 	listLocalProviders,
 	loginAndSaveLocalProviderOAuthCredentials,
 	markLocalProviderEnabled,
@@ -24,7 +24,7 @@ import {
 	setAutoUpdateEnabledGlobally,
 	setTelemetryOptOutGlobally,
 } from "@rimeforge/core";
-import { getClineEnvironmentConfig } from "@rimeforge/shared";
+import { getRimeforgeEnvironmentConfig } from "@rimeforge/shared";
 import {
 	connectorChannelsPayload,
 	startConnectorChannel,
@@ -62,37 +62,37 @@ const ROUTINE_SCHEDULE_COMMANDS = new Set([
 	"delete_routine_schedule",
 ]);
 
-async function resolveHubClineAccountAuthToken(input: {
+async function resolveHubRimeforgeAccountAuthToken(input: {
 	settings?: ProviderSettings;
 	apiBaseUrl: string;
 }): Promise<string | undefined> {
 	const credentials = input.settings
-		? getProviderOAuthCredentialsFromSettings("cline", input.settings)
+		? getProviderOAuthCredentialsFromSettings("rimeforge", input.settings)
 		: null;
 	if (!credentials || !input.settings) {
-		return getPersistedProviderApiKey("cline", input.settings);
+		return getPersistedProviderApiKey("rimeforge", input.settings);
 	}
 
-	const nextCredentials = await getValidClineCredentials(credentials, {
+	const nextCredentials = await getValidRimeforgeCredentials(credentials, {
 		apiBaseUrl: input.apiBaseUrl,
 	});
 	if (!nextCredentials) {
 		throw new Error(
-			"Cline account requires re-authentication. Run cline auth cline.",
+			"Rimeforge account requires re-authentication. Run rimeforge auth rimeforge.",
 		);
 	}
 
 	if (nextCredentials !== credentials) {
 		saveLocalProviderOAuthCredentials(
 			providerSettingsManager,
-			"cline",
+			"rimeforge",
 			input.settings,
 			nextCredentials,
 			{ setLastUsed: false },
 		);
 	}
 
-	return formatProviderOAuthApiKey("cline", nextCredentials);
+	return formatProviderOAuthApiKey("rimeforge", nextCredentials);
 }
 
 export async function handleDesktopCommand(
@@ -103,7 +103,7 @@ export async function handleDesktopCommand(
 	if (command === "list_provider_catalog") {
 		await ensureCustomProvidersLoaded(providerSettingsManager);
 		return await listLocalProviders(providerSettingsManager, {
-			isClinePassEnabled: true,
+			isRimeforgePassEnabled: true,
 		});
 	}
 	if (command === "list_provider_models") {
@@ -178,23 +178,23 @@ export async function handleDesktopCommand(
 			accessToken: saved.auth?.accessToken ?? saved.apiKey ?? "",
 		};
 	}
-	if (command === "cline_account") {
-		const settings = providerSettingsManager.getProviderSettings("cline");
+	if (command === "rimeforge_account") {
+		const settings = providerSettingsManager.getProviderSettings("rimeforge");
 		const apiBaseUrl =
-			settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl;
-		const authToken = await resolveHubClineAccountAuthToken({
+			settings?.baseUrl?.trim() || getRimeforgeEnvironmentConfig().apiBaseUrl;
+		const authToken = await resolveHubRimeforgeAccountAuthToken({
 			settings,
 			apiBaseUrl,
 		});
 		if (!authToken) {
-			throw new Error("No Cline account auth token found");
+			throw new Error("No Rimeforge account auth token found");
 		}
-		const accountService = new ClineAccountService({
+		const accountService = new RimeforgeAccountService({
 			apiBaseUrl,
 			getAuthToken: async () => authToken,
 		});
-		return await executeClineAccountAction(
-			args as ClineAccountActionRequest,
+		return await executeRimeforgeAccountAction(
+			args as RimeforgeAccountActionRequest,
 			accountService,
 		);
 	}

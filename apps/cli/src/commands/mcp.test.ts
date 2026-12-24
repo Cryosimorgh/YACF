@@ -48,8 +48,8 @@ async function withTempSettings(
 	run: (readTransport: (name: string) => unknown) => Promise<void>,
 ): Promise<void> {
 	const root = mkdtempSync(join(tmpdir(), "cli-mcp-install-wizard-"));
-	const settingsPath = join(root, "cline_mcp_settings.json");
-	vi.stubEnv("CLINE_MCP_SETTINGS_PATH", settingsPath);
+	const settingsPath = join(root, "rimeforge_mcp_settings.json");
+	vi.stubEnv("RIMEFORGE_MCP_SETTINGS_PATH", settingsPath);
 	try {
 		await run((name) => {
 			const written = JSON.parse(readFileSync(settingsPath, "utf8")) as {
@@ -333,7 +333,7 @@ describe("mcp install command", () => {
 		expect(code).toBe(1);
 		expect(runWizard).not.toHaveBeenCalled();
 		expect(writeErr).toHaveBeenCalledWith(
-			"cline mcp install opens the MCP wizard and requires a TTY. Pass --yes to install noninteractively.",
+			"rimeforge mcp install opens the MCP wizard and requires a TTY. Pass --yes to install noninteractively.",
 		);
 	});
 
@@ -348,7 +348,7 @@ describe("mcp install command", () => {
 
 		expect(code).toBe(1);
 		expect(writeErr).toHaveBeenCalledWith(
-			"cline mcp install opens the MCP wizard and requires a TTY. Pass --yes to install noninteractively.",
+			"rimeforge mcp install opens the MCP wizard and requires a TTY. Pass --yes to install noninteractively.",
 		);
 	});
 
@@ -423,7 +423,7 @@ describe("mcp uninstall command", () => {
 	});
 
 	function writeSettings(): string {
-		const settingsPath = join(root, "cline_mcp_settings.json");
+		const settingsPath = join(root, "rimeforge_mcp_settings.json");
 		writeFileSync(
 			settingsPath,
 			JSON.stringify(

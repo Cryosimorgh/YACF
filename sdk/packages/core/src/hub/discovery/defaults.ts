@@ -1,16 +1,16 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
-	CLINE_HUB_DEV_PORT,
-	CLINE_HUB_PORT,
-	resolveClineBuildEnv,
+	RIMEFORGE_HUB_DEV_PORT,
+	RIMEFORGE_HUB_PORT,
+	resolveRimeforgeBuildEnv,
 } from "@rimeforge/shared";
 
-const HUB_HOST_ENV = "CLINE_HUB_HOST";
-const HUB_PORT_ENV = "CLINE_HUB_PORT";
-const HUB_PATHNAME_ENV = "CLINE_HUB_PATHNAME";
+const HUB_HOST_ENV = "RIMEFORGE_HUB_HOST";
+const HUB_PORT_ENV = "RIMEFORGE_HUB_PORT";
+const HUB_PATHNAME_ENV = "RIMEFORGE_HUB_PATHNAME";
 
 export const DEFAULT_HUB_HOST = "127.0.0.1";
-export const DEFAULT_HUB_PORT = CLINE_HUB_PORT;
+export const DEFAULT_HUB_PORT = RIMEFORGE_HUB_PORT;
 export const DEFAULT_HUB_PATHNAME = "/hub";
 
 export interface HubEndpointOverrides {
@@ -25,8 +25,8 @@ export interface ResolveHubDefaultsOptions {
 }
 
 function fallbackHubPort(options: ResolveHubDefaultsOptions): number {
-	return resolveClineBuildEnv(options) === "development"
-		? CLINE_HUB_DEV_PORT
+	return resolveRimeforgeBuildEnv(options) === "development"
+		? RIMEFORGE_HUB_DEV_PORT
 		: DEFAULT_HUB_PORT;
 }
 

@@ -1,8 +1,8 @@
-import type { ClineCloudProvisioningInfo, ClineMessage } from "@shared/ExtensionMessage"
+import type { RimeforgeCloudProvisioningInfo, RimeforgeMessage } from "@shared/ExtensionMessage"
 import { CheckIcon, CloudIcon, GitBranchIcon, LoaderCircleIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-type Step = { phase: ClineCloudProvisioningInfo["phase"]; label: string }
+type Step = { phase: RimeforgeCloudProvisioningInfo["phase"]; label: string }
 
 const START_STEPS: Step[] = [
 	{ phase: "starting", label: "Start sandbox" },
@@ -11,7 +11,7 @@ const START_STEPS: Step[] = [
 ]
 const RESUME_STEPS: Step[] = [{ phase: "resuming", label: "Wake up sandbox" }]
 
-function parseInfo(text: string | undefined): ClineCloudProvisioningInfo | undefined {
+function parseInfo(text: string | undefined): RimeforgeCloudProvisioningInfo | undefined {
 	try {
 		const parsed = JSON.parse(text || "")
 		return typeof parsed?.phase === "string" ? parsed : undefined
@@ -25,7 +25,7 @@ function parseInfo(text: string | undefined): ClineCloudProvisioningInfo | undef
  * message (same ts) is updated in place as the phase advances; once anything
  * follows it, the card collapses to its header.
  */
-export const CloudProvisioningRow = ({ message, active }: { message: ClineMessage; active: boolean }) => {
+export const CloudProvisioningRow = ({ message, active }: { message: RimeforgeMessage; active: boolean }) => {
 	const info = parseInfo(message.text)
 	if (!info) {
 		// Virtuoso cannot handle zero-height items; render a spacer instead of null.

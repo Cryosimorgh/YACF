@@ -1,22 +1,22 @@
 // ---------------------------------------------------------------------------
-// cline history - CLI tests
+// rimeforge history - CLI tests
 //
 // Covers:
-//   - `cline history --limit X`  - result limit
-//   - `cline history --config`   - custom config directory
-//   - `cline history --help`     - help page
+//   - `rimeforge history --limit X`  - result limit
+//   - `rimeforge history --config`   - custom config directory
+//   - `rimeforge history --help`     - help page
 // ---------------------------------------------------------------------------
 
 import { test } from "@microsoft/tui-test";
-import { CLINE_BIN, TERMINAL_WIDE } from "../helpers/constants.js";
-import { clineEnv } from "../helpers/env.js";
+import { RIMEFORGE_BIN, TERMINAL_WIDE } from "../helpers/constants.js";
+import { rimeforgeEnv } from "../helpers/env.js";
 import { expectVisible } from "../helpers/terminal.js";
 
-test.describe("cline history --help", () => {
+test.describe("rimeforge history --help", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["history", "--help"] },
+		program: { file: RIMEFORGE_BIN, args: ["history", "--help"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: rimeforgeEnv("default"),
 	});
 
 	test("shows history help page with all flags", async ({ terminal }) => {
@@ -24,11 +24,11 @@ test.describe("cline history --help", () => {
 	});
 });
 
-test.describe("cline history --limit", () => {
+test.describe("rimeforge history --limit", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["history", "--limit", "1"] },
+		program: { file: RIMEFORGE_BIN, args: ["history", "--limit", "1"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: rimeforgeEnv("default"),
 	});
 
 	test("shows history limited to specified number of results", async ({
@@ -40,11 +40,11 @@ test.describe("cline history --limit", () => {
 	});
 });
 
-test.describe("cline history --config (default)", () => {
+test.describe("rimeforge history --config (default)", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["history"] },
+		program: { file: RIMEFORGE_BIN, args: ["history"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default"),
+		env: rimeforgeEnv("default"),
 	});
 
 	test("shows history for default config", async ({ terminal }) => {
@@ -53,14 +53,14 @@ test.describe("cline history --config (default)", () => {
 	});
 });
 
-test.describe("cline history --config (claude-sonnet-4.6)", () => {
+test.describe("rimeforge history --config (claude-sonnet-4.6)", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: RIMEFORGE_BIN,
 			args: ["history", "--config", "configs/claude-sonnet-4.6"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("claude-sonnet-4.6"),
+		env: rimeforgeEnv("claude-sonnet-4.6"),
 	});
 
 	test("shows different history for different config directory", async ({

@@ -37,9 +37,9 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
 	) => (
 		<span
 			className={clsx(
-				"cline-ui-switch",
-				`cline-ui-switch-${tone}`,
-				`cline-ui-switch-${size}`,
+				"rimeforge-ui-switch",
+				`rimeforge-ui-switch-${tone}`,
+				`rimeforge-ui-switch-${size}`,
 				className,
 			)}
 			data-slot="switch-root"
@@ -50,7 +50,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
 			<input
 				{...props}
 				aria-busy={pending || props["aria-busy"]}
-				className="cline-ui-switch__input"
+				className="rimeforge-ui-switch__input"
 				data-slot="switch"
 				data-pending={pending && !disabled ? "true" : undefined}
 				disabled={disabled || pending}
@@ -65,8 +65,8 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
 				role="switch"
 				type="checkbox"
 			/>
-			<span aria-hidden="true" className="cline-ui-switch__track">
-				<span className="cline-ui-switch__thumb" data-slot="switch-thumb" />
+			<span aria-hidden="true" className="rimeforge-ui-switch__track">
+				<span className="rimeforge-ui-switch__thumb" data-slot="switch-thumb" />
 			</span>
 		</span>
 	),

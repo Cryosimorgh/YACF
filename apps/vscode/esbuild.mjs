@@ -93,7 +93,7 @@ const buildEnvVars = {
 	"process.env.IS_STANDALONE": JSON.stringify(standalone ? "true" : "false"),
 	// Always inline these values so ordinary builds cannot be mislabeled by a
 	// user's runtime environment. Only the combined rollout workflow sets them.
-	"process.env.CLINE_ROLLOUT_VARIANT": JSON.stringify(process.env.CLINE_ROLLOUT_VARIANT || ""),
+	"process.env.RIMEFORGE_ROLLOUT_VARIANT": JSON.stringify(process.env.RIMEFORGE_ROLLOUT_VARIANT || ""),
 }
 
 if (production) {
@@ -102,8 +102,8 @@ if (production) {
 }
 // Set the environment and telemetry env vars. The API key env vars need to be populated in the GitHub
 // workflows from the secrets.
-if (process.env.CLINE_ENVIRONMENT) {
-	buildEnvVars["process.env.CLINE_ENVIRONMENT"] = JSON.stringify(process.env.CLINE_ENVIRONMENT)
+if (process.env.RIMEFORGE_ENVIRONMENT) {
+	buildEnvVars["process.env.RIMEFORGE_ENVIRONMENT"] = JSON.stringify(process.env.RIMEFORGE_ENVIRONMENT)
 }
 if (process.env.TELEMETRY_SERVICE_API_KEY) {
 	buildEnvVars["process.env.TELEMETRY_SERVICE_API_KEY"] = JSON.stringify(process.env.TELEMETRY_SERVICE_API_KEY)
@@ -168,7 +168,7 @@ const thirdPartyNoticesPlugin = {
 		build.onEnd((result) => {
 			if (written || result.errors.length > 0 || !result.metafile) return
 			generateNotices({
-				product: "Cline for Visual Studio Code",
+				product: "Rimeforge for Visual Studio Code",
 				inputs: Object.keys(result.metafile.inputs),
 				baseDir: __dirname,
 				inputLists: {
@@ -192,7 +192,7 @@ const recordStandaloneInputsPlugin = {
 	setup(build) {
 		build.onEnd((result) => {
 			if (result.errors.length > 0 || !result.metafile) return
-			const outFile = path.join(__dirname, destDir, ".third-party/cline-core-inputs.json")
+			const outFile = path.join(__dirname, destDir, ".third-party/rimeforge-core-inputs.json")
 			fs.mkdirSync(path.dirname(outFile), { recursive: true })
 			fs.writeFileSync(outFile, JSON.stringify(Object.keys(result.metafile.inputs)))
 		})
@@ -214,8 +214,8 @@ const standaloneConfig = {
 	...baseConfig,
 	plugins: [aliasResolverPlugin, recordStandaloneInputsPlugin, esbuildProblemMatcherPlugin],
 	metafile: true,
-	entryPoints: ["src/standalone/cline-core.ts"],
-	outfile: `${destDir}/cline-core.js`,
+	entryPoints: ["src/standalone/rimeforge-core.ts"],
+	outfile: `${destDir}/rimeforge-core.js`,
 	// These modules need to load files from the module directory at runtime,
 	// so they cannot be bundled.
 	external: ["vscode", "@grpc/reflection", "grpc-health-check", "better-sqlite3"],

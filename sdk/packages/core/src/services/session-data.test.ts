@@ -106,7 +106,7 @@ describe("deriveTitleFromPrompt", () => {
 	});
 
 	it("skips the skill root of an expanded skill command", () => {
-		const prompt = `${formatSkillRoot("/home/me/.cline/skills/ship/SKILL.md")}\nShip the release. now`;
+		const prompt = `${formatSkillRoot("/home/me/.rimeforge/skills/ship/SKILL.md")}\nShip the release. now`;
 		expect(deriveTitleFromPrompt(prompt)).toBe("Ship the release. now");
 		expect(deriveTitleFromPrompt(formatUserCommandBlock(prompt, "ship"))).toBe(
 			"Ship the release. now",

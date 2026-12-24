@@ -14,7 +14,7 @@ import { DetailListItem } from "../components/detail-list-item";
 import { CompactDocsPage } from "./compact-docs-page";
 
 const settingsPath =
-	"/Users/example/.cline/data/settings/cline_mcp_settings.json";
+	"/Users/example/.rimeforge/data/settings/rimeforge_mcp_settings.json";
 
 const meta = {
 	title: "Components/Detail List Item",
@@ -105,7 +105,7 @@ export const Actions: Story = {
 						}
 					/>
 				</DetailList>
-				<output className="text-cline-ui-muted-foreground text-cline-ui-xs">
+				<output className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 					{message}
 				</output>
 			</div>
@@ -131,7 +131,7 @@ export const Responsive: Story = {
 			<div className="grid grid-cols-1 gap-4">
 				<div className="grid gap-2">
 					<label
-						className="text-cline-ui-muted-foreground text-cline-ui-xs"
+						className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs"
 						htmlFor={sliderId}
 					>
 						List width: {width}px (limited to available space)
@@ -173,7 +173,7 @@ export const Responsive: Story = {
 									<input
 										id={folderId}
 										className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-1.5"
-										defaultValue="/Users/example/Documents/GitHub/cline"
+										defaultValue="/Users/example/Documents/GitHub/rimeforge"
 									/>
 									<Button size="sm" variant="secondary" tone="neutral">
 										Browse…

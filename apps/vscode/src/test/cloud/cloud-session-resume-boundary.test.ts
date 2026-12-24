@@ -12,12 +12,12 @@ import { type LocalCloudEnvironment, startLocalCloudEnvironment } from "./local-
 // Only the IDE window and model-catalog refresh are replaced; the control
 // plane, proxy, Hub transport and coordinator are the shipped implementations.
 vi.mock("@/hosts/host-provider", () => ({ HostProvider: { window: { showMessage: vi.fn(async () => ({})) } } }))
-vi.mock("@/core/controller/models/refreshClineRecommendedModels", () => ({ refreshClineRecommendedModels: vi.fn() }))
+vi.mock("@/core/controller/models/refreshRimeforgeRecommendedModels", () => ({ refreshRimeforgeRecommendedModels: vi.fn() }))
 
 const config = {
-	providerId: "cline",
+	providerId: "rimeforge",
 	modelId: "fixture-model",
-	systemPrompt: "normal Cline guidance",
+	systemPrompt: "normal Rimeforge guidance",
 	enableTools: false,
 	enableSpawnAgent: false,
 	enableAgentTeams: false,
@@ -46,7 +46,7 @@ describe("resuming a suspended cloud sandbox through the real Hub", () => {
 			getAuthToken: async () => environment?.accessToken,
 			getActiveOrganizationId: () => undefined,
 		})
-		const record = await service.createSession({ modelId: "fixture-model", repoUrl: "https://github.com/cline/fixture" })
+		const record = await service.createSession({ modelId: "fixture-model", repoUrl: "https://github.com/rimeforge/fixture" })
 		const taskId = record.metadata.taskId
 		if (!taskId) throw new Error("Local cloud session did not return a task id")
 		const connect = async (restoreConfig?: () => Promise<typeof config>) => {
@@ -119,7 +119,7 @@ describe("resuming a suspended cloud sandbox through the real Hub", () => {
 			resetMessageTranslator: vi.fn(() => renders.push("new epoch")),
 			setTurnPhase: vi.fn(),
 			postStateToWebview: vi.fn(async () => {
-				const say = task?.messageStateHandler.getClineMessages().at(-1)?.say
+				const say = task?.messageStateHandler.getRimeforgeMessages().at(-1)?.say
 				if (say !== undefined) renders.push(`post: ${say}`)
 			}),
 			showChatView: vi.fn(async () => renders.push("chat view shown")),
@@ -147,7 +147,7 @@ describe("resuming a suspended cloud sandbox through the real Hub", () => {
 		expect(renders.indexOf("chat view shown")).toBeGreaterThan(noticePosted)
 		expect(renders.lastIndexOf("new epoch")).toBeGreaterThan(renders.indexOf("chat view shown"))
 		expect(environment.sessions.get(record.id)?.record.status).toBe("ready")
-		const shown = JSON.stringify(task?.messageStateHandler.getClineMessages())
+		const shown = JSON.stringify(task?.messageStateHandler.getRimeforgeMessages())
 		expect(shown).toContain("first prompt")
 		expect(shown).not.toContain("Could not connect")
 

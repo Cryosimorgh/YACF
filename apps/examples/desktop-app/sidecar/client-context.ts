@@ -11,16 +11,16 @@ import { version } from "../package.json";
 
 /** Shared identity for request headers, Hub attribution, and telemetry. */
 export const DESKTOP_CLIENT_CONTEXT = {
-	name: "cline-desktop",
+	name: "rimeforge-desktop",
 	version,
-	platform: "Cline Desktop",
+	platform: "Rimeforge Desktop",
 	platformVersion: version,
 	isMultiRoot: false,
 } as const satisfies ClientContext;
 
 export const DESKTOP_TELEMETRY_METADATA = {
 	extension_version: version,
-	cline_type: "desktop",
+	rimeforge_type: "desktop",
 	platform: DESKTOP_CLIENT_CONTEXT.platform,
 	platform_version: DESKTOP_CLIENT_CONTEXT.platformVersion,
 	os_type: os.platform(),

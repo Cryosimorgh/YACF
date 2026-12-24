@@ -19,7 +19,7 @@ const MAX_ANIMATED_LINES = 3_000
 
 /**
  * Serves the virtual documents backing edit-preview diff tabs. Mutable (unlike the
- * base64-query `cline-diff` provider) so the right side can be animated: setting new
+ * base64-query `rimeforge-diff` provider) so the right side can be animated: setting new
  * content fires onDidChange and VS Code re-renders the document in place.
  */
 class EditPreviewContentStore implements vscode.TextDocumentContentProvider {

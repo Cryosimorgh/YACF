@@ -6,7 +6,7 @@ import type {
 import type { ProviderOptionsPatch } from "./utils";
 
 export type AiSdkProviderOptionsTarget =
-	| "cline"
+	| "rimeforge"
 	| "openai"
 	| "openai-compatible"
 	| "anthropic"
@@ -62,9 +62,9 @@ export function inferProviderOptionsTarget(
 	providerId: string,
 ): AiSdkProviderOptionsTarget {
 	switch (providerId) {
-		case "cline":
-		case "cline-pass":
-			return "cline";
+		case "rimeforge":
+		case "rimeforge-pass":
+			return "rimeforge";
 		case "openai-native":
 			return "openai";
 		case "anthropic":

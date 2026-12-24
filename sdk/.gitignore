@@ -12,7 +12,7 @@ tmp
 
 pnpm-lock.yaml
 
-.clineignore
+.rimeforgeignore
 .venv
 .actrc
 CLAUDE.local.md
@@ -60,10 +60,10 @@ tests/**/cache
 
 
 # SDK Session files / User data
-.cline/data
-.cline/tmp
+.rimeforge/data
+.rimeforge/tmp
 *.db
 *.db-shm
 *.db-wal
-.cline/**/managed.json
-.cline/**/bundle.json
+.rimeforge/**/managed.json
+.rimeforge/**/bundle.json

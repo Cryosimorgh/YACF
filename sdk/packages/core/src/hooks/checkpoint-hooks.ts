@@ -5,11 +5,11 @@ import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import type { AgentHooks, BasicLogger, ITelemetryService } from "@rimeforge/shared";
-import { resolveClineDataDir } from "@rimeforge/shared/storage";
+import { resolveRimeforgeDataDir } from "@rimeforge/shared/storage";
 import { countUserRunMessages } from "../session/user-run-messages";
 
 const execFile = promisify(execFileCallback);
-const CHECKPOINT_STASH_MESSAGE_PREFIX = "cline checkpoint session=";
+const CHECKPOINT_STASH_MESSAGE_PREFIX = "rimeforge checkpoint session=";
 const LS_FILES_MAX_BUFFER = 1024 * 1024 * 64;
 /**
  * Scratch dirs whose mtime is older than this are reaped opportunistically.
@@ -24,7 +24,7 @@ export function isCheckpointStashMessage(message: string): boolean {
 }
 
 function checkpointScratchBaseDir(): string {
-	return join(resolveClineDataDir(), "checkpoint-scratch");
+	return join(resolveRimeforgeDataDir(), "checkpoint-scratch");
 }
 
 /**
@@ -34,7 +34,7 @@ function checkpointScratchBaseDir(): string {
  * changed since the previous checkpoint — without it, every turn re-hashes
  * every untracked byte in the workspace.
  *
- * Lives under the user's Cline data dir (never the world-shared OS tmpdir:
+ * Lives under the user's Rimeforge data dir (never the world-shared OS tmpdir:
  * the index and pathspec files enumerate workspace paths) and is keyed by a
  * hash of cwd + session id: hashing avoids sanitization collisions between
  * distinct ids, and folding in cwd keeps a session restored against a
@@ -333,7 +333,7 @@ async function createUntrackedParentCommit(
 		"commit-tree",
 		tree,
 		"-m",
-		"untracked files on cline checkpoint",
+		"untracked files on rimeforge checkpoint",
 	]);
 	return commit || undefined;
 }
@@ -405,7 +405,7 @@ async function createWorktreeStashCommit(
 			"-p",
 			head,
 			"-m",
-			"index on cline checkpoint",
+			"index on rimeforge checkpoint",
 		])
 	).stdout;
 	if (!indexParent) {
@@ -430,7 +430,7 @@ async function createWorktreeStashCommit(
 }
 
 /**
- * Deletes all private git refs under refs/cline/checkpoints/{sessionId}/ that
+ * Deletes all private git refs under refs/rimeforge/checkpoints/{sessionId}/ that
  * were created by the checkpoint system to keep stash objects reachable.
  * Errors are swallowed - if the cwd is not a git repo or the refs don't exist,
  * the delete is a no-op.
@@ -447,7 +447,7 @@ export async function deleteCheckpointRefs(
 		recursive: true,
 		force: true,
 	}).catch(() => undefined);
-	const prefix = `refs/cline/checkpoints/${sessionId}/`;
+	const prefix = `refs/rimeforge/checkpoints/${sessionId}/`;
 	try {
 		const { stdout } = await runGit(cwd, [
 			"for-each-ref",
@@ -473,7 +473,7 @@ export async function retainCheckpointRefs(
 		checkpoints.map((entry) =>
 			runGit(cwd, [
 				"update-ref",
-				`refs/cline/checkpoints/${sessionId}/${entry.runCount}`,
+				`refs/rimeforge/checkpoints/${sessionId}/${entry.runCount}`,
 				entry.ref,
 			]),
 		),
@@ -628,7 +628,7 @@ export function createCheckpointHooks(
 		// ref path keeps the object reachable (GC-safe) without surfacing
 		// it to the user.  The raw SHA already works with `git stash apply`
 		// on the restore path, so no restore-side changes are needed.
-		const privateRef = `refs/cline/checkpoints/${options.sessionId}/${runCount}`;
+		const privateRef = `refs/rimeforge/checkpoints/${options.sessionId}/${runCount}`;
 		try {
 			await runGit(options.cwd, ["update-ref", privateRef, ref]);
 		} catch (error) {

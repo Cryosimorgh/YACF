@@ -72,8 +72,8 @@ export async function clearSdkRemoteConfig(
 }
 
 async function ensureGlobalRemoteConfigWorkspacePath(): Promise<string> {
-	const clineDir = process.env.CLINE_DIR || path.join(os.homedir(), ".cline")
-	const workspacePath = path.join(clineDir, "data", "remote-config-workspace")
+	const rimeforgeDir = process.env.RIMEFORGE_DIR || path.join(os.homedir(), ".rimeforge")
+	const workspacePath = path.join(rimeforgeDir, "data", "remote-config-workspace")
 	await fs.mkdir(workspacePath, { recursive: true })
 	return workspacePath
 }

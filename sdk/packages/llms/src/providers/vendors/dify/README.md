@@ -10,12 +10,12 @@ The published package depends on `@ai-sdk/provider-utils@^3`, which depends on
 `undici@^5.29.0`. 5.29.0 is the last 5.x release and has no fix for
 CVE-2026-1525 or the other 5.x advisories. The root `undici` override fixes
 this for our own builds only. It does not travel with the published
-`@cline/llms`, so `npm install cline` or `npm install @cline/llms` still
+`@rimeforge/llms`, so `npm install rimeforge` or `npm install @rimeforge/llms` still
 installed undici 5.29.0. The upstream package was last published in June 2026
 and has no release on `provider-utils` 4 or 5.
 
 Vendoring compiles the provider against the `@ai-sdk/provider-utils` 5 and
-`zod` 4 that `@cline/llms` already depends on, so no new package enters the
+`zod` 4 that `@rimeforge/llms` already depends on, so no new package enters the
 install.
 
 ## Changes from upstream
@@ -31,7 +31,7 @@ install.
   stream reader, not the `text()` stub the fixtures used.
 - `index.ts` re-exports `dify-provider.ts`, as upstream's does.
 - `dify-provider.ts`: the `fetch` option is passed to the model. Upstream
-  declared it but dropped it, so `@cline/llms` passing `config.fetch` (proxy
+  declared it but dropped it, so `@rimeforge/llms` passing `config.fetch` (proxy
   and sticky-session wrappers) had no effect and Dify always used the global
   `fetch`. `wire.test.ts` covers this.
 - `stream-parser.ts`, `dify-chat-language-model.ts`: attachment uploads use

@@ -10,7 +10,7 @@ Package-level docs are centralized:
 Node-only filesystem path resolvers live under the storage subpath export:
 
 - `@rimeforge/shared/storage`
-- examples: `resolveClineDataDir`, `resolveDbDataDir`, `resolveSessionDataDir`, `resolveTeamDataDir`
+- examples: `resolveRimeforgeDataDir`, `resolveDbDataDir`, `resolveSessionDataDir`, `resolveTeamDataDir`
 
 It also exports cross-client logging contracts, including `BasicLogger`, so
 runtime, SDK, and host applications can share a single logger type.
@@ -36,7 +36,7 @@ outside transport wiring:
 
 - chat runtime payloads (`ChatStartSessionRequest`, `ChatRunTurnRequest`, `ChatTurnResult`)
 - provider runtime payloads (`ProviderActionRequest`, `ProviderCatalogResponse`, `ProviderOAuthLoginResponse`)
-- Cline account action payloads (`ClineAccountActionRequest`)
+- Rimeforge account action payloads (`RimeforgeAccountActionRequest`)
 - provider action requests include provider catalog/model operations plus provider add/save operations for settings hosts
 - provider action payloads now expose granular request/type contracts for reuse:
   `AddProviderActionRequest`, `SaveProviderSettingsActionRequest`,

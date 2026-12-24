@@ -5,13 +5,18 @@ import "../../src/index.css"
 import { cn } from "@heroui/react"
 import type { Decorator } from "@storybook/react-vite"
 import React from "react"
-import { ClineAuthContext, ClineAuthContextType, ClineAuthProvider, useClineAuth } from "@/context/ClineAuthContext"
 import {
 	ExtensionStateContext,
 	ExtensionStateContextProvider,
 	ExtensionStateContextType,
 	useExtensionState,
 } from "@/context/ExtensionStateContext"
+import {
+	RimeforgeAuthContext,
+	RimeforgeAuthContextType,
+	RimeforgeAuthProvider,
+	useRimeforgeAuth,
+} from "@/context/RimeforgeAuthContext"
 import { StorybookThemes } from "../../.storybook/themes"
 
 // Component that handles theme switching
@@ -45,9 +50,9 @@ function StorybookDecoratorProvider(className = "relative"): Decorator {
 		return (
 			<div className={className}>
 				<ExtensionStateContextProvider>
-					<ClineAuthProvider>
+					<RimeforgeAuthProvider>
 						<ThemeHandler theme={parameters?.globals?.theme}>{React.createElement(story)}</ThemeHandler>
-					</ClineAuthProvider>
+					</RimeforgeAuthProvider>
 				</ExtensionStateContextProvider>
 			</div>
 		)
@@ -63,23 +68,27 @@ const ExtensionStateProviderWithOverrides: React.FC<{
 	return <ExtensionStateContext.Provider value={{ ...extensionState, ...overrides }}>{children}</ExtensionStateContext.Provider>
 }
 
-const ClineAuthProviderWithOverrides: React.FC<{
-	overrides?: Partial<ClineAuthContextType>
+const RimeforgeAuthProviderWithOverrides: React.FC<{
+	overrides?: Partial<RimeforgeAuthContextType>
 	children: React.ReactNode
 }> = ({ overrides, children }) => {
-	const authContext = useClineAuth()
-	return <ClineAuthContext.Provider value={{ ...authContext, ...overrides }}>{children}</ClineAuthContext.Provider>
+	const authContext = useRimeforgeAuth()
+	return <RimeforgeAuthContext.Provider value={{ ...authContext, ...overrides }}>{children}</RimeforgeAuthContext.Provider>
 }
 
 export const createStorybookDecorator =
-	(overrideStates?: Partial<ExtensionStateContextType>, classNames?: string, authOverrides?: Partial<ClineAuthContextType>) =>
+	(
+		overrideStates?: Partial<ExtensionStateContextType>,
+		classNames?: string,
+		authOverrides?: Partial<RimeforgeAuthContextType>,
+	) =>
 	(Story: any) => (
 		<ExtensionStateProviderWithOverrides overrides={overrideStates}>
-			<ClineAuthProviderWithOverrides overrides={authOverrides}>
+			<RimeforgeAuthProviderWithOverrides overrides={authOverrides}>
 				<div className={cn("max-w-lg mx-auto", classNames)}>
 					<Story />
 				</div>
-			</ClineAuthProviderWithOverrides>
+			</RimeforgeAuthProviderWithOverrides>
 		</ExtensionStateProviderWithOverrides>
 	)
 

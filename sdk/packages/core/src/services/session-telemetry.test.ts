@@ -18,20 +18,20 @@ describe("captureHookDiscoveryTelemetry", () => {
 			.spyOn(coreEvents, "captureHookDiscovery")
 			.mockImplementation(() => {});
 		vi.spyOn(storage, "resolveDocumentsExtensionPath").mockReturnValue(
-			"/Users/test/Documents/Cline/Hooks",
+			"/Users/test/Documents/Rimeforge/Hooks",
 		);
 
 		vi.spyOn(hookConfig, "listHookConfigFiles").mockReturnValue([
 			{
-				path: "/Users/test/Documents/Cline/Hooks/TaskStart.sh",
+				path: "/Users/test/Documents/Rimeforge/Hooks/TaskStart.sh",
 				hookEventName: "agent_start",
 			},
 			{
-				path: "/workspace/.clinerules/hooks/TaskStart.sh",
+				path: "/workspace/.rimeforgerules/hooks/TaskStart.sh",
 				hookEventName: "agent_start",
 			},
 			{
-				path: "/workspace/.clinerules/hooks/PreToolUse.sh",
+				path: "/workspace/.rimeforgerules/hooks/PreToolUse.sh",
 				hookEventName: "tool_call",
 			},
 		] as ReturnType<typeof hookConfig.listHookConfigFiles>);
@@ -49,20 +49,20 @@ describe("captureHookDiscoveryTelemetry", () => {
 			.spyOn(coreEvents, "captureHookDiscovery")
 			.mockImplementation(() => {});
 		vi.spyOn(storage, "resolveDocumentsExtensionPath").mockReturnValue(
-			"C:\\Users\\test\\Documents\\Cline\\Hooks",
+			"C:\\Users\\test\\Documents\\Rimeforge\\Hooks",
 		);
 
 		vi.spyOn(hookConfig, "listHookConfigFiles").mockReturnValue([
 			{
-				path: "C:\\Users\\test\\Documents\\Cline\\Hooks\\TaskStart.ps1",
+				path: "C:\\Users\\test\\Documents\\Rimeforge\\Hooks\\TaskStart.ps1",
 				hookEventName: "agent_start",
 			},
 			{
-				path: "C:\\projects\\my-app\\.clinerules\\hooks\\TaskStart.ps1",
+				path: "C:\\projects\\my-app\\.rimeforgerules\\hooks\\TaskStart.ps1",
 				hookEventName: "agent_start",
 			},
 			{
-				path: "C:\\Users\\test\\Documents\\Cline\\Hooks\\PreToolUse.ps1",
+				path: "C:\\Users\\test\\Documents\\Rimeforge\\Hooks\\PreToolUse.ps1",
 				hookEventName: "tool_call",
 			},
 		] as ReturnType<typeof hookConfig.listHookConfigFiles>);
@@ -80,12 +80,12 @@ describe("captureHookDiscoveryTelemetry", () => {
 			.spyOn(coreEvents, "captureHookDiscovery")
 			.mockImplementation(() => {});
 		vi.spyOn(storage, "resolveDocumentsExtensionPath").mockReturnValue(
-			"C:/Users/test/Documents/Cline/Hooks",
+			"C:/Users/test/Documents/Rimeforge/Hooks",
 		);
 
 		vi.spyOn(hookConfig, "listHookConfigFiles").mockReturnValue([
 			{
-				path: "C:\\Users\\test\\Documents\\Cline\\Hooks\\TaskStart.ps1",
+				path: "C:\\Users\\test\\Documents\\Rimeforge\\Hooks\\TaskStart.ps1",
 				hookEventName: "agent_start",
 			},
 		] as ReturnType<typeof hookConfig.listHookConfigFiles>);

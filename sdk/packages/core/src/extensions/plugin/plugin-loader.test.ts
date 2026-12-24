@@ -99,7 +99,7 @@ describe("plugin-loader", () => {
 			"utf8",
 		);
 
-		const sdkDir = join(dir, "node_modules", "@cline", "shared");
+		const sdkDir = join(dir, "node_modules", "@rimeforge", "shared");
 		await mkdir(sdkDir, { recursive: true });
 		await writeFile(
 			join(sdkDir, "package.json"),
@@ -131,10 +131,10 @@ describe("plugin-loader", () => {
 			join(copyDir, "portable-subagents.ts"),
 			[
 				"import { safeJsonStringify } from '@rimeforge/shared';",
-				"import { resolveClineDataDir } from '@rimeforge/shared/storage';",
+				"import { resolveRimeforgeDataDir } from '@rimeforge/shared/storage';",
 				"import YAML from 'yaml';",
 				"export default {",
-				"  name: typeof safeJsonStringify === 'function' ? YAML.stringify({ ok: !!resolveClineDataDir() }) : 'invalid',",
+				"  name: typeof safeJsonStringify === 'function' ? YAML.stringify({ ok: !!resolveRimeforgeDataDir() }) : 'invalid',",
 				"  manifest: { capabilities: ['tools'] },",
 				"};",
 			].join("\n"),
@@ -148,7 +148,7 @@ describe("plugin-loader", () => {
 			JSON.stringify({
 				name: "packaged-plugin",
 				type: "module",
-				cline: {
+				rimeforge: {
 					plugins: ["index.ts"],
 				},
 			}),
@@ -173,7 +173,7 @@ describe("plugin-loader", () => {
 			JSON.stringify({
 				name: "packaged-sdk-subpath",
 				type: "module",
-				cline: {
+				rimeforge: {
 					plugins: ["index.ts"],
 				},
 			}),
@@ -198,7 +198,7 @@ describe("plugin-loader", () => {
 			JSON.stringify({
 				name: "packaged-type-only-imports",
 				type: "module",
-				cline: {
+				rimeforge: {
 					plugins: ["index.ts"],
 				},
 			}),
@@ -332,14 +332,14 @@ describe("plugin-loader", () => {
 	});
 
 	it("resolves standalone plugin dependencies from the npm wrapper path", async () => {
-		const previousWrapperPath = process.env.CLINE_WRAPPER_PATH;
+		const previousWrapperPath = process.env.RIMEFORGE_WRAPPER_PATH;
 		const wrapperRoot = join(dir, "wrapper-root");
 		const wrapperBinDir = join(wrapperRoot, "bin");
 		const depDir = join(wrapperRoot, "node_modules", "wrapper-host-dep");
 		const pluginPath = join(dir, "plugin-with-wrapper-dep.ts");
 		await mkdir(wrapperBinDir, { recursive: true });
 		await mkdir(depDir, { recursive: true });
-		await writeFile(join(wrapperBinDir, "cline"), "#!/usr/bin/env node\n");
+		await writeFile(join(wrapperBinDir, "rimeforge"), "#!/usr/bin/env node\n");
 		await writeFile(
 			join(depDir, "package.json"),
 			JSON.stringify({
@@ -367,14 +367,14 @@ describe("plugin-loader", () => {
 		);
 
 		try {
-			process.env.CLINE_WRAPPER_PATH = join(wrapperBinDir, "cline");
+			process.env.RIMEFORGE_WRAPPER_PATH = join(wrapperBinDir, "rimeforge");
 			const plugin = await loadAgentPluginFromPath(pluginPath);
 			expect(plugin.name).toBe("wrapper-host-dep");
 		} finally {
 			if (previousWrapperPath === undefined) {
-				delete process.env.CLINE_WRAPPER_PATH;
+				delete process.env.RIMEFORGE_WRAPPER_PATH;
 			} else {
-				process.env.CLINE_WRAPPER_PATH = previousWrapperPath;
+				process.env.RIMEFORGE_WRAPPER_PATH = previousWrapperPath;
 			}
 		}
 	});

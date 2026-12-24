@@ -12,23 +12,23 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * The sidecar reaches Composio only through the Cline API connectors proxy
- * (`./cline-connectors-api`). Tests mock that module and drive its behavior
+ * The sidecar reaches Composio only through the Rimeforge API connectors proxy
+ * (`./rimeforge-connectors-api`). Tests mock that module and drive its behavior
  * per test, so no network — and no Composio key — is involved. `ConnectorsApiError`
  * is kept real so status-code handling (401/403/404) is exercised faithfully.
  */
 const identity = vi.hoisted(() => ({
 	accountId: "account-a" as string | undefined,
 }));
-vi.mock("./cline-auth", async () => ({
-	...(await vi.importActual<typeof import("./cline-auth")>("./cline-auth")),
-	getClineAccountId: () => identity.accountId,
+vi.mock("./rimeforge-auth", async () => ({
+	...(await vi.importActual<typeof import("./rimeforge-auth")>("./rimeforge-auth")),
+	getRimeforgeAccountId: () => identity.accountId,
 }));
 
 const beta = vi.hoisted(() => ({ enabled: true }));
 vi.mock("@rimeforge/core", async () => ({
 	...(await vi.importActual<typeof import("@rimeforge/core")>("@rimeforge/core")),
-	isClineAccountFeatureEnabled: async () => beta.enabled,
+	isRimeforgeAccountFeatureEnabled: async () => beta.enabled,
 }));
 
 const proxy = vi.hoisted(() => ({
@@ -39,9 +39,9 @@ const proxy = vi.hoisted(() => ({
 	waitForConnectionActive: vi.fn(),
 }));
 
-vi.mock("./cline-connectors-api", async () => {
-	const actual = await vi.importActual<typeof import("./cline-connectors-api")>(
-		"./cline-connectors-api",
+vi.mock("./rimeforge-connectors-api", async () => {
+	const actual = await vi.importActual<typeof import("./rimeforge-connectors-api")>(
+		"./rimeforge-connectors-api",
 	);
 	return {
 		ConnectorsApiError: actual.ConnectorsApiError,
@@ -53,7 +53,7 @@ vi.mock("./cline-connectors-api", async () => {
 	};
 });
 
-import { ConnectorsApiError } from "./cline-connectors-api";
+import { ConnectorsApiError } from "./rimeforge-connectors-api";
 import {
 	__resetComposioCachesForTesting,
 	cancelComposioConnect,
@@ -64,15 +64,15 @@ import {
 	parseComposioToolkitSlug,
 } from "./composio";
 
-const originalDataDir = process.env.CLINE_DATA_DIR;
-const originalClineDir = process.env.CLINE_DIR;
+const originalDataDir = process.env.RIMEFORGE_DATA_DIR;
+const originalRimeforgeDir = process.env.RIMEFORGE_DIR;
 const cleanupPaths: string[] = [];
 
 function useTempDataDir(): string {
 	const dir = mkdtempSync(join(tmpdir(), "composio-proxy-test-"));
 	cleanupPaths.push(dir);
-	process.env.CLINE_DATA_DIR = dir;
-	process.env.CLINE_DIR = dir;
+	process.env.RIMEFORGE_DATA_DIR = dir;
+	process.env.RIMEFORGE_DIR = dir;
 	return dir;
 }
 
@@ -123,10 +123,10 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-	if (originalDataDir === undefined) delete process.env.CLINE_DATA_DIR;
-	else process.env.CLINE_DATA_DIR = originalDataDir;
-	if (originalClineDir === undefined) delete process.env.CLINE_DIR;
-	else process.env.CLINE_DIR = originalClineDir;
+	if (originalDataDir === undefined) delete process.env.RIMEFORGE_DATA_DIR;
+	else process.env.RIMEFORGE_DATA_DIR = originalDataDir;
+	if (originalRimeforgeDir === undefined) delete process.env.RIMEFORGE_DIR;
+	else process.env.RIMEFORGE_DIR = originalRimeforgeDir;
 	for (const path of cleanupPaths.splice(0)) {
 		rmSync(path, { recursive: true, force: true });
 	}
@@ -254,7 +254,7 @@ describe("availability gating (proxy entitlement)", () => {
 			new ConnectorsApiError("sign in", 401),
 		);
 		await expect(connectComposioToolkit("gmail")).rejects.toThrow(
-			/Sign in to your Cline account/,
+			/Sign in to your Rimeforge account/,
 		);
 		expect(proxy.initiateConnection).not.toHaveBeenCalled();
 	});

@@ -62,7 +62,7 @@ export async function publishCloudHandoff({
 	assertCurrent();
 	if (!models.some((model) => model.id === creation.modelId))
 		throw new Error(
-			"The selected model is not available in Cline Cloud for this account",
+			"The selected model is not available in Rimeforge Cloud for this account",
 		);
 	const headSha = await applyHandoffGit(localGit);
 	assertCurrent();

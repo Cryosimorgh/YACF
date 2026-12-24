@@ -3,7 +3,7 @@
  * theme/tokens.css. Edit those sources, then run `bun run generate:theme`.
  */
 
-.cline-ui-theme {
+.rimeforge-ui-theme {
 	/* Neutral */
 	--neutral-1: oklch(98.5% 0.01 286);
 	--neutral-2: oklch(97.5% 0.01 286);
@@ -173,8 +173,8 @@
 	--info-a12: oklch(30.840029% 0.080929 246.908623 / 1);
 }
 
-.dark .cline-ui-theme,
-.cline-ui-theme.dark {
+.dark .rimeforge-ui-theme,
+.rimeforge-ui-theme.dark {
 	/* Neutral */
 	--neutral-1: oklch(18% 0.01 285);
 	--neutral-2: oklch(22% 0.01 285);
@@ -344,7 +344,7 @@
 	--info-a12: oklch(95.495516% 0.035889 213.983448 / 1);
 }
 
-.cline-ui-theme {
+.rimeforge-ui-theme {
 	/* Brand extensions for artwork; components should prefer semantic tokens. */
 	--brand-violet: var(--accent-9);
 	/* Filled brand artwork surface, paired with a readable white foreground. */
@@ -415,8 +415,8 @@
 	--info-contrast: #fff;
 }
 
-.dark .cline-ui-theme,
-.cline-ui-theme.dark {
+.dark .rimeforge-ui-theme,
+.rimeforge-ui-theme.dark {
 	--brand-violet: var(--accent-9);
 	--brand-violet-surface: color-mix(
 		in srgb,
@@ -447,9 +447,9 @@
 	--info-contrast: var(--neutral-1);
 }
 
-.cline-ui-theme,
-.dark .cline-ui-theme,
-.cline-ui-theme.dark {
+.rimeforge-ui-theme,
+.dark .rimeforge-ui-theme,
+.rimeforge-ui-theme.dark {
 	/* Readable visual roles. */
 	--surface-1: var(--neutral-1);
 	--surface-2: var(--neutral-2);

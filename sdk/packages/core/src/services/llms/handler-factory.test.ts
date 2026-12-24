@@ -739,7 +739,7 @@ describe("createAgentModelFromConfig", () => {
 		expect(gatewayMock.createHandlerAsync).toHaveBeenCalledTimes(1);
 	});
 
-	it("bridges a catalog-registered custom provider into the gateway (cline/cline#14180)", async () => {
+	it("bridges a catalog-registered custom provider into the gateway (rimeforge/rimeforge#14180)", async () => {
 		const { createAgentModelFromConfig } = await import("./handler-factory");
 		const llms =
 			await vi.importActual<typeof import("@rimeforge/llms")>("@rimeforge/llms");

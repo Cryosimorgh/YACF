@@ -8,7 +8,7 @@ import {
 
 /**
  * Heads a transcript imported from another coding agent. Its turns keep that
- * agent's tool names and schemas, which Cline does not translate; without the
+ * agent's tool names and schemas, which Rimeforge does not translate; without the
  * notice the session looks native and the user has no way to know why
  * continuing it may go differently.
  */

@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { ClineMessage } from "@shared/ExtensionMessage"
+import { RimeforgeMessage } from "@shared/ExtensionMessage"
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ChatState, type DraftSnapshot, PendingResponse, PendingUserMessage } from "../types/chatTypes"
 import type { QuoteDraft } from "../utils/quoteDraft"
@@ -25,7 +25,7 @@ function applyDraftFieldUpdate<Key extends "text" | "activeQuote" | "images" | "
  * Custom hook for managing chat state
  * Handles input values, selection states, and UI state
  */
-export function useChatState(messages: ClineMessage[]): ChatState {
+export function useChatState(messages: RimeforgeMessage[]): ChatState {
 	// Input and selection state
 	const [draft, setDraft] = useState(EMPTY_DRAFT)
 	const draftRef = useRef(draft)
@@ -78,7 +78,7 @@ export function useChatState(messages: ClineMessage[]): ChatState {
 	// Derived state
 	const lastMessage = useMemo(() => messages.at(-1), [messages])
 	const secondLastMessage = useMemo(() => messages.at(-2), [messages])
-	const clineAsk = useMemo(() => (lastMessage?.type === "ask" ? lastMessage.ask : undefined), [lastMessage])
+	const rimeforgeAsk = useMemo(() => (lastMessage?.type === "ask" ? lastMessage.ask : undefined), [lastMessage])
 
 	// Clear expanded rows when task changes
 	const task = useMemo(() => messages.at(0), [messages])
@@ -139,7 +139,7 @@ export function useChatState(messages: ClineMessage[]): ChatState {
 		// Derived values
 		lastMessage,
 		secondLastMessage,
-		clineAsk,
+		rimeforgeAsk,
 		task,
 
 		// Handlers

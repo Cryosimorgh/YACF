@@ -122,7 +122,7 @@ function TerminalPanelForCwd({
 		const observer = new MutationObserver(applyTerminalTheme);
 		observer.observe(document.documentElement, {
 			attributes: true,
-			attributeFilter: ["class", "data-cline-accent"],
+			attributeFilter: ["class", "data-rimeforge-accent"],
 		});
 		return () => observer.disconnect();
 	}, []);
@@ -234,7 +234,7 @@ function TerminalPanelForCwd({
 				</div>
 			</div>
 			<div
-				className="cline-chat-selectable min-h-0 flex-1 overflow-hidden px-3 py-2"
+				className="rimeforge-chat-selectable min-h-0 flex-1 overflow-hidden px-3 py-2"
 				ref={hostRef}
 			/>
 		</section>

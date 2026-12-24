@@ -72,7 +72,7 @@ The commit message should:
  * System prompt for commit message generation: the base instructions plus the
  * user's enabled rules, rendered the same way a session's system prompt renders
  * them (see `Controller.getRulesForSystemPrompt`). Without this the button
- * ignored `.clinerules` entirely — commit conventions users had written down
+ * ignored `.rimeforgerules` entirely — commit conventions users had written down
  * were applied in chat and dropped here.
  */
 export function buildCommitMessageSystemPrompt(rulesSection: string): string {
@@ -244,9 +244,9 @@ export async function performCommitMsgGeneration(controller: Controller, gitDiff
 		// avoids sending both reasoning.effort and reasoning.max_tokens, which
 		// some providers (e.g. OpenRouter) reject.
 		//
-		// Resolve the host client identity so the request carries the same Cline
-		// surface headers as a task: the Cline gateway serves models restricted to
-		// Cline product surfaces (the free models) only to requests that identify
+		// Resolve the host client identity so the request carries the same Rimeforge
+		// surface headers as a task: the Rimeforge gateway serves models restricted to
+		// Rimeforge product surfaces (the free models) only to requests that identify
 		// themselves, and answers anything else with HTTP 403.
 		const apiHandler = await buildApiHandlerWithHostContext(apiConfiguration, currentMode, { disableReasoning: true })
 

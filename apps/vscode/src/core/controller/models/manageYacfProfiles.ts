@@ -1,7 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto"
-import type { YacfProfileRequest } from "@shared/proto/cline/models"
-import { YacfProfileResponse } from "@shared/proto/cline/models"
+import type { YacfProfileRequest } from "@shared/proto/rimeforge/models"
+import { YacfProfileResponse } from "@shared/proto/rimeforge/models"
 import axios from "axios"
 import { parseProviderId } from "@/sdk/model-catalog/provider-id"
 import { createProviderConfigStore } from "@/sdk/model-catalog/store"

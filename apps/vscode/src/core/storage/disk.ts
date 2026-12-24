@@ -1,7 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { Anthropic } from "@anthropic-ai/sdk"
-import { isWorkspaceTrusted } from "@rimeforge/shared/storage"
 import { TaskMetadata } from "@core/context/context-tracking/ContextTrackerTypes"
+import { isWorkspaceTrusted } from "@rimeforge/shared/storage"
 import { RemoteConfig } from "@shared/remote-config/schema"
 import { GlobalState, Settings } from "@shared/storage/state-keys"
 import { fileExistsAtPath, isDirectory } from "@utils/fs"
@@ -20,13 +20,13 @@ export const GlobalFileNames = {
 	apiConversationHistory: "api_conversation_history.json",
 	contextHistory: "context_history.json",
 	uiMessages: "ui_messages.json",
-	clineRecommendedModels: "cline_recommended_models.json",
-	mcpSettings: "cline_mcp_settings.json",
-	clineRules: ".clinerules",
-	workflows: ".clinerules/workflows",
-	hooksDir: ".clinerules/hooks",
-	clineruleSkillsDir: ".clinerules/skills",
-	clineSkillsDir: ".cline/skills",
+	rimeforgeRecommendedModels: "rimeforge_recommended_models.json",
+	mcpSettings: "rimeforge_mcp_settings.json",
+	rimeforgeRules: ".rimeforgerules",
+	workflows: ".rimeforgerules/workflows",
+	hooksDir: ".rimeforgerules/hooks",
+	rimeforgeruleSkillsDir: ".rimeforgerules/skills",
+	rimeforgeSkillsDir: ".rimeforge/skills",
 	claudeSkillsDir: ".claude/skills",
 	agentsSkillsDir: ".agents/skills",
 	cursorRulesDir: ".cursor/rules",
@@ -38,15 +38,15 @@ export const GlobalFileNames = {
 }
 
 /**
- * Returns the cross-platform path to the Cline home directory (~/.cline).
+ * Returns the cross-platform path to the Rimeforge home directory (~/.rimeforge).
  * This works on macOS, Linux, and Windows:
- * - macOS: /Users/username/.cline
- * - Linux: /home/username/.cline
- * - Windows: C:\Users\username\.cline
+ * - macOS: /Users/username/.rimeforge
+ * - Linux: /home/username/.rimeforge
+ * - Windows: C:\Users\username\.rimeforge
  *
- * This is intended to eventually replace ~/Documents/Cline as the global config location.
+ * This is intended to eventually replace ~/Documents/Rimeforge as the global config location.
  */
-function getClineHomePath(): string {
+function getRimeforgeHomePath(): string {
 	return path.join(os.homedir(), ".rimeforge")
 }
 
@@ -56,24 +56,24 @@ export async function ensureTaskDirectoryExists(taskId: string): Promise<string>
 
 export async function ensureRulesDirectoryExists(): Promise<string> {
 	const userDocumentsPath = await getDocumentsPath()
-	const clineRulesDir = path.join(userDocumentsPath, "RimeForge", "Rules")
+	const rimeforgeRulesDir = path.join(userDocumentsPath, "RimeForge", "Rules")
 	try {
-		await fs.mkdir(clineRulesDir, { recursive: true })
+		await fs.mkdir(rimeforgeRulesDir, { recursive: true })
 	} catch (_error) {
 		return path.join(os.homedir(), "Documents", "RimeForge", "Rules") // in case creating a directory in documents fails for whatever reason (e.g. permissions) - this is fine because we will fail gracefully with a path that does not exist
 	}
-	return clineRulesDir
+	return rimeforgeRulesDir
 }
 
 export async function ensureWorkflowsDirectoryExists(): Promise<string> {
 	const userDocumentsPath = await getDocumentsPath()
-	const clineWorkflowsDir = path.join(userDocumentsPath, "RimeForge", "Workflows")
+	const rimeforgeWorkflowsDir = path.join(userDocumentsPath, "RimeForge", "Workflows")
 	try {
-		await fs.mkdir(clineWorkflowsDir, { recursive: true })
+		await fs.mkdir(rimeforgeWorkflowsDir, { recursive: true })
 	} catch (_error) {
 		return path.join(os.homedir(), "Documents", "RimeForge", "Workflows") // in case creating a directory in documents fails for whatever reason (e.g. permissions) - this is fine because we will fail gracefully with a path that does not exist
 	}
-	return clineWorkflowsDir
+	return rimeforgeWorkflowsDir
 }
 
 export async function ensureMcpServersDirectoryExists(): Promise<string> {
@@ -89,20 +89,20 @@ export async function ensureMcpServersDirectoryExists(): Promise<string> {
 
 export async function ensureHooksDirectoryExists(): Promise<string> {
 	const userDocumentsPath = await getDocumentsPath()
-	const clineHooksDir = path.join(userDocumentsPath, "RimeForge", "Hooks")
+	const rimeforgeHooksDir = path.join(userDocumentsPath, "RimeForge", "Hooks")
 	try {
-		await fs.mkdir(clineHooksDir, { recursive: true })
+		await fs.mkdir(rimeforgeHooksDir, { recursive: true })
 	} catch (_error) {
 		return path.join(os.homedir(), "Documents", "RimeForge", "Hooks") // in case creating a directory in documents fails for whatever reason (e.g. permissions) - this is fine because we will fail gracefully with a path that does not exist
 	}
-	return clineHooksDir
+	return rimeforgeHooksDir
 }
 
 /**
- * Returns the global skills directory path (~/.cline/skills) without creating it.
+ * Returns the global skills directory path (~/.rimeforge/skills) without creating it.
  */
-function getClineSkillsDirectoryPath(): string {
-	return path.join(getClineHomePath(), "skills")
+function getRimeforgeSkillsDirectoryPath(): string {
+	return path.join(getRimeforgeHomePath(), "skills")
 }
 
 function getAgentSkillsDirectoryPath(): string {
@@ -292,7 +292,7 @@ export function setRuntimeHooksDir(dir: string | undefined): void {
  * Gets the paths to all hooks directories to search for hooks, including:
  * 1. The runtime hooks directory (if set via --hooks-dir CLI flag)
  * 2. The global hooks directory (if it exists)
- * 3. Each workspace root's .clinerules/hooks directory (if they exist)
+ * 3. Each workspace root's .rimeforgerules/hooks directory (if they exist)
  *
  * Note: Hooks from different directories may be executed concurrently.
  * No execution order is guaranteed between hooks from different directories.
@@ -322,8 +322,8 @@ export async function getAllHooksDirs(workspaceRootPaths?: string[]): Promise<st
 
 /**
  * Resolves this window's workspace root paths for hook discovery. Workspace
- * identity must come from the window's host, not global state: ~/.cline global
- * state is shared across every Cline instance, so a persisted value can point
+ * identity must come from the window's host, not global state: ~/.rimeforge global
+ * state is shared across every Rimeforge instance, so a persisted value can point
  * at another window's project.
  *
  * Blank entries are filtered out, and a host lookup failure degrades to no
@@ -340,7 +340,7 @@ export async function getWindowWorkspaceRoots(): Promise<string[]> {
 }
 
 /**
- * Gets the paths to the workspace's .clinerules/hooks directories to search for
+ * Gets the paths to the workspace's .rimeforgerules/hooks directories to search for
  * hooks. A workspace may not use hooks, and the resulting array will be empty. A
  * multi-root workspace may have multiple hooks directories.
  */
@@ -354,7 +354,7 @@ export async function getWorkspaceHooksDirs(workspaceRootPaths?: string[]): Prom
 				if (!isWorkspaceTrusted(workspaceRootPath)) {
 					return undefined
 				}
-				// Look for a .clinerules/hooks folder in this workspace root.
+				// Look for a .rimeforgerules/hooks folder in this workspace root.
 				const candidate = path.join(workspaceRootPath, GlobalFileNames.hooksDir)
 				return (await isDirectory(candidate)) ? candidate : undefined
 			}),

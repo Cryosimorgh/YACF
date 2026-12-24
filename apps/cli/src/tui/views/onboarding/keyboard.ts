@@ -2,7 +2,7 @@
 import type { ProviderConfigFieldKey } from "@rimeforge/core";
 import { useKeyboard } from "@opentui/react";
 import type { Dispatch, SetStateAction } from "react";
-import type { ClineModelPickerEntry } from "../../components/model-selector/cline-model-picker";
+import type { RimeforgeModelPickerEntry } from "../../components/model-selector/rimeforge-model-picker";
 import type { SearchableListState } from "../../components/searchable-list";
 import {
 	isOnboardingOAuthProviderId,
@@ -10,8 +10,8 @@ import {
 } from "./auth";
 import { FIELD_ORDER } from "./fields";
 import {
-	type ClinePassSubscriptionOption,
-	type ClinePassSubscriptionStatus,
+	type RimeforgePassSubscriptionOption,
+	type RimeforgePassSubscriptionStatus,
 	type MenuOption,
 	type OnboardingStep,
 	THINKING_LEVELS,
@@ -27,11 +27,11 @@ export function useOnboardingKeyboard(input: {
 	menuSelected: number;
 	providerList: SearchableListState;
 	modelList: SearchableListState;
-	clineEntries: ClineModelPickerEntry[];
-	clineModelSelected: number;
-	clinePassSubscriptionStatus: ClinePassSubscriptionStatus;
-	clinePassSubscriptionOptions: ClinePassSubscriptionOption[];
-	clinePassSubscriptionSelected: number;
+	rimeforgeEntries: RimeforgeModelPickerEntry[];
+	rimeforgeModelSelected: number;
+	rimeforgePassSubscriptionStatus: RimeforgePassSubscriptionStatus;
+	rimeforgePassSubscriptionOptions: RimeforgePassSubscriptionOption[];
+	rimeforgePassSubscriptionSelected: number;
 	thinkingSelected: number;
 	setStep: (step: OnboardingStep) => void;
 	setMenuSelected: Dispatch<SetStateAction<number>>;
@@ -43,12 +43,12 @@ export function useOnboardingKeyboard(input: {
 	setDeviceVerifyUrl: (value: string) => void;
 	setDeviceError: (value: string) => void;
 	setDeviceStatus: (value: string) => void;
-	setClineModelSelected: Dispatch<SetStateAction<number>>;
-	setClinePassSubscriptionSelected: Dispatch<SetStateAction<number>>;
+	setRimeforgeModelSelected: Dispatch<SetStateAction<number>>;
+	setRimeforgePassSubscriptionSelected: Dispatch<SetStateAction<number>>;
 	setThinkingSelected: Dispatch<SetStateAction<number>>;
-	continueFromClinePassSubscription: () => void;
-	refreshClinePassSubscriptionStatus: () => void;
-	openClinePassSubscriptionPage: () => void;
+	continueFromRimeforgePassSubscription: () => void;
+	refreshRimeforgePassSubscriptionStatus: () => void;
+	openRimeforgePassSubscriptionPage: () => void;
 	abortOAuth: () => void;
 	abortDeviceCode: () => void;
 	resetAuth: () => void;
@@ -57,7 +57,7 @@ export function useOnboardingKeyboard(input: {
 	startDeviceCodeFlow: (providerId: OnboardingOAuthProviderId) => void;
 	selectProvider: (providerId: string) => void;
 	loadModelsForProvider: (providerId: string) => void;
-	saveClineModelSelection: (modelId: string, modelName: string) => void;
+	saveRimeforgeModelSelection: (modelId: string, modelName: string) => void;
 	saveLocalCliConfig: () => void;
 	saveByoConfig: () => void;
 	saveModelSelection: () => void;
@@ -104,20 +104,20 @@ export function useOnboardingKeyboard(input: {
 				input.setStep("byo_provider");
 				return;
 			}
-			if (input.step === "cline_pass_subscription") {
+			if (input.step === "rimeforge_pass_subscription") {
 				input.setStep("menu");
 				input.setMenuSelected(0);
 				return;
 			}
-			if (input.step === "cline_model") {
+			if (input.step === "rimeforge_model") {
 				input.setStep("menu");
 				input.setMenuSelected(0);
 				return;
 			}
 			if (input.step === "model_picker") {
-				if (input.activeProviderId === "cline") {
-					input.setClineModelSelected(0);
-					input.setStep("cline_model");
+				if (input.activeProviderId === "rimeforge") {
+					input.setRimeforgeModelSelected(0);
+					input.setStep("rimeforge_model");
 				} else {
 					input.setStep("menu");
 					input.setMenuSelected(0);
@@ -129,9 +129,9 @@ export function useOnboardingKeyboard(input: {
 				return;
 			}
 			if (input.step === "thinking_level") {
-				if (input.activeProviderId === "cline") {
-					input.setClineModelSelected(0);
-					input.setStep("cline_model");
+				if (input.activeProviderId === "rimeforge") {
+					input.setRimeforgeModelSelected(0);
+					input.setStep("rimeforge_model");
 				} else {
 					input.setStep("model_picker");
 					input.loadModelsForProvider(input.activeProviderId);
@@ -141,45 +141,45 @@ export function useOnboardingKeyboard(input: {
 		}
 
 		if (input.step === "oauth_pending") {
-			if (key.name === "d" && input.oauthProvider === "cline") {
+			if (key.name === "d" && input.oauthProvider === "rimeforge") {
 				input.abortOAuth();
 				input.resetAuth();
-				input.startDeviceCodeFlow("cline");
+				input.startDeviceCodeFlow("rimeforge");
 			}
 			return;
 		}
 
 		if (input.step === "device_code") return;
 
-		if (input.step === "cline_pass_subscription") {
-			const total = input.clinePassSubscriptionOptions.length;
+		if (input.step === "rimeforge_pass_subscription") {
+			const total = input.rimeforgePassSubscriptionOptions.length;
 			if (total === 0) return;
 			if (key.name === "up" || (key.ctrl && key.name === "p")) {
-				input.setClinePassSubscriptionSelected((s) =>
+				input.setRimeforgePassSubscriptionSelected((s) =>
 					s <= 0 ? total - 1 : s - 1,
 				);
 				return;
 			}
 			if (key.name === "down" || (key.ctrl && key.name === "n")) {
-				input.setClinePassSubscriptionSelected((s) =>
+				input.setRimeforgePassSubscriptionSelected((s) =>
 					s >= total - 1 ? 0 : s + 1,
 				);
 				return;
 			}
 			if (key.name === "return" || key.name === "enter") {
 				const option =
-					input.clinePassSubscriptionOptions[
-						Math.min(input.clinePassSubscriptionSelected, total - 1)
+					input.rimeforgePassSubscriptionOptions[
+						Math.min(input.rimeforgePassSubscriptionSelected, total - 1)
 					];
 				if (!option) return;
 				if (option.value === "subscribe") {
-					input.openClinePassSubscriptionPage();
+					input.openRimeforgePassSubscriptionPage();
 				} else if (option.value === "refresh") {
-					if (input.clinePassSubscriptionStatus !== "loading") {
-						input.refreshClinePassSubscriptionStatus();
+					if (input.rimeforgePassSubscriptionStatus !== "loading") {
+						input.refreshRimeforgePassSubscriptionStatus();
 					}
 				} else if (option.value === "skip") {
-					input.continueFromClinePassSubscription();
+					input.continueFromRimeforgePassSubscription();
 				} else if (option.value === "back") {
 					input.setStep("menu");
 					input.setMenuSelected(0);
@@ -259,22 +259,22 @@ export function useOnboardingKeyboard(input: {
 			return;
 		}
 
-		if (input.step === "cline_model") {
-			const total = input.clineEntries.length;
+		if (input.step === "rimeforge_model") {
+			const total = input.rimeforgeEntries.length;
 			if (total === 0) return;
 			if (key.name === "up" || (key.ctrl && key.name === "p")) {
-				input.setClineModelSelected((s) => (s <= 0 ? total - 1 : s - 1));
+				input.setRimeforgeModelSelected((s) => (s <= 0 ? total - 1 : s - 1));
 				return;
 			}
 			if (key.name === "down" || (key.ctrl && key.name === "n")) {
-				input.setClineModelSelected((s) => (s >= total - 1 ? 0 : s + 1));
+				input.setRimeforgeModelSelected((s) => (s >= total - 1 ? 0 : s + 1));
 				return;
 			}
 			if (key.name === "return") {
-				const entry = input.clineEntries[input.clineModelSelected];
+				const entry = input.rimeforgeEntries[input.rimeforgeModelSelected];
 				if (!entry) return;
 				if (entry.kind === "model") {
-					input.saveClineModelSelection(entry.model.id, entry.model.name);
+					input.saveRimeforgeModelSelection(entry.model.id, entry.model.name);
 				} else {
 					input.setStep("model_picker");
 					input.loadModelsForProvider(input.activeProviderId);

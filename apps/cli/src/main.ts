@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { basename } from "node:path";
 import type { ToolPolicy } from "@rimeforge/core";
 
-import { CLINE_DEFAULT_MODEL_ID, registerDisposable } from "@rimeforge/shared";
+import { RIMEFORGE_DEFAULT_MODEL_ID, registerDisposable } from "@rimeforge/shared";
 import type { Command } from "commander";
 import { createDashboardCommand } from "./commands/dashboard-command";
 import { registerHistoryCommand } from "./commands/history-command";
@@ -23,7 +23,7 @@ import {
 } from "./runtime/defaults";
 import type { TuiStartupTarget } from "./tui/types";
 import { filterChatModels } from "./utils/chat-models";
-import { registerClineClientIdentity } from "./utils/cline-client-identity";
+import { registerRimeforgeClientIdentity } from "./utils/rimeforge-client-identity";
 import { getCliBuildInfo } from "./utils/common";
 import {
 	buildCliCompactionConfig,
@@ -100,7 +100,7 @@ async function loadInteractiveRuntimeModule() {
 
 /**
  * Two-pass approach for --config: a quick scan of process.argv extracts the
- * config directory before commander parses, because setClineDir() must run
+ * config directory before commander parses, because setRimeforgeDir() must run
  * before any code that reads the home/config directory.
  *
  * Recognizes both Commander spellings:
@@ -138,7 +138,7 @@ function promptArgLooksQuoted(arg: string | undefined): boolean {
 function writePromptArgError(args: string[]): void {
 	const renderedArgs = args.join(" ");
 	writeErr(
-		`Unknown command or unquoted prompt: ${renderedArgs}\nPrompt text must be passed as a single quoted argument, for example: cline "fix the tests". Use "cline --help" to see available commands and flags.`,
+		`Unknown command or unquoted prompt: ${renderedArgs}\nPrompt text must be passed as a single quoted argument, for example: rimeforge "fix the tests". Use "rimeforge --help" to see available commands and flags.`,
 	);
 }
 
@@ -149,14 +149,14 @@ function startupTargetTakesPrecedenceOverMigrationNotice(
 }
 
 export async function runCli(): Promise<void> {
-	registerClineClientIdentity("cline-cli");
+	registerRimeforgeClientIdentity("rimeforge-cli");
 	installStreamErrorGuards();
 	autoUpdateOnStartup();
 
 	const cliArgs = process.argv.slice(2);
 	const isFullTTY =
 		process.stdin.isTTY === true && process.stdout.isTTY === true;
-	// Checked before loading anything from the folder Cline starts in.
+	// Checked before loading anything from the folder Rimeforge starts in.
 	const confirmWorkspaceTrust = async (cwd?: string): Promise<boolean> => {
 		const { ensureWorkspaceTrusted } = await import("./utils/workspace-trust");
 		return ensureWorkspaceTrusted(
@@ -165,9 +165,9 @@ export async function runCli(): Promise<void> {
 		);
 	};
 	const configDir = resolveConfigDirArg(cliArgs);
-	const { setClineDir, setHomeDir } = await import("@rimeforge/shared/storage");
+	const { setRimeforgeDir, setHomeDir } = await import("@rimeforge/shared/storage");
 	if (configDir) {
-		setClineDir(configDir);
+		setRimeforgeDir(configDir);
 	}
 	setHomeDir(homedir());
 
@@ -175,7 +175,7 @@ export async function runCli(): Promise<void> {
 	// has been applied, so the telemetry singleton's persisted distinct-id
 	// (and any other storage it touches) lands under the user-selected
 	// `--config <dir>` rather than the default home/config location.
-	// `cline hub ...` is plumbing other clients invoke (the desktop app on
+	// `rimeforge hub ...` is plumbing other clients invoke (the desktop app on
 	// every launch, the SSH remote flow on every connect), not a user
 	// activation, so it must not count as one.
 	if (cliArgs[0] !== "hub") {
@@ -216,7 +216,7 @@ export async function runCli(): Promise<void> {
 		.option("-c, --cwd <path>", "Working directory")
 		.option(
 			"--data-dir <dir>",
-			"Use isolated local state at <dir> instead of ~/.cline (enables sandbox mode)",
+			"Use isolated local state at <dir> instead of ~/.rimeforge (enables sandbox mode)",
 		)
 		.option("-v, --verbose", "Show verbose output")
 		.action(async (positionalProvider: string | undefined) => {
@@ -232,19 +232,19 @@ export async function runCli(): Promise<void> {
 				verbose?: boolean;
 			}>();
 			// Honor --config inside the action as a defense-in-depth measure.
-			// The early pre-pass in runCli() also calls setClineDir(), but only
+			// The early pre-pass in runCli() also calls setRimeforgeDir(), but only
 			// for argv tokens it can spot before commander runs. Reapplying
 			// here ensures opts.config (parsed by commander, including the
 			// --config=<dir> form) is always respected before any provider
-			// settings manager is constructed against ~/.cline.
+			// settings manager is constructed against ~/.rimeforge.
 			if (opts.config?.trim()) {
-				const { setClineDir } = await import("@rimeforge/shared/storage");
-				setClineDir(opts.config.trim());
+				const { setRimeforgeDir } = await import("@rimeforge/shared/storage");
+				setRimeforgeDir(opts.config.trim());
 			}
 			// Honor --data-dir before constructing the provider settings manager
-			// so writes land under the chosen data dir instead of ~/.cline.
+			// so writes land under the chosen data dir instead of ~/.rimeforge.
 			configureSandboxEnvironment({
-				enabled: !!opts.dataDir || process.env.CLINE_SANDBOX?.trim() === "1",
+				enabled: !!opts.dataDir || process.env.RIMEFORGE_SANDBOX?.trim() === "1",
 				cwd: opts.cwd ?? process.cwd(),
 				explicitDir: opts.dataDir,
 			});
@@ -315,7 +315,7 @@ export async function runCli(): Promise<void> {
 
 	const pluginCmd = program
 		.command("plugin")
-		.description("Manage Cline Plugins")
+		.description("Manage Rimeforge Plugins")
 		.action(() => {
 			pluginCmd.help();
 		});
@@ -323,7 +323,7 @@ export async function runCli(): Promise<void> {
 		.command("install")
 		.alias("i")
 		.description(
-			"Install a Cline Plugin from an official keyword, npm, git, URL, or a local path",
+			"Install a Rimeforge Plugin from an official keyword, npm, git, URL, or a local path",
 		)
 		.argument(
 			"<source>",
@@ -333,7 +333,7 @@ export async function runCli(): Promise<void> {
 		.option("--git", "Treat source as a git repository")
 		.option("--force", "Replace an existing install for the same source")
 		.option("--json", "Output as JSON")
-		.option("--cwd <path>", "Install to <path>/.cline/plugins")
+		.option("--cwd <path>", "Install to <path>/.rimeforge/plugins")
 		.action(async (source: string) => {
 			const opts = pluginInstallCmd.opts<{
 				npm?: boolean;
@@ -365,12 +365,12 @@ export async function runCli(): Promise<void> {
 		.command("uninstall")
 		.alias("remove")
 		.alias("rm")
-		.description("Uninstall a Cline Plugin by name or path")
+		.description("Uninstall a Rimeforge Plugin by name or path")
 		.argument("<name>", "plugin package name, installed slug, or plugin path")
 		.option("--json", "Output as JSON")
 		.option(
 			"--cwd <path>",
-			"Search <path>/.cline/plugins before global plugins",
+			"Search <path>/.rimeforge/plugins before global plugins",
 		)
 		.action(async (name: string) => {
 			const opts = pluginUninstallCmd.opts<{
@@ -387,19 +387,19 @@ export async function runCli(): Promise<void> {
 		});
 	const skillCmd = program
 		.command("skill")
-		.description("Manage Cline Skills via the open skills CLI (npx skills)")
+		.description("Manage Rimeforge Skills via the open skills CLI (npx skills)")
 		.allowUnknownOption()
 		.passThroughOptions()
 		.argument("[args...]", "arguments forwarded to the skills CLI")
 		.addHelpText(
 			"after",
 			"\nForwards to the open skills CLI via npx. Examples:\n" +
-				"  cline skill add <owner/repo>       Add a skill into Cline\n" +
-				"  cline skill install <owner/repo>   Alias for add\n" +
-				"  cline skill list                   List installed skills\n" +
-				"  cline skill remove                 Remove installed skills\n" +
-				"  cline skill uninstall              Alias for remove\n" +
-				"\nadd/install and remove/uninstall default to '--agent cline' unless you pass your own --agent.\n" +
+				"  rimeforge skill add <owner/repo>       Add a skill into Rimeforge\n" +
+				"  rimeforge skill install <owner/repo>   Alias for add\n" +
+				"  rimeforge skill list                   List installed skills\n" +
+				"  rimeforge skill remove                 Remove installed skills\n" +
+				"  rimeforge skill uninstall              Alias for remove\n" +
+				"\nadd/install and remove/uninstall default to '--agent rimeforge' unless you pass your own --agent.\n" +
 				"Run 'npx skills --help' for the full command reference.",
 		)
 		.action(async () => {
@@ -410,7 +410,7 @@ export async function runCli(): Promise<void> {
 	const connectCmd = program
 		.command("connect")
 		.description("Connect to an external channel")
-		.argument("[channel]", "Channel to connect Cline CLI to")
+		.argument("[channel]", "Channel to connect Rimeforge CLI to")
 		.option("--stop", "Kill all current channel connections")
 		.option("--restart", "Restart a channel connection")
 		.option(
@@ -502,7 +502,7 @@ export async function runCli(): Promise<void> {
 				ctx.exitCode = await runMcpWizard();
 			} else {
 				writeln(
-					"MCP wizard requires a TTY. Use cline config mcp to list servers.",
+					"MCP wizard requires a TTY. Use rimeforge config mcp to list servers.",
 				);
 			}
 		});
@@ -689,7 +689,7 @@ export async function runCli(): Promise<void> {
 
 	program
 		.command("version")
-		.description("Show Cline CLI version number")
+		.description("Show Rimeforge CLI version number")
 		.action(async () => {
 			const { showVersion } = await import("./commands/help");
 			showVersion();
@@ -775,9 +775,9 @@ export async function runCli(): Promise<void> {
 		}
 		resumeSessionId = sessionId;
 		startupTarget = "chat";
-		process.env.CLINE_HOOK_AGENT_RESUME = "1";
+		process.env.RIMEFORGE_HOOK_AGENT_RESUME = "1";
 	} else {
-		delete process.env.CLINE_HOOK_AGENT_RESUME;
+		delete process.env.RIMEFORGE_HOOK_AGENT_RESUME;
 	}
 	if (startupTarget) {
 		args = {
@@ -821,7 +821,7 @@ export async function runCli(): Promise<void> {
 		);
 	}
 	if (args.hooksDir?.trim()) {
-		process.env.CLINE_HOOKS_DIR = args.hooksDir.trim();
+		process.env.RIMEFORGE_HOOKS_DIR = args.hooksDir.trim();
 	}
 	if (args.prompt && !args.interactive) {
 		if (program.args.length > 1 || !promptArgLooksQuoted(program.args[0])) {
@@ -903,10 +903,10 @@ export async function runCli(): Promise<void> {
 	const cwd = args.cwd ?? process.cwd();
 	const workspaceRoot = resolveWorkspaceRoot(cwd);
 	// Sandbox mode is enabled implicitly whenever --data-dir is provided, or
-	// when CLINE_SANDBOX=1 is set in the environment (in which case the data
-	// dir falls back to $CLINE_SANDBOX_DATA_DIR or /tmp/cline-sandbox).
+	// when RIMEFORGE_SANDBOX=1 is set in the environment (in which case the data
+	// dir falls back to $RIMEFORGE_SANDBOX_DATA_DIR or /tmp/rimeforge-sandbox).
 	const sandboxEnabled =
-		!!args.dataDir || process.env.CLINE_SANDBOX?.trim() === "1";
+		!!args.dataDir || process.env.RIMEFORGE_SANDBOX?.trim() === "1";
 	const sandboxDataDir = configureSandboxEnvironment({
 		enabled: sandboxEnabled,
 		cwd,
@@ -954,7 +954,7 @@ export async function runCli(): Promise<void> {
 
 	// Register the SDK early logger as early as possible — before any
 	// provider settings reads — so the full startup sequence is captured.
-	// These components operate before/outside ClineCore sessions, so the
+	// These components operate before/outside RimeforgeCore sessions, so the
 	// session-scoped logger can't reach them.
 	const { createCliLoggerAdapter } = await import("./logging/adapter");
 	const loggerAdapter = createCliLoggerAdapter({
@@ -983,34 +983,34 @@ export async function runCli(): Promise<void> {
 	};
 	registerDisposable(stopUserInstructionService);
 	try {
-		const persistedClineAccountId = providerSettingsManager
-			.getProviderSettings("cline")
+		const persistedRimeforgeAccountId = providerSettingsManager
+			.getProviderSettings("rimeforge")
 			?.auth?.accountId?.trim();
-		if (persistedClineAccountId) {
-			setCliFeatureFlagsAccountContext({ id: persistedClineAccountId });
+		if (persistedRimeforgeAccountId) {
+			setCliFeatureFlagsAccountContext({ id: persistedRimeforgeAccountId });
 		}
 		refreshCliFeatureFlagsInBackground();
 		const lastUsedProviderSettings =
 			providerSettingsManager.getLastUsedProviderSettings({
-				isClinePassEnabled: true,
+				isRimeforgePassEnabled: true,
 			});
 		const provider = normalizeProviderId(
-			args.provider?.trim() || lastUsedProviderSettings?.provider || "cline",
+			args.provider?.trim() || lastUsedProviderSettings?.provider || "rimeforge",
 		);
 		let selectedProviderSettings =
 			providerSettingsManager.getProviderSettings(provider);
 
-		// Apply locally persisted Cline account identity so subsequent events
+		// Apply locally persisted Rimeforge account identity so subsequent events
 		// (task.*, workspace.initialized) carry user_id when available.
 		// Note: user.extension_activated fires anonymously earlier in startup
 		// and cannot be retroactively updated; this is by design for
-		// lightweight subcommand and pre-auth CLI flows. See CLINE-2406.
-		if (provider === "cline") {
+		// lightweight subcommand and pre-auth CLI flows. See RIMEFORGE-2406.
+		if (provider === "rimeforge") {
 			const savedAuth = selectedProviderSettings?.auth;
 			if (savedAuth?.accountId) {
 				identifyTelemetryAccount({
 					id: savedAuth.accountId,
-					provider: "cline",
+					provider: "rimeforge",
 					organizationId: savedAuth.organizationId,
 					organizationName: savedAuth.organizationName,
 					memberId: savedAuth.memberId,
@@ -1073,15 +1073,15 @@ export async function runCli(): Promise<void> {
 				persistedProviderConfig,
 			);
 			knownModels = resolvedProviderConfig?.knownModels;
-			// Only the Cline provider declares a curated default (the first
+			// Only the Rimeforge provider declares a curated default (the first
 			// recommended model). Other manifests may expose a placeholder like
 			// "default", so they keep falling back to the first catalog entry.
-			if (provider === "cline") {
+			if (provider === "rimeforge") {
 				providerDefaultModelId = resolvedProviderConfig?.modelId || undefined;
 				// A new user has no saved model: start on the first free one.
 				if (!args.model && !selectedProviderSettings?.model) {
 					providerDefaultModelId =
-						(await coreServer.resolveClineDefaultModelId()) ||
+						(await coreServer.resolveRimeforgeDefaultModelId()) ||
 						providerDefaultModelId;
 				}
 			}
@@ -1119,7 +1119,7 @@ export async function runCli(): Promise<void> {
 				selectedProviderSettings?.model ??
 				providerDefaultModelId ??
 				knownModelIds[0] ??
-				CLINE_DEFAULT_MODEL_ID,
+				RIMEFORGE_DEFAULT_MODEL_ID,
 			apiKey: apiKey ?? "",
 			knownModels,
 			systemPrompt: await resolveSystemPrompt({
@@ -1154,7 +1154,7 @@ export async function runCli(): Promise<void> {
 			workspaceRoot,
 			extensionContext: {
 				client: {
-					name: "cline-cli",
+					name: "rimeforge-cli",
 					version: cliBuildInfo.version,
 					platform: "cli",
 					platformVersion: cliBuildInfo.version,
@@ -1241,8 +1241,8 @@ export async function runCli(): Promise<void> {
 				return;
 			}
 			const runInteractive = await loadInteractiveRuntimeModule();
-			const initialClineProviderSettings =
-				provider === "cline" ? selectedProviderSettings : undefined;
+			const initialRimeforgeProviderSettings =
+				provider === "rimeforge" ? selectedProviderSettings : undefined;
 			let initialNotice:
 				| import("./kanban-migration/notice").CliMigrationNotice
 				| undefined;
@@ -1255,21 +1255,21 @@ export async function runCli(): Promise<void> {
 				!startupTargetTakesPrecedenceOverMigrationNotice(startupTarget) &&
 				isFullTTY
 			) {
-				const { getClineCliMigrationNotice, markClineCliMigrationNoticeShown } =
+				const { getRimeforgeCliMigrationNotice, markRimeforgeCliMigrationNoticeShown } =
 					await import("./kanban-migration/notice");
-				initialNotice = getClineCliMigrationNotice(undefined, process.env, {
+				initialNotice = getRimeforgeCliMigrationNotice(undefined, process.env, {
 					activeProviderId: provider,
 				});
 				if (initialNotice) {
 					markInitialNoticeShown = (notice) => {
-						markClineCliMigrationNoticeShown(undefined, notice.id);
+						markRimeforgeCliMigrationNoticeShown(undefined, notice.id);
 					};
 				}
 			}
 			await runInteractive(config, userInstructionService, resumeSessionId, {
 				initialPrompt: args.prompt,
-				clineApiBaseUrl: initialClineProviderSettings?.baseUrl,
-				clineProviderSettings: initialClineProviderSettings,
+				rimeforgeApiBaseUrl: initialRimeforgeProviderSettings?.baseUrl,
+				rimeforgeProviderSettings: initialRimeforgeProviderSettings,
 				startupTarget,
 				initialNotice,
 				onInitialNoticeShown: markInitialNoticeShown,

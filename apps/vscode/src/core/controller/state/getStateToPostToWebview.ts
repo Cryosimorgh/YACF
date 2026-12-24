@@ -5,10 +5,10 @@
 // This allows the SdkController to reuse the classic state-building logic
 // without inheriting the entire classic Controller implementation.
 
-import { isModelToolEnabledGlobally } from "@rimeforge/core"
 import { getHooksEnabledSafe } from "@core/hooks/hooks-utils"
+import { isModelToolEnabledGlobally } from "@rimeforge/core"
 import type { ExtensionState, Platform } from "@shared/ExtensionMessage"
-import { ClineEnv } from "@/config"
+import { RimeforgeEnv } from "@/config"
 import { ExtensionRegistryInfo, HostRegistryInfo } from "@/registry"
 import { featureFlagsService } from "@/services/feature-flags"
 import { getDistinctId } from "@/services/logging/distinctId"
@@ -51,7 +51,7 @@ export async function getStateToPostToWebview(controller: {
 	const telemetrySetting = "disabled" as const
 	const planActSeparateModelsSetting = stateManager.getGlobalSettingsKey("planActSeparateModelsSetting")
 	const enableCheckpointsSetting = stateManager.getGlobalSettingsKey("enableCheckpointsSetting")
-	const globalClineRulesToggles = stateManager.getGlobalStateKey("globalClineRulesToggles")
+	const globalRimeforgeRulesToggles = stateManager.getGlobalStateKey("globalRimeforgeRulesToggles")
 	const globalWorkflowToggles = stateManager.getGlobalStateKey("globalWorkflowToggles")
 	const globalSkillsToggles = stateManager.getGlobalStateKey("globalSkillsToggles")
 	const localSkillsToggles = stateManager.getWorkspaceStateKey("localSkillsToggles")
@@ -72,7 +72,7 @@ export async function getStateToPostToWebview(controller: {
 	const dismissedBanners = stateManager.getGlobalStateKey("dismissedBanners")
 	const showFeatureTips = stateManager.getGlobalSettingsKey("showFeatureTips")
 
-	const localClineRulesToggles = stateManager.getWorkspaceStateKey("localClineRulesToggles")
+	const localRimeforgeRulesToggles = stateManager.getWorkspaceStateKey("localRimeforgeRulesToggles")
 	const localWindsurfRulesToggles = stateManager.getWorkspaceStateKey("localWindsurfRulesToggles")
 	const localCursorRulesToggles = stateManager.getWorkspaceStateKey("localCursorRulesToggles")
 	const localAgentsRulesToggles = stateManager.getWorkspaceStateKey("localAgentsRulesToggles")
@@ -81,7 +81,7 @@ export async function getStateToPostToWebview(controller: {
 	const currentTaskItem = controller.task?.taskId
 		? (taskHistory || []).find((item: any) => item.id === controller.task?.taskId)
 		: undefined
-	const clineMessages = [...(controller.task?.messageStateHandler?.getClineMessages?.() || [])]
+	const rimeforgeMessages = [...(controller.task?.messageStateHandler?.getRimeforgeMessages?.() || [])]
 	const checkpointRestoreInput = controller.checkpointRestoreInput
 
 	const processedTaskHistory = (taskHistory || [])
@@ -94,8 +94,8 @@ export async function getStateToPostToWebview(controller: {
 	const platform = process.platform as Platform
 	const distinctId = getDistinctId()
 	const version = ExtensionRegistryInfo.version
-	const clineConfig = ClineEnv.config()
-	const environment = clineConfig.environment
+	const rimeforgeConfig = RimeforgeEnv.config()
+	const environment = rimeforgeConfig.environment
 	const hostPlatform = HostRegistryInfo.get()?.platform
 	const hostName = hostPlatform && hostPlatform !== "unknown" ? hostPlatform : undefined
 	const banners: NonNullable<ExtensionState["banners"]> = []
@@ -108,7 +108,7 @@ export async function getStateToPostToWebview(controller: {
 		extensionVariant: getExtensionVariant(),
 		apiConfiguration,
 		currentTaskItem,
-		clineMessages,
+		rimeforgeMessages,
 		checkpointRestoreInput,
 		autoApprovalSettings,
 		browserSettings,
@@ -128,8 +128,8 @@ export async function getStateToPostToWebview(controller: {
 		environment,
 		hostName,
 		distinctId,
-		globalClineRulesToggles: globalClineRulesToggles || {},
-		localClineRulesToggles: localClineRulesToggles || {},
+		globalRimeforgeRulesToggles: globalRimeforgeRulesToggles || {},
+		localRimeforgeRulesToggles: localRimeforgeRulesToggles || {},
 		localWindsurfRulesToggles: localWindsurfRulesToggles || {},
 		localCursorRulesToggles: localCursorRulesToggles || {},
 		localAgentsRulesToggles: localAgentsRulesToggles || {},

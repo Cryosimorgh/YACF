@@ -7,7 +7,7 @@ import {
 	ProviderSettingsManager,
 	SqliteSessionStore,
 } from "@rimeforge/core";
-import { CLINE_DEFAULT_MODEL_ID } from "@rimeforge/shared";
+import { RIMEFORGE_DEFAULT_MODEL_ID } from "@rimeforge/shared";
 import type { Thread } from "chat";
 import {
 	ensureOAuthProviderApiKey,
@@ -65,12 +65,12 @@ export async function buildConnectorStartRequest(input: {
 	const providerSettingsManager = new ProviderSettingsManager();
 	const lastUsedProviderSettings =
 		providerSettingsManager.getLastUsedProviderSettings({
-			isClinePassEnabled: true,
+			isRimeforgePassEnabled: true,
 		});
 	const provider = normalizeProviderId(
 		input.options.provider?.trim() ||
 			lastUsedProviderSettings?.provider ||
-			"cline",
+			"rimeforge",
 	);
 	let selectedProviderSettings =
 		providerSettingsManager.getProviderSettings(provider);
@@ -121,7 +121,7 @@ export async function buildConnectorStartRequest(input: {
 			selectedProviderSettings?.model ||
 			input.defaultModel ||
 			usableProviderDefault ||
-			CLINE_DEFAULT_MODEL_ID,
+			RIMEFORGE_DEFAULT_MODEL_ID,
 		mode: input.options.mode,
 		apiKey,
 		systemPrompt,

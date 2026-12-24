@@ -1,8 +1,8 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { relative, sep } from "node:path";
 import {
-	resolveClineDataDir,
-	resolveClineDir,
+	resolveRimeforgeDataDir,
+	resolveRimeforgeDir,
 	setHomeDir,
 } from "@rimeforge/shared/storage";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -15,13 +15,13 @@ function tildePath(absolutePath: string, home: string): string {
 }
 
 describe("root option help text", () => {
-	const FAKE_HOME = "/home/cline-help-test";
+	const FAKE_HOME = "/home/rimeforge-help-test";
 	const savedEnv: Record<string, string | undefined> = {};
 
 	beforeAll(() => {
 		// Pin the resolver inputs so the defaults below are the true defaults
-		// (no CLINE_DIR/CLINE_DATA_DIR overrides, known home directory).
-		for (const key of ["CLINE_DIR", "CLINE_DATA_DIR"]) {
+		// (no RIMEFORGE_DIR/RIMEFORGE_DATA_DIR overrides, known home directory).
+		for (const key of ["RIMEFORGE_DIR", "RIMEFORGE_DATA_DIR"]) {
 			savedEnv[key] = process.env[key];
 			delete process.env[key];
 		}
@@ -45,13 +45,13 @@ describe("root option help text", () => {
 			.configureHelp({ helpWidth: 500 })
 			.helpInformation();
 
-		const configDefault = tildePath(resolveClineDir(), FAKE_HOME);
-		const dataDirDefault = tildePath(resolveClineDataDir(), FAKE_HOME);
+		const configDefault = tildePath(resolveRimeforgeDir(), FAKE_HOME);
+		const dataDirDefault = tildePath(resolveRimeforgeDataDir(), FAKE_HOME);
 
 		// Sanity-check the resolvers themselves so the assertions below can't
 		// silently drift along with a resolver regression.
-		expect(configDefault).toBe("~/.cline");
-		expect(dataDirDefault).toBe("~/.cline/data");
+		expect(configDefault).toBe("~/.rimeforge");
+		expect(dataDirDefault).toBe("~/.rimeforge/data");
 
 		expect(help).toContain(
 			`Configuration directory (default: ${configDefault})`,

@@ -62,7 +62,7 @@ export class ToolResultCache {
 				fs.writeFileSync(file, JSON.stringify({ text }) + "\n", { mode: 0o600 });
 			} catch { /* The volatile cache remains available even if disk archival fails. */ }
 		}
-		const uri = `cline://cache/${encodeURIComponent(this.sessionId)}/${id}.result.txt`;
+		const uri = `rimeforge://cache/${encodeURIComponent(this.sessionId)}/${id}.result.txt`;
 		this.entries.set(id, {
 			text,
 			bytes,
@@ -77,12 +77,12 @@ export class ToolResultCache {
 		const known = this.referencesByToolCall.get(toolCallId)?.uri;
 		if (known) return known;
 		const id = this.diskId(toolCallId);
-		if (this.diskDirectory && fs.existsSync(path.join(this.diskDirectory, id + ".jsonl"))) return `cline://cache/${encodeURIComponent(this.sessionId)}/${id}.result.txt`;
+		if (this.diskDirectory && fs.existsSync(path.join(this.diskDirectory, id + ".jsonl"))) return `rimeforge://cache/${encodeURIComponent(this.sessionId)}/${id}.result.txt`;
 		return undefined;
 	}
 
 	read(uri: string): string {
-		const match = /^cline:\/\/cache\/([^/]+)\/([a-f0-9-]+)\.result\.txt$/.exec(
+		const match = /^rimeforge:\/\/cache\/([^/]+)\/([a-f0-9-]+)\.result\.txt$/.exec(
 			uri,
 		);
 		if (!match || decodeURIComponent(match[1]) !== this.sessionId) {

@@ -32,7 +32,7 @@ vi.mock("@rimeforge/core", async () => {
 		await vi.importActual<typeof import("@rimeforge/core")>("@rimeforge/core");
 	return {
 		...actual,
-		ClineCore: {
+		RimeforgeCore: {
 			create: coreCreateMock,
 		},
 		SqliteSessionStore: class {
@@ -364,7 +364,7 @@ describe("remote environment command routing", () => {
 		expect(fake.connect).toHaveBeenCalledWith(profile.id);
 		expect(coreCreateMock).toHaveBeenCalledWith(
 			expect.objectContaining({
-				clientName: "cline-code",
+				clientName: "rimeforge-code",
 				backendMode: "remote",
 				remote: {
 					endpoint: connection.endpoint,
@@ -693,7 +693,7 @@ describe("remote environment command routing", () => {
 			args: [
 				"-c",
 				expect.stringContaining("find -L"),
-				"cline-list-workspace-directories",
+				"rimeforge-list-workspace-directories",
 				"/srv/code",
 			],
 		});
@@ -786,7 +786,7 @@ describe("remote environment command routing", () => {
 	it("lists and bounds local workspace directories through the local binding", async () => {
 		const { handleCommand } = await import("./commands");
 		const { createSidecarContext } = await import("./context");
-		const temporaryRoot = mkdtempSync(join(tmpdir(), "cline-workspaces-"));
+		const temporaryRoot = mkdtempSync(join(tmpdir(), "rimeforge-workspaces-"));
 		try {
 			for (let index = 0; index < 201; index += 1) {
 				mkdirSync(

@@ -1,11 +1,12 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+
+import { FIXTURE_COUNT, randomStream, shuffledArms, taskInterval } from "@shared/ClarifyBenchmark"
+import { ClarifyBenchmarkRequest } from "@shared/proto/rimeforge/models"
 import { describe, expect, it, vi } from "vitest"
-import { randomStream, shuffledArms, taskInterval, FIXTURE_COUNT } from "@shared/ClarifyBenchmark"
-import { ARMS, FIXTURES, objective, runTrial, summarize, type ModelCall, type Report } from "./clarify-benchmark"
-import { clarifyBenchmark } from "@/core/controller/models/clarifyBenchmark"
-import { ClarifyBenchmarkRequest } from "@shared/proto/cline/models"
-import { mockFetchForTesting } from "@/shared/net"
 import type { Controller } from "@/core/controller"
+import { clarifyBenchmark } from "@/core/controller/models/clarifyBenchmark"
+import { mockFetchForTesting } from "@/shared/net"
+import { ARMS, FIXTURES, type ModelCall, objective, type Report, runTrial, summarize } from "./clarify-benchmark"
 
 const result = (text: string) => ({ text, usage: { input: 10, output: 5 }, ms: 3 })
 const signal = new AbortController().signal
@@ -147,8 +148,8 @@ describe("clarify benchmark regression (simulated transport)", () => {
 							system.includes("Decide whether public research")
 								? JSON.stringify({ needed: true, reason: "External queue behavior" })
 								: system.includes("generalize")
-								? JSON.stringify({ projectQuery: "queue worker", solutionQuery: "queue retry" })
-								: fixture.draft,
+									? JSON.stringify({ projectQuery: "queue worker", solutionQuery: "queue retry" })
+									: fixture.draft,
 						),
 			judge,
 			async () => ({ items: [] }),
@@ -170,7 +171,8 @@ describe("clarify benchmark regression (simulated transport)", () => {
 		const makeCall = (): ModelCall => async (system, data, phase) => {
 			expect(JSON.stringify(data)).not.toContain("Snapshot mutation cannot corrupt either worker")
 			if (phase === "answer") return result(JSON.stringify({ files: fixture.files }))
-			if (system.includes("Decide whether public research")) return result(JSON.stringify({ needed: true, reason: "External queue behavior" }))
+			if (system.includes("Decide whether public research"))
+				return result(JSON.stringify({ needed: true, reason: "External queue behavior" }))
 			if (system.includes("generalize"))
 				return result(JSON.stringify({ projectQuery: "sqlite queue", solutionQuery: "sqlite contention" }))
 			if (system.includes("Evaluate the sources"))
@@ -205,15 +207,29 @@ describe("clarify benchmark regression (simulated transport)", () => {
 	})
 	it("skips unnecessary research without losing end-to-end scores", async () => {
 		const publicRead = vi.fn(async (url: string) => read(url))
-		const row = await runTrial(fixture, "clarify+research", 1, "test", async (system, _, phase) =>
-			phase === "answer" ? result(JSON.stringify({ files: fixture.files })) :
-			system.includes("Decide whether public research") ? result('{"needed":false,"reason":"Self-contained"}') :
-			result('{"highlights":[],"questions":[]}'), judge, publicRead, signal)
+		const row = await runTrial(
+			fixture,
+			"clarify+research",
+			1,
+			"test",
+			async (system, _, phase) =>
+				phase === "answer"
+					? result(JSON.stringify({ files: fixture.files }))
+					: system.includes("Decide whether public research")
+						? result('{"needed":false,"reason":"Self-contained"}')
+						: result('{"highlights":[],"questions":[]}'),
+			judge,
+			publicRead,
+			signal,
+		)
 		expect(publicRead).not.toHaveBeenCalled()
 		expect(row.researchSkipped).toBe(true)
 		expect(row.researchError).toBeUndefined()
 		expect(summarize({ models: ["test"], trials: [row] } as Report)[3]).toMatchObject({
-			researchSkipped: 1, researchFailures: 0, scored: 1, objective: expect.any(Number),
+			researchSkipped: 1,
+			researchFailures: 0,
+			scored: 1,
+			objective: expect.any(Number),
 		})
 	})
 	it("counts a failed preparation as zero and unknown usage, never fabricates a judge score", async () => {

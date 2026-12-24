@@ -221,9 +221,9 @@ describe("search / web summaries", () => {
 		expect(
 			buildToolSummary({
 				toolName: "fetch_web_content",
-				input: { requests: [{ url: "https://cline.bot" }] },
+				input: { requests: [{ url: "https://rimeforge.bot" }] },
 			}).label,
-		).toBe("Fetched https://cline.bot");
+		).toBe("Fetched https://rimeforge.bot");
 		expect(
 			buildToolSummary({
 				toolName: "web_fetch",

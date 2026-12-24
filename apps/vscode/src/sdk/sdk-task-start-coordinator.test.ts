@@ -128,24 +128,26 @@ describe("SdkTaskStartCoordinator", () => {
 		expect(emitted).not.toHaveProperty("files")
 	})
 
-	it("emits a Cline auth error instead of starting when the cline provider has no token", async () => {
-		const { coordinator, options } = makeCoordinator({ config: { providerId: "cline", modelId: "model", apiKey: "" } })
+	it("emits a Rimeforge auth error instead of starting when the rimeforge provider has no token", async () => {
+		const { coordinator, options } = makeCoordinator({ config: { providerId: "rimeforge", modelId: "model", apiKey: "" } })
 
 		const sessionId = await coordinator.initTask("needs auth")
 
 		expect(sessionId).toBeUndefined()
-		expect(options.emitClineAuthError).toHaveBeenCalledWith("needs auth")
+		expect(options.emitRimeforgeAuthError).toHaveBeenCalledWith("needs auth")
 		expect(options.captureProviderApiError).not.toHaveBeenCalled()
 		expect(options.sessions.startNewSession).not.toHaveBeenCalled()
 	})
 
-	it("emits a Cline auth error instead of starting when ClinePass has no token", async () => {
-		const { coordinator, options } = makeCoordinator({ config: { providerId: "cline-pass", modelId: "model", apiKey: "" } })
+	it("emits a Rimeforge auth error instead of starting when RimeforgePass has no token", async () => {
+		const { coordinator, options } = makeCoordinator({
+			config: { providerId: "rimeforge-pass", modelId: "model", apiKey: "" },
+		})
 
-		const sessionId = await coordinator.initTask("needs clinepass auth")
+		const sessionId = await coordinator.initTask("needs rimeforgepass auth")
 
 		expect(sessionId).toBeUndefined()
-		expect(options.emitClineAuthError).toHaveBeenCalledWith("needs clinepass auth")
+		expect(options.emitRimeforgeAuthError).toHaveBeenCalledWith("needs rimeforgepass auth")
 		expect(options.captureProviderApiError).not.toHaveBeenCalled()
 		expect(options.sessions.startNewSession).not.toHaveBeenCalled()
 	})
@@ -158,7 +160,7 @@ describe("SdkTaskStartCoordinator", () => {
 		const sessionId = await coordinator.initTask("do something")
 
 		expect(sessionId).toBeUndefined()
-		expect(options.emitClineAuthError).not.toHaveBeenCalled()
+		expect(options.emitRimeforgeAuthError).not.toHaveBeenCalled()
 		expect(options.captureProviderApiError).toHaveBeenCalledWith({
 			sessionId: state.task?.taskId,
 			error,
@@ -256,14 +258,14 @@ describe("SdkTaskStartCoordinator", () => {
 		expect(options.sessionConfigBuilder.build).toHaveBeenCalledWith({ cwd: "/workspace", mode: "act" })
 	})
 
-	it("emits Cline auth errors when reinitialization fails due auth", async () => {
+	it("emits Rimeforge auth errors when reinitialization fails due auth", async () => {
 		const { coordinator, options } = makeCoordinator()
 		options.sessionConfigBuilder.build.mockRejectedValue(new Error("missing api key"))
-		options.isClineManagedProviderActive.mockReturnValue(true)
+		options.isRimeforgeManagedProviderActive.mockReturnValue(true)
 
 		await coordinator.reinitExistingTaskFromId("task-1")
 
-		expect(options.emitClineAuthError).toHaveBeenCalledWith()
+		expect(options.emitRimeforgeAuthError).toHaveBeenCalledWith()
 		expect(options.messages.emitSessionEvents).not.toHaveBeenCalled()
 	})
 })
@@ -339,8 +341,8 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		createTempSessionHost: vi.fn().mockResolvedValue(tempHost),
 		loadInitialMessages: vi.fn().mockResolvedValue([{ role: "user", content: "hello" }]),
 		resolveContextMentions: vi.fn(async (text: string) => `resolved: ${text}`),
-		isClineManagedProviderActive: vi.fn(() => false),
-		emitClineAuthError: vi.fn(),
+		isRimeforgeManagedProviderActive: vi.fn(() => false),
+		emitRimeforgeAuthError: vi.fn(),
 		captureProviderApiError: vi.fn(),
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
 	} as unknown as SdkTaskStartCoordinatorOptions & {
@@ -365,8 +367,8 @@ function makeCoordinator(input: Partial<MakeCoordinatorInput> = {}) {
 		createTempSessionHost: ReturnType<typeof vi.fn>
 		loadInitialMessages: ReturnType<typeof vi.fn>
 		resolveContextMentions: ReturnType<typeof vi.fn>
-		isClineManagedProviderActive: ReturnType<typeof vi.fn>
-		emitClineAuthError: ReturnType<typeof vi.fn>
+		isRimeforgeManagedProviderActive: ReturnType<typeof vi.fn>
+		emitRimeforgeAuthError: ReturnType<typeof vi.fn>
 		captureProviderApiError: ReturnType<typeof vi.fn>
 		postStateToWebview: ReturnType<typeof vi.fn>
 	}

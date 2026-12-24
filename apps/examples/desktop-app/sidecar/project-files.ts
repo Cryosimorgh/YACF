@@ -182,7 +182,7 @@ export async function listProjectEntries(
 	assertInsideRoot(root, path, true);
 	const result = await requireRemote(ctx).run(environmentId, {
 		command: "sh",
-		args: ["-c", REMOTE_LIST_SCRIPT, "cline-list-project-entries", path],
+		args: ["-c", REMOTE_LIST_SCRIPT, "rimeforge-list-project-entries", path],
 	});
 	return { environmentId, ...parseRemoteListing(path, result.stdout) };
 }

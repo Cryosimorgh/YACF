@@ -28,17 +28,17 @@ import {
 import { GitHubConnectStep } from "@/components/views/onboarding/onboarding-github-step";
 import { useAccount } from "@/contexts/account-context";
 import { OAUTH_MANAGED_PROVIDERS } from "@/hooks/chat-session/constants";
-import { useClineSignIn } from "@/hooks/use-cline-sign-in";
+import { useRimeforgeSignIn } from "@/hooks/use-rimeforge-sign-in";
 import { isFeatureEnabled, useFeatureFlags } from "@/hooks/use-feature-flags";
 import { useOAuthUserCode } from "@/hooks/use-oauth-user-code";
-import { isClineAccountNotAuthenticatedResult } from "@/lib/cline-account-state";
+import { isRimeforgeAccountNotAuthenticatedResult } from "@/lib/rimeforge-account-state";
 import { desktopClient, openExternalUrl } from "@/lib/desktop-client";
 import {
 	readModelSelectionStorageFromWindow,
 	writeModelSelectionStorageToWindow,
 } from "@/lib/model-selection";
 import {
-	CLINE_DASHBOARD_URL,
+	RIMEFORGE_DASHBOARD_URL,
 	getProviderApiKeyUrl,
 } from "@/lib/provider-key-urls";
 import {
@@ -54,17 +54,17 @@ import {
 } from "@/lib/session-import";
 import { cn } from "@/lib/utils";
 
-const CREATE_ACCOUNT_URL = "https://app.cline.bot";
-const CLINE_PASS_SUBSCRIBE_URL =
-	"https://app.cline.bot/onboarding/individual-plan";
+const CREATE_ACCOUNT_URL = "https://app.rimeforge.bot";
+const RIMEFORGE_PASS_SUBSCRIBE_URL =
+	"https://app.rimeforge.bot/onboarding/individual-plan";
 
-const CLINE_SIGN_IN_BENEFITS = [
+const RIMEFORGE_SIGN_IN_BENEFITS = [
 	"Regular free model promotions",
-	"Subscribe to ClinePass for generous usage across the best open weights models like DeepSeek, Kimi, and GLM",
+	"Subscribe to RimeforgePass for generous usage across the best open weights models like DeepSeek, Kimi, and GLM",
 	"No API key needed",
 ];
 
-type ClineRecommendedModelsResponse = {
+type RimeforgeRecommendedModelsResponse = {
 	free?: { id: string; name?: string; description?: string }[];
 };
 
@@ -78,10 +78,10 @@ export type OnboardingStep =
 	| "done";
 
 type OnboardingConnection =
-	| { kind: "cline" }
+	| { kind: "rimeforge" }
 	| { kind: "provider"; providerName: string };
 
-type SetupMethod = "cline" | "local" | "api-key";
+type SetupMethod = "rimeforge" | "local" | "api-key";
 
 /**
  * Providers surfaced first in the bring-your-own-key picker. Everything else
@@ -120,7 +120,7 @@ function isApiKeyOnlyProvider(provider: Provider): boolean {
 
 /**
  * Orders the provider catalog for the API-key setup step: OAuth-managed
- * providers (Cline itself, ClinePass, ChatGPT, OCA) are excluded because they
+ * providers (Rimeforge itself, RimeforgePass, ChatGPT, OCA) are excluded because they
  * have dedicated sign-in paths, providers needing more than an API key are
  * excluded because this form only collects one, popular API-key providers
  * come first, and the rest follow alphabetically.
@@ -341,39 +341,39 @@ function ConnectStep({
 }) {
 	const { user, refreshAccount } = useAccount();
 	const {
-		signIn: signInWithCline,
-		cancelSignIn: cancelSignInWithCline,
+		signIn: signInWithRimeforge,
+		cancelSignIn: cancelSignInWithRimeforge,
 		signingIn,
 		cancelling,
 		error: signInError,
-	} = useClineSignIn({
+	} = useRimeforgeSignIn({
 		onSuccess: async (signal) => {
 			if (signal.aborted) {
 				// Credentials may have been saved before cancellation reached the backend.
 				void refreshAccount();
 				return;
 			}
-			rememberProviderSelection({ id: "cline" });
+			rememberProviderSelection({ id: "rimeforge" });
 			await refreshAccount();
-			if (!signal.aborted) onConnected({ kind: "cline" });
+			if (!signal.aborted) onConnected({ kind: "rimeforge" });
 		},
 		onSettled: invalidateProviderCatalogCache,
 	});
 	const deviceUserCode = useOAuthUserCode(signingIn);
-	const [clineApiKey, setClineApiKey] = useState("");
-	const [clineKeySaving, setClineKeySaving] = useState(false);
-	const [clineKeyError, setClineKeyError] = useState<string | null>(null);
+	const [rimeforgeApiKey, setRimeforgeApiKey] = useState("");
+	const [rimeforgeKeySaving, setRimeforgeKeySaving] = useState(false);
+	const [rimeforgeKeyError, setRimeforgeKeyError] = useState<string | null>(null);
 
-	const connectWithClineApiKey = useCallback(async () => {
-		const key = clineApiKey.trim();
+	const connectWithRimeforgeApiKey = useCallback(async () => {
+		const key = rimeforgeApiKey.trim();
 		if (!key) {
 			return;
 		}
-		setClineKeySaving(true);
-		setClineKeyError(null);
+		setRimeforgeKeySaving(true);
+		setRimeforgeKeyError(null);
 		try {
 			await desktopClient.invoke("save_provider_settings", {
-				provider: "cline",
+				provider: "rimeforge",
 				enabled: true,
 				api_key: key,
 			});
@@ -381,21 +381,21 @@ function ConnectStep({
 			// account context swallows errors, so an invalid key would
 			// otherwise onboard the user into a broken signed-in state.
 			try {
-				const verified = await desktopClient.invoke("cline_account", {
-					action: "clineAccount",
+				const verified = await desktopClient.invoke("rimeforge_account", {
+					action: "rimeforgeAccount",
 					operation: "fetchMe",
 				});
 				// A typed not-authenticated result means the sidecar found no
 				// usable credential after the save — the key did not stick.
-				if (isClineAccountNotAuthenticatedResult(verified)) {
-					throw new Error("no Cline account credentials were found");
+				if (isRimeforgeAccountNotAuthenticatedResult(verified)) {
+					throw new Error("no Rimeforge account credentials were found");
 				}
 			} catch (verifyError) {
 				// Roll back the persisted key so an unusable credential does
 				// not linger in provider settings.
 				await desktopClient
 					.invoke("save_provider_settings", {
-						provider: "cline",
+						provider: "rimeforge",
 						api_key: "",
 					})
 					.catch(() => undefined);
@@ -403,20 +403,20 @@ function ConnectStep({
 					`the key could not be verified (${getErrorMessage(verifyError)})`,
 				);
 			}
-			rememberProviderSelection({ id: "cline" });
+			rememberProviderSelection({ id: "rimeforge" });
 			await refreshAccount();
-			onConnected({ kind: "cline" });
+			onConnected({ kind: "rimeforge" });
 		} catch (error) {
-			setClineKeyError(getErrorMessage(error));
+			setRimeforgeKeyError(getErrorMessage(error));
 		} finally {
 			// Credentials may have been saved (or rolled back); drop the
 			// short-lived catalog cache so consumers reload the persisted state.
 			invalidateProviderCatalogCache();
-			setClineKeySaving(false);
+			setRimeforgeKeySaving(false);
 		}
-	}, [clineApiKey, onConnected, refreshAccount]);
+	}, [rimeforgeApiKey, onConnected, refreshAccount]);
 
-	const clineBusy = signingIn || clineKeySaving;
+	const rimeforgeBusy = signingIn || rimeforgeKeySaving;
 
 	const [providers, setProviders] = useState<Provider[]>([]);
 	const [providersLoading, setProvidersLoading] = useState(true);
@@ -490,8 +490,8 @@ function ConnectStep({
 		}
 	}, [apiKey, onConnected, selectedProvider, selectedProviderId]);
 
-	const [selectedMethod, setSelectedMethod] = useState<SetupMethod>("cline");
-	const [clineKeyFormExpanded, setClineKeyFormExpanded] = useState(false);
+	const [selectedMethod, setSelectedMethod] = useState<SetupMethod>("rimeforge");
+	const [rimeforgeKeyFormExpanded, setRimeforgeKeyFormExpanded] = useState(false);
 
 	return (
 		<OnboardingContent surface="panel">
@@ -518,10 +518,10 @@ function ConnectStep({
 
 			<div className="mt-8 flex flex-col gap-3">
 				<SetupOptionCard
-					id="cline"
-					onSelect={() => setSelectedMethod("cline")}
+					id="rimeforge"
+					onSelect={() => setSelectedMethod("rimeforge")}
 					selectLabel="Sign in with RimeForge"
-					selected={selectedMethod === "cline"}
+					selected={selectedMethod === "rimeforge"}
 				>
 					<SetupOptionHeader
 						accessory={
@@ -534,7 +534,7 @@ function ConnectStep({
 						}
 						description={
 							<ul className="flex flex-col gap-1">
-								{CLINE_SIGN_IN_BENEFITS.map((benefit) => (
+								{RIMEFORGE_SIGN_IN_BENEFITS.map((benefit) => (
 									<li className="flex gap-2" key={benefit}>
 										<Check
 											aria-hidden="true"
@@ -558,8 +558,8 @@ function ConnectStep({
 							</p>
 							<Button
 								onClick={() => {
-									rememberProviderSelection({ id: "cline" });
-									onConnected({ kind: "cline" });
+									rememberProviderSelection({ id: "rimeforge" });
+									onConnected({ kind: "rimeforge" });
 								}}
 								size="md"
 								tone="accent"
@@ -572,8 +572,8 @@ function ConnectStep({
 					) : (
 						<div className="mt-8 ml-12 flex flex-wrap items-center gap-1 max-[720px]:ml-0">
 							<Button
-								disabled={clineBusy}
-								onClick={() => void signInWithCline()}
+								disabled={rimeforgeBusy}
+								onClick={() => void signInWithRimeforge()}
 								size="md"
 								tone="accent"
 								type="button"
@@ -585,7 +585,7 @@ function ConnectStep({
 							{signingIn ? (
 								<Button
 									disabled={cancelling}
-									onClick={() => void cancelSignInWithCline()}
+									onClick={() => void cancelSignInWithRimeforge()}
 									size="md"
 									tone="neutral"
 									type="button"
@@ -625,12 +625,12 @@ function ConnectStep({
 					{!user ? (
 						<div className="mt-6 ml-10 -mb-2 max-[720px]:ml-0">
 							<Button
-								aria-controls="onboarding-cline-key-form"
-								aria-expanded={clineKeyFormExpanded}
-								disabled={clineBusy}
+								aria-controls="onboarding-rimeforge-key-form"
+								aria-expanded={rimeforgeKeyFormExpanded}
+								disabled={rimeforgeBusy}
 								onClick={() => {
-									setSelectedMethod("cline");
-									setClineKeyFormExpanded(!clineKeyFormExpanded);
+									setSelectedMethod("rimeforge");
+									setRimeforgeKeyFormExpanded(!rimeforgeKeyFormExpanded);
 								}}
 								size="xs"
 								tone="neutral"
@@ -641,9 +641,9 @@ function ConnectStep({
 								<ChevronDown aria-hidden="true" className="size-3.5" />
 							</Button>
 							<ExpandablePanel
-								data-onboarding-cline-key-form
-								expanded={clineKeyFormExpanded}
-								id="onboarding-cline-key-form"
+								data-onboarding-rimeforge-key-form
+								expanded={rimeforgeKeyFormExpanded}
+								id="onboarding-rimeforge-key-form"
 							>
 								<div className="flex flex-col gap-2 pt-3 ml-2 max-[720px]:ml-0">
 									<div className="flex flex-wrap items-center gap-2">
@@ -651,42 +651,42 @@ function ConnectStep({
 											aria-label="RimeForge API key"
 											autoComplete="off"
 											className="min-w-52 flex-1 bg-background"
-											disabled={clineKeySaving}
+											disabled={rimeforgeKeySaving}
 											onChange={(event) => {
-												setClineApiKey(event.target.value);
-												setClineKeyError(null);
+												setRimeforgeApiKey(event.target.value);
+												setRimeforgeKeyError(null);
 											}}
 											onKeyDown={(event) => {
 												if (
 													event.key === "Enter" &&
-													clineApiKey.trim() &&
-													!clineKeySaving
+													rimeforgeApiKey.trim() &&
+													!rimeforgeKeySaving
 												) {
-													void connectWithClineApiKey();
+													void connectWithRimeforgeApiKey();
 												}
 											}}
 											placeholder="RimeForge API key"
 											type="password"
-											value={clineApiKey}
+											value={rimeforgeApiKey}
 										/>
 										<Button
-											disabled={!clineApiKey.trim() || clineKeySaving}
-											onClick={() => void connectWithClineApiKey()}
+											disabled={!rimeforgeApiKey.trim() || rimeforgeKeySaving}
+											onClick={() => void connectWithRimeforgeApiKey()}
 											size="md"
 											tone="accent"
 											type="button"
 											variant="fill"
 										>
-											{clineKeySaving ? (
+											{rimeforgeKeySaving ? (
 												<Loader2 className="size-4 animate-spin" />
 											) : null}
-											{clineKeySaving ? "Connecting..." : "Connect"}
+											{rimeforgeKeySaving ? "Connecting..." : "Connect"}
 										</Button>
 									</div>
 									<Button
 										className="self-start -ml-1 mt-1"
-										disabled={clineKeySaving}
-										onClick={() => void openExternalUrl(CLINE_DASHBOARD_URL)}
+										disabled={rimeforgeKeySaving}
+										onClick={() => void openExternalUrl(RIMEFORGE_DASHBOARD_URL)}
 										size="xs"
 										tone="neutral"
 										type="button"
@@ -695,9 +695,9 @@ function ConnectStep({
 										Find your key
 										<ExternalLink className="size-3" />
 									</Button>
-									{clineKeyError ? (
+									{rimeforgeKeyError ? (
 										<p className="text-xs text-destructive" role="alert">
-											Failed to save API key: {clineKeyError}
+											Failed to save API key: {rimeforgeKeyError}
 										</p>
 									) : null}
 								</div>
@@ -709,7 +709,7 @@ function ConnectStep({
 					id="local"
 					onSelect={() => {
 						setSelectedMethod("local");
-						setClineKeyFormExpanded(false);
+						setRimeforgeKeyFormExpanded(false);
 					}}
 					selectLabel="Run local model"
 					selected={selectedMethod === "local"}
@@ -737,7 +737,7 @@ function ConnectStep({
 					id="api-key"
 					onSelect={() => {
 						setSelectedMethod("api-key");
-						setClineKeyFormExpanded(false);
+						setRimeforgeKeyFormExpanded(false);
 					}}
 					selectLabel="Use your own API key"
 					selected={selectedMethod === "api-key"}
@@ -1006,20 +1006,20 @@ function ImportHistoryStep({
 }
 
 /**
- * Shown after a Cline sign-in: the free models available right now (from the
+ * Shown after a Rimeforge sign-in: the free models available right now (from the
  * same feed as the composer's Free tier, bundled fallback offline) and the
- * ClinePass upsell. The feed is display-only here; the user picks a model in
+ * RimeforgePass upsell. The feed is display-only here; the user picks a model in
  * the composer.
  */
-function ClineModelsSummary() {
+function RimeforgeModelsSummary() {
 	const [freeModels, setFreeModels] = useState<
-		NonNullable<ClineRecommendedModelsResponse["free"]>
+		NonNullable<RimeforgeRecommendedModelsResponse["free"]>
 	>([]);
 
 	useEffect(() => {
 		let cancelled = false;
 		desktopClient
-			.invoke<ClineRecommendedModelsResponse>("list_cline_recommended_models")
+			.invoke<RimeforgeRecommendedModelsResponse>("list_rimeforge_recommended_models")
 			.then((response) => {
 				if (!cancelled) {
 					setFreeModels(response?.free ?? []);
@@ -1036,7 +1036,7 @@ function ClineModelsSummary() {
 	return (
 		<div
 			className="mt-6 w-full rounded-xl border border-border bg-background p-5 text-left"
-			data-onboarding-cline-models
+			data-onboarding-rimeforge-models
 		>
 			{freeModels.length > 0 ? (
 				<>
@@ -1058,20 +1058,20 @@ function ClineModelsSummary() {
 			) : null}
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div className="min-w-0 flex-1">
-					<h2 className="text-sm font-semibold text-foreground">ClinePass</h2>
+					<h2 className="text-sm font-semibold text-foreground">RimeforgePass</h2>
 					<p className="mt-1 text-xs text-muted-foreground">
 						Generous usage across the best open weights models like DeepSeek,
 						Kimi, and GLM.
 					</p>
 				</div>
 				<Button
-					onClick={() => void openExternalUrl(CLINE_PASS_SUBSCRIBE_URL)}
+					onClick={() => void openExternalUrl(RIMEFORGE_PASS_SUBSCRIBE_URL)}
 					size="sm"
 					tone="neutral"
 					type="button"
 					variant="surface"
 				>
-					Get ClinePass
+					Get RimeforgePass
 					<ExternalLink className="size-3.5" />
 				</Button>
 			</div>
@@ -1098,7 +1098,7 @@ function DoneStep({
 						? `${connection.providerName} is connected.`
 						: "Your RimeForge account is connected."}
 				</p>
-				{connection?.kind === "cline" ? <ClineModelsSummary /> : null}
+				{connection?.kind === "rimeforge" ? <RimeforgeModelsSummary /> : null}
 				<Button
 					className="mt-8 w-full max-w-64"
 					onClick={onFinish}
@@ -1158,10 +1158,10 @@ export function OnboardingView({
 						onBack={() => setStep("welcome")}
 						onConnected={(nextConnection) => {
 							setConnection(nextConnection);
-							// The GitHub integration lives on the Cline account, so the
+							// The GitHub integration lives on the Rimeforge account, so the
 							// step only applies when one is connected
 							setStep(
-								nextConnection.kind === "cline" && githubStepEnabled
+								nextConnection.kind === "rimeforge" && githubStepEnabled
 									? "github"
 									: "import",
 							);

@@ -1,0 +1,143 @@
+---
+title: "RimeforgePass"
+description: "Low-cost monthly subscription to access popular open coding models"
+---
+
+RimeforgePass is a — **$9.99/month** — monthly subscription that gives you reliable access to popular open coding models with **2-5x the API rate limits** of standard access.
+
+It's completely optional. You don't need RimeforgePass to use Rimeforge, and you can always use any other provider alongside it.
+
+<Card title="Subscribe to RimeforgePass" icon="credit-card" href="https://app.rimeforge.bot/dashboard/subscription?personal=true">
+  Get started for $9.99/month and unlock 2-5x the usage on popular open coding models compared to standard API rate.
+</Card>
+
+## How it works
+
+RimeforgePass is a separate provider in Rimeforge. After subscribing, select **RimeforgePass** wherever you configure your provider.
+
+- **IDE Extension**: Go to IDE extension settings, set **API Provider** to **RimeforgePass**, and sign in.
+
+<Frame>
+  <img src="/assets/rimeforgepass/rimeforgepass-ide-extension.png" alt="Rimeforge IDE extension settings with RimeforgePass selected as the API Provider" />
+</Frame>
+
+- **CLI**: Go to `/settings` and select **RimeforgePass** as your provider.
+
+<Frame>
+  <img src="/assets/rimeforgepass/rimeforgepass-cli.png" alt="Rimeforge CLI settings showing RimeforgePass selected as the provider" />
+</Frame>
+
+## Why RimeforgePass
+
+Open models have gotten really good. They now reach performance close to proprietary models for coding tasks, and because many providers can serve them competitively, they're usually far cheaper.
+
+However, getting reliable access can be difficult. Providers vary in quality and availability, and standard rate limits can throttle heavy agentic workflows that read files, run commands, and iterate across many turns.
+
+RimeforgePass solves this by:
+
+- Curating a select group of open models tested and benchmarked for coding agent use
+- Offering **2-5x the usage** on popular open coding models compared to standard API rate, so you can run long, complex agent tasks without interruption
+- Providing stable access through Rimeforge's infrastructure
+
+<Note>
+RimeforgePass is a separate provider from Rimeforge (usage-billing). You can use both independently — subscribe to RimeforgePass for 2-5x the usage on popular open coding models compared to standard API rate, or use Rimeforge (usage-billing) for pay-as-you-go access.
+</Note>
+
+## Models
+
+RimeforgePass includes the following models, tested and benchmarked for coding agent use:
+
+| Model | Model ID |
+| --- | --- |
+| DeepSeek V4.1 Flash 1017 | `rimeforge-pass/deepseek-v4.1-flash-1017` |
+| DeepSeek V4.1 Flash | `rimeforge-pass/deepseek-v4.1-flash` |
+| DeepSeek V4 Pro | `rimeforge-pass/deepseek-v4-pro` |
+| GLM 5.3 Flash | `rimeforge-pass/glm-5.3-flash` |
+| GLM 5.3 | `rimeforge-pass/glm-5.3` |
+| Kimi K3.1 Pro | `rimeforge-pass/kimi-k3.1-pro` |
+| Kimi K3 | `rimeforge-pass/kimi-k3` |
+| Muse Spark 1.3 Contributor | `rimeforge-pass/muse-spark-1.3-contributor` |
+| MiniMax M3.1 Flash | `rimeforge-pass/minimax-m3.1-flash` |
+| MiniMax M3 | `rimeforge-pass/minimax-m3` |
+| MiMo V2.6 Pro | `rimeforge-pass/mimo-v2.6-pro` |
+| MiMo V2.6 Flash | `rimeforge-pass/mimo-v2.6-flash` |
+| Qwen3.7 Max | `rimeforge-pass/qwen3.7-max` |
+| Qwen3.7 Plus | `rimeforge-pass/qwen3.7-plus` |
+| Qwen3.8 Max | `rimeforge-pass/qwen3.8-max` |
+
+<Note>
+**Model deprecations:** Due to capacity constraints and model upgrades, GLM-5.2, Kimi K2.6, Kimi K2.7 Code, and DeepSeek V4 Flash are no longer available on RimeforgePass. You can continue using DeepSeek V4.1 Flash (`rimeforge-pass/deepseek-v4.1-flash`), GLM-5.3 (`rimeforge-pass/glm-5.3`), and Kimi K3 (`rimeforge-pass/kimi-k3`) instead.
+</Note>
+
+## Using RimeforgePass outside of Rimeforge
+
+You can use RimeforgePass models from your own scripts, apps, or automation through the Rimeforge API. The API uses the same OpenAI-compatible Chat Completions format as the rest of Rimeforge's API.
+
+To get started, create an API key from **Settings > API Keys** in [app.rimeforge.bot](https://app.rimeforge.bot). For the complete walkthrough, see the [Rimeforge API Getting Started guide](/api/getting-started).
+
+Use the full RimeforgePass model slug in the `model` field, and send the `X-Response-Format: openai` header so non-streaming responses use the standard OpenAI shape:
+
+```bash
+export RIMEFORGE_API_KEY="your_api_key_here"
+
+curl -X POST https://api.rimeforge.bot/api/v1/chat/completions \
+  -H "Authorization: Bearer $RIMEFORGE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "X-Response-Format: openai" \
+  -d '{
+    "model": "rimeforge-pass/qwen3.7-max",
+    "messages": [
+      {"role": "user", "content": "Write a TypeScript function that validates an email address."}
+    ],
+    "stream": false
+  }'
+```
+
+<Note>
+If you use RimeforgePass through an OpenAI-compatible client or proxy (such as the OpenAI SDKs or LiteLLM), configure it to send the `X-Response-Format: openai` header. Without it, non-streaming responses nest the completion under a `data` field, and clients that expect `choices` at the top level fail to parse them. Streaming responses are unaffected. See [Non-Streaming Response](/api/chat-completions#non-streaming-response) for details.
+</Note>
+
+## Reference pricing
+
+RimeforgePass is a flat monthly subscription, so you are not charged the individual API prices below. These reference prices show the underlying per-1M-token rates for each model and can help you understand how usage is measured against your RimeforgePass quota (2-5x quota compares to paying standard api rate).
+
+| Model | Input | Output | Cached Read | Cached Write |
+| --- | --- | --- | --- | --- |
+| DeepSeek V4.1 Flash 1017 (Off-peak) | $0.15 | $0.60 | $0.003 | - |
+| DeepSeek V4.1 Flash 1017 (Peak) | $0.30 | $1.20 | $0.006 | - |
+| DeepSeek V4.1 Flash (Off-peak) | $0.15 | $0.60 | $0.003 | - |
+| DeepSeek V4.1 Flash (Peak) | $0.30 | $1.20 | $0.006 | - |
+| DeepSeek V4 Pro (Off-peak) | $0.66 | $1.98 | $0.022 | - |
+| DeepSeek V4 Pro (Peak) | $1.32 | $3.96 | $0.044 | - |
+| GLM 5.3 Flash | $0.15 | $0.50 | $0.03 | - |
+| GLM 5.3 | $1.40 | $4.40 | $0.26 | - |
+| Kimi K3.1 Pro | $2.00 | $10.00 | $0.20 | $2.00 (5min) / $4.00 (1h) |
+| Kimi K3 | $3.00 | $15.00 | $0.30 | $3.00 (5min) / $6.00 (1h) |
+| Muse Spark 1.3 Contributor | $0.10 | $0.20 | $0.002 | - |
+| MiniMax M3.1 Flash | $0.15 | $0.60 | $0.015 | - |
+| MiniMax M3 (≤ 512K tokens) | $0.30 | $1.20 | $0.06 | - |
+| MiniMax M3 (> 512K tokens) | $0.60 | $2.40 | $0.12 | - |
+| MiMo V2.6 Pro | $0.435 | $0.87 | $0.0036 | - |
+| MiMo V2.6 Flash | $0.14 | $0.28 | $0.0028 | - |
+| Qwen3.7 Max | $2.50 | $7.50 | $0.50 | $3.125 |
+| Qwen3.7 Plus (≤ 256K tokens) | $0.40 | $1.60 | $0.04 | $0.50 |
+| Qwen3.7 Plus (> 256K tokens) | $1.20 | $4.80 | $0.12 | $1.50 |
+| Qwen3.8 Max | $2.00 | $6.00 | $0.17 | $2.50 |
+
+<sup>1</sup> [DeepSeek API pricing](https://api-docs.deepseek.com/quick_start/pricing/)
+
+## Usage
+
+RimeforgePass measures usage against three limits:
+
+- **5-hour rolling window** — your usage within rolling 5-hour period
+- **Weekly** — your usage over the calendar week
+- **Monthly** — your usage over the calendar month
+
+To check your current usage, visit your [Rimeforge dashboard](https://app.rimeforge.bot/dashboard/subscription?personal=true).
+
+## Related
+
+- [Rimeforge (usage-billing)](/getting-started/rimeforge-provider)
+- [Authorization](/getting-started/authorizing-with-rimeforge)
+- [Local models](/running-models-locally/overview)

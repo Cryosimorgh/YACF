@@ -1,7 +1,7 @@
-// Replaces classic src/services/account/ClineAccountService.ts (see origin/main)
+// Replaces classic src/services/account/RimeforgeAccountService.ts (see origin/main)
 //
 // SDK-backed account service. Handles credits, organizations, and user data
-// by making authenticated requests to the Cline API.
+// by making authenticated requests to the Rimeforge API.
 
 import type {
 	BalanceResponse,
@@ -11,17 +11,17 @@ import type {
 	UsageTransaction,
 	UserRemoteConfigDiscoveryResponse,
 	UserResponse,
-} from "@shared/ClineAccount"
+} from "@shared/RimeforgeAccount"
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios"
-import { ClineEnv } from "@/config"
-import { buildBasicClineHeaders } from "@/services/EnvUtils"
-import { CLINE_API_ENDPOINT } from "@/shared/cline/api"
+import { RimeforgeEnv } from "@/config"
+import { buildBasicRimeforgeHeaders } from "@/services/EnvUtils"
 import { getAxiosSettings } from "@/shared/net"
+import { RIMEFORGE_API_ENDPOINT } from "@/shared/rimeforge/api"
 import { Logger } from "@/shared/services/Logger"
 import { AuthService } from "./auth-service"
 
-export class ClineAccountService {
-	private static instance: ClineAccountService
+export class RimeforgeAccountService {
+	private static instance: RimeforgeAccountService
 	private _authService: AuthService
 	private accountChangeBoundary: ((change: () => Promise<void>) => Promise<void>) | undefined
 	private pendingSwitch: Promise<void> | undefined
@@ -35,31 +35,31 @@ export class ClineAccountService {
 	 * uses it to tear down the previous account's cloud task and connections
 	 * before `change` sends the request, and to hold cloud reads until it has
 	 * settled. Owned here so that every path that changes the account (the
-	 * Account view, ClinePass selection, remote-config discovery) runs it.
+	 * Account view, RimeforgePass selection, remote-config discovery) runs it.
 	 */
 	onAccountChange(boundary: (change: () => Promise<void>) => Promise<void>): void {
 		this.accountChangeBoundary = boundary
 	}
 
 	/**
-	 * Returns the singleton instance of ClineAccountService
+	 * Returns the singleton instance of RimeforgeAccountService
 	 */
-	public static getInstance(): ClineAccountService {
-		if (!ClineAccountService.instance) {
-			ClineAccountService.instance = new ClineAccountService()
+	public static getInstance(): RimeforgeAccountService {
+		if (!RimeforgeAccountService.instance) {
+			RimeforgeAccountService.instance = new RimeforgeAccountService()
 		}
-		return ClineAccountService.instance
+		return RimeforgeAccountService.instance
 	}
 
 	/**
-	 * Returns the base URL for the Cline API
+	 * Returns the base URL for the Rimeforge API
 	 */
 	get baseUrl(): string {
-		return ClineEnv.config().apiBaseUrl
+		return RimeforgeEnv.config().apiBaseUrl
 	}
 
 	/**
-	 * Helper function to make authenticated requests to the Cline API.
+	 * Helper function to make authenticated requests to the Rimeforge API.
 	 * Uses the SDK-backed AuthService for token management.
 	 */
 	private async authenticatedRequest<T>(
@@ -69,17 +69,17 @@ export class ClineAccountService {
 	): Promise<T> {
 		const url = new URL(endpoint, this.baseUrl).toString()
 		// IMPORTANT: Prefixed with 'workos:' so backend can route verification to WorkOS provider
-		const clineAccountAuthToken = options?.authToken ?? (await this._authService.getAuthToken())
-		if (!clineAccountAuthToken) {
-			throw new Error("No Cline account auth token found")
+		const rimeforgeAccountAuthToken = options?.authToken ?? (await this._authService.getAuthToken())
+		if (!rimeforgeAccountAuthToken) {
+			throw new Error("No Rimeforge account auth token found")
 		}
 		const requestConfig: AxiosRequestConfig = {
 			timeout: 10_000,
 			...config,
 			headers: {
-				Authorization: `Bearer ${clineAccountAuthToken}`,
+				Authorization: `Bearer ${rimeforgeAccountAuthToken}`,
 				"Content-Type": "application/json",
-				...(await buildBasicClineHeaders()),
+				...(await buildBasicRimeforgeHeaders()),
 				...config.headers,
 			},
 			...getAxiosSettings(),
@@ -171,7 +171,7 @@ export class ClineAccountService {
 	 */
 	async fetchMe(): Promise<UserResponse | undefined> {
 		try {
-			const data = await this.authenticatedRequest<UserResponse>(CLINE_API_ENDPOINT.USER_INFO)
+			const data = await this.authenticatedRequest<UserResponse>(RIMEFORGE_API_ENDPOINT.USER_INFO)
 			return data
 		} catch (error) {
 			Logger.error("Failed to fetch user data (RPC):", error)
@@ -249,7 +249,7 @@ export class ClineAccountService {
 		}
 
 		return await this.authenticatedRequest<UserRemoteConfigDiscoveryResponse | null>(
-			CLINE_API_ENDPOINT.USER_REMOTE_CONFIG,
+			RIMEFORGE_API_ENDPOINT.USER_REMOTE_CONFIG,
 			{},
 			{ allowNullData: true, authToken: token },
 		)
@@ -270,12 +270,12 @@ export class ClineAccountService {
 	}
 
 	/**
-	 * Whether the user has a ClinePass subscription, or undefined when that
-	 * could not be checked. ClinePass is the only individual plan. The API
+	 * Whether the user has a RimeforgePass subscription, or undefined when that
+	 * could not be checked. RimeforgePass is the only individual plan. The API
 	 * answers 404 when the user has no current plan and 402 when the plan is
-	 * unpaid; inference on a ClinePass model is refused in both cases.
+	 * unpaid; inference on a RimeforgePass model is refused in both cases.
 	 */
-	async fetchClinePassSubscribedRPC(): Promise<boolean | undefined> {
+	async fetchRimeforgePassSubscribedRPC(): Promise<boolean | undefined> {
 		try {
 			const current = await this.authenticatedRequest<{ plan?: unknown } | null>(
 				"/api/v1/users/me/plan",
@@ -287,7 +287,7 @@ export class ClineAccountService {
 			if (axios.isAxiosError(error) && (error.response?.status === 404 || error.response?.status === 402)) {
 				return false
 			}
-			Logger.error("Failed to fetch ClinePass subscription (RPC):", error)
+			Logger.error("Failed to fetch RimeforgePass subscription (RPC):", error)
 			return undefined
 		}
 	}
@@ -321,7 +321,7 @@ export class ClineAccountService {
 		const changesCachedAccount = (this._authService.getActiveOrganizationId() ?? undefined) !== (organizationId || undefined)
 		const change = async () => {
 			try {
-				await this.authenticatedRequest<string>(CLINE_API_ENDPOINT.ACTIVE_ACCOUNT, {
+				await this.authenticatedRequest<string>(RIMEFORGE_API_ENDPOINT.ACTIVE_ACCOUNT, {
 					method: "PUT",
 					// No client deadline: the server can still commit a PUT the client gave
 					// up on, and only its answer triggers the auth refresh below that brings

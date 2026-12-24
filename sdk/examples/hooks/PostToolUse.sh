@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Cline Hook: PostToolUse
+# Rimeforge Hook: PostToolUse
 # Logs tool results after execution
-# Copy to ~/.cline/hooks/PostToolUse.sh and chmod +x
+# Copy to ~/.rimeforge/hooks/PostToolUse.sh and chmod +x
 
 input=$(cat)
 tool=$(echo "$input" | jq -r '.tool_result.name // "unknown"')

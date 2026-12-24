@@ -1,21 +1,20 @@
-// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+﻿// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	RIMEFORGE_DEFAULT_MODEL_ID,
 	type GatewayModelDefinition,
 	type GatewayModelOperationCapability,
 	type GatewayModelToolCapability,
 	type GatewayProviderManifest,
 	type GatewayProviderMetadata,
 	type GatewayProviderSettings,
-	getClineEnvironmentConfig,
+	getRimeforgeEnvironmentConfig,
 	type JsonValue,
 	type ProviderCapability,
 	type ProviderConfigField,
 } from "@rimeforge/shared/browser";
 import { getGeneratedModelsForProvider } from "../catalog/catalog.generated-access";
-import { withInterleavedReasoningOverlay } from "../catalog/catalog-live";
-import { GENERATED_CLINE_RECOMMENDED_MODELS } from "../catalog/cline-recommended.generated";
+import { GENERATED_RIMEFORGE_RECOMMENDED_MODELS } from "../catalog/rimeforge-recommended.generated";
 import { filterImageOutputModels } from "../catalog/model-filters";
 import {
 	isCanonicalModelIdForAliasRules,
@@ -34,14 +33,14 @@ import type {
 	ProviderFamily,
 } from "./builtin-types";
 import {
-	ClineFreeModelLimitError,
-	ClineNotSubscribedError,
-	ClineOrgIndividualInferenceSubscriptionError,
-	ClinePassLimitError,
-	extractClinePassLimitMessage,
-	isClineFreeModelLimitMessage,
-	isClineNotSubscribedMessage,
-	isClineOrgIndividualInferenceSubscriptionMessage,
+	RimeforgeFreeModelLimitError,
+	RimeforgeNotSubscribedError,
+	RimeforgeOrgIndividualInferenceSubscriptionError,
+	RimeforgePassLimitError,
+	extractRimeforgePassLimitMessage,
+	isRimeforgeFreeModelLimitMessage,
+	isRimeforgeNotSubscribedMessage,
+	isRimeforgeOrgIndividualInferenceSubscriptionMessage,
 } from "./errors";
 import { BUILT_IN_PROVIDER, normalizeProviderId } from "./ids";
 import { toGatewayModelCapabilities } from "./model-capabilities";
@@ -65,7 +64,7 @@ export const DEFAULT_INTERNAL_OCA_BASE_URL =
 	"https://code-internal.aiservice.us-chicago-1.oci.oraclecloud.com/20250206/app/litellm";
 export const DEFAULT_EXTERNAL_OCA_BASE_URL =
 	"https://code.aiservice.us-chicago-1.oci.oraclecloud.com/20250206/app/litellm";
-const CLINE_PASS_PROVIDER_ID = "cline-pass";
+const RIMEFORGE_PASS_PROVIDER_ID = "rimeforge-pass";
 const OPENAI_CODEX_DEFAULT_MODEL_ID = "gpt-5.6-terra";
 const NATIVE_WEB_SEARCH_MODEL_TOOL_CAPABILITIES: readonly GatewayModelToolCapability[] =
 	[{ name: "web_search" }];
@@ -99,7 +98,7 @@ const OPENROUTER_STICKY_SESSION_METADATA: GatewayProviderMetadata = {
  * Context window requested from Ollama when neither the resolved model nor
  * the user's configuration supplies one. Matches the pre-SDK-migration
  * handler default; deliberately larger than Ollama's 4096 server default,
- * which cannot fit Cline's agentic prompts. Single source of truth — the
+ * which cannot fit the SDK's agentic prompts. Single source of truth — the
  * vendor, the VS Code session factory, and the settings UI all import this.
  */
 export const OLLAMA_DEFAULT_CONTEXT_WINDOW = 32768;
@@ -402,8 +401,8 @@ function generatedModels(providerId: string): Record<string, ModelInfo> {
 }
 
 function firstGeneratedModelId(providerId: string): string {
-	// The generated list is release-date ordered and mixes tiers (cline-pass/*,
-	// cline-free/*, :free). Only a subscribed-tier model is a safe default;
+	// The generated list is release-date ordered and mixes tiers (rimeforge-pass/*,
+	// rimeforge-free/*, :free). Only a subscribed-tier model is a safe default;
 	// fall back to the first entry only when the catalog has none.
 	const generatedModelList = Object.keys(
 		getGeneratedModelsForProvider(providerId),
@@ -475,14 +474,6 @@ export function getGeneratedModelsForRuntimeProvider(
 		: models;
 }
 
-// Vercel-only model ids surfaced for the Cline provider while the OpenRouter
-// catalog lacks them (Cline's backend routes these to Vercel AI Gateway).
-// Remove an id once the OpenRouter catalog lists it.
-const VERCEL_ONLY_CLINE_MODEL_IDS: readonly string[] = [
-	"meta/muse-spark-1.2-contributor",
-	"reflection/beam-free",
-];
-
 function buildElevenLabsModels(): Record<string, ModelInfo> {
 	return {
 		scribe_v2: {
@@ -501,8 +492,16 @@ function buildElevenLabsModels(): Record<string, ModelInfo> {
 	};
 }
 
-function buildClineModels(): Record<string, ModelInfo> {
-	// Cline is OpenRouter-backed generally, but its recommended-model endpoint
+// Vercel-only model ids surfaced for the Rimeforge provider while the OpenRouter
+// catalog lacks them (Rimeforge's backend routes these to Vercel AI Gateway).
+// Remove an id once the OpenRouter catalog lists it.
+const VERCEL_ONLY_RIMEFORGE_MODEL_IDS: readonly string[] = [
+	"meta/muse-spark-1.2-contributor",
+	"reflection/beam-free",
+];
+
+function buildRimeforgeModels(): Record<string, ModelInfo> {
+	// Rimeforge is OpenRouter-backed generally, but its recommended-model endpoint
 	// can return Vercel-style ids. Include those exact ids so runtime metadata
 	// resolves without adding duplicate OpenRouter aliases to the picker.
 	const vercelAliasModels = Object.fromEntries(
@@ -511,7 +510,7 @@ function buildClineModels(): Record<string, ModelInfo> {
 				isCanonicalModelIdForAliasRules(
 					modelId,
 					VERCEL_OPENROUTER_MODEL_ID_ALIAS_RULES,
-				) || VERCEL_ONLY_CLINE_MODEL_IDS.includes(modelId),
+				) || VERCEL_ONLY_RIMEFORGE_MODEL_IDS.includes(modelId),
 		),
 	);
 	const models = preferCanonicalModelIds(
@@ -522,16 +521,14 @@ function buildClineModels(): Record<string, ModelInfo> {
 		VERCEL_OPENROUTER_MODEL_ID_ALIAS_RULES,
 	);
 
-	// Cline's inference backend currently rejects image-output models. Keep
+	// Rimeforge's inference backend currently rejects image-output models. Keep
 	// those models in their native OpenRouter and Vercel catalogs. This filter
 	// is also applied to the merged runtime catalog in mergeKnownModels; remove
 	// both call sites together when the backend gains image-output support.
-	return Object.fromEntries(
-		Object.entries(filterImageOutputModels(models)).map(([modelId, model]) => [
-			modelId,
-			withInterleavedReasoningOverlay("cline", modelId, model),
-		]),
-	);
+	//
+	// Interleaved-reasoning metadata is catalog-derived in this fork (see
+	// catalog-live's `toModelInfo`), so no per-provider overlay is needed here.
+	return filterImageOutputModels(models);
 }
 
 function buildVertexModels(): Record<string, ModelInfo> {
@@ -544,7 +541,7 @@ function buildVertexModels(): Record<string, ModelInfo> {
 	// the displayed and recorded cost. Omitting it degrades cost display to
 	// "unknown" instead of wrong.
 	if (vertexModels["claude-fable-5"]) {
-		// Upstream now carries the model — its record wins.
+		// Upstream now carries the model â€” its record wins.
 		return vertexModels;
 	}
 	const anthropicFable = generatedModels("anthropic")["claude-fable-5"];
@@ -665,25 +662,25 @@ function inferClient(spec: BuiltinSpec): ProviderClient {
 	}
 }
 
-function createClineLikeSpec(
+function createRimeforgeLikeSpec(
 	input: Pick<BuiltinSpec, "id" | "name" | "defaultModelId"> & {
 		family?: ProviderFamily;
 	} & Partial<
-			Pick<
-				BuiltinSpec,
-				| "description"
-				| "popular"
-				| "modelsProviderId"
-				| "modelsFactory"
-				| "metadata"
-				| "defaults"
-			>
-		>,
+		Pick<
+			BuiltinSpec,
+			| "description"
+			| "popular"
+			| "modelsProviderId"
+			| "modelsFactory"
+			| "metadata"
+			| "defaults"
+		>
+	>,
 ): BuiltinSpec {
 	return {
 		id: input.id,
 		name: input.name,
-		description: input.description ?? "Cline API endpoint",
+		description: input.description ?? "Rimeforge API endpoint",
 		family: input.family ?? "openai-compatible",
 		popular: input.popular,
 		modelToolCapabilities: NATIVE_WEB_SEARCH_MODEL_TOOL_CAPABILITIES,
@@ -691,10 +688,10 @@ function createClineLikeSpec(
 		modelsProviderId: input.modelsProviderId,
 		modelsFactory: input.modelsFactory,
 		defaultModelId: input.defaultModelId,
-		apiKeyEnv: ["CLINE_API_KEY"],
+		apiKeyEnv: ["RIMEFORGE_API_KEY"],
 		defaults: {
 			get baseUrl(): string {
-				return `${getClineEnvironmentConfig().apiBaseUrl}/api/v1`;
+				return `${getRimeforgeEnvironmentConfig().apiBaseUrl}/api/v1`;
 			},
 			...input.defaults,
 		},
@@ -707,7 +704,7 @@ function createClineLikeSpec(
 	};
 }
 
-async function handleClineResponseError(
+async function handleRimeforgeResponseError(
 	response: Response,
 	providerId: string,
 ): Promise<void> {
@@ -720,64 +717,64 @@ async function handleClineResponseError(
 		.text()
 		.catch(() => "");
 
-	if (isClineOrgIndividualInferenceSubscriptionMessage(body)) {
-		throw new ClineOrgIndividualInferenceSubscriptionError(providerId);
+	if (isRimeforgeOrgIndividualInferenceSubscriptionMessage(body)) {
+		throw new RimeforgeOrgIndividualInferenceSubscriptionError(providerId);
 	}
 
-	if (isClineFreeModelLimitMessage(body)) {
-		throw new ClineFreeModelLimitError(body, providerId);
+	if (isRimeforgeFreeModelLimitMessage(body)) {
+		throw new RimeforgeFreeModelLimitError(body, providerId);
 	}
 
-	const clinePassLimitMessage = extractClinePassLimitMessage(body);
-	if (clinePassLimitMessage) {
-		throw new ClinePassLimitError(clinePassLimitMessage, providerId);
+	const rimeforgePassLimitMessage = extractRimeforgePassLimitMessage(body);
+	if (rimeforgePassLimitMessage) {
+		throw new RimeforgePassLimitError(rimeforgePassLimitMessage, providerId);
 	}
 
-	if (isClineNotSubscribedMessage(body)) {
-		throw new ClineNotSubscribedError(providerId);
+	if (isRimeforgeNotSubscribedMessage(body)) {
+		throw new RimeforgeNotSubscribedError(providerId);
 	}
 }
 
-const cline = createClineLikeSpec({
-	id: "cline",
-	family: "cline",
-	name: "Cline Usage-Billing",
+const rimeforge = createRimeforgeLikeSpec({
+	id: "rimeforge",
+	family: "rimeforge",
+	name: "Rimeforge Usage-Billing",
 	popular: 1,
-	modelsFactory: buildClineModels,
+	modelsFactory: buildRimeforgeModels,
 	// A new user has no credits yet, so the offline default is the first free
-	// model. Core's resolveClineDefaultModelId prefers the live feed's first free.
+	// model. Core's resolveRimeforgeDefaultModelId prefers the live feed's first free.
 	defaultModelId:
-		GENERATED_CLINE_RECOMMENDED_MODELS.free?.[0]?.id ??
-		CLINE_DEFAULT_MODEL_ID,
+		GENERATED_RIMEFORGE_RECOMMENDED_MODELS.free?.[0]?.id ??
+		RIMEFORGE_DEFAULT_MODEL_ID,
 	defaults: {
 		options: {
 			onResponseError: async (response: Response) => {
-				await handleClineResponseError(response, "cline");
+				await handleRimeforgeResponseError(response, "rimeforge");
 			},
 		},
 	},
 });
 
-const clinePass = createClineLikeSpec({
-	id: CLINE_PASS_PROVIDER_ID,
-	family: "cline",
-	name: "ClinePass",
+const rimeforgePass = createRimeforgeLikeSpec({
+	id: RIMEFORGE_PASS_PROVIDER_ID,
+	family: "rimeforge",
+	name: "RimeforgePass",
 	popular: 2,
-	description: "Cline API endpoint with ClinePass models",
-	modelsProviderId: CLINE_PASS_PROVIDER_ID,
-	defaultModelId: firstGeneratedModelId(CLINE_PASS_PROVIDER_ID),
+	description: "Rimeforge API endpoint with RimeforgePass models",
+	modelsProviderId: RIMEFORGE_PASS_PROVIDER_ID,
+	defaultModelId: firstGeneratedModelId(RIMEFORGE_PASS_PROVIDER_ID),
 	metadata: { usageCostDisplay: "subscription" },
 	defaults: {
 		options: {
 			onResponseError: async (response: Response) => {
-				await handleClineResponseError(response, CLINE_PASS_PROVIDER_ID);
+				await handleRimeforgeResponseError(response, RIMEFORGE_PASS_PROVIDER_ID);
 			},
 		},
 	},
 });
 
 /**
- * Handwritten providers plus generated providers that require Cline-specific
+ * Handwritten providers plus generated providers that require Rimeforge-specific
  * runtime or product policy. Providers fully described by models.dev must not
  * be duplicated here.
  */
@@ -798,7 +795,7 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 			// which 404s on /messages. Routing appends per-model protocol
 			// endpoints, so pin the shared root that serves all of them.
 			baseUrl: "https://opencode.ai/inference/go/v1",
-			headers: { "User-Agent": "Cline/SDK" },
+			headers: { "User-Agent": "RimeForge/SDK" },
 		},
 		metadata: {
 			routing: { modelApiProtocol: true },
@@ -822,8 +819,8 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		// Self-hosted endpoints (vLLM, llama.cpp, LM Studio) run without a key.
 		metadata: { apiKeyOptional: true },
 	},
-	cline,
-	clinePass,
+	rimeforge,
+	rimeforgePass,
 	{
 		id: "deepseek",
 		name: "DeepSeek",
@@ -1010,7 +1007,7 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 	},
 	{
 		// Fully described by models.dev except for the regional endpoint
-		// routing policy (`apiLineBaseUrls`), which is Cline-specific.
+		// routing policy (`apiLineBaseUrls`), which is an SDK product policy.
 		id: "moonshot",
 		apiLineBaseUrls: {
 			china: "https://api.moonshot.cn/v1",
@@ -1079,7 +1076,7 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		family: "openai-compatible",
 		popular: 20,
 		capabilities: ["reasoning", "prompt-cache"],
-		defaultModelId: CLINE_DEFAULT_MODEL_ID,
+		defaultModelId: "openrouter/auto",
 		apiKeyEnv: ["OPENROUTER_API_KEY"],
 		modelsProviderId: "openrouter",
 		docsUrl: "https://openrouter.ai/models",
@@ -1150,9 +1147,11 @@ const OPENAI_COMPATIBLE_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 
 /**
  * Non-OpenAI-compatible runtime/product overrides. Keep generated catalog facts
- * in providers.generated.ts and only retain Cline-owned behavior here.
+ * in providers.generated.ts and only retain SDK-owned behavior here.
  */
 const BUILTIN_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
+	rimeforge,
+	rimeforgePass,
 	{
 		id: "openai-native",
 		name: "OpenAI",
@@ -1222,7 +1221,7 @@ const BUILTIN_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		// Anthropic's first-party API uses bare, dash-separated model ids
 		// (`claude-sonnet-5-5`) while gateways use the prefixed, dotted form
 		// (`anthropic/claude-sonnet-5.5`). Keep this in sync with
-		// CLINE_DEFAULT_MODEL_ID — it is the same model in Anthropic format.
+		// ANTHROPIC_DEFAULT_MODEL_ID — it is the same model in Anthropic format.
 		defaultModelId: ANTHROPIC_DEFAULT_MODEL_ID,
 		apiKeyEnv: ["ANTHROPIC_API_KEY"],
 		modelsProviderId: "anthropic",
@@ -1237,8 +1236,8 @@ const BUILTIN_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		// provider-tools: the Claude Code CLI executes its own native tools
 		// (Read/Write/Bash/...) inside the spawned agent session and cannot
 		// bridge externally-executed AI SDK tools. Without this capability the
-		// gateway sends Cline's tool definitions (which the provider drops)
-		// while the CLI's own tools stay enabled with no approval plumbing —
+		// gateway sends host tool definitions (which the provider drops)
+		// while the CLI's own tools stay enabled with no approval plumbing â€”
 		// every write is refused and no prompt can appear (#13146).
 		// local-auth: the spawned CLI authenticates from its own credential
 		// store (the Claude Pro/Max subscription login), so no API key is
@@ -1270,7 +1269,7 @@ const BUILTIN_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		family: "google",
 		// No native Google Search: free-tier keys have no grounding quota on
 		// Gemini 3+ (every request fails with 429), and Gemini 2.x cannot
-		// combine it with function tools, so the AI SDK drops Cline's tools.
+		// combine it with function tools, so the AI SDK drops host tools.
 		popular: 45,
 		capabilities: ["reasoning", "prompt-cache"],
 		apiKeyEnv: ["GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_API_KEY"],
@@ -1337,8 +1336,8 @@ const BUILTIN_SPEC_OVERRIDES: BuiltinSpecOverride[] = [
 		description: "OpenCode SDK multi-provider runtime",
 		family: "opencode",
 		// local-auth: the spawned `opencode` server authenticates from the
-		// credentials `opencode auth login` stores on this machine. Cline has
-		// no OAuth flow or API key for it.
+		// credentials `opencode auth login` stores on this machine. The SDK
+		// has no OAuth flow or API key for it.
 		capabilities: ["reasoning", "local-auth"],
 		defaultModelId: "openai/gpt-5.6-sol",
 		modelsProviderId: "opencode",

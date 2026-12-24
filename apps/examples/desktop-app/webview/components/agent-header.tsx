@@ -248,7 +248,7 @@ function AgentHeaderImpl({
 				showLabel={false}
 				style={
 					{
-						"--cline-ui-session-status-color": statusColor,
+						"--rimeforge-ui-session-status-color": statusColor,
 					} as CSSProperties
 				}
 				tone={statusTone}

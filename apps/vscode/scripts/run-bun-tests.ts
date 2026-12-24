@@ -38,7 +38,7 @@ const INCLUDE_PATTERNS = [
 	"src/core/controller/models/__tests__/providerSwitchNormalization.test.ts",
 	"src/core/controller/models/__tests__/resolveModelInfo.test.ts",
 	"src/core/controller/models/__tests__/providerCatalogSmoke.test.ts",
-	"src/core/controller/models/__tests__/refreshClineRecommendedModels.test.ts",
+	"src/core/controller/models/__tests__/refreshRimeforgeRecommendedModels.test.ts",
 ]
 
 const projectRoot = path.resolve(import.meta.dir, "..")

@@ -6,8 +6,8 @@
  * workspace .gitignore file.
  *
  * CLI usage:
- *   cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/gitignore-read-files-guard.ts --cwd .
- *   cline -i "Read the ignored .env file"
+ *   rimeforge plugin install https://github.com/rimeforge/rimeforge/blob/main/sdk/examples/plugins/gitignore-read-files-guard.ts --cwd .
+ *   rimeforge -i "Read the ignored .env file"
  */
 
 import { spawn } from "node:child_process";

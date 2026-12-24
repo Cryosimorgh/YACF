@@ -107,7 +107,7 @@ export const Colors: Story = {
 		<div className="flex flex-wrap items-start gap-4 p-4">
 			{TONES.map((tone) => (
 				<div className="flex flex-col items-start gap-2" key={tone}>
-					<span className="text-cline-ui-muted-foreground text-cline-ui-xs">
+					<span className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 						{tone}
 					</span>
 					<Badge {...args} tone={tone} />
@@ -122,7 +122,7 @@ export const Sizes: Story = {
 		<div className="flex flex-wrap items-start gap-4 p-4">
 			{(["xxs", "xs", "sm"] as const).map((size) => (
 				<div className="flex flex-col items-start gap-2" key={size}>
-					<span className="text-cline-ui-muted-foreground text-cline-ui-xs">
+					<span className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 						{size}
 					</span>
 					<Badge {...args} size={size} />
@@ -143,7 +143,7 @@ export const WithLeadingIcons: Story = {
 				const { icon: Icon, label } = LEADING_ICON_EXAMPLES[tone];
 				return (
 					<div className="flex flex-col items-start gap-2" key={tone}>
-						<span className="text-cline-ui-muted-foreground text-cline-ui-xs">
+						<span className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 							{tone}
 						</span>
 						<Badge {...args} tone={tone}>
@@ -173,7 +173,7 @@ export const Clickable: StoryObj<InteractiveBadgeProps> = {
 						const { icon: Icon, label } = CLICKABLE_EXAMPLES[tone];
 						return (
 							<div className="flex flex-col items-start gap-2" key={tone}>
-								<span className="text-cline-ui-muted-foreground text-cline-ui-xs">
+								<span className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 									{tone}
 								</span>
 								<Badge
@@ -192,7 +192,7 @@ export const Clickable: StoryObj<InteractiveBadgeProps> = {
 						);
 					})}
 					<div className="flex flex-col items-start gap-2">
-						<span className="text-cline-ui-muted-foreground text-cline-ui-xs">
+						<span className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 							disabled
 						</span>
 						<Badge
@@ -207,7 +207,7 @@ export const Clickable: StoryObj<InteractiveBadgeProps> = {
 						</Badge>
 					</div>
 				</div>
-				<output className="block text-cline-ui-muted-foreground text-cline-ui-sm">
+				<output className="block text-rimeforge-ui-muted-foreground text-rimeforge-ui-sm">
 					{lastAction
 						? `Last action: ${lastAction}`
 						: "Click a badge to try an action."}

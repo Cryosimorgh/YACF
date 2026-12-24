@@ -34,7 +34,7 @@ export class TestCloudSessionController extends CloudSessionController {
 			clientIdentity: options.clientIdentity ?? {
 				prefix: "hub-cloud",
 				type: "hub-cloud",
-				displayName: "Cline Hub cloud session",
+				displayName: "Rimeforge Hub cloud session",
 				source: "desktop",
 			},
 		});

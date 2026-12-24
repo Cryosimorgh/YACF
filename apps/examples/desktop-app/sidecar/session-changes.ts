@@ -69,7 +69,7 @@ export function localGit(root: string): Git {
 async function withTempIndex<T>(
 	run: (env: Record<string, string>) => Promise<T>,
 ): Promise<T> {
-	const dir = await mkdtemp(join(tmpdir(), "cline-session-changes-"));
+	const dir = await mkdtemp(join(tmpdir(), "rimeforge-session-changes-"));
 	try {
 		return await run({ GIT_INDEX_FILE: join(dir, "index") });
 	} finally {

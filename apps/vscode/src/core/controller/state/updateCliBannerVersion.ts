@@ -1,4 +1,4 @@
-import { Empty, Int64Request } from "@shared/proto/cline/common"
+import { Empty, Int64Request } from "@shared/proto/rimeforge/common"
 import { Controller } from ".."
 
 /**

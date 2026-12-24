@@ -2,7 +2,7 @@
 "use client";
 
 import type { AgendaTaskRecord } from "@rimeforge/shared";
-import { getClineEnvironmentConfig } from "@rimeforge/shared/browser";
+import { getRimeforgeEnvironmentConfig } from "@rimeforge/shared/browser";
 import {
 	AgentConversationLayout,
 	type AgentQuickAction,
@@ -16,8 +16,8 @@ import { AgendaTaskReviewDialog } from "@/components/agenda-task-review-dialog";
 import { useAccount } from "@/contexts/account-context";
 import { useWorkspace } from "@/contexts/workspace-context";
 import { isAgendaTaskExpired, useAgendaTasks } from "@/hooks/use-agenda-tasks";
-import { useClineSignIn } from "@/hooks/use-cline-sign-in";
-import { openPersonalGitHubInstallUrl } from "@/lib/cline-integrations";
+import { useRimeforgeSignIn } from "@/hooks/use-rimeforge-sign-in";
+import { openPersonalGitHubInstallUrl } from "@/lib/rimeforge-integrations";
 import {
 	type CloudBranchListOptions,
 	type CloudBranchListResult,
@@ -40,7 +40,7 @@ import { WelcomeWorkspaceControls } from "./welcome-workspace-controls";
 
 // Used only until the API's connectUrl arrives (or when it is blank), so a
 // staging/local build still points at its own dashboard.
-const FALLBACK_CONNECT_URL = `${getClineEnvironmentConfig().appBaseUrl}/dashboard/integrations`;
+const FALLBACK_CONNECT_URL = `${getRimeforgeEnvironmentConfig().appBaseUrl}/dashboard/integrations`;
 const CLOUD_SETUP_POLL_INTERVAL_MS = 6_000;
 
 type CloudSetupState = {
@@ -125,7 +125,7 @@ export function WelcomeScreen({
 	}, [active, bottomInset]);
 	const cloudScope = user
 		? JSON.stringify([
-				getClineEnvironmentConfig().appBaseUrl,
+				getRimeforgeEnvironmentConfig().appBaseUrl,
 				user.id,
 				activeOrganization?.organizationId ?? null,
 			])
@@ -136,7 +136,7 @@ export function WelcomeScreen({
 		signingIn,
 		cancelling,
 		error: signInError,
-	} = useClineSignIn({
+	} = useRimeforgeSignIn({
 		onSuccess: async () => {
 			invalidateProviderCatalogCache();
 			await refreshAccount();
@@ -477,12 +477,12 @@ export function WelcomeScreen({
 		<AgentConversationLayout
 			welcome={active}
 			body={body}
-			bodyClassName="cline-view-enter"
+			bodyClassName="rimeforge-view-enter"
 			composer={<div ref={composerRef}>{composer}</div>}
 			notice={notice && !showCloudOnboarding ? notice : null}
 			hideWelcomeComposer={showCloudOnboarding}
 			welcomeHeader={
-				<div className="cline-view-enter">
+				<div className="rimeforge-view-enter">
 					<h1 className="sr-only">What would you like to build?</h1>
 					<AgentWelcomeHero />
 
@@ -551,7 +551,7 @@ export function WelcomeScreen({
 						<>
 							<AgentQuickActions
 								actions={actions}
-								className="cline-view-enter mt-11"
+								className="rimeforge-view-enter mt-11"
 								disabled={runningTaskId !== null}
 								onSelect={(action) => {
 									const task = quickActionTasks.find(

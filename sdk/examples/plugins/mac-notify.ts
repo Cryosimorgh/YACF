@@ -2,11 +2,11 @@
 /**
  * macOS Notification Plugin Example
  *
- * Sends a Notification Center alert when a Cline run completes successfully.
+ * Sends a Notification Center alert when a Rimeforge run completes successfully.
  *
  * CLI usage:
- *   cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/mac-notify.ts --cwd .
- *   cline -i "Run the test suite"
+ *   rimeforge plugin install https://github.com/rimeforge/rimeforge/blob/main/sdk/examples/plugins/mac-notify.ts --cwd .
+ *   rimeforge -i "Run the test suite"
  */
 
 import { execFile } from "node:child_process";
@@ -59,7 +59,7 @@ const plugin: AgentPlugin = {
 			if (result.status !== "completed") {
 				return;
 			}
-			sendMacNotification("Cline session completed", summarizeResult(result));
+			sendMacNotification("Rimeforge session completed", summarizeResult(result));
 		},
 	},
 };

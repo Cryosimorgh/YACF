@@ -1,10 +1,10 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { stageReference } from "./task-reference"
+
 import { ChatDigestStore, getProviderAuthStorageId, withTaskReference } from "@rimeforge/core"
 import { createSessionId } from "@rimeforge/shared"
-import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import type { RimeforgeMessage } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
+import { RIMEFORGE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/RimeforgeAccount"
 import type { Settings } from "@shared/storage/state-keys"
 import type { Mode } from "@shared/storage/types"
 import type { StateManager } from "@/core/storage/StateManager"
@@ -17,14 +17,15 @@ import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import { historyItemToSessionMetadata, type SdkTaskHistory } from "./sdk-task-history"
 import type { SdkSessionHost } from "./session-host"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
+import { stageReference } from "./task-reference"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
 type StartInput = Parameters<VscodeSessionHost["start"]>[0]
 type InitialMessages = StartInput["initialMessages"]
 type SessionConfig = Awaited<ReturnType<SdkSessionConfigBuilder["build"]>>
 
-function usesClineAccountAuth(providerId: string): boolean {
-	return getProviderAuthStorageId(providerId) === "cline"
+function usesRimeforgeAccountAuth(providerId: string): boolean {
+	return getProviderAuthStorageId(providerId) === "rimeforge"
 }
 
 export interface SdkTaskStartCoordinatorOptions {
@@ -54,8 +55,8 @@ export interface SdkTaskStartCoordinatorOptions {
 	createTempSessionHost: () => Promise<SdkSessionHost>
 	loadInitialMessages: (reader: SdkSessionHost, taskId: string) => Promise<unknown[] | undefined>
 	resolveContextMentions: (text: string) => Promise<string>
-	isClineManagedProviderActive: () => boolean
-	emitClineAuthError: (task?: string) => void
+	isRimeforgeManagedProviderActive: () => boolean
+	emitRimeforgeAuthError: (task?: string) => void
 	captureProviderApiError?: (event: ProviderFailureTelemetry) => void
 	postStateToWebview: () => Promise<void>
 }
@@ -100,13 +101,13 @@ export class SdkTaskStartCoordinator {
 					`[SdkController] Session config: provider=${config.providerId}, model=${config.modelId}, hasApiKey=${!!config.apiKey}`,
 				)
 
-				if (usesClineAccountAuth(config.providerId) && !config.apiKey) {
+				if (usesRimeforgeAccountAuth(config.providerId) && !config.apiKey) {
 					Logger.warn(
-						`[SdkController] ${config.providerId} provider selected but no Cline auth token — emitting auth error`,
+						`[SdkController] ${config.providerId} provider selected but no Rimeforge auth token — emitting auth error`,
 					)
 					// No task/session id exists yet, so this preflight auth UI path is
 					// intentionally not recorded as task-joinable provider error telemetry.
-					this.options.emitClineAuthError(prompt)
+					this.options.emitRimeforgeAuthError(prompt)
 					return undefined
 				}
 
@@ -217,7 +218,10 @@ export class SdkTaskStartCoordinator {
 			})
 
 			this.createAndSetTask(startResult.sessionId)
-			if (taskId !== startResult.sessionId && this.options.stateManager.getGlobalSettingsKey("autoApprovalSettings")?.actions?.taskReference) {
+			if (
+				taskId !== startResult.sessionId &&
+				this.options.stateManager.getGlobalSettingsKey("autoApprovalSettings")?.actions?.taskReference
+			) {
 				withTaskReference(taskId, (ref) => ref.copyTo(startResult.sessionId))
 			}
 			await this.options.postStateToWebview()
@@ -249,7 +253,7 @@ export class SdkTaskStartCoordinator {
 		// AND images/files) arrives from the extension. Omitting them left the
 		// optimistic message unconfirmed forever, so it was re-injected into the
 		// transcript even after "New Task" cleared it (#12924).
-		const taskMessage: ClineMessage = {
+		const taskMessage: RimeforgeMessage = {
 			ts: Date.now(),
 			type: "say",
 			say: "task",
@@ -268,8 +272,8 @@ export class SdkTaskStartCoordinator {
 		const errorDetails =
 			error instanceof Error ? `${error.name}: ${error.message}\n${error.stack?.substring(0, 500)}` : String(error)
 		Logger.error(`[SdkController] Failed to init task: ${errorDetails}`)
-		;(globalThis as Record<string, unknown>).__cline_last_init_error = errorDetails
-		;(globalThis as Record<string, unknown>).__cline_last_init_error_raw = error
+		;(globalThis as Record<string, unknown>).__rimeforge_last_init_error = errorDetails
+		;(globalThis as Record<string, unknown>).__rimeforge_last_init_error_raw = error
 		this.options.messages.appendAndEmit(
 			[
 				{
@@ -288,14 +292,14 @@ export class SdkTaskStartCoordinator {
 		Logger.error("[SdkController] Failed to reinit task:", error)
 
 		const reinitErrorMsg = error instanceof Error ? error.message : String(error)
-		const isClineAuthReinit =
-			this.options.isClineManagedProviderActive() &&
-			(reinitErrorMsg.includes(CLINE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
+		const isRimeforgeAuthReinit =
+			this.options.isRimeforgeManagedProviderActive() &&
+			(reinitErrorMsg.includes(RIMEFORGE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
 				reinitErrorMsg.toLowerCase().includes("missing api key") ||
 				reinitErrorMsg.toLowerCase().includes("unauthorized"))
 
-		if (isClineAuthReinit) {
-			this.options.emitClineAuthError()
+		if (isRimeforgeAuthReinit) {
+			this.options.emitRimeforgeAuthError()
 			return
 		}
 

@@ -7,7 +7,7 @@ import { createInteractiveApprovalController } from "./approvals";
 function makeConfig(autoApprove = true): Config {
 	return {
 		apiKey: "",
-		providerId: "cline",
+		providerId: "rimeforge",
 		modelId: "openai/gpt-5.3-codex",
 		verbose: false,
 		sandbox: false,

@@ -31,6 +31,6 @@ describe("@rimeforge/ui theme integration", () => {
 		expect(result.css).toContain(
 			"letter-spacing: var(--tw-tracking, var(--text-xs--letter-spacing))",
 		);
-		expect(result.css).not.toContain("--cline-");
+		expect(result.css).not.toContain("--rimeforge-");
 	});
 });

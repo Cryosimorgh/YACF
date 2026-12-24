@@ -108,7 +108,7 @@ describe("HubSessionClient", () => {
 
 		await client.startRuntimeSession({
 			workspaceRoot: "/hub/workspace",
-			provider: "cline",
+			provider: "rimeforge",
 			model: "test-model",
 			enableTools: true,
 			agentPluginPaths: ["./portable-plugin"],

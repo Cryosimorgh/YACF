@@ -93,7 +93,7 @@ function isBundledDaemonEntryInvocation(): boolean {
 		(normalizedEntryArg.endsWith("/entry.js") ||
 			normalizedEntryArg.endsWith("/entry.ts"));
 	return (
-		process.argv.includes("--cline-hub-daemon") ||
+		process.argv.includes("--rimeforge-hub-daemon") ||
 		isBunEmbeddedEntry ||
 		normalizedEntryArg.endsWith("/daemon-entry.js") ||
 		normalizedEntryArg.endsWith("/daemon-entry.ts") ||
@@ -240,8 +240,8 @@ function formatClientLabel(clientType: string | undefined): string {
 	if (!normalized || normalized === "unknown") {
 		return "Client";
 	}
-	if (normalized.includes("cline")) {
-		return "Cline";
+	if (normalized.includes("rimeforge")) {
+		return "Rimeforge";
 	}
 	return normalized
 		.split(/[-_\s]+/)
@@ -273,8 +273,8 @@ function summarizeClient(client: TrackedClient): {
 	) {
 		return {
 			key: "code-app",
-			label: "Cline Desktop",
-			name: "Cline Desktop",
+			label: "Rimeforge Desktop",
+			name: "Rimeforge Desktop",
 		};
 	}
 	return {
@@ -453,13 +453,13 @@ async function main(): Promise<void> {
 		address: hubUrl,
 		authToken: hubAuthToken,
 		clientType: "menubar-app",
-		displayName: "Cline Menu Bar App",
+		displayName: "Rimeforge Menu Bar App",
 	});
 	const sessionClient = new HubSessionClient({
 		address: hubUrl,
 		authToken: hubAuthToken,
 		clientType: "menubar-background-client",
-		displayName: "Cline Background Client",
+		displayName: "Rimeforge Background Client",
 	});
 
 	await uiClient.connect();
@@ -627,7 +627,7 @@ async function main(): Promise<void> {
 				enableSpawn: false,
 				enableTeams: true,
 				autoApproveTools: true,
-				source: "cline-menubar",
+				source: "rimeforge-menubar",
 				interactive: false,
 			});
 			await sessionClient.sendRuntimeSession(started.sessionId, {

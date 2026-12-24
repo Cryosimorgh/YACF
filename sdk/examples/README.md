@@ -1,10 +1,10 @@
-# Cline SDK Examples
+# Rimeforge SDK Examples
 
-Learn how to build with the Cline SDK through practical, runnable examples.
+Learn how to build with the Rimeforge SDK through practical, runnable examples.
 
 ## 📁 Plugin, Hook, and Automation Examples
 
-Plugins extend the CLI and SDK with custom capabilities. Install local files, GitHub file URLs, package directories, git repos, and npm packages with `cline plugin install`:
+Plugins extend the CLI and SDK with custom capabilities. Install local files, GitHub file URLs, package directories, git repos, and npm packages with `rimeforge plugin install`:
 
 ### [`./plugins/`](./plugins/)
 
@@ -12,7 +12,7 @@ Plugins extend the CLI and SDK with custom capabilities. Install local files, Gi
 
 - Register custom tools
 - Hook into agent lifecycle events
-- Export a reusable plugin module for `.cline/plugins`
+- Export a reusable plugin module for `.rimeforge/plugins`
 
 Examples include:
 - `weather-metrics.ts` - Weather query tool
@@ -22,8 +22,8 @@ Examples include:
 - `background-terminal.ts` - Background shell jobs with setup and job logging
 
 ```bash
-cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/weather-metrics.ts
-cline -i "What's the weather like in Tokyo and Paris?"
+rimeforge plugin install https://github.com/rimeforge/rimeforge/blob/main/sdk/examples/plugins/weather-metrics.ts
+rimeforge -i "What's the weather like in Tokyo and Paris?"
 ```
 
 Plugin setup receives a host logger through the second `setup` argument. Use
@@ -64,15 +64,15 @@ TypeScript LSP plugin that gives the agent a `goto_definition` tool powered by t
 - Zero extra dependencies -- resolves `typescript` from the target project
 
 ```bash
-cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/typescript-lsp/index.ts
-cline -i "Find where createTool is defined"
+rimeforge plugin install https://github.com/rimeforge/rimeforge/blob/main/sdk/examples/plugins/typescript-lsp/index.ts
+rimeforge -i "Find where createTool is defined"
 ```
 
 ### [`./plugins/agents-squad/`](./plugins/agents-squad)
 
 **Portable subagent plugin** that adds background agent orchestration tools to the CLI and SDK:
 
-- Export a reusable plugin module for `.cline/plugins`
+- Export a reusable plugin module for `.rimeforge/plugins`
 - Start background subagents from the main session
 - Load bundled or custom agent presets and skills
 - Log setup, subagent starts, and follow-ups through `ctx.logger`
@@ -87,8 +87,8 @@ Skills available:
 - API design, code review, debugging, documentation, migration, refactoring, test generation
 
 ```bash
-cline plugin install ./examples/plugins/agents-squad
-cline -i "Use subagents to inspect this repository and report back."
+rimeforge plugin install ./examples/plugins/agents-squad
+rimeforge -i "Use subagents to inspect this repository and report back."
 ```
 
 Once loaded, the agent can call tools like `start_subagent`, `message_subagent`, `get_subagent`, `list_agent_presets`, `list_skills`, and the handoff tools.
@@ -97,7 +97,7 @@ Once loaded, the agent can call tools like `start_subagent`, `message_subagent`,
 
 ### [`./cron/`](./cron)
 
-**Example file-based and event-driven automation specs** for global `~/.cline/cron/`:
+**Example file-based and event-driven automation specs** for global `~/.rimeforge/cron/`:
 
 Recurring jobs for continuous quality:
 - **changelog-generator** — Auto-generate CHANGELOG from commits
@@ -115,10 +115,10 @@ Event-driven jobs for PR workflows:
 - **pr-test-coverage** — Analyze coverage impact of changes
 
 ```bash
-mkdir -p ~/.cline/cron
-cp examples/cron/changelog-generator.cron.md ~/.cline/cron/
-mkdir -p ~/.cline/cron/events
-cp examples/cron/events/pr-changelog-check.event.md ~/.cline/cron/events/
+mkdir -p ~/.rimeforge/cron
+cp examples/cron/changelog-generator.cron.md ~/.rimeforge/cron/
+mkdir -p ~/.rimeforge/cron/events
+cp examples/cron/events/pr-changelog-check.event.md ~/.rimeforge/cron/events/
 ```
 
 See [cron/README.md](./cron/README.md) for full descriptions and usage patterns.
@@ -133,24 +133,24 @@ See [cron/README.md](./cron/README.md) for full descriptions and usage patterns.
 - Inject contextual information
 - Track lifecycle events (TaskStart, TaskComplete, SessionShutdown)
 
-Hooks live in `.cline/hooks/` and are named after the event they handle (PreToolUse, PostToolUse, TaskStart, etc.):
+Hooks live in `.rimeforge/hooks/` and are named after the event they handle (PreToolUse, PostToolUse, TaskStart, etc.):
 
 ```bash
-mkdir -p ~/.cline/hooks
+mkdir -p ~/.rimeforge/hooks
 
 # Bash hook
-cp examples/hooks/PreToolUse.sh ~/.cline/hooks/
-chmod +x ~/.cline/hooks/PreToolUse.sh
+cp examples/hooks/PreToolUse.sh ~/.rimeforge/hooks/
+chmod +x ~/.rimeforge/hooks/PreToolUse.sh
 
 # Or Python
-cp examples/hooks/PreToolUse.py ~/.cline/hooks/PreToolUse.py
-chmod +x ~/.cline/hooks/PreToolUse.py
+cp examples/hooks/PreToolUse.py ~/.rimeforge/hooks/PreToolUse.py
+chmod +x ~/.rimeforge/hooks/PreToolUse.py
 
 # Or TypeScript (runs via bun)
-cp examples/hooks/PreToolUse.ts ~/.cline/hooks/PreToolUse.ts
-chmod +x ~/.cline/hooks/PreToolUse.ts
+cp examples/hooks/PreToolUse.ts ~/.rimeforge/hooks/PreToolUse.ts
+chmod +x ~/.rimeforge/hooks/PreToolUse.ts
 
-cline -i "do something"  # Hooks will execute automatically
+rimeforge -i "do something"  # Hooks will execute automatically
 ```
 
 ## 🚀 Quick Start
@@ -185,7 +185,7 @@ Current SDK layering:
 
 ## 📖 Documentation
 
-- [Cline SDK README](../packages/README.md)
+- [Rimeforge SDK README](../packages/README.md)
 - [Architecture Guide](../ARCHITECTURE.md)
 - [Individual Package Docs](../packages/)
 

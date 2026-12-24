@@ -1,29 +1,29 @@
 export {
-	ClineAccountService,
-	type ClineAccountServiceOptions,
-} from "./cline-account-service";
+	RimeforgeAccountService,
+	type RimeforgeAccountServiceOptions,
+} from "./rimeforge-account-service";
 export {
-	type ClineAccountOperations,
-	executeClineAccountAction,
-	isClineAccountActionRequest,
+	type RimeforgeAccountOperations,
+	executeRimeforgeAccountAction,
+	isRimeforgeAccountActionRequest,
 	type ProviderActionExecutor,
-	RpcClineAccountService,
+	RpcRimeforgeAccountService,
 } from "./rpc";
 export {
-	type ClineAccountTelemetryIdentity,
-	persistClineAccountTelemetryIdentity,
-	resolveClineAccountTelemetryIdentity,
+	type RimeforgeAccountTelemetryIdentity,
+	persistRimeforgeAccountTelemetryIdentity,
+	resolveRimeforgeAccountTelemetryIdentity,
 } from "./telemetry";
 export type {
-	ClineAccountBalance,
-	ClineAccountOrganization,
-	ClineAccountOrganizationBalance,
-	ClineAccountOrganizationUsageTransaction,
-	ClineAccountPaymentTransaction,
-	ClineAccountUsageTransaction,
-	ClineAccountUser,
-	ClineOrganization,
-	ClineSubscriptionPlan,
+	RimeforgeAccountBalance,
+	RimeforgeAccountOrganization,
+	RimeforgeAccountOrganizationBalance,
+	RimeforgeAccountOrganizationUsageTransaction,
+	RimeforgeAccountPaymentTransaction,
+	RimeforgeAccountUsageTransaction,
+	RimeforgeAccountUser,
+	RimeforgeOrganization,
+	RimeforgeSubscriptionPlan,
 	FeaturebaseTokenResponse,
 	UserCurrentPlan,
 	UserRemoteConfigOrganization,

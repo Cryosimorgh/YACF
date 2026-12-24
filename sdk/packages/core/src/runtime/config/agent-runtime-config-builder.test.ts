@@ -14,7 +14,7 @@ import type {
 	ITelemetryService,
 } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
-import { version as clineCoreVersion } from "../../../package.json";
+import { version as coreVersion } from "../../../package.json";
 import {
 	buildMessageModelInfo,
 	buildModelOptions,
@@ -199,16 +199,16 @@ describe("createAgentRuntimeConfig", () => {
 			agentConfig: makeAgentConfig({
 				distinctId: "user-123",
 				extensionContext: {
-					client: { name: "cline-cli", version: "3.0.38" },
+					client: { name: "rimeforge-cli", version: "3.0.38" },
 				},
 			}),
 			agentId: "a",
 			model: nullModel,
 		});
 		expect(runtimeConfig.distinctId).toBe("user-123");
-		expect(runtimeConfig.clientName).toBe("cline-cli");
+		expect(runtimeConfig.clientName).toBe("rimeforge-cli");
 		expect(runtimeConfig.clientVersion).toBe("3.0.38");
-		expect(runtimeConfig.clineCoreVersion).toBe(clineCoreVersion);
+		expect(runtimeConfig.coreVersion).toBe(coreVersion);
 	});
 
 	it("falls back to AgentConfig.sessionId when the input has none", () => {

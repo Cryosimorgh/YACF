@@ -1,6 +1,6 @@
 # [experimental] @rimeforge/agents
 
-`@rimeforge/agents` is the runtime-agnostic agent loop package in the Cline SDK.
+`@rimeforge/agents` is the runtime-agnostic agent loop package in the Rimeforge SDK.
 It gives you the core primitives for building tool-using LLM agents without
 bringing in session storage, hub transport, or host-specific default tools.
 
@@ -307,10 +307,10 @@ mailboxes, task management, and outcome convergence.
 ## More Examples
 
 - Repo examples:
-  [examples/plugins](https://github.com/cline/sdk/tree/main/examples/plugins),
-  [examples/hooks](https://github.com/cline/sdk/tree/main/examples/hooks),
-  [examples/cron](https://github.com/cline/sdk/tree/main/examples/cron)
-- Workspace overview: [README.md](https://github.com/cline/sdk/blob/main/README.md)
+  [examples/plugins](https://github.com/rimeforge/sdk/tree/main/examples/plugins),
+  [examples/hooks](https://github.com/rimeforge/sdk/tree/main/examples/hooks),
+  [examples/cron](https://github.com/rimeforge/sdk/tree/main/examples/cron)
+- Workspace overview: [README.md](https://github.com/rimeforge/sdk/blob/main/README.md)
 - API and architecture references:
-  [DOC.md](https://github.com/cline/sdk/blob/main/DOC.md),
-  [ARCHITECTURE.md](https://github.com/cline/sdk/blob/main/ARCHITECTURE.md)
+  [DOC.md](https://github.com/rimeforge/sdk/blob/main/DOC.md),
+  [ARCHITECTURE.md](https://github.com/rimeforge/sdk/blob/main/ARCHITECTURE.md)

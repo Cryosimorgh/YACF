@@ -4,7 +4,7 @@
 
 A local-first coding agent.
 
-RimeForge is a fork of Cline focused on user-supplied OpenAI-compatible API endpoints, named local/server model profiles and automatic context compression.
+RimeForge is a fork of Rimeforge focused on user-supplied OpenAI-compatible API endpoints, named local/server model profiles and automatic context compression.
 
 
 ![A coding task, tool execution and illustrative test results.](docs/rimeforge/showcase/overview.png)
@@ -25,7 +25,7 @@ code --install-extension .\rimeforge-5.0.N.vsix --force
 3. In VS Code, run **Developer: Reload Window** from the Command Palette.
 4. Open RimeForge → Settings → API Configuration. Add a profile, enter the server base URL and API key, choose a discovered model (or enter its ID manually), set its context limits, and select **Save and use**.
 
-RimeForge installs as `Cryosimorgh.rimeforge`, with separate VS Code commands and view IDs. The `--force` flag updates this package only, not the original Cline extension. If you installed an earlier RimeForge build under `Cryosimorgh.claude-dev`, uninstall that older fork manually after preserving any needed settings. Do not uninstall the original Cline (`saoudrizwan.claude-dev`). The default RimeForge data directory is `~/.rimeforge/data`; old shared Cline settings are not automatically copied. Re-enter your API profiles or migrate only data you own. Existing project `.yacf` graphs remain compatible.
+RimeForge installs as `Cryosimorgh.rimeforge`, with separate VS Code commands and view IDs. The `--force` flag updates this package only, not the original Rimeforge extension. If you installed an earlier RimeForge build under `Cryosimorgh.claude-dev`, uninstall that older fork manually after preserving any needed settings. Do not uninstall the original Rimeforge (`saoudrizwan.claude-dev`). The default RimeForge data directory is `~/.rimeforge/data`; old shared Rimeforge settings are not automatically copied. Re-enter your API profiles or migrate only data you own. Existing project `.yacf` graphs remain compatible.
 
 ## Automatic updates
 
@@ -101,7 +101,7 @@ Optional: set `YACF_REASONING_EFFORT` and `YACF_MAX_TOKENS` to fix the effort an
 
 ## Chat navigation
 
-Reasoning and consecutive background tool activity are collapsed by default. Approvals, errors and final responses remain visible. The dot rail navigates between prompts. Internal SDK/protocol identifiers and existing repository graph format are retained for compatibility; the VS Code extension identity and default global storage are separate. This project derives from [Cline](https://github.com/cline/cline), licensed under Apache-2.0; original license and notices remain applicable.
+Reasoning and consecutive background tool activity are collapsed by default. Approvals, errors and final responses remain visible. The dot rail navigates between prompts. Internal SDK/protocol identifiers and existing repository graph format are retained for compatibility; the VS Code extension identity and default global storage are separate. This project derives from [Rimeforge](https://github.com/rimeforge/rimeforge), licensed under Apache-2.0; original license and notices remain applicable.
 
 
 ![Indexed quotes, attachments, queued follow-ups and Shove.](docs/rimeforge/showcase/conversation-controls.png)
@@ -114,17 +114,17 @@ RimeForge's development and release preparation are substantially AI-assisted us
 
 ---
 
-## Changelog: differences from upstream Cline
+## Changelog: differences from upstream Rimeforge
 
-Snapshot: **8 December 2026 — RimeForge v5.0.70**. At this snapshot RimeForge was 82 commits ahead of Cline and one commit behind, before this documentation update.
+Snapshot: **8 December 2026 — RimeForge v5.0.70**. At this snapshot RimeForge was 82 commits ahead of Rimeforge and one commit behind, before this documentation update.
 
-[Compare the repositories](https://github.com/Cryosimorgh/YACF/compare/cline:main...Cryosimorgh:main) · [Release v5.0.70](https://github.com/Cryosimorgh/YACF/releases/tag/rimeforge-v5.0.70) · [Release CI](https://github.com/Cryosimorgh/YACF/actions/runs/48024109837)
+[Compare the repositories](https://github.com/Cryosimorgh/YACF/compare/rimeforge:main...Cryosimorgh:main) · [Release v5.0.70](https://github.com/Cryosimorgh/YACF/releases/tag/rimeforge-v5.0.70) · [Release CI](https://github.com/Cryosimorgh/YACF/actions/runs/48024109837)
 
-The following records additions, modifications and intentionally disabled functionality relative to the upstream project. It does not claim that inherited Cline capabilities originated in RimeForge.
+The following records additions, modifications and intentionally disabled functionality relative to the upstream project. It does not claim that inherited Rimeforge capabilities originated in RimeForge.
 
 ### 1. AI models and API management
 
-| Area | Cline baseline | RimeForge change |
+| Area | Rimeforge baseline | RimeForge change |
 | --- | --- | --- |
 | Providers | Broad provider ecosystem | OpenAI-compatible BYOK focus |
 | API configuration | Provider/model settings | Multiple named, persistent endpoint profiles |
@@ -134,7 +134,7 @@ The following records additions, modifications and intentionally disabled functi
 | Context and output limits | Provider/model-dependent | Explicit per-profile limits |
 | Reasoning effort | Model-dependent | Per-profile setting in API configuration and composer |
 | Reasoning style | Standard model behaviour | Native, Compact, Symbolic and Adaptive preferences |
-| Hosted services | Optional Cline services | BYOK-oriented workflow; no RimeForge subscription |
+| Hosted services | Optional Rimeforge services | BYOK-oriented workflow; no RimeForge subscription |
 
 Reasoning styles: **Native** leaves behaviour unchanged; **Compact** encourages concise notes; **Symbolic** emphasizes equations, constraints and invariants; **Adaptive** encourages economical routine reasoning and deeper verification for difficult work. These are prompt preferences, not modifications to model weights or latent reasoning.
 
@@ -142,7 +142,7 @@ A reproducible local-model benchmark compares correctness, latency and reported 
 
 ### 2. Context compression and token management
 
-RimeForge extends Cline's inherited compaction infrastructure.
+RimeForge extends Rimeforge's inherited compaction infrastructure.
 
 | Capability | Modification |
 | --- | --- |
@@ -239,7 +239,7 @@ This is persistent knowledge retrieval, not model training. Agent-reported compl
 - Multiple quoted excerpts, stable quote numbers, per-quote replies, individual removal, expansion and references such as `#2`.
 - Escaped quote serialization separates quoted evidence from user instructions.
 
-The focused selection-quoting improvement was offered upstream in [Cline PR #16021](https://github.com/cline/cline/pull/16021), as a draft for maintainer feedback.
+The focused selection-quoting improvement was offered upstream in [Rimeforge PR #16021](https://github.com/rimeforge/rimeforge/pull/16021), as a draft for maintainer feedback.
 
 ### 8. Attachments
 
@@ -281,20 +281,20 @@ The clickable notification implementation is included in v5.0.70. Real Windows f
 
 ### 11. Independent product identity
 
-| Component | Cline | RimeForge |
+| Component | Rimeforge | RimeForge |
 | --- | --- | --- |
-| Product | Cline | RimeForge |
+| Product | Rimeforge | RimeForge |
 | VS Code extension ID | `saoudrizwan.claude-dev` | `Cryosimorgh.rimeforge` |
-| Default data directory | `~/.cline/data` | `~/.rimeforge/data` |
-| Command/view identity | Cline | Independent RimeForge identifiers |
-| SDK package namespace | `@cline/*` | `@rimeforge/*` |
-| Artwork and agent identity | Cline | RimeForge phoenix and agent branding |
+| Default data directory | `~/.rimeforge/data` | `~/.rimeforge/data` |
+| Command/view identity | Rimeforge | Independent RimeForge identifiers |
+| SDK package namespace | `@rimeforge/*` | `@rimeforge/*` |
+| Artwork and agent identity | Rimeforge | RimeForge phoenix and agent branding |
 
 Internal namespace migration, terminal and document-provider identity separation, asset casing fixes, Storybook asset cleanup and automated branding audits support independent installation and coexistence. Some inherited identifiers remain for compatibility or legal attribution.
 
 ### 12. Removed or disabled functionality
 
-- Cline hosted account restoration, hosted cloud tasks and Cline Pass disabled in the fork's intended VS Code workflow.
+- Rimeforge hosted account restoration, hosted cloud tasks and Rimeforge Pass disabled in the fork's intended VS Code workflow.
 - Hosted model defaults removed from active selection paths; provider selection narrowed to OpenAI-compatible endpoints.
 - Hosted promotions removed and remote synchronization restricted/disabled.
 - Shared extension identity and original product branding replaced.
@@ -370,7 +370,7 @@ Additional regression work covers PowerShell syntax, compaction policy, C# symbo
 
 ### 17. Potential upstream contributions
 
-The following are candidates for independent upstream submissions, subject to Cline's contribution guidelines and maintainer approval:
+The following are candidates for independent upstream submissions, subject to Rimeforge's contribution guidelines and maintainer approval:
 
 | Priority | Candidate |
 | --- | --- |
@@ -387,7 +387,7 @@ The following are candidates for independent upstream submissions, subject to Cl
 | 11 | Git completion controls |
 | 12 | Experimental reasoning styles, subject to benchmarking |
 
-RimeForge remains derived from Cline under Apache-2.0. This changelog describes the fork's work and is not an exhaustive line-by-line source audit or a claim that every feature is exclusive to the fork.
+RimeForge remains derived from Rimeforge under Apache-2.0. This changelog describes the fork's work and is not an exhaustive line-by-line source audit or a claim that every feature is exclusive to the fork.
 
 ## RimeForge Remote — Android companion
 

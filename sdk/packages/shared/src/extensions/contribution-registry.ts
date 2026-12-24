@@ -164,7 +164,7 @@ export interface PluginSetupContext {
 	 * lifecycle hook contexts once SessionRuntime creates them.
 	 */
 	session?: AgentExtensionSessionContext;
-	/** Host/client identity such as `cline-cli`, `cline-vscode`, or an SDK app. */
+	/** Host/client identity such as `rimeforge-cli`, `rimeforge-vscode`, or an SDK app. */
 	client?: ClientContext;
 	/** Authenticated user or organization identity when the host provides it. */
 	user?: UserContext;
@@ -177,7 +177,7 @@ export interface PluginSetupContext {
 	 */
 	workspaceInfo?: WorkspaceInfo;
 	/**
-	 * Automation ingress made available by hosts that enable ClineCore
+	 * Automation ingress made available by hosts that enable RimeforgeCore
 	 * automation. Plugins should feature-detect this property so the same plugin
 	 * can run in hosts that do not enable automation.
 	 */
@@ -207,7 +207,7 @@ export interface PluginSetupContext {
 	cwd?: string;
 	/**
 	 * Sends a plugin event (for example `steer_message`) to the session that
-	 * set the plugin up. Replaces `globalThis.__clinePluginHost.emitEvent`,
+	 * set the plugin up. Replaces `globalThis.__rimeforgePluginHost.emitEvent`,
 	 * which is kept as a shim.
 	 */
 	emitEvent?: (name: string, payload?: unknown) => void;

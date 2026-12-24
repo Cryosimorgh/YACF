@@ -8,7 +8,7 @@ import type {
 	ITelemetryService,
 	Message,
 } from "@rimeforge/shared";
-import { setClineDir, setHomeDir } from "@rimeforge/shared/storage";
+import { setRimeforgeDir, setHomeDir } from "@rimeforge/shared/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getProcessPluginRegistry } from "../extensions/plugin/plugin-registry";
 import { writeGlobalSettings } from "./global-settings";
@@ -16,19 +16,19 @@ import { executePluginCommand, parsePluginCommand } from "./plugin-command-api";
 import { PluginCommandManager } from "./plugin-commands";
 
 const originalHome = process.env.HOME;
-const originalClineDir = process.env.CLINE_DIR;
+const originalRimeforgeDir = process.env.RIMEFORGE_DIR;
 const roots: string[] = [];
 beforeEach(async () => {
 	const home = await workspace();
 	setHomeDir(home);
-	setClineDir(join(home, ".cline"));
+	setRimeforgeDir(join(home, ".rimeforge"));
 });
 const managers: PluginCommandManager[] = [];
 afterEach(async () => {
 	vi.useRealTimers();
 	await Promise.all(managers.splice(0).map((m) => m.dispose()));
 	setHomeDir(originalHome ?? "~");
-	setClineDir(originalClineDir ?? join(originalHome ?? "~", ".cline"));
+	setRimeforgeDir(originalRimeforgeDir ?? join(originalHome ?? "~", ".rimeforge"));
 	await Promise.all(
 		roots.splice(0).map((r) => rm(r, { recursive: true, force: true })),
 	);
@@ -121,7 +121,7 @@ describe("runtime plugin catalogs", () => {
 	it("re-imports a plugin whose import failed without touching the shared registry", async () => {
 		vi.useFakeTimers({ toFake: ["Date"] });
 		const workspacePath = await workspace();
-		const directory = join(workspacePath, ".cline", "plugins");
+		const directory = join(workspacePath, ".rimeforge", "plugins");
 		await mkdir(directory, { recursive: true });
 		const ready = join(workspacePath, "ready.txt");
 		await writeFile(
@@ -151,7 +151,7 @@ export default {name:'flaky',manifest:{capabilities:['commands']},setup(api){api
 
 	it("reloads when a plugin is disabled but not for unrelated settings", async () => {
 		const workspacePath = await workspace();
-		const directory = join(workspacePath, ".cline", "plugins");
+		const directory = join(workspacePath, ".rimeforge", "plugins");
 		await mkdir(directory, { recursive: true });
 		const plugin = join(directory, "toggle.js");
 		await writeFile(plugin, "export default {}");
@@ -169,7 +169,7 @@ export default {name:'flaky',manifest:{capabilities:['commands']},setup(api){api
 
 	it("rechecks imported helpers outside plugin directories", async () => {
 		const workspacePath = await workspace();
-		const directory = join(workspacePath, ".cline", "plugins");
+		const directory = join(workspacePath, ".rimeforge", "plugins");
 		await mkdir(directory, { recursive: true });
 		const helper = join(workspacePath, "helpers.js");
 		await writeFile(helper, "export const value='first';");
@@ -194,7 +194,7 @@ export default {name:'helper',manifest:{capabilities:['commands']},setup(api){ap
 
 	it("reloads edits made during initial catalog loading on the next request", async () => {
 		const workspacePath = await workspace();
-		const directory = join(workspacePath, ".cline", "plugins");
+		const directory = join(workspacePath, ".rimeforge", "plugins");
 		await mkdir(directory, { recursive: true });
 		const plugin = join(directory, "command.js");
 		await writeFile(plugin, "// original");
@@ -214,7 +214,7 @@ export default {name:'helper',manifest:{capabilities:['commands']},setup(api){ap
 
 	it("keeps setup output beside a plugin out of catalog invalidation", async () => {
 		const workspacePath = await workspace();
-		const directory = join(workspacePath, ".cline", "plugins");
+		const directory = join(workspacePath, ".rimeforge", "plugins");
 		await mkdir(directory, { recursive: true });
 		await writeFile(
 			join(directory, "logging.js"),

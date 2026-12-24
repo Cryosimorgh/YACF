@@ -240,10 +240,10 @@ describe("Switch", () => {
 		expect(input().hasAttribute("tone")).toBe(false);
 		expect(input().hasAttribute("size")).toBe(false);
 		expect(
-			input().parentElement?.classList.contains("cline-ui-switch-sm"),
+			input().parentElement?.classList.contains("rimeforge-ui-switch-sm"),
 		).toBe(true);
 		expect(
-			input().parentElement?.classList.contains("cline-ui-switch-neutral"),
+			input().parentElement?.classList.contains("rimeforge-ui-switch-neutral"),
 		).toBe(true);
 		expect(input().parentElement?.classList.contains("consumer-class")).toBe(
 			true,

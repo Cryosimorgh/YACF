@@ -1051,9 +1051,9 @@ const AGENT_ROLES = [
 
 function createAgentConfig() {
 	return {
-		providerId: "cline",
-		modelId: Llms.CLINE_DEFAULT_MODEL_ID,
-		apiKey: process.env.CLINE_API_KEY,
+		providerId: "rimeforge",
+		modelId: Llms.RIMEFORGE_DEFAULT_MODEL_ID,
+		apiKey: process.env.RIMEFORGE_API_KEY,
 		maxIterations: 1,
 	};
 }

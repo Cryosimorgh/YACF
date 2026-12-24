@@ -1,5 +1,5 @@
-import { StringRequest } from "@shared/proto/cline/common"
-import { ApiFormat, OcaCompatibleModelInfo, OcaModelInfo } from "@shared/proto/cline/models"
+import { StringRequest } from "@shared/proto/rimeforge/common"
+import { ApiFormat, OcaCompatibleModelInfo, OcaModelInfo } from "@shared/proto/rimeforge/models"
 import axios from "axios"
 import { HostProvider } from "@/hosts/host-provider"
 import { OcaAuthService } from "@/services/auth/oca/OcaAuthService"

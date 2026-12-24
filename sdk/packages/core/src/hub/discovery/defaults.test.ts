@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { CLINE_BUILD_ENV_ENV } from "@rimeforge/shared";
+import { RIMEFORGE_BUILD_ENV_ENV } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
 import {
 	DEFAULT_HUB_PORT,
@@ -10,19 +10,19 @@ import {
 const DEV_HUB_PORT = 25466;
 
 describe("resolveDefaultHubPort", () => {
-	it("returns the dev hub port when CLINE_BUILD_ENV is development and CLINE_HUB_PORT is unset", () => {
+	it("returns the dev hub port when RIMEFORGE_BUILD_ENV is development and RIMEFORGE_HUB_PORT is unset", () => {
 		expect(
 			resolveDefaultHubPort({
-				env: { [CLINE_BUILD_ENV_ENV]: "development" },
+				env: { [RIMEFORGE_BUILD_ENV_ENV]: "development" },
 				execArgv: [],
 			}),
 		).toBe(DEV_HUB_PORT);
 	});
 
-	it("returns the production hub port when CLINE_BUILD_ENV is production and CLINE_HUB_PORT is unset", () => {
+	it("returns the production hub port when RIMEFORGE_BUILD_ENV is production and RIMEFORGE_HUB_PORT is unset", () => {
 		expect(
 			resolveDefaultHubPort({
-				env: { [CLINE_BUILD_ENV_ENV]: "production" },
+				env: { [RIMEFORGE_BUILD_ENV_ENV]: "production" },
 				execArgv: [],
 			}),
 		).toBe(DEFAULT_HUB_PORT);
@@ -43,48 +43,48 @@ describe("resolveDefaultHubPort", () => {
 		).toBe(DEV_HUB_PORT);
 	});
 
-	it("honors an explicit CLINE_HUB_PORT override in development", () => {
+	it("honors an explicit RIMEFORGE_HUB_PORT override in development", () => {
 		expect(
 			resolveDefaultHubPort({
 				env: {
-					[CLINE_BUILD_ENV_ENV]: "development",
-					CLINE_HUB_PORT: "31000",
+					[RIMEFORGE_BUILD_ENV_ENV]: "development",
+					RIMEFORGE_HUB_PORT: "31000",
 				},
 				execArgv: [],
 			}),
 		).toBe(31000);
 	});
 
-	it("honors an explicit CLINE_HUB_PORT override in production", () => {
+	it("honors an explicit RIMEFORGE_HUB_PORT override in production", () => {
 		expect(
 			resolveDefaultHubPort({
 				env: {
-					[CLINE_BUILD_ENV_ENV]: "production",
-					CLINE_HUB_PORT: "31000",
+					[RIMEFORGE_BUILD_ENV_ENV]: "production",
+					RIMEFORGE_HUB_PORT: "31000",
 				},
 				execArgv: [],
 			}),
 		).toBe(31000);
 	});
 
-	it("falls back to the dev default when CLINE_HUB_PORT is invalid in development", () => {
+	it("falls back to the dev default when RIMEFORGE_HUB_PORT is invalid in development", () => {
 		expect(
 			resolveDefaultHubPort({
 				env: {
-					[CLINE_BUILD_ENV_ENV]: "development",
-					CLINE_HUB_PORT: "not-a-port",
+					[RIMEFORGE_BUILD_ENV_ENV]: "development",
+					RIMEFORGE_HUB_PORT: "not-a-port",
 				},
 				execArgv: [],
 			}),
 		).toBe(DEV_HUB_PORT);
 	});
 
-	it("falls back to the production default when CLINE_HUB_PORT is invalid in production", () => {
+	it("falls back to the production default when RIMEFORGE_HUB_PORT is invalid in production", () => {
 		expect(
 			resolveDefaultHubPort({
 				env: {
-					[CLINE_BUILD_ENV_ENV]: "production",
-					CLINE_HUB_PORT: "0",
+					[RIMEFORGE_BUILD_ENV_ENV]: "production",
+					RIMEFORGE_HUB_PORT: "0",
 				},
 				execArgv: [],
 			}),
@@ -98,7 +98,7 @@ describe("resolveHubEndpointOptions", () => {
 			resolveHubEndpointOptions(
 				{},
 				{
-					env: { [CLINE_BUILD_ENV_ENV]: "development" },
+					env: { [RIMEFORGE_BUILD_ENV_ENV]: "development" },
 					execArgv: [],
 				},
 			),
@@ -114,7 +114,7 @@ describe("resolveHubEndpointOptions", () => {
 			resolveHubEndpointOptions(
 				{ port: 40000 },
 				{
-					env: { [CLINE_BUILD_ENV_ENV]: "development" },
+					env: { [RIMEFORGE_BUILD_ENV_ENV]: "development" },
 					execArgv: [],
 				},
 			).port,

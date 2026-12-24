@@ -19,7 +19,7 @@ OpenTelemetryAdapter → OpenTelemetryProvider    ← OTLP transport
 OTLP endpoint (collector or vendor)
 ```
 
-The SDK does **not** depend on the original `cline/cline` repo for telemetry. The two have
+The SDK does **not** depend on the original `rimeforge/rimeforge` repo for telemetry. The two have
 parallel-but-independent stacks; this `.greptile/` config covers only the SDK.
 
 ## The Single Source of Truth
@@ -66,14 +66,14 @@ Emission ownership:
   once per client surface and workspace. Hosts must NOT re-emit these.
 - `workspace.path_resolved`: emitted from default tool executors **only when**
   `WorkspaceManager` exposes more than one root.
-- `task.*`: emitted by core session lifecycle code in `sdk/packages/core/src/cline-core/` and
+- `task.*`: emitted by core session lifecycle code in `sdk/packages/core/src/rimeforge-core/` and
   `sdk/packages/core/src/runtime/`. Hosts must not duplicate this emission.
 
 ## `task.completed` Semantics
 
 `task.completed` marks the moment the **assistant declared the task done**, not the moment
 the SDK session record was finalized. The local runtime emits it when it observes a successful
-`submit_and_exit` tool call (the SDK analog of original Cline's `attempt_completion`). For
+`submit_and_exit` tool call (the SDK analog of original Rimeforge's `attempt_completion`). For
 non-interactive runs that finish without invoking the explicit completion tool,
 `shutdownSession` emits it as a fallback with `source: "shutdown"`.
 
@@ -82,16 +82,16 @@ Each session is guaranteed at most one `task.completed` emission. The `source` f
 
 ## CLI Directory-Ordering Rule
 
-The CLI accepts `--config <dir>`. The CLI **must** apply `setClineDir(...)` and
+The CLI accepts `--config <dir>`. The CLI **must** apply `setRimeforgeDir(...)` and
 `setHomeDir(...)` from `@rimeforge/shared/storage` **before** calling
 `captureCliExtensionActivated()`. Otherwise the telemetry singleton's persisted distinct-id
-and any other on-disk telemetry state lands under `~/.cline` instead of the user's chosen
+and any other on-disk telemetry state lands under `~/.rimeforge` instead of the user's chosen
 config dir.
 
 The canonical pattern is in `apps/cli/src/main.ts`:
 
 ```ts
-if (configDir) setClineDir(configDir);
+if (configDir) setRimeforgeDir(configDir);
 setHomeDir(homedir());
 captureCliExtensionActivated();   // <-- after dir overrides
 ```
@@ -102,13 +102,13 @@ The detached hub daemon (`sdk/packages/core/src/hub/daemon/entry.ts`) hosts the
 `LocalRuntimeHost` that emits `task.conversation_turn` and `task.tokens` for every
 hub-backed session, so the daemon must own its own `ITelemetryService`. It builds one via
 `createHubDaemonTelemetry()` (`sdk/packages/core/src/hub/daemon/telemetry.ts`), which
-identifies from the cached cline account (re-resolved periodically, since the daemon often
+identifies from the cached rimeforge account (re-resolved periodically, since the daemon often
 starts before login) and flushes on every shutdown path, including startup failure.
 
 The Hub transport forwards the serializable `ExtensionContext.client` and
 `ExtensionContext.user` values with session create/restore requests. The daemon wraps its
 process-owned service with `createClientScopedTelemetryService()` so lifecycle events use the
-originating client's `cline_type`, platform/version, and current account/organization without
+originating client's `rimeforge_type`, platform/version, and current account/organization without
 mutating the singleton shared by concurrent clients. Keep canonical task fields named
 `provider` and `model`; do not reintroduce host-specific aliases such as `apiProvider` or
 `modelId` for `task.created`, `task.restarted`, or `task.completed`.
@@ -134,7 +134,7 @@ events using the typed helpers:
 | Token error | `captureAuthFailed(provider, errorMessage)` | In the catch block |
 | Token invalidation | `captureAuthLoggedOut(provider, reason)` | On invalid_grant or explicit logout |
 
-Cross-reference `sdk/packages/core/src/auth/cline.ts` and `sdk/packages/core/src/auth/codex.ts` as
+Cross-reference `sdk/packages/core/src/auth/rimeforge.ts` and `sdk/packages/core/src/auth/codex.ts` as
 canonical examples of all four phases.
 
 ## Single Telemetry Service Per Host

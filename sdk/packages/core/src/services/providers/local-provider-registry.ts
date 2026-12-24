@@ -192,7 +192,7 @@ export async function readModelsFile(
 }
 
 // Stage to a pid-unique temp file and rename into place (mirrors
-// ProviderSettingsManager.write). Concurrent Cline processes (CLI, extension,
+// ProviderSettingsManager.write). Concurrent Rimeforge processes (CLI, extension,
 // hub) share models.json; a bare writeFileSync lets readers catch a partial
 // file, which read paths treat as an empty registry — and the next
 // read-modify-write would persist that loss.

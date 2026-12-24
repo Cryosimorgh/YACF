@@ -18,7 +18,7 @@ const storedModelsFile = (): StoredModelsFile => ({
 	},
 })
 
-describe("cline core model-file test stub", () => {
+describe("rimeforge core model-file test stub", () => {
 	it("isolates paths and returns defensive copies", () => {
 		const input = storedModelsFile()
 		writeModelsFileSync(firstPath, input)

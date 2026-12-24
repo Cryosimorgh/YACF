@@ -1,31 +1,31 @@
-import { AccountServiceClient } from "@cline-grpc/account"
-import { BrowserServiceClient } from "@cline-grpc/browser"
-import { CheckpointsServiceClient } from "@cline-grpc/checkpoints"
-import { CommandsServiceClient } from "@cline-grpc/commands"
-import { FileServiceClient } from "@cline-grpc/file"
-import { McpServiceClient } from "@cline-grpc/mcp"
-import { ModelsServiceClient } from "@cline-grpc/models"
-import { SlashServiceClient } from "@cline-grpc/slash"
-import { StateServiceClient } from "@cline-grpc/state"
-import { TaskServiceClient } from "@cline-grpc/task"
-import { UiServiceClient } from "@cline-grpc/ui"
-import { WebServiceClient } from "@cline-grpc/web"
 import { credentials } from "@grpc/grpc-js"
+import { AccountServiceClient } from "@rimeforge-grpc/account"
+import { BrowserServiceClient } from "@rimeforge-grpc/browser"
+import { CheckpointsServiceClient } from "@rimeforge-grpc/checkpoints"
+import { CommandsServiceClient } from "@rimeforge-grpc/commands"
+import { FileServiceClient } from "@rimeforge-grpc/file"
+import { McpServiceClient } from "@rimeforge-grpc/mcp"
+import { ModelsServiceClient } from "@rimeforge-grpc/models"
+import { SlashServiceClient } from "@rimeforge-grpc/slash"
+import { StateServiceClient } from "@rimeforge-grpc/state"
+import { TaskServiceClient } from "@rimeforge-grpc/task"
+import { UiServiceClient } from "@rimeforge-grpc/ui"
+import { WebServiceClient } from "@rimeforge-grpc/web"
 import { promisify } from "util"
 
 const serviceRegistry = {
-	"cline.AccountService": AccountServiceClient,
-	"cline.BrowserService": BrowserServiceClient,
-	"cline.CheckpointsService": CheckpointsServiceClient,
-	"cline.CommandsService": CommandsServiceClient,
-	"cline.FileService": FileServiceClient,
-	"cline.McpService": McpServiceClient,
-	"cline.ModelsService": ModelsServiceClient,
-	"cline.SlashService": SlashServiceClient,
-	"cline.StateService": StateServiceClient,
-	"cline.TaskService": TaskServiceClient,
-	"cline.UiService": UiServiceClient,
-	"cline.WebService": WebServiceClient,
+	"rimeforge.AccountService": AccountServiceClient,
+	"rimeforge.BrowserService": BrowserServiceClient,
+	"rimeforge.CheckpointsService": CheckpointsServiceClient,
+	"rimeforge.CommandsService": CommandsServiceClient,
+	"rimeforge.FileService": FileServiceClient,
+	"rimeforge.McpService": McpServiceClient,
+	"rimeforge.ModelsService": ModelsServiceClient,
+	"rimeforge.SlashService": SlashServiceClient,
+	"rimeforge.StateService": StateServiceClient,
+	"rimeforge.TaskService": TaskServiceClient,
+	"rimeforge.UiService": UiServiceClient,
+	"rimeforge.WebService": WebServiceClient,
 } as const
 
 export type ServiceClients = {

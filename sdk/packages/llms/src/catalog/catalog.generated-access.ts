@@ -3,10 +3,7 @@ import {
 	normalizeBuiltinModelOperationModalities,
 } from "../providers/model-operations";
 import { GENERATED_PROVIDER_MODELS } from "./catalog.generated";
-import {
-	sortModelsByReleaseDate,
-	withInterleavedReasoningOverlay,
-} from "./catalog-live";
+import { sortModelsByReleaseDate } from "./catalog-live";
 import {
 	resolveCatalogModelOperation,
 	resolveCatalogModelOperationModes,
@@ -40,12 +37,12 @@ function normalizeGeneratedModels(
 				family: model.family,
 				capabilities: model.capabilities,
 			});
-			const normalized = withInterleavedReasoningOverlay(providerId, modelId, {
+			const normalized = {
 				...model,
 				operation,
 				...(operationModes ? { operationModes } : {}),
 				...(modalities ? { modalities } : {}),
-			});
+			};
 			return builtinProviderSupportsModelOperation({
 				providerId,
 				modelId,

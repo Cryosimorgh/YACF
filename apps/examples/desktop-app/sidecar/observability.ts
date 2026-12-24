@@ -1,7 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	captureExtensionActivated,
-	createClineTelemetryServiceConfig,
+	createRimeforgeTelemetryServiceConfig,
 	createConfiguredTelemetryHandle,
 	type ITelemetryService,
 	identifyAccount,
@@ -32,13 +32,13 @@ export function createDesktopObservability(): DesktopObservability {
 	setSdkLogger(logger);
 
 	const telemetryHandle = createConfiguredTelemetryHandle({
-		...createClineTelemetryServiceConfig({
+		...createRimeforgeTelemetryServiceConfig({
 			metadata: DESKTOP_TELEMETRY_METADATA,
 		}),
 		logger,
 	});
 	const telemetry = telemetryHandle.telemetry;
-	const auth = new ProviderSettingsManager().getProviderSettings("cline")?.auth;
+	const auth = new ProviderSettingsManager().getProviderSettings("rimeforge")?.auth;
 	const telemetryUser = resolveDesktopTelemetryUser({
 		accountId: auth?.accountId,
 		organizationId: auth?.organizationId,
@@ -46,7 +46,7 @@ export function createDesktopObservability(): DesktopObservability {
 	if (auth?.accountId) {
 		identifyAccount(telemetry, {
 			id: auth.accountId,
-			provider: "cline",
+			provider: "rimeforge",
 			organizationId: auth.organizationId,
 			organizationName: auth.organizationName,
 			memberId: auth.memberId,

@@ -77,7 +77,7 @@ export function materializeGeneratedMedia(
 		if (bytes.byteLength === 0) {
 			return undefined;
 		}
-		directory = mkdtempSync(join(tmpdir(), "cline-generated-media-"));
+		directory = mkdtempSync(join(tmpdir(), "rimeforge-generated-media-"));
 		const extension = MEDIA_EXTENSIONS[mediaType] ?? "bin";
 		const path = join(directory, `generated.${extension}`);
 		writeFileSync(path, bytes, { mode: 0o600 });

@@ -38,7 +38,7 @@ beforeEach(() => {
 	}
 	window.localStorage.clear();
 	document.documentElement.style.removeProperty("font-size");
-	delete document.documentElement.dataset.clineFontSize;
+	delete document.documentElement.dataset.rimeforgeFontSize;
 	invoke.mockReset();
 	invoke.mockImplementation(async (command: string) => {
 		if (command === "get_hub_status") {

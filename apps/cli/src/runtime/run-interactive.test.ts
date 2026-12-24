@@ -128,13 +128,13 @@ describe("applyInteractiveModelChange", () => {
 });
 
 describe("resumeInteractiveSession", () => {
-	const originalAgentResume = process.env.CLINE_HOOK_AGENT_RESUME;
+	const originalAgentResume = process.env.RIMEFORGE_HOOK_AGENT_RESUME;
 
 	afterEach(() => {
 		if (originalAgentResume === undefined) {
-			delete process.env.CLINE_HOOK_AGENT_RESUME;
+			delete process.env.RIMEFORGE_HOOK_AGENT_RESUME;
 		} else {
-			process.env.CLINE_HOOK_AGENT_RESUME = originalAgentResume;
+			process.env.RIMEFORGE_HOOK_AGENT_RESUME = originalAgentResume;
 		}
 	});
 
@@ -144,7 +144,7 @@ describe("resumeInteractiveSession", () => {
 		];
 		const ensureReady = vi.fn(async () => {});
 		const resumeSession = vi.fn(async () => {
-			expect(process.env.CLINE_HOOK_AGENT_RESUME).toBe("1");
+			expect(process.env.RIMEFORGE_HOOK_AGENT_RESUME).toBe("1");
 			return messages;
 		});
 		const getAccumulatedUsage = vi.fn(async () => ({
@@ -174,13 +174,13 @@ describe("resumeInteractiveSession", () => {
 			messages,
 			totalCost: 0.42,
 		});
-		expect(process.env.CLINE_HOOK_AGENT_RESUME).toBe("1");
+		expect(process.env.RIMEFORGE_HOOK_AGENT_RESUME).toBe("1");
 	});
 
 	it("restores the hook state when the selected session cannot resume", async () => {
-		delete process.env.CLINE_HOOK_AGENT_RESUME;
+		delete process.env.RIMEFORGE_HOOK_AGENT_RESUME;
 		const resumeSession = vi.fn(async () => {
-			expect(process.env.CLINE_HOOK_AGENT_RESUME).toBe("1");
+			expect(process.env.RIMEFORGE_HOOK_AGENT_RESUME).toBe("1");
 			throw new Error("resume failed");
 		});
 
@@ -194,6 +194,6 @@ describe("resumeInteractiveSession", () => {
 			),
 		).rejects.toThrow("resume failed");
 
-		expect(process.env.CLINE_HOOK_AGENT_RESUME).toBeUndefined();
+		expect(process.env.RIMEFORGE_HOOK_AGENT_RESUME).toBeUndefined();
 	});
 });

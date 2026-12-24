@@ -4,9 +4,9 @@ import { Agent, createTool, Llms } from "@rimeforge/sdk";
 import { z } from "zod";
 
 const agent = new Agent({
-	providerId: "cline",
-	modelId: Llms.CLINE_DEFAULT_MODEL_ID,
-	apiKey: process.env.CLINE_API_KEY,
+	providerId: "rimeforge",
+	modelId: Llms.RIMEFORGE_DEFAULT_MODEL_ID,
+	apiKey: process.env.RIMEFORGE_API_KEY,
 	systemPrompt: "You are a helpful assistant in a terminal chat. Be concise.",
 	maxIterations: 10,
 	tools: [
@@ -69,7 +69,7 @@ function prompt(): Promise<string> {
 	});
 }
 
-console.log("Cline CLI Agent (type 'exit' to quit)\n");
+console.log("Rimeforge CLI Agent (type 'exit' to quit)\n");
 
 let isFirstMessage = true;
 while (true) {

@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // MCP OAuth state is stored in the shared MCP settings file
-// (~/.cline/data/settings/cline_mcp_settings.json) under each server's `oauth`
+// (~/.rimeforge/data/settings/rimeforge_mcp_settings.json) under each server's `oauth`
 // key, in the format @rimeforge/core (CLI, JetBrains) reads and writes:
 //
 //   { "mcpServers": { "linear": { "transport": {...}, "oauth": { "tokens": {...}, ... } } } }
@@ -18,15 +18,15 @@
 //    @rimeforge/core's authorizeMcpServerOAuth, which binds a local loopback
 //    callback server — the same flow the CLI uses.
 
+import { StateManager } from "@core/storage/StateManager"
+import { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js"
+import type { OAuthClientInformationMixed, OAuthClientMetadata, OAuthTokens } from "@modelcontextprotocol/sdk/shared/auth.js"
 import {
 	authorizeMcpServerOAuth,
 	getMcpServerOAuthState,
 	type McpServerOAuthState,
 	updateMcpServerOAuthStateAsync,
 } from "@rimeforge/core"
-import { StateManager } from "@core/storage/StateManager"
-import { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js"
-import type { OAuthClientInformationMixed, OAuthClientMetadata, OAuthTokens } from "@modelcontextprotocol/sdk/shared/auth.js"
 import crypto from "crypto"
 import { fetch } from "@/shared/net"
 import { Logger } from "@/shared/services/Logger"
@@ -43,7 +43,7 @@ const DEFAULT_HTTP_MCP_REDIRECT_URL = "http://127.0.0.1:1456/mcp/oauth/callback"
 
 /**
  * Ports the local OAuth callback server may bind. The first three match the
- * @rimeforge/core defaults; extras tolerate concurrent flows from other Cline
+ * @rimeforge/core defaults; extras tolerate concurrent flows from other Rimeforge
  * processes (CLI, another extension window) holding a port.
  */
 const MCP_OAUTH_CALLBACK_PORTS = [1456, 1457, 1458, 1459, 1460, 1461]
@@ -95,7 +95,7 @@ async function patchOAuthState(
  * through McpOAuthManager.startOAuthFlow → authorizeMcpServerOAuth, which
  * runs its own provider with a live local callback server.
  */
-class ClineOAuthClientProvider implements OAuthClientProvider {
+class RimeforgeOAuthClientProvider implements OAuthClientProvider {
 	constructor(
 		private readonly serverName: string,
 		private readonly settingsPath: string,
@@ -112,7 +112,7 @@ class ClineOAuthClientProvider implements OAuthClientProvider {
 			token_endpoint_auth_method: "none",
 			grant_types: ["authorization_code", "refresh_token"],
 			response_types: ["code"],
-			client_name: "Cline",
+			client_name: "Rimeforge",
 		}
 	}
 
@@ -226,7 +226,7 @@ export class McpOAuthManager {
 		// Import tokens from the legacy `mcpOAuthSecrets` store into the shared
 		// settings file before the first read, if any are present.
 		await this.migrateLegacySecrets(serverName, serverUrl)
-		const provider = new ClineOAuthClientProvider(serverName, await this.getSettingsPath())
+		const provider = new RimeforgeOAuthClientProvider(serverName, await this.getSettingsPath())
 		this.providers.set(key, provider)
 		return provider
 	}
@@ -252,7 +252,7 @@ export class McpOAuthManager {
 			const result = await authorizeMcpServerOAuth({
 				serverName,
 				filePath: settingsPath,
-				clientName: "Cline",
+				clientName: "Rimeforge",
 				fetch,
 				openUrl: (url) => openExternal(url),
 				callbackPorts: MCP_OAUTH_CALLBACK_PORTS,

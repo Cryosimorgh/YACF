@@ -49,7 +49,7 @@ vi.mock("../client", () => ({
 
 function createConfig() {
 	return {
-		providerId: "cline",
+		providerId: "rimeforge",
 		modelId: "anthropic/claude-haiku-4.5",
 		cwd: "/tmp/project",
 		workspaceRoot: "/tmp/project",
@@ -278,7 +278,7 @@ describe("HubRuntimeHost", () => {
 			localRuntime: {
 				extensionContext: {
 					client: {
-						name: "cline-cli",
+						name: "rimeforge-cli",
 						version: "3.0.38",
 						platform: "cli",
 						platformVersion: "3.0.38",
@@ -304,7 +304,7 @@ describe("HubRuntimeHost", () => {
 			workspaceRoot: "/tmp/project",
 			cwd: "/tmp/project",
 			sessionConfig: expect.objectContaining({
-				providerId: "cline",
+				providerId: "rimeforge",
 				modelId: "anthropic/claude-haiku-4.5",
 				cwd: "/tmp/project",
 				workspaceRoot: "/tmp/project",
@@ -316,11 +316,11 @@ describe("HubRuntimeHost", () => {
 				enableSpawnAgent: true,
 				enableAgentTeams: true,
 				headers: expect.objectContaining({
-					"HTTP-Referer": "https://cline.bot",
-					"X-Title": "Cline",
-					"User-Agent": "Cline/3.0.38",
+					"HTTP-Referer": "https://rimeforge.bot",
+					"X-Title": "Rimeforge",
+					"User-Agent": "Rimeforge/3.0.38",
 					"X-IS-MULTIROOT": "false",
-					"X-CLIENT-TYPE": "cline-cli",
+					"X-CLIENT-TYPE": "rimeforge-cli",
 					"X-CLIENT-VERSION": "3.0.38",
 					"X-PLATFORM": "cli",
 					"X-PLATFORM-VERSION": "3.0.38",
@@ -339,7 +339,7 @@ describe("HubRuntimeHost", () => {
 			}),
 			runtimeOptions: {
 				clientContext: {
-					name: "cline-cli",
+					name: "rimeforge-cli",
 					version: "3.0.38",
 					platform: "cli",
 					platformVersion: "3.0.38",
@@ -411,7 +411,7 @@ describe("HubRuntimeHost", () => {
 
 	it("uses the hub-resolved workspace in the manifest for a pathless start", async () => {
 		subscribeMock.mockReturnValue(() => {});
-		const resolvedWorkspace = "/home/host/.cline/data/workspaces/chat";
+		const resolvedWorkspace = "/home/host/.rimeforge/data/workspaces/chat";
 		commandMock.mockResolvedValue({
 			payload: {
 				session: {
@@ -581,7 +581,7 @@ describe("HubRuntimeHost", () => {
 			finishReason: "completed",
 			model: {
 				id: "anthropic/claude-haiku-4.5",
-				provider: "cline",
+				provider: "rimeforge",
 				info: {},
 			},
 			startedAt: new Date("2026-04-21T00:00:00.000Z"),
@@ -636,7 +636,7 @@ describe("HubRuntimeHost", () => {
 			interactive: true,
 			workspace: { cwd: "/tmp/project", root: "/tmp/project" },
 			model: {
-				providerId: "cline",
+				providerId: "rimeforge",
 				modelId: "anthropic/claude-haiku-4.5",
 			},
 			capabilities: {
@@ -676,7 +676,7 @@ describe("HubRuntimeHost", () => {
 		expect(started.sessionId).toBe("sess-snapshot");
 		expect(started.manifest).toMatchObject({
 			session_id: "sess-snapshot",
-			provider: "cline",
+			provider: "rimeforge",
 			model: "anthropic/claude-haiku-4.5",
 			interactive: true,
 			prompt: "Hey",
@@ -732,7 +732,7 @@ describe("HubRuntimeHost", () => {
 		commandMock.mockResolvedValueOnce({ ok: true, payload: { snapshot } });
 		await expect(host.getSession("sess-snapshot")).resolves.toMatchObject({
 			sessionId: "sess-snapshot",
-			provider: "cline",
+			provider: "rimeforge",
 			model: "anthropic/claude-haiku-4.5",
 			agentId: "agent-1",
 			conversationId: "conversation-1",

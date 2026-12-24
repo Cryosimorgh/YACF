@@ -35,8 +35,8 @@ export interface RunDashboardCommandOptions {
 	waitForShutdown?: (server: DashboardServerHandle) => Promise<void>;
 }
 
-const DASHBOARD_PORT_ENV = "CLINE_HUB_DASHBOARD_PORT";
-const WEBVIEW_DIST_ENV = "CLINE_HUB_WEBVIEW_DIST_DIR";
+const DASHBOARD_PORT_ENV = "RIMEFORGE_HUB_DASHBOARD_PORT";
+const WEBVIEW_DIST_ENV = "RIMEFORGE_HUB_WEBVIEW_DIST_DIR";
 
 function setEnvValue(name: string, value: string | undefined): () => void {
 	const previous = process.env[name];
@@ -53,14 +53,14 @@ function setEnvValue(name: string, value: string | undefined): () => void {
 }
 
 const SANDBOX_ENV_KEYS = [
-	"CLINE_SANDBOX",
-	"CLINE_SANDBOX_DATA_DIR",
-	"CLINE_DATA_DIR",
-	"CLINE_DB_DATA_DIR",
-	"CLINE_SESSION_DATA_DIR",
-	"CLINE_TEAM_DATA_DIR",
-	"CLINE_PROVIDER_SETTINGS_PATH",
-	"CLINE_HOOKS_LOG_PATH",
+	"RIMEFORGE_SANDBOX",
+	"RIMEFORGE_SANDBOX_DATA_DIR",
+	"RIMEFORGE_DATA_DIR",
+	"RIMEFORGE_DB_DATA_DIR",
+	"RIMEFORGE_SESSION_DATA_DIR",
+	"RIMEFORGE_TEAM_DATA_DIR",
+	"RIMEFORGE_PROVIDER_SETTINGS_PATH",
+	"RIMEFORGE_HOOKS_LOG_PATH",
 ] as const;
 
 async function withDashboardEnvironment<T>(
@@ -70,7 +70,7 @@ async function withDashboardEnvironment<T>(
 	const cwd = options.cwd ? resolve(options.cwd) : process.cwd();
 	const restore = [
 		setEnvValue("WORKSPACE_ROOT", options.cwd ? cwd : undefined),
-		setEnvValue("CLINE_DIR", options.configDir?.trim() || undefined),
+		setEnvValue("RIMEFORGE_DIR", options.configDir?.trim() || undefined),
 		setEnvValue("HOST", options.host),
 		setEnvValue(DASHBOARD_PORT_ENV, options.port),
 		setEnvValue("PUBLIC_URL", options.publicUrl),
@@ -78,7 +78,7 @@ async function withDashboardEnvironment<T>(
 		setEnvValue(WEBVIEW_DIST_ENV, resolveDefaultWebviewDistDir()),
 		...SANDBOX_ENV_KEYS.map((key) => setEnvValue(key, undefined)),
 	];
-	if (options.dataDir || process.env.CLINE_SANDBOX?.trim() === "1") {
+	if (options.dataDir || process.env.RIMEFORGE_SANDBOX?.trim() === "1") {
 		configureSandboxEnvironment({
 			enabled: true,
 			cwd,
@@ -108,15 +108,15 @@ function resolveDefaultWebviewDistDir(): string | undefined {
 		// Source checkout: apps/cli/src/commands/dashboard.ts
 		join(moduleDir, "../../../rimeforge-hub/dist/webview"),
 		// Node bundle: apps/cli/dist/index.js
-		join(moduleDir, "cline-hub/webview"),
+		join(moduleDir, "rimeforge-hub/webview"),
 	];
 
 	return candidates.find((candidate) => existsSync(candidate));
 }
 
 async function startDefaultDashboardServer(): Promise<DashboardServerHandle> {
-	const { startClineHubDashboardServer } = await import("@rimeforge/hub");
-	return await startClineHubDashboardServer();
+	const { startRimeforgeHubDashboardServer } = await import("@rimeforge/hub");
+	return await startRimeforgeHubDashboardServer();
 }
 
 async function openDefaultUrl(url: string): Promise<void> {
@@ -165,7 +165,7 @@ export async function runDashboardCommand(
 		const dashboardUrl =
 			server.inviteUrl || server.publicUrl || server.listenUrl;
 		options.io.writeln(
-			`${c.green}Cline dashboard listening at${c.reset} ${dashboardUrl}`,
+			`${c.green}Rimeforge dashboard listening at${c.reset} ${dashboardUrl}`,
 		);
 		if (server.hubUrl) {
 			options.io.writeln(`${c.dim}Hub endpoint: ${server.hubUrl}${c.reset}`);

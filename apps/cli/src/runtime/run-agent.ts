@@ -11,16 +11,16 @@ import type { ConsecutiveMistakeLimitContext } from "@rimeforge/shared";
 import { createSessionId } from "@rimeforge/shared";
 import { logCliError } from "../logging/errors";
 import { createCliCore } from "../session/session";
-import { resolveClineWelcomeLine } from "../tui/interactive-welcome";
+import { resolveRimeforgeWelcomeLine } from "../tui/interactive-welcome";
 import {
 	askQuestionInTerminal,
 	requestToolApproval,
 	submitAndExitInTerminal,
 } from "../utils/approval";
-import { formatCliErrorMessage } from "../utils/cline-pass-errors";
+import { formatCliErrorMessage } from "../utils/rimeforge-pass-errors";
 import { handleEvent, handleTeamEvent } from "../utils/events";
 import {
-	shouldZeroClineFreeModelCost,
+	shouldZeroRimeforgeFreeModelCost,
 	zeroCliAgentEventCost,
 	zeroCliUsageCost,
 } from "../utils/free-model-cost";
@@ -139,8 +139,8 @@ export async function runAgent(
 	config: Config,
 	userInstructionService?: UserInstructionConfigService,
 	options?: {
-		clineApiBaseUrl?: string;
-		clineProviderSettings?: ProviderSettings;
+		rimeforgeApiBaseUrl?: string;
+		rimeforgeProviderSettings?: ProviderSettings;
 	},
 ): Promise<void> {
 	// A clean one-shot run should not inherit a stale nonzero process exit code
@@ -148,13 +148,13 @@ export async function runAgent(
 	process.exitCode = 0;
 
 	if (config.verbose) {
-		const clineWelcomeLine = await resolveClineWelcomeLine({
+		const rimeforgeWelcomeLine = await resolveRimeforgeWelcomeLine({
 			config,
-			clineApiBaseUrl: options?.clineApiBaseUrl,
-			clineProviderSettings: options?.clineProviderSettings,
+			rimeforgeApiBaseUrl: options?.rimeforgeApiBaseUrl,
+			rimeforgeProviderSettings: options?.rimeforgeProviderSettings,
 		});
-		if (clineWelcomeLine && config.outputMode !== "json") {
-			writeln(clineWelcomeLine);
+		if (rimeforgeWelcomeLine && config.outputMode !== "json") {
+			writeln(rimeforgeWelcomeLine);
 		}
 	}
 
@@ -192,7 +192,7 @@ export async function runAgent(
 	let reasoningChunkCount = 0;
 	let redactedReasoningChunkCount = 0;
 	const displayedErrorMessages = new Set<string>();
-	const shouldZeroCost = await shouldZeroClineFreeModelCost(config);
+	const shouldZeroCost = await shouldZeroRimeforgeFreeModelCost(config);
 
 	const onAgentEvent = (rawEvent: AgentEvent): void => {
 		const event = zeroCliAgentEventCost(rawEvent, shouldZeroCost);

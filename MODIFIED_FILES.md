@@ -1,6 +1,6 @@
 # RimeForge modification record
 
-This fork changes the upstream work identified by revision `fa6a3452b84b64cf6b04c59aebdb42f1386c540a` ([upstream source](https://github.com/cline/cline/tree/fa6a3452b84b64cf6b04c59aebdb42f1386c540a)). The original copyright and Apache-2.0 license are retained. The following repository-relative paths were reported as changed by GitHub's comparison against the fork point at `80efc483f6e6474675f07dd624e10e97d64ed30e`. The inventory describes changes, not ownership of upstream code; Git history records the actual modifications. Deleted files are listed for provenance only.
+This fork changes the upstream work identified by revision `fa6a3452b84b64cf6b04c59aebdb42f1386c540a` ([upstream source](https://github.com/rimeforge/rimeforge/tree/fa6a3452b84b64cf6b04c59aebdb42f1386c540a)). The original copyright and Apache-2.0 license are retained. The following repository-relative paths were reported as changed by GitHub's comparison against the fork point at `80efc483f6e6474675f07dd624e10e97d64ed30e`. The inventory describes changes, not ownership of upstream code; Git history records the actual modifications. Deleted files are listed for provenance only.
 
 | Path | Change |
 | --- | --- |
@@ -14,16 +14,16 @@ This fork changes the upstream work identified by revision `fa6a3452b84b64cf6b04
 | `README.md` | modified |
 | `apps/vscode/README.marketplace.md` | modified |
 | `apps/vscode/README.md` | modified |
-| `apps/vscode/assets/icons/cline-bot.svg` | modified |
+| `apps/vscode/assets/icons/rimeforge-bot.svg` | modified |
 | `apps/vscode/assets/icons/icon.png` | modified |
 | `apps/vscode/assets/icons/icon.svg` | modified |
 | `apps/vscode/assets/icons/rimeforge-activity.svg` | added |
 | `apps/vscode/assets/icons/rimeforge-color.svg` | added |
 | `apps/vscode/package.json` | modified |
-| `apps/vscode/proto/cline/file.proto` | modified |
-| `apps/vscode/proto/cline/models.proto` | modified |
-| `apps/vscode/proto/cline/task.proto` | modified |
-| `apps/vscode/proto/cline/ui.proto` | modified |
+| `apps/vscode/proto/rimeforge/file.proto` | modified |
+| `apps/vscode/proto/rimeforge/models.proto` | modified |
+| `apps/vscode/proto/rimeforge/task.proto` | modified |
+| `apps/vscode/proto/rimeforge/ui.proto` | modified |
 | `apps/vscode/scripts/audit-rimeforge-branding.mjs` | added |
 | `apps/vscode/scripts/check-rimeforge-assets.mjs` | added |
 | `apps/vscode/src/common.ts` | modified |
@@ -57,7 +57,7 @@ This fork changes the upstream work identified by revision `fa6a3452b84b64cf6b04
 | `apps/vscode/src/registry.ts` | modified |
 | `apps/vscode/src/sdk/SdkController.ts` | modified |
 | `apps/vscode/src/sdk/builtin-slash-commands.ts` | modified |
-| `apps/vscode/src/sdk/cline-session-factory.ts` | modified |
+| `apps/vscode/src/sdk/rimeforge-session-factory.ts` | modified |
 | `apps/vscode/src/sdk/model-catalog/catalog.ts` | modified |
 | `apps/vscode/src/sdk/sdk-followup-coordinator.test.ts` | modified |
 | `apps/vscode/src/sdk/sdk-followup-coordinator.ts` | modified |
@@ -90,9 +90,9 @@ This fork changes the upstream work identified by revision `fa6a3452b84b64cf6b04
 | `apps/vscode/vitest.config.ts` | modified |
 | `apps/vscode/webview-ui/src/App.tsx` | modified |
 | `apps/vscode/webview-ui/src/CustomPostHogProvider.tsx` | modified |
-| `apps/vscode/webview-ui/src/assets/ClineLogoSanta.tsx` | removed |
-| `apps/vscode/webview-ui/src/assets/ClineLogoVariable.tsx` | removed |
-| `apps/vscode/webview-ui/src/assets/ClineLogoWhite.tsx` | removed |
+| `apps/vscode/webview-ui/src/assets/RimeforgeLogoSanta.tsx` | removed |
+| `apps/vscode/webview-ui/src/assets/RimeforgeLogoVariable.tsx` | removed |
+| `apps/vscode/webview-ui/src/assets/RimeforgeLogoWhite.tsx` | removed |
 | `apps/vscode/webview-ui/src/assets/CryosimorghMark.tsx` | added |
 | `apps/vscode/webview-ui/src/assets/RimeForgeLogo.tsx` | added |
 | `apps/vscode/webview-ui/src/assets/RimeForgeMark.tsx` | added |
@@ -127,7 +127,7 @@ This fork changes the upstream work identified by revision `fa6a3452b84b64cf6b04
 | `apps/vscode/webview-ui/src/components/chat/chat-view/utils/promptSections.ts` | added |
 | `apps/vscode/webview-ui/src/components/chat/chat-view/utils/quoteDraft.ts` | added |
 | `apps/vscode/webview-ui/src/components/chat/task-header/TaskHeader.tsx` | modified |
-| `apps/vscode/webview-ui/src/components/cline-rules/ClineRulesToggleModal.tsx` | modified |
+| `apps/vscode/webview-ui/src/components/rimeforge-rules/RimeforgeRulesToggleModal.tsx` | modified |
 | `apps/vscode/webview-ui/src/components/common/WhatsNewModal.tsx` | modified |
 | `apps/vscode/webview-ui/src/components/onboarding/OnboardingView.tsx` | modified |
 | `apps/vscode/webview-ui/src/components/settings/ApiOptions.tsx` | modified |
@@ -143,8 +143,8 @@ This fork changes the upstream work identified by revision `fa6a3452b84b64cf6b04
 | `apps/vscode/webview-ui/src/components/ui/select.stories.tsx` | modified |
 | `apps/vscode/webview-ui/src/components/welcome/HomeHeader.tsx` | modified |
 | `apps/vscode/webview-ui/src/components/welcome/WelcomeView.tsx` | modified |
-| `apps/vscode/webview-ui/src/context/ClineAuthContext.tsx` | modified |
-| `apps/vscode/webview-ui/src/hooks/useClinePassPromo.ts` | modified |
+| `apps/vscode/webview-ui/src/context/RimeforgeAuthContext.tsx` | modified |
+| `apps/vscode/webview-ui/src/hooks/useRimeforgePassPromo.ts` | modified |
 | `apps/vscode/webview-ui/src/utils/validate.ts` | modified |
 | `bun.lock` | modified |
 | `docs/rimeforge/composer-git.png` | added |
@@ -178,7 +178,7 @@ This fork changes the upstream work identified by revision `fa6a3452b84b64cf6b04
 | `sdk/packages/core/src/types/events.ts` | modified |
 | `sdk/packages/core/src/types/session.ts` | modified |
 | `sdk/packages/shared/src/agents/types.ts` | modified |
-| `sdk/packages/shared/src/prompt/cline.test.ts` | modified |
+| `sdk/packages/shared/src/prompt/rimeforge.test.ts` | modified |
 | `sdk/packages/shared/src/prompt/system/act.ts` | modified |
 | `sdk/packages/shared/src/prompt/system/yolo.ts` | modified |
 | `sdk/packages/shared/src/storage/paths.ts` | modified |
@@ -189,25 +189,25 @@ This compliance update also adds NOTICE and MODIFIED_FILES.md, updates both exte
 
 First-party workspace packages and selected internal paths/symbols were renamed. Commentable modified source files carry a modification notice; the following paths are the accompanying inventory for all affected formats. Existing upstream legal notices remain unchanged. Runtime protocol identifiers and third-party integration names are not mechanically rewritten.
 
-- `.agents/skills/cline-sdk/SKILL.md`
-- `.agents/skills/cline-sdk/references/agent/REFERENCE.md`
-- `.agents/skills/cline-sdk/references/agent/api.md`
-- `.agents/skills/cline-sdk/references/agent/gotchas.md`
-- `.agents/skills/cline-sdk/references/agent/patterns.md`
-- `.agents/skills/cline-sdk/references/clinecore/REFERENCE.md`
-- `.agents/skills/cline-sdk/references/clinecore/api.md`
-- `.agents/skills/cline-sdk/references/clinecore/gotchas.md`
-- `.agents/skills/cline-sdk/references/clinecore/patterns.md`
-- `.agents/skills/cline-sdk/references/plugins/REFERENCE.md`
-- `.agents/skills/cline-sdk/references/production/REFERENCE.md`
-- `.agents/skills/cline-sdk/references/providers/REFERENCE.md`
-- `.agents/skills/cline-sdk/references/scheduling/REFERENCE.md`
-- `.agents/skills/cline-sdk/references/tools/REFERENCE.md`
-- `.cline/skills/publish-cli/SKILL.md`
-- `.cline/skills/publish-desktop/SKILL.md`
-- `.cline/skills/tuistory/SKILL.md`
-- `.clinerules/general.md`
-- `.clinerules/sdk-migration.md`
+- `.agents/skills/rimeforge-sdk/SKILL.md`
+- `.agents/skills/rimeforge-sdk/references/agent/REFERENCE.md`
+- `.agents/skills/rimeforge-sdk/references/agent/api.md`
+- `.agents/skills/rimeforge-sdk/references/agent/gotchas.md`
+- `.agents/skills/rimeforge-sdk/references/agent/patterns.md`
+- `.agents/skills/rimeforge-sdk/references/rimeforgecore/REFERENCE.md`
+- `.agents/skills/rimeforge-sdk/references/rimeforgecore/api.md`
+- `.agents/skills/rimeforge-sdk/references/rimeforgecore/gotchas.md`
+- `.agents/skills/rimeforge-sdk/references/rimeforgecore/patterns.md`
+- `.agents/skills/rimeforge-sdk/references/plugins/REFERENCE.md`
+- `.agents/skills/rimeforge-sdk/references/production/REFERENCE.md`
+- `.agents/skills/rimeforge-sdk/references/providers/REFERENCE.md`
+- `.agents/skills/rimeforge-sdk/references/scheduling/REFERENCE.md`
+- `.agents/skills/rimeforge-sdk/references/tools/REFERENCE.md`
+- `.rimeforge/skills/publish-cli/SKILL.md`
+- `.rimeforge/skills/publish-desktop/SKILL.md`
+- `.rimeforge/skills/tuistory/SKILL.md`
+- `.rimeforgerules/general.md`
+- `.rimeforgerules/sdk-migration.md`
 - `.github/dependabot.yml`
 - `.github/workflows/cryosimorgh-release-retention.yml`
 - `.github/workflows/desktop-publish.yml`
@@ -331,8 +331,8 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/cli/src/tests/helpers/constants.ts`
 - `apps/cli/src/tui/checkpoint-picker-items.test.ts`
 - `apps/cli/src/tui/checkpoint-picker-items.ts`
-- `apps/cli/src/tui/cline-account.test.ts`
-- `apps/cli/src/tui/cline-account.ts`
+- `apps/cli/src/tui/rimeforge-account.test.ts`
+- `apps/cli/src/tui/rimeforge-account.ts`
 - `apps/cli/src/tui/commands/slash-command-registry.ts`
 - `apps/cli/src/tui/components/chat-entry.tsx`
 - `apps/cli/src/tui/components/chat-message-list.tsx`
@@ -345,8 +345,8 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/cli/src/tui/components/dialogs/provider-picker.test.ts`
 - `apps/cli/src/tui/components/dialogs/provider-picker.tsx`
 - `apps/cli/src/tui/components/dialogs/tool-approval.tsx`
-- `apps/cli/src/tui/components/model-selector/cline-model-entries.ts`
-- `apps/cli/src/tui/components/model-selector/cline-model-picker.tsx`
+- `apps/cli/src/tui/components/model-selector/rimeforge-model-entries.ts`
+- `apps/cli/src/tui/components/model-selector/rimeforge-model-picker.tsx`
 - `apps/cli/src/tui/components/model-selector/model-selector.tsx`
 - `apps/cli/src/tui/components/status-bar.tsx`
 - `apps/cli/src/tui/contexts/event-bridge-context.tsx`
@@ -378,8 +378,8 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/cli/src/tui/views/onboarding/view.tsx`
 - `apps/cli/src/utils/approval.ts`
 - `apps/cli/src/utils/chat-models.ts`
-- `apps/cli/src/utils/cline-client-identity.ts`
-- `apps/cli/src/utils/cline-pass-errors.ts`
+- `apps/cli/src/utils/rimeforge-client-identity.ts`
+- `apps/cli/src/utils/rimeforge-pass-errors.ts`
 - `apps/cli/src/utils/common.ts`
 - `apps/cli/src/utils/enterprise.ts`
 - `apps/cli/src/utils/events.test.ts`
@@ -439,9 +439,9 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/examples/desktop-app/sidecar/chat-session.ts`
 - `apps/examples/desktop-app/sidecar/cli-runtime.ts`
 - `apps/examples/desktop-app/sidecar/client-context.ts`
-- `apps/examples/desktop-app/sidecar/cline-auth.ts`
-- `apps/examples/desktop-app/sidecar/cline-connectors-api.test.ts`
-- `apps/examples/desktop-app/sidecar/cline-connectors-api.ts`
+- `apps/examples/desktop-app/sidecar/rimeforge-auth.ts`
+- `apps/examples/desktop-app/sidecar/rimeforge-connectors-api.test.ts`
+- `apps/examples/desktop-app/sidecar/rimeforge-connectors-api.ts`
 - `apps/examples/desktop-app/sidecar/cloud-handoff.test.ts`
 - `apps/examples/desktop-app/sidecar/cloud-handoff.ts`
 - `apps/examples/desktop-app/sidecar/cloud-session-snapshots.ts`
@@ -659,7 +659,7 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/rimeforge-hub/src/webview/index.html`
 - `apps/rimeforge-hub/src/webview/package.json`
 - `apps/rimeforge-hub/src/webview/public/32x32.png`
-- `apps/rimeforge-hub/src/webview/public/cline-logo-filled.svg`
+- `apps/rimeforge-hub/src/webview/public/rimeforge-logo-filled.svg`
 - `apps/rimeforge-hub/src/webview/public/favicon.svg`
 - `apps/rimeforge-hub/src/webview/public/icon.ico`
 - `apps/rimeforge-hub/src/webview/public/icon.png`
@@ -788,23 +788,23 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/vscode/NOTICE`
 - `apps/vscode/README.marketplace.md`
 - `apps/vscode/README.md`
-- `apps/vscode/assets/icons/cline-bot.svg`
+- `apps/vscode/assets/icons/rimeforge-bot.svg`
 - `apps/vscode/assets/icons/icon.png`
 - `apps/vscode/assets/icons/icon.svg`
 - `apps/vscode/assets/icons/rimeforge-activity.svg`
 - `apps/vscode/assets/icons/rimeforge-color.svg`
 - `apps/vscode/bunfig.toml`
 - `apps/vscode/package.json`
-- `apps/vscode/proto/cline/file.proto`
-- `apps/vscode/proto/cline/models.proto`
-- `apps/vscode/proto/cline/task.proto`
-- `apps/vscode/proto/cline/ui.proto`
+- `apps/vscode/proto/rimeforge/file.proto`
+- `apps/vscode/proto/rimeforge/models.proto`
+- `apps/vscode/proto/rimeforge/task.proto`
+- `apps/vscode/proto/rimeforge/ui.proto`
 - `apps/vscode/scripts/audit-rimeforge-branding.mjs`
 - `apps/vscode/scripts/check-rimeforge-assets.mjs`
 - `apps/vscode/scripts/run-bun-tests.ts`
 - `apps/vscode/scripts/run-bun-unit-tests.ts`
 - `apps/vscode/src/common.ts`
-- `apps/vscode/src/core/context/instructions/user-instructions/cline-rules.ts`
+- `apps/vscode/src/core/context/instructions/user-instructions/rimeforge-rules.ts`
 - `apps/vscode/src/core/context/instructions/user-instructions/frontmatter.ts`
 - `apps/vscode/src/core/controller/account/openAiCodexSignIn.ts`
 - `apps/vscode/src/core/controller/file/attachDroppedFile.test.ts`
@@ -813,11 +813,11 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/vscode/src/core/controller/file/refreshSkills.ts`
 - `apps/vscode/src/core/controller/marketplace/marketplace-helpers.ts`
 - `apps/vscode/src/core/controller/models/__tests__/providerSwitchNormalization.test.ts`
-- `apps/vscode/src/core/controller/models/__tests__/refreshClineRecommendedModels.test.ts`
+- `apps/vscode/src/core/controller/models/__tests__/refreshRimeforgeRecommendedModels.test.ts`
 - `apps/vscode/src/core/controller/models/manageYacfProfiles.ts`
 - `apps/vscode/src/core/controller/models/providerCatalogShared.ts`
 - `apps/vscode/src/core/controller/models/providerSwitchNormalization.ts`
-- `apps/vscode/src/core/controller/models/refreshClineRecommendedModels.ts`
+- `apps/vscode/src/core/controller/models/refreshRimeforgeRecommendedModels.ts`
 - `apps/vscode/src/core/controller/models/refreshOpenAiModels.ts`
 - `apps/vscode/src/core/controller/state/getStateToPostToWebview.ts`
 - `apps/vscode/src/core/controller/state/updateSettings.ts`
@@ -853,7 +853,7 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/vscode/src/sdk/background-failure.ts`
 - `apps/vscode/src/sdk/bedrock-config.ts`
 - `apps/vscode/src/sdk/builtin-slash-commands.ts`
-- `apps/vscode/src/sdk/cline-request-client-context.test.ts`
+- `apps/vscode/src/sdk/rimeforge-request-client-context.test.ts`
 - `apps/vscode/src/sdk/cloud-session-host.test.ts`
 - `apps/vscode/src/sdk/cloud-session-host.ts`
 - `apps/vscode/src/sdk/hooks-adapter.ts`
@@ -936,11 +936,11 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/vscode/src/sdk/yacf-reasoning-style.ts`
 - `apps/vscode/src/sdk/yacf-skill-install.test.ts`
 - `apps/vscode/src/sdk/yacf-skill-install.ts`
-- `apps/vscode/src/services/ClineClientIdentity.test.ts`
-- `apps/vscode/src/services/ClineClientIdentity.ts`
+- `apps/vscode/src/services/RimeforgeClientIdentity.test.ts`
+- `apps/vscode/src/services/RimeforgeClientIdentity.ts`
 - `apps/vscode/src/services/cloud/CloudSessionsService.ts`
 - `apps/vscode/src/services/cloud/cloudSessionsFeature.ts`
-- `apps/vscode/src/services/error/ClineError.ts`
+- `apps/vscode/src/services/error/RimeforgeError.ts`
 - `apps/vscode/src/services/feature-flags/index.ts`
 - `apps/vscode/src/services/mcp/McpHub.ts`
 - `apps/vscode/src/services/mcp/McpOAuthManager.ts`
@@ -959,9 +959,9 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/vscode/src/shared/storage/provider-keys.ts`
 - `apps/vscode/src/shared/storage/state-keys.ts`
 - `apps/vscode/src/shared/storage/storage-context.ts`
-- `apps/vscode/src/standalone/cline-core.ts`
+- `apps/vscode/src/standalone/rimeforge-core.ts`
 - `apps/vscode/src/test/bun-test-preload.ts`
-- `apps/vscode/src/test/cline-core-vitest-stub.ts`
+- `apps/vscode/src/test/rimeforge-core-vitest-stub.ts`
 - `apps/vscode/src/test/cloud/cloud-credit-error-boundary.test.ts`
 - `apps/vscode/src/test/cloud/cloud-outcome-boundary.test.ts`
 - `apps/vscode/src/test/cloud/cloud-service-contract.test.ts`
@@ -1012,7 +1012,7 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/vscode/webview-ui/src/components/chat/chat-view/utils/promptSections.ts`
 - `apps/vscode/webview-ui/src/components/chat/chat-view/utils/quoteDraft.ts`
 - `apps/vscode/webview-ui/src/components/chat/task-header/TaskHeader.tsx`
-- `apps/vscode/webview-ui/src/components/cline-rules/ClineRulesToggleModal.tsx`
+- `apps/vscode/webview-ui/src/components/rimeforge-rules/RimeforgeRulesToggleModal.tsx`
 - `apps/vscode/webview-ui/src/components/common/WhatsNewModal.tsx`
 - `apps/vscode/webview-ui/src/components/onboarding/OnboardingView.tsx`
 - `apps/vscode/webview-ui/src/components/settings/ApiOptions.tsx`
@@ -1033,20 +1033,20 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `apps/vscode/webview-ui/src/components/ui/select.stories.tsx`
 - `apps/vscode/webview-ui/src/components/welcome/HomeHeader.tsx`
 - `apps/vscode/webview-ui/src/components/welcome/WelcomeView.tsx`
-- `apps/vscode/webview-ui/src/context/ClineAuthContext.tsx`
-- `apps/vscode/webview-ui/src/hooks/useClinePassPromo.ts`
+- `apps/vscode/webview-ui/src/context/RimeforgeAuthContext.tsx`
+- `apps/vscode/webview-ui/src/hooks/useRimeforgePassPromo.ts`
 - `apps/vscode/webview-ui/src/hooks/useProviderUsageCostDisplay.ts`
 - `apps/vscode/webview-ui/src/utils/validate.ts`
 - `bun.lock`
-- `docs/cline-overview.mdx`
+- `docs/rimeforge-overview.mdx`
 - `docs/customization/plugins.mdx`
-- `docs/getting-started/installing-cline.mdx`
+- `docs/getting-started/installing-rimeforge.mdx`
 - `docs/rimeforge/composer-git.png`
 - `docs/rimeforge/internal-migration.md`
 - `docs/rimeforge/profile-switch.svg`
 - `docs/sdk/architecture/hub-spoke.mdx`
 - `docs/sdk/architecture/overview.mdx`
-- `docs/sdk/clinecore.mdx`
+- `docs/sdk/rimeforgecore.mdx`
 - `docs/sdk/events.mdx`
 - `docs/sdk/guides/creating-custom-tools.mdx`
 - `docs/sdk/guides/multi-agent-teams.mdx`
@@ -1058,19 +1058,19 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `docs/sdk/plugin-install.mdx`
 - `docs/sdk/plugins.mdx`
 - `docs/sdk/reference/agent.mdx`
-- `docs/sdk/reference/cline-core.mdx`
+- `docs/sdk/reference/rimeforge-core.mdx`
 - `docs/sdk/reference/gateway.mdx`
 - `docs/sdk/reference/tools-api.mdx`
 - `docs/sdk/reference/types.mdx`
 - `docs/sdk/tools.mdx`
-- `docs/tools-reference/all-cline-tools.mdx`
+- `docs/tools-reference/all-rimeforge-tools.mdx`
 - `evals/analysis/package-lock.json`
 - `evals/analysis/package.json`
 - `package.json`
 - `scripts/migrate-rimeforge-internals.mjs`
 - `scripts/yacf-reasoning-benchmark.mjs`
-- `sdk/.cline/rules/worktree_dependency_hygiene.md`
-- `sdk/.cline/skills/plugin.md`
+- `sdk/.rimeforge/rules/worktree_dependency_hygiene.md`
+- `sdk/.rimeforge/skills/plugin.md`
 - `sdk/AGENTS.md`
 - `sdk/ARCHITECTURE.md`
 - `sdk/CHANGELOG.md`
@@ -1116,21 +1116,21 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `sdk/packages/core/scripts/compact-session.ts`
 - `sdk/packages/core/scripts/telemetry-smoke-host.ts`
 - `sdk/packages/core/scripts/telemetry-smoke.ts`
-- `sdk/packages/core/src/ClineCore.test.ts`
-- `sdk/packages/core/src/ClineCore.ts`
+- `sdk/packages/core/src/RimeforgeCore.test.ts`
+- `sdk/packages/core/src/RimeforgeCore.ts`
 - `sdk/packages/core/src/account/rpc.ts`
 - `sdk/packages/core/src/artifacts/publish.ts`
 - `sdk/packages/core/src/artifacts/ux-verification.ts`
-- `sdk/packages/core/src/auth/cline.ts`
+- `sdk/packages/core/src/auth/rimeforge.ts`
 - `sdk/packages/core/src/auth/codex.ts`
 - `sdk/packages/core/src/auth/oca.ts`
 - `sdk/packages/core/src/auth/provider-auth-registry.ts`
 - `sdk/packages/core/src/auth/types.ts`
-- `sdk/packages/core/src/cline-core/automation.test.ts`
-- `sdk/packages/core/src/cline-core/automation.ts`
-- `sdk/packages/core/src/cline-core/start-input.ts`
-- `sdk/packages/core/src/cline-core/telemetry.ts`
-- `sdk/packages/core/src/cline-core/types.ts`
+- `sdk/packages/core/src/rimeforge-core/automation.test.ts`
+- `sdk/packages/core/src/rimeforge-core/automation.ts`
+- `sdk/packages/core/src/rimeforge-core/start-input.ts`
+- `sdk/packages/core/src/rimeforge-core/telemetry.ts`
+- `sdk/packages/core/src/rimeforge-core/types.ts`
 - `sdk/packages/core/src/cloud/api.test.ts`
 - `sdk/packages/core/src/cloud/api.ts`
 - `sdk/packages/core/src/cloud/computer-use-prompt.ts`
@@ -1391,15 +1391,15 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `sdk/packages/core/src/services/connectors/daemon-connector-reconnect.ts`
 - `sdk/packages/core/src/services/feature-flags/FeatureFlagsService.test.ts`
 - `sdk/packages/core/src/services/feature-flags/FeatureFlagsService.ts`
-- `sdk/packages/core/src/services/feature-flags/cline-account-feature-flags.test.ts`
-- `sdk/packages/core/src/services/feature-flags/cline-account-feature-flags.ts`
+- `sdk/packages/core/src/services/feature-flags/rimeforge-account-feature-flags.test.ts`
+- `sdk/packages/core/src/services/feature-flags/rimeforge-account-feature-flags.ts`
 - `sdk/packages/core/src/services/feature-flags/posthog.ts`
 - `sdk/packages/core/src/services/feature-flags/providers.ts`
 - `sdk/packages/core/src/services/global-settings.ts`
 - `sdk/packages/core/src/services/llms/apihandler-agent-model-adapter.test.ts`
 - `sdk/packages/core/src/services/llms/apihandler-agent-model-adapter.ts`
-- `sdk/packages/core/src/services/llms/cline-recommended-models.test.ts`
-- `sdk/packages/core/src/services/llms/cline-recommended-models.ts`
+- `sdk/packages/core/src/services/llms/rimeforge-recommended-models.test.ts`
+- `sdk/packages/core/src/services/llms/rimeforge-recommended-models.ts`
 - `sdk/packages/core/src/services/llms/configured-provider-registry.ts`
 - `sdk/packages/core/src/services/llms/handler-factory.routing.test.ts`
 - `sdk/packages/core/src/services/llms/handler-factory.test.ts`
@@ -1530,7 +1530,7 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `sdk/packages/llms/package.json`
 - `sdk/packages/llms/scripts/generate-models.ts`
 - `sdk/packages/llms/scripts/models/generate-models-dev.ts`
-- `sdk/packages/llms/src/catalog/catalog-cline-recommended.ts`
+- `sdk/packages/llms/src/catalog/catalog-rimeforge-recommended.ts`
 - `sdk/packages/llms/src/catalog/catalog.generated.ts`
 - `sdk/packages/llms/src/catalog/model-operation.test.ts`
 - `sdk/packages/llms/src/catalog/model-operation.ts`
@@ -1547,8 +1547,8 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `sdk/packages/llms/src/providers/builtins-runtime.ts`
 - `sdk/packages/llms/src/providers/builtins.test.ts`
 - `sdk/packages/llms/src/providers/builtins.ts`
-- `sdk/packages/llms/src/providers/cline-client-headers.test.ts`
-- `sdk/packages/llms/src/providers/cline-client-headers.ts`
+- `sdk/packages/llms/src/providers/rimeforge-client-headers.test.ts`
+- `sdk/packages/llms/src/providers/rimeforge-client-headers.ts`
 - `sdk/packages/llms/src/providers/compat.ts`
 - `sdk/packages/llms/src/providers/config.ts`
 - `sdk/packages/llms/src/providers/error-classification.ts`
@@ -1596,8 +1596,8 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `sdk/packages/llms/src/providers/vendors/bedrock.test.ts`
 - `sdk/packages/llms/src/providers/vendors/bedrock.ts`
 - `sdk/packages/llms/src/providers/vendors/bedrock.wire.test.ts`
-- `sdk/packages/llms/src/providers/vendors/cline.test.ts`
-- `sdk/packages/llms/src/providers/vendors/cline.ts`
+- `sdk/packages/llms/src/providers/vendors/rimeforge.test.ts`
+- `sdk/packages/llms/src/providers/vendors/rimeforge.ts`
 - `sdk/packages/llms/src/providers/vendors/community.ts`
 - `sdk/packages/llms/src/providers/vendors/google.test.ts`
 - `sdk/packages/llms/src/providers/vendors/google.ts`
@@ -1636,14 +1636,14 @@ First-party workspace packages and selected internal paths/symbols were renamed.
 - `sdk/packages/shared/src/index.browser.ts`
 - `sdk/packages/shared/src/index.ts`
 - `sdk/packages/shared/src/llms/model-info.ts`
-- `sdk/packages/shared/src/prompt/cline.test.ts`
-- `sdk/packages/shared/src/prompt/cline.ts`
+- `sdk/packages/shared/src/prompt/rimeforge.test.ts`
+- `sdk/packages/shared/src/prompt/rimeforge.ts`
 - `sdk/packages/shared/src/prompt/system/act.ts`
 - `sdk/packages/shared/src/prompt/system/index.ts`
 - `sdk/packages/shared/src/prompt/system/yolo.ts`
 - `sdk/packages/shared/src/providers/defaults.ts`
 - `sdk/packages/shared/src/rpc/runtime.ts`
-- `sdk/packages/shared/src/runtime/cline-environment.ts`
+- `sdk/packages/shared/src/runtime/rimeforge-environment.ts`
 - `sdk/packages/shared/src/storage/paths.ts`
 - `sdk/packages/shared/src/team/types.ts`
 - `sdk/packages/ui/ADOPTION.md`

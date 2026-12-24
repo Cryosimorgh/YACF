@@ -65,7 +65,7 @@ const BEDROCK_INFERENCE_PROFILE_REQUIRED_PATTERNS: readonly RegExp[] = [
 	/^amazon\.nova-(?:2|micro|lite|pro|premier)/,
 	// OpenAI GPT-5.x / GPT-6 (Sol, Luna, Astra, Terra) launched profile-only;
 	// gpt-oss has on-demand throughput and keeps its bare id
-	// (cline/cline#14468).
+	// (rimeforge/rimeforge#14468).
 	/^openai\.gpt-(?!oss-)/,
 	/^deepseek\./,
 	/^meta\.llama3-[23]-/,

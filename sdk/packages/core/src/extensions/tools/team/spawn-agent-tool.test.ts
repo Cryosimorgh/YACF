@@ -296,7 +296,7 @@ describe("createSpawnAgentTool", () => {
 		);
 	});
 
-	it("appends workspace metadata for cline sub-agents when missing", async () => {
+	it("appends workspace metadata for rimeforge sub-agents when missing", async () => {
 		const { createSpawnAgentTool } = await import("./spawn-agent-tool.js");
 		runMock.mockResolvedValue({
 			text: "ok",
@@ -316,7 +316,7 @@ describe("createSpawnAgentTool", () => {
 
 		const tool = createSpawnAgentTool({
 			configProvider: createDelegatedAgentConfigProvider({
-				providerId: "cline",
+				providerId: "rimeforge",
 				modelId: "anthropic/claude-sonnet-4.6",
 				cwd: "/repo/demo",
 				workspaceMetadata,
@@ -343,7 +343,7 @@ describe("createSpawnAgentTool", () => {
 		);
 	});
 
-	it("does not duplicate workspace metadata for cline sub-agents", async () => {
+	it("does not duplicate workspace metadata for rimeforge sub-agents", async () => {
 		const { createSpawnAgentTool } = await import("./spawn-agent-tool.js");
 		runMock.mockResolvedValue({
 			text: "ok",
@@ -365,7 +365,7 @@ describe("createSpawnAgentTool", () => {
 
 		const tool = createSpawnAgentTool({
 			configProvider: createDelegatedAgentConfigProvider({
-				providerId: "cline",
+				providerId: "rimeforge",
 				modelId: "anthropic/claude-sonnet-4.6",
 				cwd: "/repo/demo",
 				workspaceMetadata: "# Workspace Configuration\n{}",
@@ -402,7 +402,7 @@ describe("createSpawnAgentTool", () => {
 		});
 
 		const configProvider = createDelegatedAgentConfigProvider({
-			providerId: "cline",
+			providerId: "rimeforge",
 			modelId: "stale-model",
 			apiKey: "oauth-access-old",
 			temperature: 0.3,

@@ -1,7 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
-	ClineCoreListHistoryOptions,
-	ClineCoreStartInput,
 	CompareCheckpointInput,
 	CompareCheckpointResult,
 	CoreSessionEvent,
@@ -12,6 +10,8 @@ import type {
 	PendingPromptsUpdateInput,
 	RestoreInput,
 	RestoreResult,
+	RimeforgeCoreListHistoryOptions,
+	RimeforgeCoreStartInput,
 	SendSessionInput,
 	SessionAccumulatedUsage,
 	SessionCompactionState,
@@ -26,15 +26,15 @@ import type { AgentResult } from "@rimeforge/shared"
 export interface SdkSessionHost {
 	readonly runtimeAddress: string | undefined
 	start(input: StartSessionInput): Promise<StartSessionResult>
-	start(input: ClineCoreStartInput): Promise<StartSessionResult>
+	start(input: RimeforgeCoreStartInput): Promise<StartSessionResult>
 	send(input: SendSessionInput): Promise<AgentResult | undefined>
 	getAccumulatedUsage(sessionId: string): Promise<SessionAccumulatedUsage | undefined>
 	abort(sessionId: string, reason?: unknown): Promise<void>
 	stop(sessionId: string): Promise<void>
 	dispose(reason?: string): Promise<void>
 	get(sessionId: string): Promise<SessionRecord | undefined>
-	list(limit?: number, options?: Omit<ClineCoreListHistoryOptions, "limit">): Promise<SessionHistoryRecord[]>
-	listHistory(options?: ClineCoreListHistoryOptions): Promise<SessionHistoryRecord[]>
+	list(limit?: number, options?: Omit<RimeforgeCoreListHistoryOptions, "limit">): Promise<SessionHistoryRecord[]>
+	listHistory(options?: RimeforgeCoreListHistoryOptions): Promise<SessionHistoryRecord[]>
 	delete(sessionId: string): Promise<boolean>
 	readMessages(sessionId: string): Promise<SdkInitialMessages>
 	/**

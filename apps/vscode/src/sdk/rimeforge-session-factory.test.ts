@@ -4,10 +4,13 @@ import os from "node:os"
 import path from "node:path"
 import type { CoreSessionConfig } from "@rimeforge/core"
 import * as LlmsModels from "@rimeforge/llms"
-import { ApiFormat } from "@shared/proto/cline/models"
+import { ApiFormat } from "@shared/proto/rimeforge/models"
 import { Logger } from "@shared/services/Logger"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import * as netModule from "@/shared/net"
+import { parseProviderId } from "./model-catalog/provider-id"
+import { createProviderConfigStore } from "./model-catalog/store"
+import { normalizeProviderReasoningSettings } from "./provider-reasoning"
 import {
 	buildResumeSessionInput,
 	buildSessionConfig,
@@ -21,9 +24,6 @@ import {
 	resolveProviderFetch,
 	updateHistoryItem,
 } from "./rimeforge-session-factory"
-import { parseProviderId } from "./model-catalog/provider-id"
-import { createProviderConfigStore } from "./model-catalog/store"
-import { normalizeProviderReasoningSettings } from "./provider-reasoning"
 
 const mocks = vi.hoisted(() => {
 	const providerSettingsManager = {
@@ -84,13 +84,13 @@ vi.mock("@shared/services/Logger", () => ({
 // ---------------------------------------------------------------------------
 
 let tempDir: string
-const previousGlobalSettingsPath = process.env.CLINE_GLOBAL_SETTINGS_PATH
-const previousDataDir = process.env.CLINE_DATA_DIR
+const previousGlobalSettingsPath = process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH
+const previousDataDir = process.env.RIMEFORGE_DATA_DIR
 
 beforeEach(() => {
-	tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "cline-session-factory-"))
-	process.env.CLINE_DATA_DIR = tempDir
-	process.env.CLINE_GLOBAL_SETTINGS_PATH = path.join(tempDir, "global-settings.json")
+	tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rimeforge-session-factory-"))
+	process.env.RIMEFORGE_DATA_DIR = tempDir
+	process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = path.join(tempDir, "global-settings.json")
 	vi.clearAllMocks()
 	LlmsModels.resetRegistry()
 	mocks.stateManager.getApiConfiguration.mockReturnValue({
@@ -113,8 +113,8 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-	process.env.CLINE_GLOBAL_SETTINGS_PATH = previousGlobalSettingsPath
-	process.env.CLINE_DATA_DIR = previousDataDir
+	process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = previousGlobalSettingsPath
+	process.env.RIMEFORGE_DATA_DIR = previousDataDir
 	fs.rmSync(tempDir, { recursive: true, force: true })
 })
 
@@ -144,9 +144,9 @@ function makeBaseConfig(overrides: Partial<CoreSessionConfig> = {}): CoreSession
 // ---------------------------------------------------------------------------
 
 describe("getDefaultModelIdForProvider", () => {
-	it("uses the SDK provider catalog for the Cline default model", () => {
-		expect(getDefaultModelIdForProvider("cline")).toBe(
-			LlmsModels.MODEL_COLLECTIONS_BY_PROVIDER_ID.cline.provider.defaultModelId,
+	it("uses the SDK provider catalog for the Rimeforge default model", () => {
+		expect(getDefaultModelIdForProvider("rimeforge")).toBe(
+			LlmsModels.MODEL_COLLECTIONS_BY_PROVIDER_ID.rimeforge.provider.defaultModelId,
 		)
 	})
 
@@ -329,7 +329,7 @@ describe("resolveProviderFetch", () => {
 	})
 
 	it("keeps the proxy-aware fetch for everything else", () => {
-		for (const providerId of ["anthropic", "cline", "openrouter", "bedrock"]) {
+		for (const providerId of ["anthropic", "rimeforge", "openrouter", "bedrock"]) {
 			expect(resolveProviderFetch(providerId, undefined)).toBe(netModule.fetch)
 		}
 	})
@@ -403,10 +403,10 @@ describe("normalizeProviderReasoningSettings", () => {
 // ---------------------------------------------------------------------------
 
 describe("buildSessionConfig", () => {
-	it("resolves Cline OAuth credentials after defaulting to the Cline provider", async () => {
+	it("resolves Rimeforge OAuth credentials after defaulting to the Rimeforge provider", async () => {
 		mocks.stateManager.getApiConfiguration.mockReturnValue({} as any)
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
-			provider: "cline",
+			provider: "rimeforge",
 			auth: {
 				accessToken: "workos:test-access-token",
 				refreshToken: "test-refresh-token",
@@ -415,52 +415,54 @@ describe("buildSessionConfig", () => {
 
 		const config = await buildSessionConfig({ cwd: "/tmp/workspace" })
 
-		expect(config.providerId).toBe("cline")
+		expect(config.providerId).toBe("rimeforge")
 		expect(config.apiKey).toBe("workos:test-access-token")
 		expect(config.systemPrompt).toContain("# Workspace Configuration")
 		expect(config.systemPrompt).toContain(JSON.stringify("/tmp/workspace"))
 	})
 
-	it("resolves ClinePass from the shared Cline OAuth credentials", async () => {
+	it("resolves RimeforgePass from the shared Rimeforge OAuth credentials", async () => {
 		mocks.providerSettingsManager.getProviderSettings.mockImplementation((providerId?: string) => {
-			if (providerId !== "cline") {
+			if (providerId !== "rimeforge") {
 				return undefined
 			}
 			return {
-				provider: "cline",
+				provider: "rimeforge",
 				auth: {
-					accessToken: "workos:shared-cline-token",
+					accessToken: "workos:shared-rimeforge-token",
 					refreshToken: "shared-refresh-token",
 				},
 			} as any
 		})
 
-		const apiKey = resolveApiKey("cline-pass", {
-			actModeApiProvider: "cline-pass",
+		const apiKey = resolveApiKey("rimeforge-pass", {
+			actModeApiProvider: "rimeforge-pass",
 		} as any)
 
-		expect(apiKey).toBe("workos:shared-cline-token")
-		expect(mocks.providerSettingsManager.getProviderSettings).toHaveBeenCalledWith("cline")
+		expect(apiKey).toBe("workos:shared-rimeforge-token")
+		expect(mocks.providerSettingsManager.getProviderSettings).toHaveBeenCalledWith("rimeforge")
 	})
 
-	it("preserves explicit ClinePass API keys from state before OAuth storage", () => {
+	it("preserves explicit RimeforgePass API keys from state before OAuth storage", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
-			provider: "cline",
+			provider: "rimeforge",
 			auth: { accessToken: "workos:stored-token" },
 		} as any)
 
-		expect(resolveApiKey("cline-pass", { clineApiKey: "workos:configured-token" } as any)).toBe("workos:configured-token")
+		expect(resolveApiKey("rimeforge-pass", { rimeforgeApiKey: "workos:configured-token" } as any)).toBe(
+			"workos:configured-token",
+		)
 		expect(mocks.providerSettingsManager.getProviderSettings).not.toHaveBeenCalled()
 	})
 
-	it("preserves explicit Cline API keys from state before OAuth storage", () => {
+	it("preserves explicit Rimeforge API keys from state before OAuth storage", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
-			provider: "cline",
+			provider: "rimeforge",
 			auth: { accessToken: "workos:stored-token" },
 		} as any)
 
-		expect(resolveApiKey("cline", { clineApiKey: "workos:configured-cline-token" } as any)).toBe(
-			"workos:configured-cline-token",
+		expect(resolveApiKey("rimeforge", { rimeforgeApiKey: "workos:configured-rimeforge-token" } as any)).toBe(
+			"workos:configured-rimeforge-token",
 		)
 		expect(mocks.providerSettingsManager.getProviderSettings).not.toHaveBeenCalled()
 	})
@@ -904,7 +906,7 @@ describe("buildSessionConfig", () => {
 		})
 	})
 
-	// Regression test for cline/cline#13464: undici's default 5-minute
+	// Regression test for rimeforge/rimeforge#13464: undici's default 5-minute
 	// idle-body timeout (UND_ERR_BODY_TIMEOUT) killed LM Studio requests
 	// mid-stream even while the local server was actively generating tokens.
 	it("gives LM Studio the fetch that ignores undici's idle timeouts", async () => {
@@ -1200,7 +1202,7 @@ describe("buildSessionConfig", () => {
 		// the top level (manual compaction budgets).
 		expect(config.knownModels).toBeDefined()
 		expect((config.providerConfig as any).knownModels).toBeDefined()
-		// Mirrored onto providerConfig for the compaction summarizer (CLINE-2911).
+		// Mirrored onto providerConfig for the compaction summarizer (RIMEFORGE-2911).
 		expect((config.providerConfig as any).maxOutputTokens).toBe(4_096)
 		expect((config as any).maxTokensPerTurn).toBe(4_096)
 	})
@@ -1574,19 +1576,19 @@ describe("buildSessionConfig", () => {
 		expect(config.providerConfig).not.toHaveProperty("sap")
 	})
 
-	it("uses ClinePass model storage and omits empty nested apiKey so SDK OAuth can fill it", async () => {
+	it("uses RimeforgePass model storage and omits empty nested apiKey so SDK OAuth can fill it", async () => {
 		mocks.stateManager.getApiConfiguration.mockReturnValue({
-			actModeApiProvider: "cline-pass",
-			actModeClinePassModelId: "cline-pass/glm-5.2",
+			actModeApiProvider: "rimeforge-pass",
+			actModeRimeforgePassModelId: "rimeforge-pass/glm-5.2",
 		} as any)
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue(undefined)
 
 		const config = await buildSessionConfig({ cwd: "/tmp/workspace" })
 
-		expect(config.providerId).toBe("cline-pass")
-		expect(config.modelId).toBe("cline-pass/glm-5.2")
+		expect(config.providerId).toBe("rimeforge-pass")
+		expect(config.modelId).toBe("rimeforge-pass/glm-5.2")
 		expect(config.apiKey).toBe("")
-		expect(config.providerConfig).toMatchObject({ providerId: "cline-pass", modelId: "cline-pass/glm-5.2" })
+		expect(config.providerConfig).toMatchObject({ providerId: "rimeforge-pass", modelId: "rimeforge-pass/glm-5.2" })
 		expect(config.providerConfig).not.toHaveProperty("apiKey")
 	})
 
@@ -1610,7 +1612,7 @@ describe("buildSessionConfig", () => {
 	})
 
 	it("uses the configured SDK compaction strategy when auto condense is enabled", async () => {
-		writeJson(process.env.CLINE_GLOBAL_SETTINGS_PATH!, { compactionStrategy: "basic" })
+		writeJson(process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH!, { compactionStrategy: "basic" })
 		mocks.stateManager.getGlobalSettingsKey.mockImplementation((key: string) => {
 			if (key === "useAutoCondense") {
 				return true
@@ -1630,7 +1632,7 @@ describe("buildSessionConfig", () => {
 	})
 
 	it("falls back to agentic SDK compaction for an invalid stored strategy", async () => {
-		writeJson(process.env.CLINE_GLOBAL_SETTINGS_PATH!, { compactionStrategy: "invalid" })
+		writeJson(process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH!, { compactionStrategy: "invalid" })
 		mocks.stateManager.getGlobalSettingsKey.mockImplementation((key: string) => {
 			if (key === "useAutoCondense") {
 				return true
@@ -1689,9 +1691,12 @@ describe("buildSessionConfig", () => {
 
 	it.each(["act", "plan"] as const)("explains the unified task memory tool in %s mode", async (mode) => {
 		mocks.stateManager.getApiConfiguration.mockReturnValue({
-			actModeApiProvider: "openai", planModeApiProvider: "openai",
-			actModeOpenAiModelId: "local", planModeOpenAiModelId: "local",
-			openAiApiKey: "test-key", openAiBaseUrl: "http://127.0.0.1:4141/v1",
+			actModeApiProvider: "openai",
+			planModeApiProvider: "openai",
+			actModeOpenAiModelId: "local",
+			planModeOpenAiModelId: "local",
+			openAiApiKey: "test-key",
+			openAiBaseUrl: "http://127.0.0.1:4141/v1",
 		} as any)
 		const config = await buildSessionConfig({ cwd: "/tmp/workspace", mode })
 		expect(config.systemPrompt).toContain("context_memory")
@@ -1731,19 +1736,19 @@ describe("buildSessionConfig", () => {
 			workspaceRoot: "/workspace",
 			mode: "act",
 			runtime: {
-				modelSelection: { providerId: "cline", modelId: "fixture-cloud-model" },
+				modelSelection: { providerId: "rimeforge", modelId: "fixture-cloud-model" },
 				platform: "linux",
 			},
 		})
 
 		expect(config).toMatchObject({
-			providerId: "cline",
+			providerId: "rimeforge",
 			modelId: "fixture-cloud-model",
 			cwd: "/workspace",
 			workspaceRoot: "/workspace",
 			mode: "act",
 			providerConfig: {
-				providerId: "cline",
+				providerId: "rimeforge",
 				modelId: "fixture-cloud-model",
 			},
 			extensionContext: {

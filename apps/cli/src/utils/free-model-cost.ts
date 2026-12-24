@@ -1,9 +1,9 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { type AgentEvent, buildClineClientHeaders } from "@rimeforge/core";
-import { getClineEnvironmentConfig } from "@rimeforge/shared";
+import { type AgentEvent, buildRimeforgeClientHeaders } from "@rimeforge/core";
+import { getRimeforgeEnvironmentConfig } from "@rimeforge/shared";
 import type { Config } from "./types";
 
-const CLINE_RECOMMENDED_MODELS_TIMEOUT_MS = 5_000;
+const RIMEFORGE_RECOMMENDED_MODELS_TIMEOUT_MS = 5_000;
 const freeModelIdsByBaseUrl = new Map<
 	string,
 	Promise<readonly string[] | undefined>
@@ -20,25 +20,25 @@ function modelIdsMatch(selectedModelId: string, freeModelId: string): boolean {
 	return selected === free;
 }
 
-function resolveClineRecommendedModelsUrl(baseUrl: string): string {
+function resolveRimeforgeRecommendedModelsUrl(baseUrl: string): string {
 	const normalizedBaseUrl = baseUrl.trim().replace(/\/+$/, "");
 	const apiBaseUrl = normalizedBaseUrl.endsWith("/api/v1")
 		? normalizedBaseUrl.slice(0, -"/api/v1".length)
 		: normalizedBaseUrl;
-	return `${apiBaseUrl}/api/v1/ai/cline/recommended-models`;
+	return `${apiBaseUrl}/api/v1/ai/rimeforge/recommended-models`;
 }
 
-async function fetchClineFreeModelIds(
+async function fetchRimeforgeFreeModelIds(
 	baseUrl: string,
 ): Promise<readonly string[] | undefined> {
 	const controller = new AbortController();
 	const timeout = setTimeout(
 		() => controller.abort(),
-		CLINE_RECOMMENDED_MODELS_TIMEOUT_MS,
+		RIMEFORGE_RECOMMENDED_MODELS_TIMEOUT_MS,
 	);
 	try {
-		const response = await fetch(resolveClineRecommendedModelsUrl(baseUrl), {
-			headers: buildClineClientHeaders(),
+		const response = await fetch(resolveRimeforgeRecommendedModelsUrl(baseUrl), {
+			headers: buildRimeforgeClientHeaders(),
 			signal: controller.signal,
 		});
 		if (!response.ok) return undefined;
@@ -59,11 +59,11 @@ async function fetchClineFreeModelIds(
 	}
 }
 
-function getClineFreeModelIds(baseUrl: string): Promise<readonly string[]> {
+function getRimeforgeFreeModelIds(baseUrl: string): Promise<readonly string[]> {
 	const cacheKey = baseUrl.trim();
 	let cached = freeModelIdsByBaseUrl.get(cacheKey);
 	if (!cached) {
-		cached = fetchClineFreeModelIds(cacheKey).then((ids) => {
+		cached = fetchRimeforgeFreeModelIds(cacheKey).then((ids) => {
 			if (!ids) freeModelIdsByBaseUrl.delete(cacheKey);
 			return ids;
 		});
@@ -72,18 +72,18 @@ function getClineFreeModelIds(baseUrl: string): Promise<readonly string[]> {
 	return cached.then((ids) => ids ?? []);
 }
 
-export async function shouldZeroClineFreeModelCost(
+export async function shouldZeroRimeforgeFreeModelCost(
 	config: Pick<Config, "providerId" | "modelId" | "baseUrl">,
 ): Promise<boolean> {
-	// Free models are also selectable on ClinePass — they ride usage billing at $0
-	if (config.providerId !== "cline" && config.providerId !== "cline-pass")
+	// Free models are also selectable on RimeforgePass — they ride usage billing at $0
+	if (config.providerId !== "rimeforge" && config.providerId !== "rimeforge-pass")
 		return false;
 	const modelId = normalizeModelId(config.modelId);
 	if (!modelId) return false;
 
 	const baseUrl =
-		config.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl;
-	const freeModelIds = await getClineFreeModelIds(baseUrl);
+		config.baseUrl?.trim() || getRimeforgeEnvironmentConfig().apiBaseUrl;
+	const freeModelIds = await getRimeforgeFreeModelIds(baseUrl);
 	return freeModelIds.some((freeModelId) =>
 		modelIdsMatch(modelId, freeModelId),
 	);
@@ -122,6 +122,6 @@ export function zeroCliAgentEventCost(
 	return next as unknown as AgentEvent;
 }
 
-export function clearClineFreeModelCostCache(): void {
+export function clearRimeforgeFreeModelCostCache(): void {
 	freeModelIdsByBaseUrl.clear();
 }

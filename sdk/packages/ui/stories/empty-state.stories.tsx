@@ -55,7 +55,7 @@ function EmptyStateExample({
 				}
 			/>
 			{activations > 0 ? (
-				<output className="text-cline-ui-muted-foreground text-cline-ui-xs">
+				<output className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 					{lastAction} clicked. Total actions: {activations}.
 				</output>
 			) : null}
@@ -156,7 +156,7 @@ export const Responsive: Story = {
 		const [width, setWidth] = useState(240);
 		return (
 			<div className="grid grid-cols-1 gap-4">
-				<label className="grid gap-2 text-cline-ui-xs" htmlFor={widthId}>
+				<label className="grid gap-2 text-rimeforge-ui-xs" htmlFor={widthId}>
 					Container width: {width}px (limited to available space)
 					<input
 						id={widthId}

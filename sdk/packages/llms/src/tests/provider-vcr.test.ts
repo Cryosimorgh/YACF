@@ -41,15 +41,15 @@ interface StoredProviderSettingsLike {
 
 const targets: ProviderVcrTarget[] = [
 	{
-		label: "Cline provider",
-		providerId: "cline",
+		label: "Rimeforge provider",
+		providerId: "rimeforge",
 		modelId: "anthropic/claude-sonnet-4.6",
 		playbackConfig: {
-			providerId: "cline",
+			providerId: "rimeforge",
 			modelId: "anthropic/claude-sonnet-4.6",
 			apiKey: "workos:test-token",
 		},
-		cassetteName: "cline-anthropic-sonnet.json",
+		cassetteName: "rimeforge-anthropic-sonnet.json",
 	},
 	{
 		label: "ChatGPT OAuth provider",
@@ -156,15 +156,15 @@ function readEnvironmentApiKey(providerId: string): string | undefined {
 	switch (providerId) {
 		case "anthropic":
 			return readString(process.env.ANTHROPIC_API_KEY);
-		case "cline":
-			return readString(process.env.CLINE_API_KEY);
+		case "rimeforge":
+			return readString(process.env.RIMEFORGE_API_KEY);
 		default:
 			return undefined;
 	}
 }
 
 function formatApiKey(providerId: string, apiKey: string): string {
-	if (providerId === "cline" && !apiKey.startsWith("workos:")) {
+	if (providerId === "rimeforge" && !apiKey.startsWith("workos:")) {
 		return `workos:${apiKey}`;
 	}
 	return apiKey;
@@ -242,11 +242,11 @@ function configureVcr(cassettePath: string): void {
 			: undefined;
 	activeCassetteSucceeded = false;
 	assertPlaybackCassetteHasRequestContracts(cassettePath);
-	process.env.CLINE_VCR = RECORD_MODE ? "record" : "playback";
-	process.env.CLINE_VCR_CASSETTE = cassettePath;
-	process.env.CLINE_VCR_INCLUDE_REQUEST_BODY = "1";
-	process.env.CLINE_VCR_FILTER = "";
-	initVcr(process.env.CLINE_VCR);
+	process.env.RIMEFORGE_VCR = RECORD_MODE ? "record" : "playback";
+	process.env.RIMEFORGE_VCR_CASSETTE = cassettePath;
+	process.env.RIMEFORGE_VCR_INCLUDE_REQUEST_BODY = "1";
+	process.env.RIMEFORGE_VCR_FILTER = "";
+	initVcr(process.env.RIMEFORGE_VCR);
 }
 
 function keepRecordedCassette(): void {

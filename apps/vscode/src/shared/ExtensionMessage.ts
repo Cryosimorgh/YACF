@@ -8,13 +8,13 @@ import type { Environment } from "../config"
 import { AutoApprovalSettings } from "./AutoApprovalSettings"
 import { ApiConfiguration } from "./api"
 import { BrowserSettings } from "./BrowserSettings"
-import { ClineFeatureSetting } from "./ClineFeatureSetting"
-import { BannerCardData } from "./cline/banner"
-import { ClineRulesToggles } from "./cline-rules"
 import type { CloudTaskTargetView, CurrentCloudTaskInfo } from "./cloud/cloud-sessions"
 import { HistoryItem } from "./HistoryItem"
 import { McpDisplayMode } from "./McpDisplayMode"
-import { ClineMessageModelInfo } from "./messages"
+import { RimeforgeMessageModelInfo } from "./messages"
+import { RimeforgeFeatureSetting } from "./RimeforgeFeatureSetting"
+import { BannerCardData } from "./rimeforge/banner"
+import { RimeforgeRulesToggles } from "./rimeforge-rules"
 import { Mode } from "./storage/types"
 import { TelemetrySetting } from "./TelemetrySetting"
 import { UserInfo } from "./UserInfo"
@@ -36,7 +36,7 @@ export type Platform = "aix" | "darwin" | "freebsd" | "linux" | "openbsd" | "sun
 
 export const DEFAULT_PLATFORM = "unknown"
 
-export const COMMAND_CANCEL_TOKEN = "__cline_command_cancel__"
+export const COMMAND_CANCEL_TOKEN = "__rimeforge_command_cancel__"
 
 export interface ExtensionState {
 	isNewUser: boolean
@@ -49,7 +49,7 @@ export interface ExtensionState {
 	remoteBrowserHost?: string
 	preferredLanguage?: string
 	mode: Mode
-	clineMessages: ClineMessage[]
+	rimeforgeMessages: RimeforgeMessage[]
 	checkpointRestoreInput?: {
 		text: string
 		images?: string[]
@@ -58,7 +58,7 @@ export interface ExtensionState {
 	}
 	/**
 	 * The single authoritative UI mode for the current turn, owned by the extension. The webview
-	 * renders the footer/buttons/thinking indicator from this, NOT from the tail of clineMessages.
+	 * renders the footer/buttons/thinking indicator from this, NOT from the tail of rimeforgeMessages.
 	 * Optional for classic/legacy (absent => webview falls back to legacy tail heuristics).
 	 */
 	turnState?: TurnState
@@ -75,7 +75,7 @@ export interface ExtensionState {
 	 */
 	stateVersion?: number
 	/**
-	 * Conversation/replica fence for this snapshot (see ClineMessage.epoch). A snapshot with a
+	 * Conversation/replica fence for this snapshot (see RimeforgeMessage.epoch). A snapshot with a
 	 * newer epoch replaces the webview transcript; an older one is dropped; an equal one merges.
 	 * Optional for classic/legacy.
 	 */
@@ -87,7 +87,7 @@ export interface ExtensionState {
 	enableCheckpointsSetting?: boolean
 	platform: Platform
 	environment?: Environment
-	/** The editor Cline runs in, as the host reports it ("Visual Studio Code", "Cursor", "PyCharm Professional"). */
+	/** The editor Rimeforge runs in, as the host reports it ("Visual Studio Code", "Cursor", "PyCharm Professional"). */
 	hostName?: string
 	shouldShowAnnouncement: boolean
 	taskHistory: HistoryItem[]
@@ -112,27 +112,27 @@ export interface ExtensionState {
 	 */
 	extensionVariant?: "legacy" | "next"
 	distinctId: string
-	globalClineRulesToggles: ClineRulesToggles
-	localClineRulesToggles: ClineRulesToggles
-	localWorkflowToggles: ClineRulesToggles
-	globalWorkflowToggles: ClineRulesToggles
-	localCursorRulesToggles: ClineRulesToggles
-	localWindsurfRulesToggles: ClineRulesToggles
-	remoteRulesToggles?: ClineRulesToggles
-	remoteWorkflowToggles?: ClineRulesToggles
-	localAgentsRulesToggles: ClineRulesToggles
+	globalRimeforgeRulesToggles: RimeforgeRulesToggles
+	localRimeforgeRulesToggles: RimeforgeRulesToggles
+	localWorkflowToggles: RimeforgeRulesToggles
+	globalWorkflowToggles: RimeforgeRulesToggles
+	localCursorRulesToggles: RimeforgeRulesToggles
+	localWindsurfRulesToggles: RimeforgeRulesToggles
+	remoteRulesToggles?: RimeforgeRulesToggles
+	remoteWorkflowToggles?: RimeforgeRulesToggles
+	localAgentsRulesToggles: RimeforgeRulesToggles
 	mcpResponsesCollapsed?: boolean
 	useAutoCondense?: boolean
 	compactionStrategy?: string
 	webSearchEnabled?: boolean
 	subagentsEnabled?: boolean
-	worktreesEnabled?: ClineFeatureSetting
+	worktreesEnabled?: RimeforgeFeatureSetting
 	favoritedModelIds: string[]
 	// NEW: Add workspace information
 	workspaceRoots: WorkspaceRoot[]
 	primaryRootIndex: number
 	isMultiRootWorkspace: boolean
-	multiRootSetting: ClineFeatureSetting
+	multiRootSetting: RimeforgeFeatureSetting
 	lastDismissedInfoBannerVersion: number
 	lastDismissedModelBannerVersion: number
 	lastDismissedCliBannerVersion: number
@@ -148,26 +148,26 @@ export interface ExtensionState {
 	showFeatureTips?: boolean
 	banners?: BannerCardData[]
 	welcomeBanners?: BannerCardData[]
-	/** Cline Cloud sessions rollout flag; shows the Settings toggle. */
+	/** Rimeforge Cloud sessions rollout flag; shows the Settings toggle. */
 	cloudSessionsAvailable?: boolean
-	/** Cline Cloud sessions are available and turned on in Settings. */
+	/** Rimeforge Cloud sessions are available and turned on in Settings. */
 	cloudSessionsEnabled?: boolean
 	/** Where a new task runs, resolved from the user's choice, the account's repositories and the workspace. */
 	cloudTaskTarget?: CloudTaskTargetView
-	/** Present while the displayed task runs in Cline Cloud. */
+	/** Present while the displayed task runs in Rimeforge Cloud. */
 	currentCloudTask?: CurrentCloudTaskInfo
-	/** Cline model the displayed cloud task runs on, else the one a new cloud task would use. */
+	/** Rimeforge model the displayed cloud task runs on, else the one a new cloud task would use. */
 	cloudModelId?: string
-	/** Cline model a new cloud task would run on; Settings edits this one. */
+	/** Rimeforge model a new cloud task would run on; Settings edits this one. */
 	nextCloudModelId?: string
-	/** Whether the account has ClinePass for cloud tasks; unset until checked, or when the check failed. */
-	clinePassSubscribed?: boolean
+	/** Whether the account has RimeforgePass for cloud tasks; unset until checked, or when the check failed. */
+	rimeforgePassSubscribed?: boolean
 	openAiCodexIsAuthenticated?: boolean
 }
 
 /**
  * The authoritative UI mode for the current agent turn, owned by the extension. The webview reads
- * this instead of inferring mode from the tail of clineMessages.
+ * this instead of inferring mode from the tail of rimeforgeMessages.
  */
 export type TurnPhase =
 	| "idle" // no active turn; input enabled, no buttons
@@ -180,7 +180,7 @@ export type TurnPhase =
 
 export interface TurnState {
 	phase: TurnPhase
-	/** ts of the ClineMessage this phase is "about" (e.g. the pending approval/ask). */
+	/** ts of the RimeforgeMessage this phase is "about" (e.g. the pending approval/ask). */
 	anchorTs?: number
 	/** Monotonic; the webview keeps the highest-seq TurnState and ignores older ones. */
 	seq: number
@@ -194,11 +194,11 @@ export interface QueuedPrompt {
 	attachmentCount: number
 }
 
-export interface ClineMessage {
+export interface RimeforgeMessage {
 	ts: number
 	type: "ask" | "say"
-	ask?: ClineAsk
-	say?: ClineSay
+	ask?: RimeforgeAsk
+	say?: RimeforgeSay
 	text?: string
 	reasoning?: string
 	images?: string[]
@@ -223,10 +223,10 @@ export interface ClineMessage {
 	isOperationOutsideWorkspace?: boolean
 	conversationHistoryIndex?: number
 	conversationHistoryDeletedRange?: [number, number] // for when conversation history is truncated for API requests
-	modelInfo?: ClineMessageModelInfo
+	modelInfo?: RimeforgeMessageModelInfo
 }
 
-export type ClineAsk =
+export type RimeforgeAsk =
 	| "followup"
 	| "plan_mode_respond"
 	| "act_mode_respond"
@@ -246,7 +246,7 @@ export type ClineAsk =
 	| "report_bug"
 	| "use_subagents"
 
-export type ClineSay =
+export type RimeforgeSay =
 	| "task"
 	| "error"
 	| "api_req_started"
@@ -271,7 +271,7 @@ export type ClineSay =
 	| "use_mcp_server"
 	| "diff_error"
 	| "deleted_api_reqs"
-	| "clineignore_error"
+	| "rimeforgeignore_error"
 	| "command_permission_denied"
 	| "checkpoint_created"
 	| "load_mcp_documentation"
@@ -285,7 +285,7 @@ export type ClineSay =
 	| "compaction" // context compaction progress/result divider
 	| "cloud_provisioning" // cloud sandbox start/resume progress
 
-export interface ClineSayTool {
+export interface RimeforgeSayTool {
 	tool:
 		| "editedExistingFile"
 		| "newFileCreated"
@@ -316,7 +316,7 @@ export interface ClineSayTool {
 const browserActions = ["launch", "click", "type", "scroll_down", "scroll_up", "close"] as const
 export type BrowserAction = (typeof browserActions)[number]
 
-export interface ClineSayBrowserAction {
+export interface RimeforgeSayBrowserAction {
 	action: BrowserAction
 	coordinate?: string
 	text?: string
@@ -340,7 +340,7 @@ export interface SubagentStatusItem {
 	error?: string
 }
 
-export interface ClineSaySubagentStatus {
+export interface RimeforgeSaySubagentStatus {
 	status: "running" | "completed" | "failed"
 	total: number
 	completed: number
@@ -362,7 +362,7 @@ export type BrowserActionResult = {
 	currentMousePosition?: string
 }
 
-export interface ClineAskUseMcpServer {
+export interface RimeforgeAskUseMcpServer {
 	serverName: string
 	type: "use_mcp_tool" | "access_mcp_resource"
 	toolName?: string
@@ -370,30 +370,30 @@ export interface ClineAskUseMcpServer {
 	uri?: string
 }
 
-export interface ClineAskUseSubagents {
+export interface RimeforgeAskUseSubagents {
 	prompts: string[]
 }
 
-export interface ClinePlanModeResponse {
+export interface RimeforgePlanModeResponse {
 	response: string
 	options?: string[]
 	selected?: string
 }
 
-export interface ClineAskQuestion {
+export interface RimeforgeAskQuestion {
 	question: string
 	options?: string[]
 	selected?: string
 }
 
-export interface ClineApiReqInfo {
+export interface RimeforgeApiReqInfo {
 	request?: string
 	tokensIn?: number
 	tokensOut?: number
 	cacheWrites?: number
 	cacheReads?: number
 	cost?: number
-	cancelReason?: ClineApiReqCancelReason
+	cancelReason?: RimeforgeApiReqCancelReason
 	streamingFailedMessage?: string
 }
 
@@ -402,7 +402,7 @@ export interface ClineApiReqInfo {
  * divider (apps/cli/src/tui/utils/compaction-status.ts): a "started" row shows
  * a spinner and is later updated in place (same ts) to its terminal status.
  */
-export interface ClineCompactionInfo {
+export interface RimeforgeCompactionInfo {
 	status: "started" | "completed" | "skipped" | "failed" | "cancelled"
 	mode: "auto" | "manual"
 	tokensBefore?: number
@@ -415,13 +415,13 @@ export interface ClineCompactionInfo {
  * JSON payload of a say:"cloud_provisioning" message. The row is updated in
  * place (same ts) as the sandbox advances through its phases.
  */
-export interface ClineCloudProvisioningInfo {
+export interface RimeforgeCloudProvisioningInfo {
 	phase: "starting" | "cloning_repo" | "agent_starting" | "resuming"
 	repo?: string
 	branch?: string
 }
 
-export interface ClineSubagentUsageInfo {
+export interface RimeforgeSubagentUsageInfo {
 	source: "subagents"
 	tokensIn: number
 	tokensOut: number
@@ -430,6 +430,6 @@ export interface ClineSubagentUsageInfo {
 	cost: number
 }
 
-type ClineApiReqCancelReason = "streaming_failed" | "user_cancelled" | "retries_exhausted"
+type RimeforgeApiReqCancelReason = "streaming_failed" | "user_cancelled" | "retries_exhausted"
 
 export const COMPLETION_RESULT_CHANGES_FLAG = "HAS_CHANGES"

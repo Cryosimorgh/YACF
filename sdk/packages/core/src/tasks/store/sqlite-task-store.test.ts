@@ -23,7 +23,7 @@ describe("SqliteAgendaTaskStore", () => {
 	let store: SqliteAgendaTaskStore;
 
 	beforeEach(() => {
-		directory = mkdtempSync(join(tmpdir(), "cline-task-store-"));
+		directory = mkdtempSync(join(tmpdir(), "rimeforge-task-store-"));
 		store = new SqliteAgendaTaskStore({
 			dbPath: join(directory, "tasks.db"),
 		});
@@ -50,7 +50,7 @@ describe("SqliteAgendaTaskStore", () => {
 			availableAt: "2035-01-01T00:00:00.000Z",
 			expiresAt: "2035-01-10T00:00:00.000Z",
 			createdBy: AGENT,
-			specPath: join(WORKSPACE_ROOT, ".cline", "tasks", `${taskId}.task.md`),
+			specPath: join(WORKSPACE_ROOT, ".rimeforge", "tasks", `${taskId}.task.md`),
 		};
 	}
 
@@ -133,7 +133,7 @@ describe("SqliteAgendaTaskStore", () => {
 			workspaceRoot: OTHER_WORKSPACE_ROOT,
 			specPath: join(
 				OTHER_WORKSPACE_ROOT,
-				".cline",
+				".rimeforge",
 				"tasks",
 				"other-workspace.task.md",
 			),
@@ -183,7 +183,7 @@ describe("SqliteAgendaTaskStore", () => {
 			workspaceRoot: join(canonicalOther, "nested", ".."),
 			specPath: join(
 				canonicalOther,
-				".cline",
+				".rimeforge",
 				"tasks",
 				"workspace-archived.task.md",
 			),
@@ -193,7 +193,7 @@ describe("SqliteAgendaTaskStore", () => {
 			workspaceRoot: canonicalOther,
 			specPath: join(
 				canonicalOther,
-				".cline",
+				".rimeforge",
 				"tasks",
 				"workspace-duplicate.task.md",
 			),

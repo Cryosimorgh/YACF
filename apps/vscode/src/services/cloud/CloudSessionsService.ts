@@ -8,7 +8,7 @@ import {
 	CloudSessionError as CoreCloudSessionError,
 	type CloudSessionRecord as CoreCloudSessionRecord,
 } from "@rimeforge/core/cloud"
-import { ClineEnv } from "@/config"
+import { RimeforgeEnv } from "@/config"
 import { fetch } from "@/shared/net"
 import { Logger } from "@/shared/services/Logger"
 
@@ -63,7 +63,7 @@ export interface CloudSessionsServiceOptions {
 	getAuthToken: () => Promise<string | null | undefined>
 	getActiveOrganizationId: () => string | null | undefined
 	fetch?: typeof fetch
-	/** Explicit endpoints for hermetic hosts and tests. Production uses ClineEnv. */
+	/** Explicit endpoints for hermetic hosts and tests. Production uses RimeforgeEnv. */
 	apiBaseUrl?: string
 	appBaseUrl?: string
 }
@@ -76,11 +76,11 @@ export class CloudSessionsService {
 	}
 
 	get apiBaseUrl(): string {
-		return trimTrailingSlash(this.options.apiBaseUrl ?? ClineEnv.config().apiBaseUrl)
+		return trimTrailingSlash(this.options.apiBaseUrl ?? RimeforgeEnv.config().apiBaseUrl)
 	}
 
 	get appBaseUrl(): string {
-		return trimTrailingSlash(this.options.appBaseUrl ?? ClineEnv.config().appBaseUrl)
+		return trimTrailingSlash(this.options.appBaseUrl ?? RimeforgeEnv.config().appBaseUrl)
 	}
 
 	dashboardUrl(sessionId: string): string {
@@ -103,7 +103,7 @@ export class CloudSessionsService {
 	private async requireToken(): Promise<string> {
 		const token = (await this.options.getAuthToken())?.trim()
 		if (!token) {
-			throw new CloudSessionError("authentication_required", "Sign in to Cline to use cloud sessions.")
+			throw new CloudSessionError("authentication_required", "Sign in to Rimeforge to use cloud sessions.")
 		}
 		return token
 	}

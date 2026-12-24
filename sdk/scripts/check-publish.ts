@@ -134,9 +134,9 @@ async function main(): Promise<number> {
 		`\nFound ${published.length} published package(s): ${published.map((pkg) => pkg.name).join(", ")}\n`,
 	);
 
-	const testDir = await mkdtemp(join(tmpdir(), "cline-pkg-verify-"));
-	const packDir = await mkdtemp(join(tmpdir(), "cline-pkg-packs-"));
-	const bunCacheDir = await mkdtemp(join(tmpdir(), "cline-pkg-bun-cache-"));
+	const testDir = await mkdtemp(join(tmpdir(), "rimeforge-pkg-verify-"));
+	const packDir = await mkdtemp(join(tmpdir(), "rimeforge-pkg-packs-"));
+	const bunCacheDir = await mkdtemp(join(tmpdir(), "rimeforge-pkg-bun-cache-"));
 	const tarballs: { name: string; tarball: string }[] = [];
 	const packedManifests = new Map<string, PackedManifest>();
 
@@ -205,7 +205,7 @@ async function main(): Promise<number> {
 			tarballs.map((entry) => [entry.name, `file:${entry.tarball}`]),
 		);
 		const testPkg = {
-			name: "cline-pkg-verify",
+			name: "rimeforge-pkg-verify",
 			private: true,
 			type: "module",
 			dependencies: tarballDependencies,
@@ -287,8 +287,8 @@ async function main(): Promise<number> {
 					`import { join } from "node:path";`,
 					`try {`,
 					`  const root = await import("@rimeforge/core");`,
-					`  if (typeof root.ClineCore?.create !== "function") {`,
-					`    console.error("  FAIL @rimeforge/core: root export is missing ClineCore.create");`,
+					`  if (typeof root.RimeforgeCore?.create !== "function") {`,
+					`    console.error("  FAIL @rimeforge/core: root export is missing RimeforgeCore.create");`,
 					`    process.exit(1);`,
 					`  }`,
 					`} catch (error) {`,

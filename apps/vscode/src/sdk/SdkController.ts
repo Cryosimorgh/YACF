@@ -1,10 +1,10 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { stageReference, syncReference } from "./task-reference"
+
 // Replaces classic src/core/controller/index.ts (see origin/main)
 //
 // The SDK-backed Controller. It provides the same interface as the classic
 // Controller but delegates session lifecycle (initTask, askResponse,
-// cancelTask, …) to the Cline SDK (@rimeforge/core) and bridges SDK events to
+// cancelTask, …) to the Rimeforge SDK (@rimeforge/core) and bridges SDK events to
 // the webview's gRPC streams.
 import * as fs from "node:fs/promises"
 import * as path from "node:path"
@@ -31,46 +31,54 @@ import { formatDisplayUserInput, type RemoteConfig, type RemoteConfigBundle } fr
 import { isWorkspaceTrusted, trustWorkspace } from "@rimeforge/shared/storage"
 import type { ApiConfiguration } from "@shared/api"
 import type { ChatContent } from "@shared/ChatContent"
-import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
 import { CLOUD_CREATION_UNCONFIRMED_ERROR_CODE, CLOUD_SESSION_MODE, isCloudSessionId } from "@shared/cloud/cloud-sessions"
 import { mentionRegexGlobal } from "@shared/context-mentions"
-import type { ClineApiReqInfo, ClineMessage, ExtensionState } from "@shared/ExtensionMessage"
+import type { ExtensionState, RimeforgeApiReqInfo, RimeforgeMessage } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
-import { DeleteAllTaskHistoryCount, type GetTaskHistoryRequest, TaskHistoryArray, TaskResponse } from "@shared/proto/cline/task"
+import {
+	DeleteAllTaskHistoryCount,
+	type GetTaskHistoryRequest,
+	TaskHistoryArray,
+	TaskResponse,
+} from "@shared/proto/rimeforge/task"
+import { RIMEFORGE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/RimeforgeAccount"
 import type { Settings } from "@shared/storage/state-keys"
 import type { Mode } from "@shared/storage/types"
 import type { TelemetrySetting } from "@shared/TelemetrySetting"
-import type { ClineCheckpointRestore } from "@shared/WebviewMessage"
-import { ClineEnv } from "@/config"
-import { parseMentions } from "@/core/mentions"
+import type { RimeforgeCheckpointRestore } from "@shared/WebviewMessage"
+import { RimeforgeEnv } from "@/config"
 import { HookDiscoveryCache } from "@/core/hooks/HookDiscoveryCache"
+import { parseMentions } from "@/core/mentions"
 import { ensureMcpServersDirectoryExists, getWindowWorkspaceRoots } from "@/core/storage/disk"
 import { clearSdkRemoteConfig, refreshSdkRemoteConfig } from "@/core/storage/remote-config/sdk-refresh"
 import { StateManager } from "@/core/storage/StateManager"
 import { WorkspaceRootManager } from "@/core/workspace/WorkspaceRootManager"
 import { HostProvider } from "@/hosts/host-provider"
-import { buildNotificationChatUri, notificationWorkspaceKey, notifyTaskCompletion } from "@/hosts/vscode/rimeforge-desktop-notifications"
+import {
+	buildNotificationChatUri,
+	notificationWorkspaceKey,
+	notifyTaskCompletion,
+} from "@/hosts/vscode/rimeforge-desktop-notifications"
 import { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
 import { ExtensionRegistryInfo } from "@/registry"
 import { OcaAuthService } from "@/services/auth/oca/OcaAuthService"
 import { UrlContentFetcher } from "@/services/browser/UrlContentFetcher"
 import { CloudSessionsService } from "@/services/cloud/CloudSessionsService"
 import { isCloudSessionsFeatureAvailable, isCloudSessionsFeatureEnabled } from "@/services/cloud/cloudSessionsFeature"
-import { ClineError } from "@/services/error/ClineError"
+import { RimeforgeError } from "@/services/error/RimeforgeError"
 import { McpHub } from "@/services/mcp/McpHub"
 import { telemetryService } from "@/services/telemetry"
-import type { ClineExtensionContext } from "@/shared/cline"
 import { toLegacyApiProvider } from "@/shared/model-catalog/provider-helpers"
 import { fetch } from "@/shared/net"
 import { ShowMessageRequest, ShowMessageType } from "@/shared/proto/host/window"
+import type { RimeforgeExtensionContext } from "@/shared/rimeforge"
 import { Logger } from "@/shared/services/Logger"
 import { resolveDataDirFromEnv } from "@/shared/storage/storage-context"
-import { isClineManagedProvider } from "@/shared/utils/cline"
+import { isRimeforgeManagedProvider } from "@/shared/utils/rimeforge"
 import { arePathsEqual, getDesktopDir } from "@/utils/path"
-import { ClineAccountService } from "./account-service"
+import { RimeforgeAccountService } from "./account-service"
 import { AuthService, LogoutReason } from "./auth-service"
 import { BUILTIN_SLASH_COMMANDS } from "./builtin-slash-commands"
-import { buildStartSessionInput, createHistoryItemFromSession } from "./rimeforge-session-factory"
 import { MessageTranslatorState, reshapeErrorForWebview } from "./message-translator"
 import { createProviderCatalog } from "./model-catalog/catalog"
 import type { Disposable, ProviderCatalog, ProviderConfigChange, ProviderConfigStore } from "./model-catalog/contracts"
@@ -83,11 +91,13 @@ import {
 	ProviderFailureTelemetryTurnGate,
 } from "./provider-failure-telemetry"
 import { RemoteConfigRefreshCoordinator } from "./remote-config-refresh-coordinator"
+import { FileChangeJournal } from "./rimeforge-file-changes"
+import { buildStartSessionInput, createHistoryItemFromSession } from "./rimeforge-session-factory"
 import {
 	findVisibleCheckpointUserMessageByRun,
 	getCheckpointRunCountForMessage,
-	isVisibleCheckpointUserMessage,
 	isCheckpointRunUserMessage,
+	isVisibleCheckpointUserMessage,
 } from "./sdk-checkpoints"
 import { type CloudTaskInput, SdkCloudSessionCoordinator } from "./sdk-cloud-session-coordinator"
 import { SdkCloudTaskTarget } from "./sdk-cloud-task-target"
@@ -105,7 +115,6 @@ import { SdkSessionConfigChangeCoordinator } from "./sdk-session-config-change-c
 import { SdkSessionEventCoordinator } from "./sdk-session-event-coordinator"
 import { SdkSessionHistoryLoader } from "./sdk-session-history-loader"
 import { SdkSessionLifecycle } from "./sdk-session-lifecycle"
-import { FileChangeJournal } from "./rimeforge-file-changes"
 import { SdkSessionRebuildScheduler } from "./sdk-session-rebuild-scheduler"
 import { SdkTaskControlCoordinator } from "./sdk-task-control-coordinator"
 import { SdkTaskHistory, sessionHistoryRecordToHistoryItem } from "./sdk-task-history"
@@ -123,6 +132,7 @@ import { readCurrentMessages } from "./session-host"
 import { buildDisabledWorkflowNames, expandSlashCommands } from "./slash-command-expansion"
 import { StatePostDebouncer } from "./state-post-debouncer"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
+import { stageReference, syncReference } from "./task-reference"
 import { syncTelemetrySettingFromSharedGlobalSettings } from "./telemetry-settings-sync"
 import { TurnStateTracker } from "./turn-state-tracker"
 import { createWorkspaceFileReadExecutor } from "./vscode-file-read-executor"
@@ -143,8 +153,8 @@ function metadataNumber(metadata: SessionHistoryRecord["metadata"] | undefined, 
 	return typeof value === "number" && Number.isFinite(value) ? value : undefined
 }
 
-function usesClineAccountAuth(providerId: string): boolean {
-	return getProviderAuthStorageId(providerId) === "cline"
+function usesRimeforgeAccountAuth(providerId: string): boolean {
+	return getProviderAuthStorageId(providerId) === "rimeforge"
 }
 
 function metadataBoolean(metadata: SessionHistoryRecord["metadata"] | undefined, key: string): boolean | undefined {
@@ -184,7 +194,7 @@ function historyItemToTaskResponse(item: HistoryItem): TaskResponse {
 /**
  * A task start that failed before it had a session, kept so the footer's
  * Retry (or a prompt typed into the composer) can run it again: a local start
- * refused with "Sign in to Cline", or a cloud start whose sandbox never came
+ * refused with "Sign in to Rimeforge", or a cloud start whose sandbox never came
  * up. `task` is the task view that shows the error.
  */
 interface StartRetry {
@@ -254,7 +264,7 @@ export class Controller {
 	task?: TaskProxy
 
 	mcpHub: McpHub
-	accountService: ClineAccountService
+	accountService: RimeforgeAccountService
 	authService: AuthService
 	ocaAuthService: OcaAuthService
 	readonly stateManager: StateManager
@@ -294,7 +304,7 @@ export class Controller {
 	})
 
 	// Watches user-instruction files (workflows/skills/rules), including those
-	// materialized by remote config under `.cline/remote-config/`. Used to expand
+	// materialized by remote config under `.rimeforge/remote-config/`. Used to expand
 	// `/workflow` and `/skill` slash commands into their instruction bodies before
 	// the prompt reaches the model — the same mechanism the CLI uses in
 	// `buildUserInputMessage`. The agent loop never auto-expands commands, so this
@@ -326,7 +336,7 @@ export class Controller {
 		return this.remoteConfigRevision
 	}
 
-	constructor(readonly context: ClineExtensionContext) {
+	constructor(readonly context: RimeforgeExtensionContext) {
 		// StateManager must be initialized before creating the Controller
 		this.stateManager = StateManager.get()
 		syncTelemetrySettingFromSharedGlobalSettings(this.stateManager)
@@ -341,10 +351,10 @@ export class Controller {
 			this.handleProviderConfigChange(event)
 		})
 
-		// IMPORTANT: Use ~/.cline/data/settings/ for the settings directory,
+		// IMPORTANT: Use ~/.rimeforge/data/settings/ for the settings directory,
 		// NOT ensureSettingsDirectoryExists() which returns the VSCode extension
 		// storage path (HostProvider.globalStorageFsPath/settings/). The MCP
-		// settings file lives at ~/.cline/data/settings/cline_mcp_settings.json
+		// settings file lives at ~/.rimeforge/data/settings/rimeforge_mcp_settings.json
 		// (shared across VSCode, CLI, and JetBrains clients).
 		this.mcpHub = new McpHub(
 			() => ensureMcpServersDirectoryExists(),
@@ -360,14 +370,14 @@ export class Controller {
 		// Initialize SDK-backed auth and account services.
 		this.authService = AuthService.getInstance(this, this.sdkTelemetry.telemetry)
 		this.ocaAuthService = OcaAuthService.initialize(this)
-		this.accountService = ClineAccountService.getInstance()
+		this.accountService = RimeforgeAccountService.getInstance()
 
 		// Initialize message translator state. The mode getter styles the inferred turn-final
 		// completion row (plan → yellow plan box, act → green completion box).
 		this.messageTranslatorState = new MessageTranslatorState(
 			undefined,
 			// Provider backing the active turn — error reshaping branches on it
-			// (BYOK credential guidance vs the cline sign-in card). Prefer the
+			// (BYOK credential guidance vs the rimeforge sign-in card). Prefer the
 			// active session's start metadata over the current settings
 			// selection: a provider/mode switch made while a turn is in flight
 			// changes the settings selection immediately, but the failing turn
@@ -378,7 +388,7 @@ export class Controller {
 			() => this.getDisplayedTaskMode(),
 			() => this.lastKnownWorkspaceRoot,
 			// Model backing the active turn — lets error reshaping recognize
-			// retired cline-free/ models (the error payload itself never names one).
+			// retired rimeforge-free/ models (the error payload itself never names one).
 			// The task shim is preferred over session-start metadata: a mid-task
 			// model-only switch updates the running session's model in place
 			// (updateActiveSessionModel) and refreshes the shim, but never touches
@@ -409,12 +419,16 @@ export class Controller {
 			getSessionId: () => this.sessions.getActiveSession()?.sessionId ?? "",
 			getPrompt: (sessionId) => {
 				if (this.sessions.getActiveSession()?.sessionId !== sessionId || !this.task) return undefined
-				const rows = this.task.messageStateHandler.getClineMessages()
+				const rows = this.task.messageStateHandler.getRimeforgeMessages()
 				const prompts = rows.filter((_, index) => isCheckpointRunUserMessage(rows, index))
 				const last = prompts.at(-1)
 				if (!last) return undefined
 				const ordinal = prompts.length
-				return { id: String(ordinal), ordinal, preview: (last.text || "Attachment prompt").replace(/\s+/g, " ").slice(0, 240) }
+				return {
+					id: String(ordinal),
+					ordinal,
+					preview: (last.text || "Attachment prompt").replace(/\s+/g, " ").slice(0, 240),
+				}
 			},
 			isBackgroundEditEnabled: () => !!this.stateManager.getGlobalSettingsKey("backgroundEditEnabled"),
 		})
@@ -496,13 +510,13 @@ export class Controller {
 				this.turnStateTracker.set("error")
 				const errorMessage = error instanceof Error ? error.message : String(error)
 				const providerId = this.getSessionProviderId(sessionId) ?? this.getActiveProviderId()
-				const isClineAuthError =
-					isClineManagedProvider(providerId) &&
-					(errorMessage.includes(CLINE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
+				const isRimeforgeAuthError =
+					isRimeforgeManagedProvider(providerId) &&
+					(errorMessage.includes(RIMEFORGE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
 						errorMessage.toLowerCase().includes("missing api key") ||
 						errorMessage.toLowerCase().includes("unauthorized"))
 
-				if (isClineAuthError) {
+				if (isRimeforgeAuthError) {
 					this.captureProviderFailure({
 						sessionId,
 						error,
@@ -510,8 +524,8 @@ export class Controller {
 						errorType: PROVIDER_FAILURE_ERROR_TYPE.AUTH,
 						failurePhase: PROVIDER_FAILURE_PHASE.PREFLIGHT,
 					})
-					this.emitClineAuthError()
-				} else if (isClineManagedProvider(providerId) && this.isClineBalanceError(errorMessage)) {
+					this.emitRimeforgeAuthError()
+				} else if (isRimeforgeManagedProvider(providerId) && this.isRimeforgeBalanceError(errorMessage)) {
 					this.captureProviderFailure({
 						sessionId,
 						error,
@@ -519,7 +533,7 @@ export class Controller {
 						errorType: PROVIDER_FAILURE_ERROR_TYPE.BALANCE,
 						failurePhase: PROVIDER_FAILURE_PHASE.PREFLIGHT,
 					})
-					this.emitClineBalanceError(errorMessage)
+					this.emitRimeforgeBalanceError(errorMessage)
 				} else {
 					this.captureProviderFailure({
 						sessionId,
@@ -572,7 +586,7 @@ export class Controller {
 			loadInitialMessages: async (sdkHost, sessionId) =>
 				(await this.sessionHistory.loadInitialMessages(sdkHost, sessionId)) ?? [],
 			buildStartSessionInput,
-			emitClineAuthError: () => this.emitClineAuthErrorWithTelemetry(),
+			emitRimeforgeAuthError: () => this.emitRimeforgeAuthErrorWithTelemetry(),
 			resetMessageTranslator: () => this.resetMessageTranslatorAndFence(),
 			postStateToWebview: () => this.postStateToWebview(),
 			getTurnPhase: () => this.turnStateTracker.currentPhase,
@@ -638,8 +652,8 @@ export class Controller {
 			loadInitialMessages: (sessionHost, taskId) => this.sessionHistory.loadInitialMessages(sessionHost, taskId),
 			buildStartSessionInput,
 			resolveContextMentions: (text) => this.resolveContextMentions(text),
-			isClineManagedProviderActive: () => this.isClineManagedProviderActive(),
-			emitClineAuthError: () => this.emitClineAuthErrorWithTelemetry(),
+			isRimeforgeManagedProviderActive: () => this.isRimeforgeManagedProviderActive(),
+			emitRimeforgeAuthError: () => this.emitRimeforgeAuthErrorWithTelemetry(),
 			resetMessageTranslator: () => this.resetMessageTranslatorAndFence(),
 			postStateToWebview: () => this.postStateToWebview(),
 			onResumeFailed: () => {
@@ -698,8 +712,8 @@ export class Controller {
 			createTempSessionHost: () => this.createRemoteConfigAwareSessionHost(),
 			loadInitialMessages: (reader, taskId) => this.sessionHistory.loadInitialMessages(reader, taskId),
 			resolveContextMentions: (text) => this.resolveContextMentions(text),
-			isClineManagedProviderActive: () => this.isClineManagedProviderActive(),
-			emitClineAuthError: (task) => this.emitClineAuthErrorWithTelemetry(task),
+			isRimeforgeManagedProviderActive: () => this.isRimeforgeManagedProviderActive(),
+			emitRimeforgeAuthError: (task) => this.emitRimeforgeAuthErrorWithTelemetry(task),
 			captureProviderApiError: (event) => this.captureProviderFailure(event),
 			postStateToWebview: () => this.postStateToWebview(),
 		})
@@ -755,13 +769,13 @@ export class Controller {
 			pendingStartsDir: path.join(resolveDataDirFromEnv(), "cloud-pending-starts"),
 			getAccountScope,
 			loadCloudModels: () =>
-				loadCloudModels(ClineEnv.config().apiBaseUrl, {
+				loadCloudModels(RimeforgeEnv.config().apiBaseUrl, {
 					isOrganizationSession: !!this.authService.getActiveOrganizationId(),
 					fetchImpl: fetch,
 				}),
-			// ClinePass bills the personal account; organization cloud sessions don't get it.
-			checkClinePassSubscription: async () =>
-				this.authService.getActiveOrganizationId() ? false : this.accountService.fetchClinePassSubscribedRPC(),
+			// RimeforgePass bills the personal account; organization cloud sessions don't get it.
+			checkRimeforgePassSubscription: async () =>
+				this.authService.getActiveOrganizationId() ? false : this.accountService.fetchRimeforgePassSubscribedRPC(),
 		})
 		// Every account change, whichever path requests it, tears down the
 		// previous account's cloud task and connections first and holds cloud
@@ -793,25 +807,36 @@ export class Controller {
 			onSuccessfulTurnFinished: (completed) => {
 				// Snapshot the completed task before asynchronous work can switch sessions.
 				const taskId = this.task?.taskId ?? this.sessions.getActiveSession()?.sessionId
-				void import("vscode").then(async vscode => {
-					if (!vscode.workspace.getConfiguration("rimeforge").get<boolean>("notifications.taskCompletion", true)) return
-					let activationUri: string | undefined
-					if (process.platform === "win32" && taskId) {
-						const key = notificationWorkspaceKey(vscode.workspace.workspaceFile?.toString(), vscode.workspace.workspaceFolders?.map(folder => folder.uri.toString()) ?? [])
-						const target = vscode.Uri.parse(buildNotificationChatUri(vscode.env.uriScheme, ExtensionRegistryInfo.id, taskId, key))
-						activationUri = target.toString()
-						try {
-							// VS Code supplies window routing metadata for external callbacks.
-							const external = await vscode.env.asExternalUri(target)
-							if (external.scheme === target.scheme && external.authority.toLowerCase() === target.authority.toLowerCase()) {
-								activationUri = external.toString()
+				void import("vscode")
+					.then(async (vscode) => {
+						if (!vscode.workspace.getConfiguration("rimeforge").get<boolean>("notifications.taskCompletion", true))
+							return
+						let activationUri: string | undefined
+						if (process.platform === "win32" && taskId) {
+							const key = notificationWorkspaceKey(
+								vscode.workspace.workspaceFile?.toString(),
+								vscode.workspace.workspaceFolders?.map((folder) => folder.uri.toString()) ?? [],
+							)
+							const target = vscode.Uri.parse(
+								buildNotificationChatUri(vscode.env.uriScheme, ExtensionRegistryInfo.id, taskId, key),
+							)
+							activationUri = target.toString()
+							try {
+								// VS Code supplies window routing metadata for external callbacks.
+								const external = await vscode.env.asExternalUri(target)
+								if (
+									external.scheme === target.scheme &&
+									external.authority.toLowerCase() === target.authority.toLowerCase()
+								) {
+									activationUri = external.toString()
+								}
+							} catch (error) {
+								Logger.warn("[RimeForge] Notification window routing unavailable:", error)
 							}
-						} catch (error) {
-							Logger.warn("[RimeForge] Notification window routing unavailable:", error)
 						}
-					}
-					await notifyTaskCompletion(completed ? "task" : "response", activationUri)
-				}).catch(error => Logger.error("[RimeForge] Desktop notification failed:", error))
+						await notifyTaskCompletion(completed ? "task" : "response", activationUri)
+					})
+					.catch((error) => Logger.error("[RimeForge] Desktop notification failed:", error))
 			},
 			captureProviderApiError: (event) => this.captureProviderFailure(event),
 			beginProviderFailureTelemetryTurn: () => this.beginProviderFailureTelemetryTurn(),
@@ -877,13 +902,20 @@ export class Controller {
 			throw new Error("This question or approval is no longer pending. Refresh the chat.")
 		}
 		if (kind === "question") {
-			if (!answer.trim() || !this.interactions.resolvePendingAskQuestion(answer)) throw new Error("Question no longer pending")
+			if (!answer.trim() || !this.interactions.resolvePendingAskQuestion(answer))
+				throw new Error("Question no longer pending")
 			if (this.stateManager.getGlobalSettingsKey("autoApprovalSettings")?.actions.taskReference) {
 				withTaskReference(taskId, (ref) => ref.answer(answer))
 			}
 		} else if (kind === "approval") {
 			if (answer !== "approve" && answer !== "reject") throw new Error("Invalid approval response")
-			if (!this.interactions.resolvePendingToolApproval(undefined, answer === "approve" ? "yesButtonClicked" : "noButtonClicked")) throw new Error("Approval no longer pending")
+			if (
+				!this.interactions.resolvePendingToolApproval(
+					undefined,
+					answer === "approve" ? "yesButtonClicked" : "noButtonClicked",
+				)
+			)
+				throw new Error("Approval no longer pending")
 		} else throw new Error("Unknown interaction")
 		await this.postStateToWebview()
 	}
@@ -892,17 +924,17 @@ export class Controller {
 	getRemoteTaskSnapshot() {
 		const task = this.task
 		const session = this.sessions.getActiveSession()
-		const messages = task?.messageStateHandler.getClineMessages() ?? []
+		const messages = task?.messageStateHandler.getRimeforgeMessages() ?? []
 		return {
 			taskId: task?.taskId ?? "",
-			title: messages.find(message => message.type === "say" && message.say === "task")?.text?.slice(0, 180) ?? "",
+			title: messages.find((message) => message.type === "say" && message.say === "task")?.text?.slice(0, 180) ?? "",
 			phase: this.turnStateTracker.currentPhase,
 			pendingKind: this.interactions.getRemotePendingKind() ?? "",
-			pendingTs: this.interactions.getRemotePendingKind() ? this.turnStateTracker.get().anchorTs ?? 0 : 0,
+			pendingTs: this.interactions.getRemotePendingKind() ? (this.turnStateTracker.get().anchorTs ?? 0) : 0,
 			running: !!session?.isRunning,
 			queued: session?.queuedPromptCount ?? 0,
 			terminalRunning: this.foregroundCommands.isRunning,
-			messages: messages.slice(-80).map(message => ({
+			messages: messages.slice(-80).map((message) => ({
 				ts: message.ts,
 				kind: message.type === "say" ? message.say : message.ask,
 				text: (message.text ?? "").slice(-6000),
@@ -915,28 +947,32 @@ export class Controller {
 	async getRemoteChatList() {
 		const roots = await this.getWorkspaceRoot()
 		const records = await this.taskHistory.listHistory({ hydrate: false, limit: 10_000 })
-		return records.filter(item => {
-			const cwd = item.cwd ?? item.workspaceRoot
-			return !isCloudSessionId(item.sessionId) && !!cwd && arePathsEqual(cwd, roots)
-		}).slice(0, 2000).map(item => ({
-			id: item.sessionId,
-			title: (metadataString(item.metadata, "title") ?? item.prompt ?? "Untitled chat").slice(0, 160),
-			status: item.status ?? "saved",
-			updatedAt: dateStringToTimestamp(item.updatedAt ?? item.endedAt ?? item.startedAt),
-		}))
+		return records
+			.filter((item) => {
+				const cwd = item.cwd ?? item.workspaceRoot
+				return !isCloudSessionId(item.sessionId) && !!cwd && arePathsEqual(cwd, roots)
+			})
+			.slice(0, 2000)
+			.map((item) => ({
+				id: item.sessionId,
+				title: (metadataString(item.metadata, "title") ?? item.prompt ?? "Untitled chat").slice(0, 160),
+				status: item.status ?? "saved",
+				updatedAt: dateStringToTimestamp(item.updatedAt ?? item.endedAt ?? item.startedAt),
+			}))
 	}
 
 	async getRemoteChatPage(taskId: string, offset: number) {
-		if (!(await this.getRemoteChatList()).some(item => item.id === taskId)) {
+		if (!(await this.getRemoteChatList()).some((item) => item.id === taskId)) {
 			throw new Error("Chat not found in this workspace")
 		}
-		const messages = this.task?.taskId === taskId
-			? this.task.messageStateHandler.getClineMessages()
-			: await this.taskHistory.getClineMessages(taskId)
+		const messages =
+			this.task?.taskId === taskId
+				? this.task.messageStateHandler.getRimeforgeMessages()
+				: await this.taskHistory.getRimeforgeMessages(taskId)
 		const end = Math.max(0, messages.length - offset)
 		return {
 			total: messages.length,
-			history: messages.slice(Math.max(0, end - 80), end).map(message => ({
+			history: messages.slice(Math.max(0, end - 80), end).map((message) => ({
 				ts: message.ts,
 				kind: message.type === "say" ? message.say : message.ask,
 				text: (message.text ?? "").slice(-6000),
@@ -947,8 +983,12 @@ export class Controller {
 
 	canApplyExtensionUpdate(): boolean {
 		const session = this.sessions.getActiveSession()
-		return !session?.isRunning && (session?.queuedPromptCount ?? 0) === 0 && !this.foregroundCommands.isRunning &&
+		return (
+			!session?.isRunning &&
+			(session?.queuedPromptCount ?? 0) === 0 &&
+			!this.foregroundCommands.isRunning &&
 			["idle", "completed", "awaiting_followup", "error", "resumable"].includes(this.turnStateTracker.currentPhase)
+		)
 	}
 
 	handleYacfReasoningChanged(): void {
@@ -1107,7 +1147,7 @@ export class Controller {
 			return false
 		}
 		// Remote config may have materialized new workflows/skills/rules under
-		// `.cline/remote-config/`. Refresh the watcher so slash-command expansion
+		// `.rimeforge/remote-config/`. Refresh the watcher so slash-command expansion
 		// sees them without waiting on filesystem events.
 		await this.refreshUserInstructionWatchers()
 		return refreshed
@@ -1173,8 +1213,8 @@ export class Controller {
 	/**
 	 * Lazily create (or rebuild on workspace-root change) the user-instruction
 	 * watcher. Pointed at the workspace root so it discovers both local config
-	 * (`.clinerules/workflows`, `.cline/workflows`, …) and remote-config files
-	 * materialized under `<root>/.cline/remote-config/{workflows,skills,rules}`.
+	 * (`.rimeforgerules/workflows`, `.rimeforge/workflows`, …) and remote-config files
+	 * materialized under `<root>/.rimeforge/remote-config/{workflows,skills,rules}`.
 	 *
 	 * `workspaceRoot` is resolved by the caller so the memoization check below runs
 	 * synchronously on entry — there is no `await` before the assignment, so
@@ -1223,7 +1263,7 @@ export class Controller {
 	 *
 	 * "Enabled" means what the SDK means by it: the rule file has no
 	 * `disabled: true` frontmatter. The Rules panel's on/off toggles are stored
-	 * in extension state that the SDK does not read (CLINE-3120), so a rule
+	 * in extension state that the SDK does not read (RIMEFORGE-3120), so a rule
 	 * switched off there is still sent here — exactly as it is still sent to
 	 * chat. Fixing that in one place fixes both.
 	 */
@@ -1363,7 +1403,7 @@ export class Controller {
 
 	/**
 	 * Directory used when no workspace folder is open: the SDK's shared chat
-	 * workspace (`~/.cline/data/workspaces/chat`, seeded with an AGENTS.md
+	 * workspace (`~/.rimeforge/data/workspaces/chat`, seeded with an AGENTS.md
 	 * etiquette file), matching how the desktop app and CLI host sessions
 	 * started without a project. Desktop is only a last resort when the chat
 	 * workspace cannot be created. Memoized so repeated no-workspace calls
@@ -1399,7 +1439,7 @@ export class Controller {
 	// ---- Session event subscription ----
 
 	/**
-	 * Subscribe to session events translated to ClineMessages.
+	 * Subscribe to session events translated to RimeforgeMessages.
 	 * Returns an unsubscribe function.
 	 */
 	onSessionEvent(listener: SessionEventListener): () => void {
@@ -1449,10 +1489,10 @@ export class Controller {
 	}
 
 	/**
-	 * Check if the active API provider uses Cline account auth for the current mode.
+	 * Check if the active API provider uses Rimeforge account auth for the current mode.
 	 */
-	private isClineManagedProviderActive(): boolean {
-		return isClineManagedProvider(this.getActiveProviderId())
+	private isRimeforgeManagedProviderActive(): boolean {
+		return isRimeforgeManagedProvider(this.getActiveProviderId())
 	}
 
 	private captureProviderFailure(event: ProviderFailureTelemetry): void {
@@ -1469,15 +1509,15 @@ export class Controller {
 
 		const provider = event.providerId ?? this.getSessionProviderId(event.sessionId) ?? "unknown"
 		const model = event.modelId ?? this.getSessionModelId(event.sessionId) ?? this.getTaskModelId() ?? "unknown"
-		const clineError = ClineError.transform(event.error, model, provider)
+		const rimeforgeError = RimeforgeError.transform(event.error, model, provider)
 
 		telemetryService.captureProviderApiError({
 			ulid,
 			model,
 			provider,
-			errorMessage: clineError.message || String(event.error),
-			errorStatus: clineError.status,
-			requestId: clineError.requestId,
+			errorMessage: rimeforgeError.message || String(event.error),
+			errorStatus: rimeforgeError.status,
+			requestId: rimeforgeError.requestId,
 			errorType: event.errorType,
 			failurePhase: event.failurePhase,
 			// Every event here is a failure the user actually saw: transient
@@ -1489,11 +1529,11 @@ export class Controller {
 		})
 	}
 
-	private emitClineAuthErrorWithTelemetry(task?: string, sessionId?: string): void {
-		this.emitClineAuthError(task)
+	private emitRimeforgeAuthErrorWithTelemetry(task?: string, sessionId?: string): void {
+		this.emitRimeforgeAuthError(task)
 		this.captureProviderFailure({
 			sessionId: sessionId ?? this.task?.taskId,
-			error: CLINE_ACCOUNT_AUTH_ERROR_MESSAGE,
+			error: RIMEFORGE_ACCOUNT_AUTH_ERROR_MESSAGE,
 			providerId: this.getActiveProviderId(),
 			errorType: PROVIDER_FAILURE_ERROR_TYPE.AUTH,
 			failurePhase: PROVIDER_FAILURE_PHASE.PREFLIGHT,
@@ -1512,16 +1552,16 @@ export class Controller {
 	}
 
 	/**
-	 * Emit a proper auth error for the 'cline' provider when the user is not
+	 * Emit a proper auth error for the 'rimeforge' provider when the user is not
 	 * logged in. The message sequence drives ErrorRow to render the
-	 * "Sign in to Cline" button.
+	 * "Sign in to Rimeforge" button.
 	 *
 	 * Message sequence:
 	 *   1. say:'task'           – the user's message text
 	 *   2. say:'api_req_started' – opens the API request row
-	 *   3. ask:'api_req_failed'  – ClineError JSON → ErrorRow renders auth UI
+	 *   3. ask:'api_req_failed'  – RimeforgeError JSON → ErrorRow renders auth UI
 	 */
-	private emitClineAuthError(task?: string): void {
+	private emitRimeforgeAuthError(task?: string): void {
 		const ts = Date.now()
 		const hasConversation = this.task !== undefined
 		if (!this.task) {
@@ -1533,15 +1573,15 @@ export class Controller {
 		}
 		this.pendingStartRetry = task === undefined ? undefined : { task: this.task, prompt: task, hasConversation }
 
-		const clineError = new ClineError(
-			{ message: CLINE_ACCOUNT_AUTH_ERROR_MESSAGE, status: 401 },
+		const rimeforgeError = new RimeforgeError(
+			{ message: RIMEFORGE_ACCOUNT_AUTH_ERROR_MESSAGE, status: 401 },
 			undefined, // modelId
-			"cline",
+			"rimeforge",
 		)
-		const serializedError = clineError.serialize()
+		const serializedError = rimeforgeError.serialize()
 
 		const failedAskTs = ts + 2
-		const messages: ClineMessage[] = [
+		const messages: RimeforgeMessage[] = [
 			{
 				ts,
 				type: "say",
@@ -1555,7 +1595,7 @@ export class Controller {
 				say: "api_req_started",
 				text: JSON.stringify({
 					streamingFailedMessage: serializedError,
-				} satisfies ClineApiReqInfo),
+				} satisfies RimeforgeApiReqInfo),
 				partial: false,
 			},
 			{
@@ -1582,9 +1622,9 @@ export class Controller {
 
 	/**
 	 * Check if an error message indicates an insufficient credits / balance error
-	 * by reshaping it into ClineError format and inspecting the result.
+	 * by reshaping it into RimeforgeError format and inspecting the result.
 	 */
-	private isClineBalanceError(errorMessage: string): boolean {
+	private isRimeforgeBalanceError(errorMessage: string): boolean {
 		try {
 			const shaped = JSON.parse(reshapeErrorForWebview({ message: errorMessage }))
 			return shaped.code === "insufficient_credits"
@@ -1594,33 +1634,33 @@ export class Controller {
 	}
 
 	/**
-	 * Emit a balance error for the 'cline' provider when the user has insufficient
-	 * credits. Produces the same message sequence as emitClineAuthError so the
+	 * Emit a balance error for the 'rimeforge' provider when the user has insufficient
+	 * credits. Produces the same message sequence as emitRimeforgeAuthError so the
 	 * webview renders the "Buy Credits" button via CreditLimitError.
 	 *
 	 * Message sequence:
-	 *   1. say:'api_req_started' – streamingFailedMessage holds the ClineError JSON
-	 *   2. ask:'api_req_failed'  – ClineError JSON → ErrorRow renders balance UI
+	 *   1. say:'api_req_started' – streamingFailedMessage holds the RimeforgeError JSON
+	 *   2. ask:'api_req_failed'  – RimeforgeError JSON → ErrorRow renders balance UI
 	 */
-	private emitClineBalanceError(rawErrorMessage: string): void {
+	private emitRimeforgeBalanceError(rawErrorMessage: string): void {
 		const ts = Date.now()
 
 		// reshapeErrorForWebview extracts structured fields from the SDK error
 		// message (which may be plain text or embedded JSON) and produces the
-		// ClineError-serialized JSON that the webview's ErrorRow expects.
+		// RimeforgeError-serialized JSON that the webview's ErrorRow expects.
 		const serializedError = reshapeErrorForWebview({
 			message: rawErrorMessage,
 		})
 
 		const failedAskTs = ts + 1
-		const messages: ClineMessage[] = [
+		const messages: RimeforgeMessage[] = [
 			{
 				ts,
 				type: "say",
 				say: "api_req_started",
 				text: JSON.stringify({
 					streamingFailedMessage: serializedError,
-				} satisfies ClineApiReqInfo),
+				} satisfies RimeforgeApiReqInfo),
 				partial: false,
 			},
 			{
@@ -1674,8 +1714,8 @@ export class Controller {
 	async chatMemoryHistory(id: string) {
 		if (!id || this.task?.taskId !== id || isCloudSessionId(id)) throw Error("Select the local chat to digest.")
 		// Prefer persisted full history, with live UI messages for a longer in-flight snapshot.
-		const live = this.task.messageStateHandler.getClineMessages()
-		const persisted = await this.taskHistory.getClineMessages(id)
+		const live = this.task.messageStateHandler.getRimeforgeMessages()
+		const persisted = await this.taskHistory.getRimeforgeMessages(id)
 		if (this.task?.taskId !== id) throw Error("Chat changed while reading history.")
 		return persisted.length > live.length ? persisted : live
 	}
@@ -1684,12 +1724,17 @@ export class Controller {
 	async getAcceptanceWorkspaceRoot(): Promise<string | undefined> {
 		const roots = await getWindowWorkspaceRoots()
 		if (!roots.length) return undefined
-		const current = this.task?.taskId ? await this.taskHistory.findHistoryItem(this.task.taskId).catch(() => undefined) : undefined
-		const root = current?.cwdOnTaskInitialization || await this.getWorkspaceRoot()
-		if (!roots.some(folder => {
-			const relative = path.relative(folder,root)
-			return !relative.startsWith("..") && !path.isAbsolute(relative)
-		})) throw Error("Open the project workspace for this chat before generating acceptance criteria.")
+		const current = this.task?.taskId
+			? await this.taskHistory.findHistoryItem(this.task.taskId).catch(() => undefined)
+			: undefined
+		const root = current?.cwdOnTaskInitialization || (await this.getWorkspaceRoot())
+		if (
+			!roots.some((folder) => {
+				const relative = path.relative(folder, root)
+				return !relative.startsWith("..") && !path.isAbsolute(relative)
+			})
+		)
+			throw Error("Open the project workspace for this chat before generating acceptance criteria.")
 		if (!isWorkspaceTrusted(root)) throw Error("Trust the project workspace before inspecting source files.")
 		return root
 	}
@@ -1826,7 +1871,8 @@ export class Controller {
 			await this.clearTask()
 			return
 		}
-		if (!this.openParallelChat) throw new Error("The current chat is running. Open a separate RimeForge window to start another chat.")
+		if (!this.openParallelChat)
+			throw new Error("The current chat is running. Open a separate RimeForge window to start another chat.")
 		await this.openParallelChat()
 	}
 
@@ -1899,9 +1945,9 @@ export class Controller {
 			// not change.
 			const provisioning = this.cloud.getCurrentTaskInfo()?.status === "provisioning"
 			const anchorTs = this.turnStateTracker.get().anchorTs
-			const anchor = this.task.messageStateHandler.getClineMessages().find((message) => message.ts === anchorTs)
+			const anchor = this.task.messageStateHandler.getRimeforgeMessages().find((message) => message.ts === anchorTs)
 			const anchoredError =
-				anchor?.type === "ask" && anchor.ask === "api_req_failed" ? ClineError.parse(anchor.text) : undefined
+				anchor?.type === "ask" && anchor.ask === "api_req_failed" ? RimeforgeError.parse(anchor.text) : undefined
 			const guidance =
 				anchoredError?._error.code === CLOUD_CREATION_UNCONFIRMED_ERROR_CODE ? anchoredError.message : undefined
 			this.messages.appendAndEmit(
@@ -1988,18 +2034,18 @@ export class Controller {
 			await this.sessions.waitForTurnSend(activeSession, 3000)
 			if (this.task !== currentTask || this.sessions.getActiveSession() !== activeSession) return
 		}
-		const clineMessages = currentTask.messageStateHandler.getClineMessages()
-		const targetIndex = clineMessages.findIndex((message) => message.ts === input.messageTs)
+		const rimeforgeMessages = currentTask.messageStateHandler.getRimeforgeMessages()
+		const targetIndex = rimeforgeMessages.findIndex((message) => message.ts === input.messageTs)
 		if (targetIndex === -1) {
 			throw new Error("Message to edit was not found")
 		}
-		const targetMessage = clineMessages[targetIndex]
+		const targetMessage = rimeforgeMessages[targetIndex]
 		if (targetMessage.type !== "say" || (targetMessage.say !== "task" && targetMessage.say !== "user_feedback")) {
 			throw new Error("Only user messages can be edited")
 		}
 
-		const userOrdinal = clineMessages.slice(0, targetIndex + 1).filter(isVisibleCheckpointUserMessage).length
-		const canRestoreWorkspace = getCheckpointRunCountForMessage(clineMessages, targetIndex) !== undefined
+		const userOrdinal = rimeforgeMessages.slice(0, targetIndex + 1).filter(isVisibleCheckpointUserMessage).length
+		const canRestoreWorkspace = getCheckpointRunCountForMessage(rimeforgeMessages, targetIndex) !== undefined
 		const sourceSessionId = activeSession?.sessionId ?? currentTask.taskId
 		let sdkMessages: SdkUserMessage[]
 		let tempHost: VscodeSessionHost | undefined
@@ -2009,13 +2055,18 @@ export class Controller {
 			const sdkTargetIndex = findSdkUserMessageIndexByOrdinal(sdkMessages, userOrdinal)
 			// A first prompt cancelled before Core picked it up has no persisted user row.
 			// An edit of that first prompt is safely equivalent to a fresh conversation.
-			const cancelledBeforeFirstPrompt = sdkTargetIndex === -1 && userOrdinal === 1 &&
-				this.turnStateTracker.currentPhase === "resumable" && !input.restoreWorkspace &&
-				!sdkMessages.some(message => message.role === "user" && !isSyntheticSdkUserMessage(message))
+			const cancelledBeforeFirstPrompt =
+				sdkTargetIndex === -1 &&
+				userOrdinal === 1 &&
+				this.turnStateTracker.currentPhase === "resumable" &&
+				!input.restoreWorkspace &&
+				!sdkMessages.some((message) => message.role === "user" && !isSyntheticSdkUserMessage(message))
 			if (sdkTargetIndex === -1 && !cancelledBeforeFirstPrompt) {
 				throw new Error("Could not map edited message to the conversation history")
 			}
-			const checkpointRunCount = cancelledBeforeFirstPrompt ? undefined : getSdkCheckpointRunCountForMessageIndex(sdkMessages, sdkTargetIndex)
+			const checkpointRunCount = cancelledBeforeFirstPrompt
+				? undefined
+				: getSdkCheckpointRunCountForMessageIndex(sdkMessages, sdkTargetIndex)
 
 			const initialMessages = (cancelledBeforeFirstPrompt ? [] : sdkMessages.slice(0, sdkTargetIndex)) as Parameters<
 				VscodeSessionHost["start"]
@@ -2026,7 +2077,7 @@ export class Controller {
 			const historyTitle =
 				userOrdinal === 1
 					? editedText
-					: extractSdkUserText(firstUserMessage ?? {}) || clineMessages[0]?.text || editedText
+					: extractSdkUserText(firstUserMessage ?? {}) || rimeforgeMessages[0]?.text || editedText
 			const fallbackCwd = await this.getWorkspaceRoot()
 			const [sessionRecord, historyItem] = await Promise.all([
 				sessionHost.get(sourceSessionId).catch(() => undefined),
@@ -2046,8 +2097,8 @@ export class Controller {
 				fallbackCwd
 			const mode = this.stateManager.getGlobalSettingsKey("mode") === "plan" ? "plan" : "act"
 			const config = await this.sessionConfigBuilder.build({ cwd, mode, prompt: historyTitle })
-			if (usesClineAccountAuth(config.providerId) && !config.apiKey) {
-				this.emitClineAuthErrorWithTelemetry(editedText)
+			if (usesRimeforgeAccountAuth(config.providerId) && !config.apiKey) {
+				this.emitRimeforgeAuthErrorWithTelemetry(editedText)
 				return
 			}
 
@@ -2107,7 +2158,7 @@ export class Controller {
 			const newHistoryItem = createHistoryItemFromSession(startResult.sessionId, historyTitle, config.modelId, cwd)
 			await this.taskHistory.updateTaskHistoryItem(newHistoryItem)
 
-			const visibleMessages = clineMessages.slice(0, targetIndex)
+			const visibleMessages = rimeforgeMessages.slice(0, targetIndex)
 			if (visibleMessages.length > 0) {
 				task.messageStateHandler.addMessages(visibleMessages)
 			}
@@ -2126,7 +2177,15 @@ export class Controller {
 
 			if (this.stateManager.getGlobalSettingsKey("autoApprovalSettings")?.actions.taskReference) {
 				syncReference(startResult.sessionId, true, visibleMessages)
-				stageReference(this.stateManager, startResult.sessionId, "edit", resolvedPrompt, editedText, input.images, input.files)
+				stageReference(
+					this.stateManager,
+					startResult.sessionId,
+					"edit",
+					resolvedPrompt,
+					editedText,
+					input.images,
+					input.files,
+				)
 			}
 			this.sessions.fireAndForgetSend(sdkHost, startResult.sessionId, resolvedPrompt, input.images, input.files)
 		} finally {
@@ -2134,7 +2193,7 @@ export class Controller {
 		}
 	}
 
-	async restoreCheckpoint(input: { checkpointRunCount: number; restoreType: ClineCheckpointRestore }): Promise<void> {
+	async restoreCheckpoint(input: { checkpointRunCount: number; restoreType: RimeforgeCheckpointRestore }): Promise<void> {
 		// Reads the mode setting and swaps the session outside the rebuild lock;
 		// tracking it makes a concurrent mode toggle wait for the result.
 		await this.sessions.trackSessionStart(() => this.performRestoreCheckpoint(input))
@@ -2142,7 +2201,7 @@ export class Controller {
 
 	private async performRestoreCheckpoint(input: {
 		checkpointRunCount: number
-		restoreType: ClineCheckpointRestore
+		restoreType: RimeforgeCheckpointRestore
 	}): Promise<void> {
 		const restoreMessages = input.restoreType === "task" || input.restoreType === "taskAndWorkspace"
 		const restoreWorkspace = input.restoreType === "workspace" || input.restoreType === "taskAndWorkspace"
@@ -2160,7 +2219,7 @@ export class Controller {
 			await this.cancelTask()
 		}
 
-		const currentMessages = currentTask.messageStateHandler.getClineMessages()
+		const currentMessages = currentTask.messageStateHandler.getRimeforgeMessages()
 		const target = restoreMessages ? findVisibleCheckpointUserMessageByRun(currentMessages, checkpointRunCount) : undefined
 		if (restoreMessages && !target) {
 			throw new Error(`Could not find user message for checkpoint run ${checkpointRunCount}`)
@@ -2172,8 +2231,8 @@ export class Controller {
 		const restoredText = target?.message.text ?? ""
 		const historyTitle = checkpointRunCount === 1 ? restoredText : firstUserMessage?.text || restoredText
 		const config = restoreMessages ? await this.sessionConfigBuilder.build({ cwd, mode, prompt: historyTitle }) : undefined
-		if (config && usesClineAccountAuth(config.providerId) && !config.apiKey) {
-			this.emitClineAuthErrorWithTelemetry(restoredText)
+		if (config && usesRimeforgeAccountAuth(config.providerId) && !config.apiKey) {
+			this.emitRimeforgeAuthErrorWithTelemetry(restoredText)
 			return
 		}
 
@@ -2295,12 +2354,12 @@ export class Controller {
 		if (!currentTask) {
 			return false
 		}
-		const clineMessages = currentTask.messageStateHandler.getClineMessages()
-		const targetIndex = clineMessages.findIndex((message) => message.ts === messageTs)
-		if (targetIndex === -1 || getCheckpointRunCountForMessage(clineMessages, targetIndex) === undefined) {
+		const rimeforgeMessages = currentTask.messageStateHandler.getRimeforgeMessages()
+		const targetIndex = rimeforgeMessages.findIndex((message) => message.ts === messageTs)
+		if (targetIndex === -1 || getCheckpointRunCountForMessage(rimeforgeMessages, targetIndex) === undefined) {
 			return false
 		}
-		const userOrdinal = clineMessages.slice(0, targetIndex + 1).filter(isVisibleCheckpointUserMessage).length
+		const userOrdinal = rimeforgeMessages.slice(0, targetIndex + 1).filter(isVisibleCheckpointUserMessage).length
 		const sessionId = activeSession?.sessionId ?? currentTask.taskId
 		let tempHost: VscodeSessionHost | undefined
 		try {
@@ -2384,7 +2443,7 @@ export class Controller {
 	 * this.task = undefined and may trigger async operations (session stop/dispose)
 	 * that race with the new task proxy creation. If any of those async operations
 	 * trigger postStateToWebview() while this.task is undefined, the webview
-	 * receives a state with no currentTaskItem/clineMessages and flashes back
+	 * receives a state with no currentTaskItem/rimeforgeMessages and flashes back
 	 * to the welcome screen (S6-6/S6-23 fix).
 	 *
 	 * Instead, we:
@@ -2399,7 +2458,10 @@ export class Controller {
 	 * replace it.
 	 */
 	async showTaskWithId(taskId: string): Promise<TaskResponse> {
-		if (!this.canApplyExtensionUpdate()) throw new Error("This chat is still running. Open a separate RimeForge window to browse another chat without interrupting it.")
+		if (!this.canApplyExtensionUpdate())
+			throw new Error(
+				"This chat is still running. Open a separate RimeForge window to browse another chat without interrupting it.",
+			)
 		const historyItem = this.cloud.isCloudSessionId(taskId)
 			? await this.cloud.openCloudTask(taskId)
 			: await this.taskControl.showTaskWithId(taskId)
@@ -2431,7 +2493,7 @@ export class Controller {
 		// Capture before deauth nulls the auth info, so the per-org config cache
 		// (which can hold enterprise secrets) is actually deleted on sign-out.
 		const organizationId = this.authService.getActiveOrganizationId() ?? undefined
-		await this.taskControl.cancelClineTaskOnSignOut(isClineManagedProvider(sessionProviderId))
+		await this.taskControl.cancelRimeforgeTaskOnSignOut(isRimeforgeManagedProvider(sessionProviderId))
 		if (this.task && this.cloud.isCloudSessionId(this.task.taskId)) {
 			await this.clearTask()
 		}
@@ -2454,7 +2516,7 @@ export class Controller {
 	}
 
 	async handleAuthCallback(customToken: string, provider: string | null = null): Promise<void> {
-		await this.authService.handleAuthCallback(customToken, provider ?? "cline")
+		await this.authService.handleAuthCallback(customToken, provider ?? "rimeforge")
 		// Fetch remote config immediately after login so enterprise policies
 		// (provider lockdown, MCP servers, OTel, etc.) are applied right away.
 		await this.refreshRemoteConfig()
@@ -2608,7 +2670,7 @@ export class Controller {
 
 		if (offset === 0 && !favoritesOnly && this.task?.taskId && !tasks.some((task) => task.id === this.task?.taskId)) {
 			const taskMessage = this.task.messageStateHandler
-				.getClineMessages()
+				.getRimeforgeMessages()
 				.find((message) => message.type === "say" && message.say === "task" && message.text)
 			const matchesSearch = !searchQuery || taskMessage?.text?.toLowerCase().includes(searchQuery.toLowerCase())
 			const currentCloudTask = this.cloud.getCurrentTaskInfo()
@@ -2643,8 +2705,8 @@ export class Controller {
 		return this.cloud.resolveStatuses(sessionIds)
 	}
 
-	refreshClinePassSubscription(): Promise<void> {
-		return this.cloud.refreshClinePassSubscription()
+	refreshRimeforgePassSubscription(): Promise<void> {
+		return this.cloud.refreshRimeforgePassSubscription()
 	}
 
 	invalidateTaskHistoryCache(): void {
@@ -2836,7 +2898,7 @@ export class Controller {
 			// asserts that taskHistory reflects newTask before the model turn completes.
 			if (snapshotTask?.taskId && !mergedTaskHistoryById.has(snapshotTask.taskId)) {
 				const taskMessage = snapshotTask.messageStateHandler
-					.getClineMessages()
+					.getRimeforgeMessages()
 					.find((message) => message.type === "say" && message.say === "task" && message.text)
 				if (taskMessage?.text) {
 					const currentCloudTask = this.cloud.getCurrentTaskInfo()
@@ -2915,7 +2977,7 @@ export class Controller {
 				currentCloudTask,
 				cloudModelId: isCloudSessionsFeatureEnabled() || currentCloudTask ? this.cloud.getCloudModelId() : undefined,
 				nextCloudModelId: isCloudSessionsFeatureEnabled() || currentCloudTask ? this.cloud.nextCloudModelId() : undefined,
-				clinePassSubscribed: isCloudSessionsFeatureEnabled() ? this.cloud.clinePassSubscribed() : undefined,
+				rimeforgePassSubscribed: isCloudSessionsFeatureEnabled() ? this.cloud.rimeforgePassSubscribed() : undefined,
 				stateVersion: minter.nextSeq(),
 				epoch: minter.epoch,
 			}

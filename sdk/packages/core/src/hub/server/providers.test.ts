@@ -7,7 +7,7 @@ import type { HubReplyEnvelope } from "@rimeforge/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import { LocalRuntimeHost } from "../../runtime/host/local-runtime-host";
-import { resetClineRecommendedModelsCacheForTests } from "../../services/llms/cline-recommended-models";
+import { resetRimeforgeRecommendedModelsCacheForTests } from "../../services/llms/rimeforge-recommended-models";
 import { clearLiveModelsCatalogCache } from "../../services/llms/provider-defaults";
 import * as ProviderRegistry from "../../services/providers/local-provider-registry";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";
@@ -47,9 +47,9 @@ function createTestRuntimeOptions() {
 beforeEach(async () => {
 	transportStopped = false;
 	root = await mkdtemp(join(tmpdir(), "hub-providers-"));
-	vi.stubEnv("CLINE_DATA_DIR", root);
-	vi.stubEnv("CLINE_DIR", root);
-	vi.stubEnv("CLINE_HOME_DIR", root);
+	vi.stubEnv("RIMEFORGE_DATA_DIR", root);
+	vi.stubEnv("RIMEFORGE_DIR", root);
+	vi.stubEnv("RIMEFORGE_HOME_DIR", root);
 	send.mockReset();
 	vi.stubGlobal(
 		"fetch",
@@ -84,7 +84,7 @@ afterEach(async () => {
 	} finally {
 		vi.restoreAllMocks();
 		clearLiveModelsCatalogCache();
-		resetClineRecommendedModelsCacheForTests();
+		resetRimeforgeRecommendedModelsCacheForTests();
 		vi.unstubAllGlobals();
 		vi.unstubAllEnvs();
 		await rm(root, { recursive: true, force: true });
@@ -217,12 +217,12 @@ describe("hub provider management", () => {
 	});
 
 	it.each([
-		"cline",
-		"cline-pass",
+		"rimeforge",
+		"rimeforge-pass",
 	])("replaces shared OAuth credentials when pasting a %s key", async (providerId) => {
 		const manager = new ProviderSettingsManager();
 		manager.saveProviderSettings({
-			provider: "cline",
+			provider: "rimeforge",
 			auth: {
 				accessToken: "token",
 				refreshToken: "refresh",
@@ -231,27 +231,27 @@ describe("hub provider management", () => {
 		});
 		await api.saveSettings({ providerId, apiKey: "manual-key" });
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline"),
+			new ProviderSettingsManager().getProviderSettings("rimeforge"),
 		).toMatchObject({ apiKey: "manual-key" });
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline")?.auth
+			new ProviderSettingsManager().getProviderSettings("rimeforge")?.auth
 				?.accessToken,
 		).toBeUndefined();
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline")?.auth
+			new ProviderSettingsManager().getProviderSettings("rimeforge")?.auth
 				?.accountId,
 		).toBeUndefined();
 	});
 
 	it("preserves key-only account identity when saving a key again", async () => {
 		new ProviderSettingsManager().saveProviderSettings({
-			provider: "cline",
+			provider: "rimeforge",
 			apiKey: "manual-key",
 			auth: { accountId: "account" },
 		});
-		await api.saveSettings({ providerId: "cline", apiKey: "manual-key" });
+		await api.saveSettings({ providerId: "rimeforge", apiKey: "manual-key" });
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline")?.auth
+			new ProviderSettingsManager().getProviderSettings("rimeforge")?.auth
 				?.accountId,
 		).toBe("account");
 	});
@@ -423,43 +423,43 @@ describe("hub provider management", () => {
 				if (String(input) === "https://models.dev/api.json")
 					return Response.json({});
 				return Response.json({
-					clineCloud: [{ id: "cline-cloud/cloud-only", name: "Cloud Only" }],
+					rimeforgeCloud: [{ id: "rimeforge-cloud/cloud-only", name: "Cloud Only" }],
 				});
 			}),
 		);
-		const local = await api.listModels({ providerId: "cline" });
+		const local = await api.listModels({ providerId: "rimeforge" });
 		expect(
-			local.models.some((model) => model.id.startsWith("cline-cloud/")),
+			local.models.some((model) => model.id.startsWith("rimeforge-cloud/")),
 		).toBe(false);
 		const cloud = await api.listModels({
-			providerId: "cline",
+			providerId: "rimeforge",
 			includeCloudModels: true,
 		});
 		expect(cloud.models).toContainEqual(
-			expect.objectContaining({ id: "cline-cloud/cloud-only" }),
+			expect.objectContaining({ id: "rimeforge-cloud/cloud-only" }),
 		);
 	});
 
 	it("preserves settings patch/clear behavior and reports only credential changes", async () => {
 		expect(
 			await api.saveSettings({
-				providerId: "cline",
+				providerId: "rimeforge",
 				apiKey: "old",
 				auth: { accountId: "account" },
 			}),
-		).toMatchObject({ clineCredentialsChanged: true });
+		).toMatchObject({ rimeforgeCredentialsChanged: true });
 		expect(
 			await api.saveSettings({
-				providerId: "cline",
+				providerId: "rimeforge",
 				baseUrl: "https://example.test",
 			}),
-		).toMatchObject({ clineCredentialsChanged: false });
+		).toMatchObject({ rimeforgeCredentialsChanged: false });
 		expect(
-			await api.saveSettings({ providerId: "cline", apiKey: "new" }),
-		).toMatchObject({ clineCredentialsChanged: true });
-		await api.saveSettings({ providerId: "cline", baseUrl: "" });
+			await api.saveSettings({ providerId: "rimeforge", apiKey: "new" }),
+		).toMatchObject({ rimeforgeCredentialsChanged: true });
+		await api.saveSettings({ providerId: "rimeforge", baseUrl: "" });
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline")?.baseUrl,
+			new ProviderSettingsManager().getProviderSettings("rimeforge")?.baseUrl,
 		).toBeUndefined();
 	});
 
@@ -485,26 +485,26 @@ describe("hub provider management", () => {
 		expect(settings?.aws).toEqual({ region: "us-east-1" });
 	});
 
-	it("clears shared Cline Pass credentials and legacy secrets on disable", async () => {
+	it("clears shared Rimeforge Pass credentials and legacy secrets on disable", async () => {
 		const manager = new ProviderSettingsManager();
 		manager.saveProviderSettings({
-			provider: "cline",
+			provider: "rimeforge",
 			apiKey: "secret",
 			auth: { accountId: "account", accessToken: "token" },
 		});
 		await writeFile(
 			join(root, "secrets.json"),
 			JSON.stringify({
-				"cline:clineAccountId": "legacy",
-				clineApiKey: "legacy-key",
+				"rimeforge:rimeforgeAccountId": "legacy",
+				rimeforgeApiKey: "legacy-key",
 				unrelated: "keep",
 			}),
 		);
 		expect(
-			await api.saveSettings({ providerId: "cline-pass", enabled: false }),
-		).toMatchObject({ enabled: false, clineCredentialsChanged: true });
+			await api.saveSettings({ providerId: "rimeforge-pass", enabled: false }),
+		).toMatchObject({ enabled: false, rimeforgeCredentialsChanged: true });
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline"),
+			new ProviderSettingsManager().getProviderSettings("rimeforge"),
 		).toBeUndefined();
 		expect(
 			JSON.parse(await readFile(join(root, "secrets.json"), "utf8")),
@@ -516,23 +516,23 @@ describe("hub provider management", () => {
 		expect(result.recommended.length).toBeGreaterThan(0);
 		expect(result).toMatchObject({
 			free: expect.any(Array),
-			clinePass: expect.any(Array),
+			rimeforgePass: expect.any(Array),
 		});
 	});
 
 	it("rejects invalid writes before changing persisted settings", async () => {
-		await api.saveSettings({ providerId: "cline", apiKey: "keep" });
+		await api.saveSettings({ providerId: "rimeforge", apiKey: "keep" });
 		const result = await transport.handleCommand({
 			version: "v1",
 			command: "providers.settings.save",
-			payload: { providerId: "cline", enabled: "no" },
+			payload: { providerId: "rimeforge", enabled: "no" },
 		});
 		expect(result).toMatchObject({
 			ok: false,
 			error: { code: "invalid_payload" },
 		});
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline")?.apiKey,
+			new ProviderSettingsManager().getProviderSettings("rimeforge")?.apiKey,
 		).toBe("keep");
 	});
 
@@ -553,10 +553,10 @@ describe("hub provider management", () => {
 			error: { code: "provider_error", message: "write failed" },
 		});
 		await expect(
-			api.saveSettings({ providerId: "cline", apiKey: "never" }),
+			api.saveSettings({ providerId: "rimeforge", apiKey: "never" }),
 		).rejects.toBeInstanceOf(HubCommandError);
 		expect(
-			new ProviderSettingsManager().getProviderSettings("cline"),
+			new ProviderSettingsManager().getProviderSettings("rimeforge"),
 		).toBeUndefined();
 		expect(send).toHaveBeenCalledTimes(1);
 	});

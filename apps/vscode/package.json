@@ -45,7 +45,7 @@
 	"contributes": {
 		"walkthroughs": [
 			{
-				"id": "ClineWalkthrough",
+				"id": "RimeforgeWalkthrough",
 				"title": "Meet RimeForge, your new coding partner",
 				"description": "RimeForge codes like a developer because it thinks like one. Here are 5 ways to put it to work:",
 				"steps": [
@@ -467,10 +467,10 @@
 	"lint-staged": {
 		"src/shared/storage/state-keys.ts": [
 			"node scripts/generate-state-proto.mjs",
-			"git add apps/vscode/proto/cline/state.proto"
+			"git add -- :/apps/vscode/proto/rimeforge/state.proto"
 		],
 		"*": [
-			"biome check --write --staged --no-errors-on-unmatched --files-ignore-unknown=true --semicolons=as-needed"
+			"biome check --write --no-errors-on-unmatched --files-ignore-unknown=true --semicolons=as-needed"
 		]
 	},
 	"devDependencies": {

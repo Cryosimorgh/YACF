@@ -1,4 +1,4 @@
-import type { MarketplaceInstallResult, MarketplaceLocalInstalledEntryRequest } from "@shared/proto/cline/marketplace"
+import type { MarketplaceInstallResult, MarketplaceLocalInstalledEntryRequest } from "@shared/proto/rimeforge/marketplace"
 import type { Controller } from "../index"
 import { uninstallLocalMarketplaceInstalledEntry } from "./marketplace-helpers"
 

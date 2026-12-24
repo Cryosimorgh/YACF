@@ -24,9 +24,9 @@ async function loadFamilyFactory(
 
 	const promise = (async () => {
 		switch (family) {
-			case "cline": {
+			case "rimeforge": {
 				const module = await import("./ai-sdk");
-				return module.createClineProvider;
+				return module.createRimeforgeProvider;
 			}
 			case "openai": {
 				const module = await import("./ai-sdk");

@@ -4,6 +4,10 @@ import { createHash } from "node:crypto"
 import { existsSync } from "node:fs"
 import { homedir, platform } from "node:os"
 import { isAbsolute, join, relative, resolve } from "node:path"
+import { deleteSkillFile } from "@core/controller/file/deleteSkillFile"
+import { refreshSkills } from "@core/controller/file/refreshSkills"
+import { toggleSkill } from "@core/controller/file/toggleSkill"
+import { resolveActiveModelIdFromApiConfiguration } from "@core/controller/models/taskApiModel"
 import {
 	disablePluginMcpServersInSettings,
 	discoverPluginModulePaths,
@@ -23,11 +27,7 @@ import {
 	uninstallMarketplaceEntry as uninstallCoreMarketplaceEntry,
 	uninstallPlugin,
 } from "@rimeforge/core"
-import { deleteSkillFile } from "@core/controller/file/deleteSkillFile"
-import { refreshSkills } from "@core/controller/file/refreshSkills"
-import { toggleSkill } from "@core/controller/file/toggleSkill"
-import { resolveActiveModelIdFromApiConfiguration } from "@core/controller/models/taskApiModel"
-import { DeleteSkillRequest, ToggleSkillRequest } from "@shared/proto/cline/file"
+import { DeleteSkillRequest, ToggleSkillRequest } from "@shared/proto/rimeforge/file"
 import {
 	MarketplaceCatalog,
 	MarketplaceEntry,
@@ -37,7 +37,7 @@ import {
 	MarketplaceLocalInstalledEntry,
 	MarketplaceLocalInstalledEntryRequest,
 	ToggleMarketplaceLocalInstalledEntryRequest,
-} from "@shared/proto/cline/marketplace"
+} from "@shared/proto/rimeforge/marketplace"
 import { HostProvider } from "@/hosts/host-provider"
 import type { Controller } from "../index"
 
@@ -49,8 +49,8 @@ type SpawnResult = {
 	stderr: string
 }
 
-const MARKETPLACE_CATALOG_URL = "https://cline.github.io/marketplace/catalog.json"
-const OFFICIAL_PLUGINS_REPO = "https://github.com/cline/plugins.git"
+const MARKETPLACE_CATALOG_URL = "https://rimeforge.github.io/marketplace/catalog.json"
+const OFFICIAL_PLUGINS_REPO = "https://github.com/rimeforge/plugins.git"
 const INSTALL_COMMAND_TIMEOUT_MS = 120_000
 const MAX_OUTPUT_CHARS = 12_000
 const SECRET_PATTERN =
@@ -186,8 +186,8 @@ function hashSource(source: string): string {
 	return createHash("sha256").update(source).digest("hex").slice(0, 12)
 }
 
-function resolveClineHome(): string {
-	return process.env.CLINE_DIR?.trim() || join(homedir(), ".cline")
+function resolveRimeforgeHome(): string {
+	return process.env.RIMEFORGE_DIR?.trim() || join(homedir(), ".rimeforge")
 }
 
 function sanitizeSegment(value: string): string {
@@ -205,7 +205,7 @@ function isOfficialPluginInstalled(entry: MarketplaceEntry): boolean {
 	if (!source || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(source.trim())) return false
 	const sourceKey = `official:${OFFICIAL_PLUGINS_REPO}#plugins/${source.trim()}`
 	const installPath = join(
-		resolveClineHome(),
+		resolveRimeforgeHome(),
 		"plugins",
 		"_installed",
 		"official",
@@ -368,7 +368,7 @@ async function installPluginMarketplaceEntry(entry: MarketplaceEntry, args: stri
 
 async function installSkillMarketplaceEntry(entry: MarketplaceEntry, args: string[]): Promise<MarketplaceInstallResult> {
 	const command = "npx"
-	const commandArgs = ["-y", SKILLS_CLI_PACKAGE, "add", ...args, "-g", "-a", "cline", "-y"]
+	const commandArgs = ["-y", SKILLS_CLI_PACKAGE, "add", ...args, "-g", "-a", "rimeforge", "-y"]
 	const displayCommand = formatCommand(command, commandArgs)
 	let result: SpawnResult
 	try {
@@ -448,9 +448,9 @@ function isPathWithin(parentPath: string, childPath: string): boolean {
 	return relativePath === "" || (!relativePath.startsWith("..") && !isAbsolute(relativePath))
 }
 
-function isGlobalClinePath(filePath: string | undefined): boolean {
+function isGlobalRimeforgePath(filePath: string | undefined): boolean {
 	if (!filePath || filePath.startsWith("remote:")) return false
-	return [resolveClineHome(), join(homedir(), ".agents", "skills")].some((root) => isPathWithin(root, filePath))
+	return [resolveRimeforgeHome(), join(homedir(), ".agents", "skills")].some((root) => isPathWithin(root, filePath))
 }
 
 async function listPluginLocalEntries(): Promise<MarketplaceLocalInstalledEntry[]> {
@@ -466,7 +466,7 @@ async function listPluginLocalEntries(): Promise<MarketplaceLocalInstalledEntry[
 					type: "plugin",
 					name: getPluginDisplayName(pluginPath, root),
 					path: pluginPath,
-					source: isGlobalClinePath(pluginPath) ? "global" : "workspace",
+					source: isGlobalRimeforgePath(pluginPath) ? "global" : "workspace",
 					enabled: !disabledPlugins.has(pluginPath),
 				}),
 			)
@@ -505,7 +505,7 @@ export async function listLocalMarketplaceInstalledEntries(controller: Controlle
 				name: skill.name,
 				description: skill.description,
 				path: skill.path,
-				source: isGlobalClinePath(skill.path) ? "global" : "workspace",
+				source: isGlobalRimeforgePath(skill.path) ? "global" : "workspace",
 				enabled: skill.enabled,
 			}),
 		),

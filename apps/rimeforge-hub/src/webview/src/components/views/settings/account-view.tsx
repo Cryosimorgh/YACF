@@ -2,13 +2,13 @@
 "use client";
 
 import type {
-	ClineAccountBalance,
-	ClineAccountOrganization,
-	ClineAccountOrganizationBalance,
-	ClineAccountOrganizationUsageTransaction,
-	ClineAccountPaymentTransaction,
-	ClineAccountUsageTransaction,
-	ClineAccountUser,
+	RimeforgeAccountBalance,
+	RimeforgeAccountOrganization,
+	RimeforgeAccountOrganizationBalance,
+	RimeforgeAccountOrganizationUsageTransaction,
+	RimeforgeAccountPaymentTransaction,
+	RimeforgeAccountUsageTransaction,
+	RimeforgeAccountUser,
 } from "@rimeforge/core";
 import {
 	AlertCircle,
@@ -31,7 +31,7 @@ import { PageFrame, PageHeader } from "../page-layout";
 
 function normalizeAccountViewError(error: unknown): Error {
 	const message = error instanceof Error ? error.message : String(error);
-	if (message.includes("unsupported desktop command: cline_account")) {
+	if (message.includes("unsupported desktop command: rimeforge_account")) {
 		return new Error(
 			"The desktop sidecar is running an older build that does not support account commands. Restart the sidecar or reload the app, then try again.",
 		);
@@ -42,7 +42,7 @@ function normalizeAccountViewError(error: unknown): Error {
 function isAccountAuthError(message: string): boolean {
 	const normalized = message.toLowerCase();
 	return (
-		normalized.includes("no cline account auth token found") ||
+		normalized.includes("no rimeforge account auth token found") ||
 		normalized.includes("requires re-authentication") ||
 		normalized.includes("auth token") ||
 		normalized.includes("unauthorized")
@@ -53,27 +53,27 @@ function isAccountAuthError(message: string): boolean {
 // Data fetching helpers via sidecar command
 // ---------------------------------------------------------------------------
 
-async function fetchAccountUser(): Promise<ClineAccountUser> {
-	return await desktopClient.invoke<ClineAccountUser>("cline_account", {
-		action: "clineAccount",
+async function fetchAccountUser(): Promise<RimeforgeAccountUser> {
+	return await desktopClient.invoke<RimeforgeAccountUser>("rimeforge_account", {
+		action: "rimeforgeAccount",
 		operation: "fetchMe",
 	});
 }
 
-async function fetchAccountBalance(): Promise<ClineAccountBalance> {
-	return await desktopClient.invoke<ClineAccountBalance>("cline_account", {
-		action: "clineAccount",
+async function fetchAccountBalance(): Promise<RimeforgeAccountBalance> {
+	return await desktopClient.invoke<RimeforgeAccountBalance>("rimeforge_account", {
+		action: "rimeforgeAccount",
 		operation: "fetchBalance",
 	});
 }
 
 async function fetchAccountOrganizations(): Promise<
-	ClineAccountOrganization[]
+	RimeforgeAccountOrganization[]
 > {
-	return await desktopClient.invoke<ClineAccountOrganization[]>(
-		"cline_account",
+	return await desktopClient.invoke<RimeforgeAccountOrganization[]>(
+		"rimeforge_account",
 		{
-			action: "clineAccount",
+			action: "rimeforgeAccount",
 			operation: "fetchUserOrganizations",
 		},
 	);
@@ -81,11 +81,11 @@ async function fetchAccountOrganizations(): Promise<
 
 async function fetchOrganizationBalance(
 	organizationId: string,
-): Promise<ClineAccountOrganizationBalance> {
-	return await desktopClient.invoke<ClineAccountOrganizationBalance>(
-		"cline_account",
+): Promise<RimeforgeAccountOrganizationBalance> {
+	return await desktopClient.invoke<RimeforgeAccountOrganizationBalance>(
+		"rimeforge_account",
 		{
-			action: "clineAccount",
+			action: "rimeforgeAccount",
 			operation: "fetchOrganizationBalance",
 			organizationId,
 		},
@@ -93,12 +93,12 @@ async function fetchOrganizationBalance(
 }
 
 async function fetchUsageTransactions(): Promise<
-	ClineAccountUsageTransaction[]
+	RimeforgeAccountUsageTransaction[]
 > {
-	return await desktopClient.invoke<ClineAccountUsageTransaction[]>(
-		"cline_account",
+	return await desktopClient.invoke<RimeforgeAccountUsageTransaction[]>(
+		"rimeforge_account",
 		{
-			action: "clineAccount",
+			action: "rimeforgeAccount",
 			operation: "fetchUsageTransactions",
 		},
 	);
@@ -107,11 +107,11 @@ async function fetchUsageTransactions(): Promise<
 async function fetchOrganizationUsageTransactions(
 	organizationId: string,
 	memberId?: string,
-): Promise<ClineAccountOrganizationUsageTransaction[]> {
-	return await desktopClient.invoke<ClineAccountOrganizationUsageTransaction[]>(
-		"cline_account",
+): Promise<RimeforgeAccountOrganizationUsageTransaction[]> {
+	return await desktopClient.invoke<RimeforgeAccountOrganizationUsageTransaction[]>(
+		"rimeforge_account",
 		{
-			action: "clineAccount",
+			action: "rimeforgeAccount",
 			operation: "fetchOrganizationUsageTransactions",
 			organizationId,
 			...(memberId?.trim() ? { memberId: memberId.trim() } : {}),
@@ -120,12 +120,12 @@ async function fetchOrganizationUsageTransactions(
 }
 
 async function fetchPaymentTransactions(): Promise<
-	ClineAccountPaymentTransaction[]
+	RimeforgeAccountPaymentTransaction[]
 > {
-	return await desktopClient.invoke<ClineAccountPaymentTransaction[]>(
-		"cline_account",
+	return await desktopClient.invoke<RimeforgeAccountPaymentTransaction[]>(
+		"rimeforge_account",
 		{
-			action: "clineAccount",
+			action: "rimeforgeAccount",
 			operation: "fetchPaymentTransactions",
 		},
 	);
@@ -144,19 +144,19 @@ export function AccountView() {
 	>(null);
 
 	// Overview data
-	const [user, setUser] = useState<ClineAccountUser | null>(null);
-	const [balance, setBalance] = useState<ClineAccountBalance | null>(null);
+	const [user, setUser] = useState<RimeforgeAccountUser | null>(null);
+	const [balance, setBalance] = useState<RimeforgeAccountBalance | null>(null);
 	const [organizationBalance, setOrganizationBalance] =
-		useState<ClineAccountOrganizationBalance | null>(null);
+		useState<RimeforgeAccountOrganizationBalance | null>(null);
 	const [organizations, setOrganizations] = useState<
-		ClineAccountOrganization[]
+		RimeforgeAccountOrganization[]
 	>([]);
 	const [overviewLoading, setOverviewLoading] = useState(true);
 	const [overviewError, setOverviewError] = useState<string | null>(null);
 
 	// Usage data
 	const [usageTransactions, setUsageTransactions] = useState<
-		ClineAccountUsageTransaction[]
+		RimeforgeAccountUsageTransaction[]
 	>([]);
 	const [usageLoading, setUsageLoading] = useState(false);
 	const [usageError, setUsageError] = useState<string | null>(null);
@@ -165,7 +165,7 @@ export function AccountView() {
 
 	// Billing data
 	const [paymentTransactions, setPaymentTransactions] = useState<
-		ClineAccountPaymentTransaction[]
+		RimeforgeAccountPaymentTransaction[]
 	>([]);
 	const [billingLoading, setBillingLoading] = useState(false);
 	const [billingError, setBillingError] = useState<string | null>(null);
@@ -222,7 +222,7 @@ export function AccountView() {
 		setOverviewError(null);
 		try {
 			await desktopClient.invoke("run_provider_oauth_login", {
-				provider: "cline",
+				provider: "rimeforge",
 			});
 			await loadOverview();
 			setActiveTab("overview");
@@ -239,7 +239,7 @@ export function AccountView() {
 		setAccountActionPending("sign-out");
 		try {
 			await desktopClient.invoke("save_provider_settings", {
-				provider: "cline",
+				provider: "rimeforge",
 				api_key: "",
 				settings: {
 					auth: {
@@ -251,7 +251,7 @@ export function AccountView() {
 			});
 			resetAccountData();
 			setActiveTab("overview");
-			setOverviewError("No Cline account auth token found");
+			setOverviewError("No Rimeforge account auth token found");
 		} catch (err) {
 			const message = normalizeAccountViewError(err).message;
 			setOverviewError(message);
@@ -377,11 +377,11 @@ export function AccountView() {
 				</div>
 				<div>
 					<h3 className="text-lg font-semibold text-foreground">
-						Sign in to Cline
+						Sign in to Rimeforge
 					</h3>
 					<p className="mt-2 text-sm text-muted-foreground">
-						Connect your Cline account to review credits, usage, billing, and
-						organization details from Cline Hub.
+						Connect your Rimeforge account to review credits, usage, billing, and
+						organization details from Rimeforge Hub.
 					</p>
 				</div>
 				<div className="flex flex-wrap items-center justify-center gap-2">
@@ -399,7 +399,7 @@ export function AccountView() {
 					</Button>
 					<a
 						className="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-						href="https://app.cline.bot"
+						href="https://app.rimeforge.bot"
 						rel="noopener noreferrer"
 						target="_blank"
 					>
@@ -483,7 +483,7 @@ export function AccountView() {
 									</div>
 									<div className="flex shrink-0 items-center gap-2">
 										<a
-											href="https://app.cline.bot/dashboard"
+											href="https://app.rimeforge.bot/dashboard"
 											target="_blank"
 											rel="noopener noreferrer"
 											className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
@@ -524,7 +524,7 @@ export function AccountView() {
 											</h3>
 										</div>
 										<a
-											href="https://app.cline.bot/dashboard/organization?tab=credits&redirect=true"
+											href="https://app.rimeforge.bot/dashboard/organization?tab=credits&redirect=true"
 											target="_blank"
 											rel="noopener noreferrer"
 											className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
@@ -557,7 +557,7 @@ export function AccountView() {
 										</h3>
 									</div>
 									<a
-										href="https://app.cline.bot/onboarding?step=1"
+										href="https://app.rimeforge.bot/onboarding?step=1"
 										target="_blank"
 										rel="noopener noreferrer"
 										className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"

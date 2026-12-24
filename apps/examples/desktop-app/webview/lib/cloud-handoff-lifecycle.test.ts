@@ -9,7 +9,7 @@ import {
 const result = {
 	sourceSessionId: "local",
 	sessionId: "cloud",
-	dashboardUrl: "https://app.cline.bot/agents/cloud",
+	dashboardUrl: "https://app.rimeforge.bot/agents/cloud",
 };
 function harness(isSourceVisible: (source: string) => boolean = () => false) {
 	let state: CloudHandoffUiState = {};
@@ -44,7 +44,7 @@ describe("summary handoff lifecycle", () => {
 		false,
 	])("keeps the GitHub action in recovery and only toasts in the background (visible=%s)", async (visible) => {
 		const h = harness((source) => visible && source === "local");
-		const connectUrl = "https://app.cline.bot/settings/github";
+		const connectUrl = "https://app.rimeforge.bot/settings/github";
 		const attachments = [new File(["image"], "image.png")];
 		const failure = {
 			error: new Error(

@@ -139,7 +139,7 @@ describe("schedule execution updates", () => {
 		await mount();
 		expect(container.textContent).toContain("pending");
 		const error =
-			"Unauthorized: Re-authenticate your Cline account.\nRequest ID: example";
+			"Unauthorized: Re-authenticate your Rimeforge account.\nRequest ID: example";
 		invoke.mockResolvedValue(overview("failed", error));
 
 		await act(async () => handlers.get("schedule.execution_failed")?.());
@@ -181,11 +181,11 @@ describe("schedule execution updates", () => {
 		await act(async () => vi.advanceTimersByTimeAsync(15_000));
 		expect(container.textContent).toContain("running");
 		invoke.mockResolvedValue(
-			overview("failed", "getaddrinfo ENOTFOUND api.cline.bot"),
+			overview("failed", "getaddrinfo ENOTFOUND api.rimeforge.bot"),
 		);
 		await act(async () => window.dispatchEvent(new Event("focus")));
 		expect(container.textContent).toContain(
-			"getaddrinfo ENOTFOUND api.cline.bot",
+			"getaddrinfo ENOTFOUND api.rimeforge.bot",
 		);
 	});
 

@@ -64,7 +64,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
 			<div
 				{...props}
 				ref={ref}
-				className={clsx("cline-ui-empty-state", className)}
+				className={clsx("rimeforge-ui-empty-state", className)}
 				data-slot="empty-state"
 				data-align={align}
 				data-size={size}
@@ -72,17 +72,17 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
 			>
 				{hasContent(media) ? (
 					<div
-						className="cline-ui-empty-state__media"
+						className="rimeforge-ui-empty-state__media"
 						data-slot="empty-state-media"
 					>
 						{media}
 					</div>
 				) : null}
 				{hasTitle || hasDescription ? (
-					<div className="cline-ui-empty-state__message">
+					<div className="rimeforge-ui-empty-state__message">
 						{hasTitle ? (
 							<Heading
-								className="cline-ui-empty-state__title"
+								className="rimeforge-ui-empty-state__title"
 								data-slot="empty-state-title"
 							>
 								{title}
@@ -90,7 +90,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
 						) : null}
 						{hasDescription ? (
 							<div
-								className="cline-ui-empty-state__description"
+								className="rimeforge-ui-empty-state__description"
 								data-slot="empty-state-description"
 							>
 								{description}
@@ -99,7 +99,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
 					</div>
 				) : null}
 				{action || secondaryAction ? (
-					<div className="cline-ui-empty-state__actions">
+					<div className="rimeforge-ui-empty-state__actions">
 						{(
 							[
 								["action", action],
@@ -109,7 +109,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
 							buttonAction ? (
 								<Button
 									key={key}
-									className="cline-ui-empty-state__action"
+									className="rimeforge-ui-empty-state__action"
 									disabled={buttonAction.disabled}
 									onClick={buttonAction.onClick}
 									size="sm"

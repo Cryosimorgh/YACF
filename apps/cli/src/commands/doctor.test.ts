@@ -20,7 +20,7 @@ import { getCliBuildInfo } from "../utils/common";
 
 const {
 	mockSpawnSync,
-	mockResolveClineDataDir,
+	mockResolveRimeforgeDataDir,
 	mockResolveProductionHubOwnerContext,
 	mockResolveSharedHubOwnerContext,
 	mockReadHubDiscovery,
@@ -34,11 +34,11 @@ const {
 	mockListSupervisedConnectors,
 } = vi.hoisted(() => ({
 	mockSpawnSync: vi.fn(),
-	mockResolveClineDataDir: vi.fn(() => "/tmp/cline-data"),
+	mockResolveRimeforgeDataDir: vi.fn(() => "/tmp/rimeforge-data"),
 	mockResolveProductionHubOwnerContext: vi.fn(() => ({
 		ownerId: "hub-production",
 		discoveryPath: path.join(
-			"/tmp/cline-data",
+			"/tmp/rimeforge-data",
 			"locks",
 			"hub",
 			"production.json",
@@ -47,7 +47,7 @@ const {
 	mockResolveSharedHubOwnerContext: vi.fn(() => ({
 		ownerId: "hub-owner",
 		discoveryPath: path.join(
-			"/tmp/cline-data",
+			"/tmp/rimeforge-data",
 			"locks",
 			"hub",
 			"owners",
@@ -75,7 +75,7 @@ vi.mock("node:child_process", () => ({
 }));
 
 vi.mock("@rimeforge/core", () => ({
-	resolveClineDataDir: mockResolveClineDataDir,
+	resolveRimeforgeDataDir: mockResolveRimeforgeDataDir,
 	resolveProductionHubOwnerContext: mockResolveProductionHubOwnerContext,
 	resolveSharedHubOwnerContext: mockResolveSharedHubOwnerContext,
 	clearHubDiscovery: mockClearHubDiscovery,
@@ -106,11 +106,11 @@ describe("runDoctorCommand", () => {
 
 	afterEach(() => {
 		vi.clearAllMocks();
-		mockResolveClineDataDir.mockReturnValue("/tmp/cline-data");
+		mockResolveRimeforgeDataDir.mockReturnValue("/tmp/rimeforge-data");
 		mockResolveProductionHubOwnerContext.mockReturnValue({
 			ownerId: "hub-production",
 			discoveryPath: path.join(
-				"/tmp/cline-data",
+				"/tmp/rimeforge-data",
 				"locks",
 				"hub",
 				"production.json",
@@ -217,11 +217,11 @@ describe("runDoctorCommand", () => {
 			if (
 				command === "pgrep" &&
 				Array.isArray(args) &&
-				args[2] === "--cline-hub-daemon"
+				args[2] === "--rimeforge-hub-daemon"
 			) {
 				return {
 					status: 0,
-					stdout: "50174 /usr/local/bin/cline --cline-hub-daemon\n",
+					stdout: "50174 /usr/local/bin/rimeforge --rimeforge-hub-daemon\n",
 				};
 			}
 			return { status: 1, stdout: "" };
@@ -396,7 +396,7 @@ describe("runDoctorCommand", () => {
 		],
 		[
 			"/bin/desktop-backend/index.js",
-			"60123 /Applications/Cline.app/Contents/MacOS/cline-cli run --no-env-file /Applications/Cline.app/Contents/Resources/bin/desktop-backend/index.js\n",
+			"60123 /Applications/Rimeforge.app/Contents/MacOS/rimeforge-cli run --no-env-file /Applications/Rimeforge.app/Contents/Resources/bin/desktop-backend/index.js\n",
 		],
 	])("doctor --fix kills stale desktop backend processes matching %s", async (pattern, pgrepOutput) => {
 		const cwd = "/workspace";
@@ -494,8 +494,8 @@ describe("createDoctorCommand log subcommand", () => {
 			path.join(os.tmpdir(), `${commandName}-doctor-log-test-`),
 		);
 		tempDirs.push(dataDir);
-		mockResolveClineDataDir.mockReturnValue(dataDir);
-		vi.stubEnv("CLINE_LOG_PATH", undefined);
+		mockResolveRimeforgeDataDir.mockReturnValue(dataDir);
+		vi.stubEnv("RIMEFORGE_LOG_PATH", undefined);
 
 		const { exitCode, opened, output, errors } = await runDoctorLog();
 
@@ -507,13 +507,13 @@ describe("createDoctorCommand log subcommand", () => {
 		expect(existsSync(expectedPath)).toBe(true);
 	});
 
-	it("opens the CLINE_LOG_PATH file the CLI writes to", async () => {
+	it("opens the RIMEFORGE_LOG_PATH file the CLI writes to", async () => {
 		const logDir = mkdtempSync(
 			path.join(os.tmpdir(), `${commandName}-doctor-log-path-test-`),
 		);
 		tempDirs.push(logDir);
 		const logPath = path.join(logDir, "custom", "cli.log");
-		vi.stubEnv("CLINE_LOG_PATH", logPath);
+		vi.stubEnv("RIMEFORGE_LOG_PATH", logPath);
 
 		const { exitCode, opened, output } = await runDoctorLog();
 
@@ -528,8 +528,8 @@ describe("createDoctorCommand log subcommand", () => {
 			path.join(os.tmpdir(), `${commandName}-doctor-log-test-`),
 		);
 		tempDirs.push(dataDir);
-		mockResolveClineDataDir.mockReturnValue(dataDir);
-		vi.stubEnv("CLINE_LOG_PATH", undefined);
+		mockResolveRimeforgeDataDir.mockReturnValue(dataDir);
+		vi.stubEnv("RIMEFORGE_LOG_PATH", undefined);
 
 		const errors: string[] = [];
 		let exitCode = 0;
@@ -570,18 +570,18 @@ describe("doctor recent spawned processes", () => {
 		}
 	});
 
-	it("reads them from the CLINE_LOG_PATH file the CLI logged them to", async () => {
+	it("reads them from the RIMEFORGE_LOG_PATH file the CLI logged them to", async () => {
 		const logDir = mkdtempSync(
-			path.join(os.tmpdir(), "cline-doctor-spawned-test-"),
+			path.join(os.tmpdir(), "rimeforge-doctor-spawned-test-"),
 		);
 		tempDirs.push(logDir);
-		vi.stubEnv("CLINE_LOG_PATH", path.join(logDir, "cli.log"));
-		vi.stubEnv("CLINE_LOG_ENABLED", undefined);
-		vi.stubEnv("CLINE_LOG_LEVEL", undefined);
+		vi.stubEnv("RIMEFORGE_LOG_PATH", path.join(logDir, "cli.log"));
+		vi.stubEnv("RIMEFORGE_LOG_ENABLED", undefined);
+		vi.stubEnv("RIMEFORGE_LOG_LEVEL", undefined);
 
 		logSpawnedProcess({
 			component: "connector",
-			command: ["cline", "connect", "slack"],
+			command: ["rimeforge", "connect", "slack"],
 			childPid: 4242,
 		});
 		flushCliLoggerAdapters();
@@ -602,7 +602,7 @@ describe("doctor recent spawned processes", () => {
 				{
 					pid: 4242,
 					component: "connector",
-					command: "cline connect slack",
+					command: "rimeforge connect slack",
 				},
 			],
 		});
@@ -712,7 +712,7 @@ describe("doctor supervision reporting", () => {
 		mockListSupervisedConnectors.mockResolvedValue([
 			{
 				channel: "slack",
-				instanceId: "cline-slack",
+				instanceId: "rimeforge-slack",
 				state: "backoff",
 				origin: "spawned",
 				restarts: 3,
@@ -721,7 +721,7 @@ describe("doctor supervision reporting", () => {
 
 		await expect(runDoctorJson()).resolves.toMatchObject({
 			supervisedConnectors: [
-				{ channel: "slack", instanceId: "cline-slack", state: "backoff" },
+				{ channel: "slack", instanceId: "rimeforge-slack", state: "backoff" },
 			],
 		});
 	});
@@ -748,7 +748,7 @@ describe("doctor supervision reporting", () => {
 		expect(
 			formatSupervisedConnector({
 				channel: "slack",
-				instanceId: "cline-slack",
+				instanceId: "rimeforge-slack",
 				state: "failed",
 				origin: "adopted",
 				pid: 42,
@@ -757,7 +757,7 @@ describe("doctor supervision reporting", () => {
 				lastError: "invalid token",
 			}),
 		).toBe(
-			"slack | instance=cline-slack | state=failed | origin=adopted | pid=42 | restarts=5 | lastExit=1 | error=invalid token",
+			"slack | instance=rimeforge-slack | state=failed | origin=adopted | pid=42 | restarts=5 | lastExit=1 | error=invalid token",
 		);
 	});
 
@@ -765,14 +765,14 @@ describe("doctor supervision reporting", () => {
 		expect(
 			formatSupervisedConnector({
 				channel: "telegram",
-				instanceId: "cline_bot",
+				instanceId: "rimeforge_bot",
 				state: "running",
 				origin: "spawned",
 				pid: 7,
 				restarts: 0,
 			}),
 		).toBe(
-			"telegram | instance=cline_bot | state=running | origin=spawned | pid=7",
+			"telegram | instance=rimeforge_bot | state=running | origin=spawned | pid=7",
 		);
 	});
 });

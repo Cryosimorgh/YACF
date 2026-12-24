@@ -2,7 +2,6 @@
 /** @deprecated Import from `@rimeforge/shared`; kept for compatibility. */
 export {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
 	type ProviderLocalCli,
 	resolveProviderLocalCli,
 } from "@rimeforge/shared";
@@ -25,8 +24,8 @@ export {
 	fetchVercelTranscriptionModels,
 	filterImageOutputModels,
 	filterOpenAICodexModels,
-	GENERATED_CLINE_RECOMMENDED_MODELS,
 	getAllProviders,
+	GENERATED_RIMEFORGE_RECOMMENDED_MODELS,
 	getGeneratedModelsForProvider,
 	getGeneratedProviderModels,
 	getModelOverridesForProvider,
@@ -70,35 +69,36 @@ export type {
 	ToolResultContent,
 	ToolUseContent,
 } from "./providers";
+export { buildRimeforgeClientHeaders } from "./providers/rimeforge-client-headers";
 export {
 	BUILT_IN_PROVIDER,
 	BUILT_IN_PROVIDER_IDS,
-	ClineFreeModelLimitError,
-	ClineNotSubscribedError,
-	ClineOrgIndividualInferenceSubscriptionError,
-	ClinePassLimitError,
+	RimeforgeFreeModelLimitError,
+	RimeforgeNotSubscribedError,
+	RimeforgeOrgIndividualInferenceSubscriptionError,
+	RimeforgePassLimitError,
+	extractRimeforgeFreeModelLimitResetTime,
+	extractRimeforgePassLimitMessage,
+	getRimeforgeNotSubscribedMessage,
+	getRimeforgeOrgIndividualInferenceSubscriptionMessage,
+	getRimeforgePassSubscriptionUrl,
 	classifyProviderError,
 	createHandler,
 	createHandlerAsync,
-	extractClineFreeModelLimitResetTime,
-	extractClinePassLimitMessage,
-	getClineNotSubscribedMessage,
-	getClineOrgIndividualInferenceSubscriptionMessage,
-	getClinePassSubscriptionUrl,
 	getGeneratedModelsForRuntimeProvider,
 	getRegisteredHandler,
 	getRegisteredHandlerAsync,
 	hasRegisteredHandler,
 	isBuiltInProviderId,
-	isClineFreeModelLimitError,
-	isClineFreeModelLimitMessage,
-	isClineModelNotFoundMessage,
-	isClineNotSubscribedError,
-	isClineNotSubscribedMessage,
-	isClineOrgIndividualInferenceSubscriptionError,
-	isClineOrgIndividualInferenceSubscriptionMessage,
-	isClinePassLimitError,
-	isClinePassLimitMessage,
+	isRimeforgeFreeModelLimitError,
+	isRimeforgeFreeModelLimitMessage,
+	isRimeforgeModelNotFoundMessage,
+	isRimeforgeNotSubscribedError,
+	isRimeforgeNotSubscribedMessage,
+	isRimeforgeOrgIndividualInferenceSubscriptionError,
+	isRimeforgeOrgIndividualInferenceSubscriptionMessage,
+	isRimeforgePassLimitError,
+	isRimeforgePassLimitMessage,
 	isProviderApiLine,
 	isRegisteredHandlerAsync,
 	isRetryableProviderError,
@@ -116,7 +116,6 @@ export {
 	resolveProviderUsageCostDisplay,
 	shouldShowProviderUsageCost,
 } from "./providers/billing";
-export { buildClineClientHeaders } from "./providers/cline-client-headers";
 export type * from "./providers/gateway";
 export { createGateway, DefaultGateway } from "./providers/gateway";
 export { toGatewayModelCapabilities } from "./providers/model-capabilities";
@@ -141,14 +140,6 @@ export {
 	type ResolveProviderRequestHeadersInput,
 	resolveProviderRequestHeaders,
 } from "./providers/request-headers";
-export {
-	type ClineProvider,
-	type ClineProviderOptions,
-	type ClineWebSearchInput,
-	type ClineWebSearchOptions,
-	type ClineWebSearchResult,
-	createCline,
-} from "./providers/vendors/cline";
 export {
 	type AudioTranscriptionRequest,
 	type AudioTranscriptionResult,

@@ -2,8 +2,8 @@ export const E2E_REGISTERED_MOCK_ENDPOINTS = {
 	"/api/v1": {
 		GET: [
 			"/generation",
-			"/ai/cline/models",
-			"/ai/cline/recommended-models",
+			"/ai/rimeforge/models",
+			"/ai/rimeforge/recommended-models",
 			"/organizations/{orgId}/balance",
 			"/organizations/{orgId}/members/{memberId}/usages",
 			"/organizations/{orgId}/api-keys",
@@ -46,7 +46,7 @@ export const E2E_MOCK_EDITOR_TOOL_CALL = {
 	arguments: {
 		path: "test.ts",
 		old_text: 'export const name = "john"',
-		new_text: 'export const name = "cline"',
+		new_text: 'export const name = "rimeforge"',
 	},
 }
 
@@ -61,20 +61,20 @@ export const E2E_MOCK_POWERSHELL_TOOL_CALL = {
 	},
 }
 
-const edit_request_complete = `I successfully replaced "john" with "cline" in the test.ts file. The change has been completed and the file now contains:
+const edit_request_complete = `I successfully replaced "john" with "rimeforge" in the test.ts file. The change has been completed and the file now contains:
 
 \`\`\`typescript
-export const name = "cline"
+export const name = "rimeforge"
 \`\`\`
 
 The change has been applied and saved to the file.`
 
 export const E2E_MOCK_API_RESPONSES = {
-	DEFAULT: "Hello! I'm a mock Cline API response.",
+	DEFAULT: "Hello! I'm a mock Rimeforge API response.",
 	CHECKPOINT_REBUILD_PROBE: "Checkpoint rebuild probe remains in flight while settings change.",
 	CHECKPOINT_FOLLOWUP: "Checkpoint-enabled follow-up reached the rebuilt session.",
 	/** Assistant text streamed before the structured editor tool call. */
-	EDIT_REQUEST_LEAD_IN: `I'll replace "john" with "cline" in the test.ts file.`,
+	EDIT_REQUEST_LEAD_IN: `I'll replace "john" with "rimeforge" in the test.ts file.`,
 	/** Turn-ending text streamed after the SDK reports the editor tool result. */
 	EDIT_REQUEST_COMPLETE: edit_request_complete,
 	POWERSHELL_REQUEST_LEAD_IN: "I'll inspect the PowerShell process used for background execution.",
@@ -84,7 +84,7 @@ export const E2E_MOCK_API_RESPONSES = {
 	HOOK_CONTEXT_MISSING: "Hook context missing from the model request.",
 }
 
-export const E2E_MOCK_CLINE_RECOMMENDED_MODELS = {
+export const E2E_MOCK_RIMEFORGE_RECOMMENDED_MODELS = {
 	free: [
 		{
 			id: "z-ai/glm-5",
@@ -103,7 +103,7 @@ export const E2E_MOCK_CLINE_RECOMMENDED_MODELS = {
 	],
 }
 
-export const E2E_MOCK_CLINE_MODELS = [
+export const E2E_MOCK_RIMEFORGE_MODELS = [
 	{
 		id: "z-ai/glm-5",
 		name: "z-ai/glm-5",

@@ -5,7 +5,7 @@ import type { PluginCommandCatalog } from "@rimeforge/core";
 
 import {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
+	RIMEFORGE_DEFAULT_MODEL_ID,
 	formatDisplayUserInput,
 	isLocalRuntime,
 } from "@rimeforge/shared/browser";
@@ -135,7 +135,7 @@ const BUILTIN_SLASH_COMMANDS: SlashCommand[] = [
 ];
 const CLOUD_HANDOFF_SLASH_COMMAND: SlashCommand = {
 	name: "cloud",
-	description: "Continue this local session in Cline Cloud",
+	description: "Continue this local session in Rimeforge Cloud",
 };
 
 export function withCloudHandoffSlashCommand(
@@ -182,20 +182,20 @@ export function buildUserInstructionSlashCommands(
 }
 
 const FALLBACK_PROVIDER_MODELS: Record<string, string[]> = {
-	cline: [CLINE_DEFAULT_MODEL_ID],
+	rimeforge: [RIMEFORGE_DEFAULT_MODEL_ID],
 	// Anthropic's own API expects bare ids, so use the Anthropic-format
-	// equivalent of CLINE_DEFAULT_MODEL_ID rather than the prefixed id.
+	// equivalent of RIMEFORGE_DEFAULT_MODEL_ID rather than the prefixed id.
 	anthropic: [ANTHROPIC_DEFAULT_MODEL_ID],
 	"openai-native": ["gpt-5.5"],
-	openrouter: [CLINE_DEFAULT_MODEL_ID],
+	openrouter: [RIMEFORGE_DEFAULT_MODEL_ID],
 	gemini: ["gemini-3-pro-latest"],
 };
 
 const FALLBACK_PROVIDER_REASONING_MODELS: Record<string, string[]> = {
-	cline: [CLINE_DEFAULT_MODEL_ID],
+	rimeforge: [RIMEFORGE_DEFAULT_MODEL_ID],
 	anthropic: [ANTHROPIC_DEFAULT_MODEL_ID],
 	"openai-native": ["gpt-5.5"],
-	openrouter: [CLINE_DEFAULT_MODEL_ID],
+	openrouter: [RIMEFORGE_DEFAULT_MODEL_ID],
 	gemini: ["gemini-3-pro-latest"],
 };
 
@@ -902,9 +902,9 @@ function ChatInputBarImpl({
 	useEffect(() => {
 		if (
 			executionTarget === "cloud" &&
-			normalizeProviderId(provider) !== "cline"
+			normalizeProviderId(provider) !== "rimeforge"
 		) {
-			onProviderChange("cline");
+			onProviderChange("rimeforge");
 		}
 	}, [executionTarget, onProviderChange, provider]);
 	const hasExplicitReasoningSelection =
@@ -1860,23 +1860,23 @@ const ModelSelector = memo(function ModelSelector({
 	);
 	const [catalogRevision, setCatalogRevision] = useState(0);
 	// Remounted per execution target, so this reads the local provider as of entering Cloud.
-	const [localClinePass] = useState(
+	const [localRimeforgePass] = useState(
 		() =>
 			includeCloudModels &&
 			normalizeProviderId(
 				readModelSelectionStorageFromWindow().lastProvider,
-			) === "cline-pass",
+			) === "rimeforge-pass",
 	);
 	const [mobileOpen, setMobileOpen] = useState(false);
 	const normalizedProvider = includeCloudModels
 		? (Object.keys(providerModels).find((id) =>
 				providerModels[id]?.includes(model),
 			) ??
-			(model.startsWith("cline-pass/")
-				? "cline-pass"
-				: model.startsWith("cline-cloud/")
-					? "cline-cloud"
-					: "cline"))
+			(model.startsWith("rimeforge-pass/")
+				? "rimeforge-pass"
+				: model.startsWith("rimeforge-cloud/")
+					? "rimeforge-cloud"
+					: "rimeforge"))
 		: normalizeProviderId(provider);
 	useEffect(() => {
 		if (!includeCloudModels) return;
@@ -1980,7 +1980,7 @@ const ModelSelector = memo(function ModelSelector({
 		[resolvedProvider, visibleProviderModels],
 	);
 	// Sectioned picker data: display names plus the Recommended/Free tiers the
-	// SDK stamps onto cline/cline-pass models (ProviderModel.featured).
+	// SDK stamps onto rimeforge/rimeforge-pass models (ProviderModel.featured).
 	const pickerDataForProvider = useCallback(
 		(providerId: string): ModelPickerData => {
 			const detailsById = new Map(
@@ -2028,7 +2028,7 @@ const ModelSelector = memo(function ModelSelector({
 				? lastSelection.lastModelByProvider[rememberedLastProvider]
 				: undefined);
 		// Catalogs are discovery data, not validation: the bundled catalog can
-		// omit live ClinePass models, and refreshes can return partial lists.
+		// omit live RimeforgePass models, and refreshes can return partial lists.
 		// Keep the configured model for the current provider even if absent;
 		// otherwise loading the catalog silently changes the session's model.
 		if (
@@ -2052,13 +2052,13 @@ const ModelSelector = memo(function ModelSelector({
 		}
 		if (includeCloudModels) {
 			const fallback =
-				(localClinePass
-					? visibleProviderModels["cline-pass"]?.[0]
+				(localRimeforgePass
+					? visibleProviderModels["rimeforge-pass"]?.[0]
 					: undefined) ??
 				(Object.values(visibleProviderModels).some((ids) =>
-					ids.includes(CLINE_DEFAULT_MODEL_ID),
+					ids.includes(RIMEFORGE_DEFAULT_MODEL_ID),
 				)
-					? CLINE_DEFAULT_MODEL_ID
+					? RIMEFORGE_DEFAULT_MODEL_ID
 					: undefined);
 			if (fallback) return fallback;
 		}
@@ -2068,7 +2068,7 @@ const ModelSelector = memo(function ModelSelector({
 			""
 		);
 	}, [
-		localClinePass,
+		localRimeforgePass,
 		includeCloudModels,
 		autoCorrectModel,
 		lastSelection.lastModelByProvider,
@@ -2080,7 +2080,7 @@ const ModelSelector = memo(function ModelSelector({
 		resolvedProvider,
 		visibleProviderModels,
 	]);
-	// The picker can intentionally hide catalog models (the ClinePass offer
+	// The picker can intentionally hide catalog models (the RimeforgePass offer
 	// is exactly its subscribed/free tiers), but the active model must stay
 	// visible and selectable — e.g. a hydrated session configured with a
 	// model outside the current offer or missing from the catalog. Surface it
@@ -2203,14 +2203,14 @@ const ModelSelector = memo(function ModelSelector({
 	// opening an existing session, whose config drives these props — silently
 	// replacing the user's chosen default with whatever model that session
 	// happened to use. It also skips automatic Cloud fallbacks, so the Cloud
-	// default keeps following the local model and ClinePass subscription.
+	// default keeps following the local model and RimeforgePass subscription.
 	const rememberSelection = useCallback(
 		(providerId: string, modelId: string | undefined) => {
 			if (includeCloudModels) {
 				if (!modelId) return;
 				try {
 					writeModelSelectionStorageToWindow(
-						{ lastProvider: "cline", lastModelByProvider: { cline: modelId } },
+						{ lastProvider: "rimeforge", lastModelByProvider: { rimeforge: modelId } },
 						"cloud",
 					);
 				} catch {
@@ -2504,7 +2504,7 @@ const ModelSelector = memo(function ModelSelector({
 			) : null}
 
 			<div className="flex min-w-0 items-center gap-0.5 group-data-[compact]/composer:hidden">
-				{/* Wide enough for the longest built-in provider names ("Cline
+				{/* Wide enough for the longest built-in provider names ("Rimeforge
 				    Usage-Billing", "OpenAI ChatGPT Subscription") untruncated. */}
 				<div className="shrink-0">{renderProviderSelect("max-w-56")}</div>
 				<div className="bg-border-2 h-4 w-[0.1rem] shrink-0" />

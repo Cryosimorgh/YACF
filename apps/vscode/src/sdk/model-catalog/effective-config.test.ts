@@ -229,14 +229,14 @@ describe("buildEffectiveProviderConfig", () => {
 		})
 	})
 
-	it("keeps Cline account auth in the auth envelope", async () => {
+	it("keeps Rimeforge account auth in the auth envelope", async () => {
 		const { buildEffectiveProviderConfig } = await import("./effective-config")
-		mocks.setApiConfiguration({ clineApiKey: "cline-access-token", clineAccountId: "account-123" })
+		mocks.setApiConfiguration({ rimeforgeApiKey: "rimeforge-access-token", rimeforgeAccountId: "account-123" })
 
-		expect(buildEffectiveProviderConfig(parseProviderId("cline"))).toEqual({
-			providerId: parseProviderId("cline"),
-			apiKey: "cline-access-token",
-			auth: { accessToken: "cline-access-token", accountId: "account-123" },
+		expect(buildEffectiveProviderConfig(parseProviderId("rimeforge"))).toEqual({
+			providerId: parseProviderId("rimeforge"),
+			apiKey: "rimeforge-access-token",
+			auth: { accessToken: "rimeforge-access-token", accountId: "account-123" },
 		})
 	})
 })

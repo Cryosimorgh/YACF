@@ -7,7 +7,7 @@
 // ./keybindings.ts under <data dir>/settings/clients/desktop/.
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { resolveClineDataDir } from "@rimeforge/shared/storage";
+import { resolveRimeforgeDataDir } from "@rimeforge/shared/storage";
 
 // ── Reasoning style (ported from yacf-reasoning-style.ts) ─────────────
 
@@ -209,7 +209,7 @@ const MAX_FIELD_LENGTH = 512;
 
 export function resolveYacfProfilesPath(): string {
 	return join(
-		resolveClineDataDir(),
+		resolveRimeforgeDataDir(),
 		"settings",
 		"clients",
 		"desktop",

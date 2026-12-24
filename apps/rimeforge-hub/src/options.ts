@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 
-export interface ClineHubServerOptions {
+export interface RimeforgeHubServerOptions {
 	host: string;
 	port: number;
 	publicUrl: string;
@@ -10,7 +10,7 @@ export interface ClineHubServerOptions {
 
 const DEFAULT_HOST = "127.0.0.1";
 const DEFAULT_PORT = 8787;
-const DASHBOARD_PORT_ENV = "CLINE_HUB_DASHBOARD_PORT";
+const DASHBOARD_PORT_ENV = "RIMEFORGE_HUB_DASHBOARD_PORT";
 
 function parsePort(value: string | undefined): number {
 	if (!value?.trim()) return DEFAULT_PORT;
@@ -69,9 +69,9 @@ export function isNonLocalBindHost(host: string): boolean {
 	return !isLocalBindHost(host);
 }
 
-export function resolveClineHubServerOptions(
+export function resolveRimeforgeHubServerOptions(
 	env: NodeJS.ProcessEnv = process.env,
-): ClineHubServerOptions {
+): RimeforgeHubServerOptions {
 	const host = normalizeHost(env.HOST);
 	const port = parsePort(env[DASHBOARD_PORT_ENV]);
 	const publicUrl = normalizePublicUrl(env.PUBLIC_URL, host, port);

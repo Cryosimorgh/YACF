@@ -45,7 +45,7 @@ function createTelemetryHarness() {
 
 function createContext(telemetry: TelemetryService): AgentEventContext {
 	const config = {
-		providerId: "cline",
+		providerId: "rimeforge",
 		modelId: "anthropic/claude-haiku-4.5",
 		mode: "act",
 		telemetry,
@@ -173,7 +173,7 @@ describe("handleAgentEvent task.tokens emission", () => {
 			cacheReadTokens: 0,
 			cacheWriteTokens: 0,
 			totalCost: 0.007447,
-			provider: "cline",
+			provider: "rimeforge",
 			model: "anthropic/claude-haiku-4.5",
 		});
 		expect(emits[1][1]).toMatchObject({

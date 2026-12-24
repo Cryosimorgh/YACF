@@ -88,7 +88,7 @@ export const ButtonControl = forwardRef<HTMLButtonElement, ButtonControlProps>(
 		const pressStyle =
 			typeof pressScale === "number"
 				? ({
-						"--cline-ui-button-press-scale": pressScale,
+						"--rimeforge-ui-button-press-scale": pressScale,
 						...style,
 					} as CSSProperties)
 				: style;

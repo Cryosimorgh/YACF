@@ -77,7 +77,7 @@ export function formatLocalModelsText(
 	}
 	lines.push(
 		"",
-		"Run `cline local` in a terminal to download, load, and switch models.",
+		"Run `rimeforge local` in a terminal to download, load, and switch models.",
 	);
 	return lines.join("\n");
 }
@@ -134,7 +134,7 @@ export async function runLocalCommand(
 		return 1;
 	}
 	const lastUsed = input.providerSettingsManager.getLastUsedProviderSettings();
-	// Without a choice, show the runtime Cline already runs on.
+	// Without a choice, show the runtime Rimeforge already runs on.
 	const runtime =
 		input.runtime ??
 		(isLocalRuntime(lastUsed?.provider) ? lastUsed.provider : undefined);

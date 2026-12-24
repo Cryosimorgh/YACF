@@ -43,7 +43,7 @@ describe("CloudHandoffStatus", () => {
 						type: "complete",
 						sourceSessionId: "local",
 						sessionId: "cloud",
-						dashboardUrl: "https://app.cline.bot/agents/cloud",
+						dashboardUrl: "https://app.rimeforge.bot/agents/cloud",
 						unsentDraft: draft,
 					}
 				: {
@@ -105,7 +105,7 @@ describe("CloudHandoffStatus", () => {
 				type: "complete",
 				sourceSessionId: "local",
 				sessionId: "cloud",
-				dashboardUrl: "https://app.cline.bot/agents/cloud",
+				dashboardUrl: "https://app.rimeforge.bot/agents/cloud",
 				message: "Not sent",
 				unsentDraft: draft,
 			},
@@ -186,7 +186,7 @@ describe("CloudHandoffStatus", () => {
 						? {
 								status: "complete",
 								sessionId: "cloud-1",
-								dashboardUrl: "https://app.cline.bot/agents/cloud-1",
+								dashboardUrl: "https://app.rimeforge.bot/agents/cloud-1",
 								message:
 									phase === "warning"
 										? "Check delivery before resending."
@@ -196,7 +196,7 @@ describe("CloudHandoffStatus", () => {
 								status: "progress",
 								phase,
 								sessionId: "cloud-1",
-								dashboardUrl: "https://app.cline.bot/agents/cloud-1",
+								dashboardUrl: "https://app.rimeforge.bot/agents/cloud-1",
 							}
 				}
 				onOpenCloud={onOpenCloud}
@@ -234,7 +234,7 @@ describe("CloudHandoffStatus", () => {
 			type: "failed",
 			sourceSessionId: "local",
 			message,
-			connectUrl: "https://app.cline.bot/settings/github",
+			connectUrl: "https://app.rimeforge.bot/settings/github",
 			retryDraft: "continue",
 			retryAttachments: [],
 		} as const;
@@ -336,10 +336,10 @@ describe("CloudHandoffGitConfirmation", () => {
 			<CloudHandoffGitConfirmation
 				plan={{
 					id: "plan",
-					repoUrl: "https://github.com/cline/todo-app",
+					repoUrl: "https://github.com/rimeforge/todo-app",
 					remote: "origin",
 					sourceBranch: "main",
-					branch: "cline/handoff-test",
+					branch: "rimeforge/handoff-test",
 					files: [{ path: "new.txt", status: "??" }],
 					commits: ["abc local commit"],
 				}}
@@ -347,8 +347,8 @@ describe("CloudHandoffGitConfirmation", () => {
 			/>,
 		);
 		const dialog = document.querySelector('[role="alertdialog"]');
-		expect(dialog?.textContent).toContain("https://github.com/cline/todo-app");
-		expect(dialog?.textContent).toContain("cline/handoff-test");
+		expect(dialog?.textContent).toContain("https://github.com/rimeforge/todo-app");
+		expect(dialog?.textContent).toContain("rimeforge/handoff-test");
 		expect(dialog?.textContent).toContain(
 			"1 changed/new file will be committed",
 		);
@@ -375,10 +375,10 @@ describe("CloudHandoffGitConfirmation", () => {
 			<CloudHandoffGitConfirmation
 				plan={{
 					id: "plan",
-					repoUrl: "https://github.com/cline/todo-app",
+					repoUrl: "https://github.com/rimeforge/todo-app",
 					remote: "origin",
 					sourceBranch: "main",
-					branch: "cline/handoff-test",
+					branch: "rimeforge/handoff-test",
 					files: [],
 					commits: ["abc local commit"],
 				}}

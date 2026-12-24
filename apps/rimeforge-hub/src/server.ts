@@ -49,7 +49,7 @@ import { HubContext } from "./server/state";
 import { broadcastHubState, hubStatusPayload } from "./server/state-payloads";
 import type { BrowserFrame, BrowserPeer } from "./server/types";
 
-export interface ClineHubDashboardServer {
+export interface RimeforgeHubDashboardServer {
 	listenUrl: string;
 	publicUrl: string;
 	inviteUrl: string;
@@ -68,7 +68,7 @@ const PUBLIC_BROWSER_PATHS = new Set([
 	"/icon.svg",
 	"/icon.ico",
 	"/32x32.png",
-	"/cline-logo-filled.svg",
+	"/rimeforge-logo-filled.svg",
 	"/favicon.svg",
 ]);
 
@@ -80,7 +80,7 @@ function isPublicBrowserRoute(_req: Request, url: URL): boolean {
 	return isWebviewRoute(url.pathname) || isPublicStaticAssetPath(url.pathname);
 }
 
-export async function startClineHubDashboardServer(): Promise<ClineHubDashboardServer> {
+export async function startRimeforgeHubDashboardServer(): Promise<RimeforgeHubDashboardServer> {
 	const ctx = new HubContext();
 	const assets = new WebviewAssets(webviewDistDir);
 	const syncClientsAndSessions = () => syncHubClientsAndSessions(ctx);
@@ -197,13 +197,13 @@ export async function startClineHubDashboardServer(): Promise<ClineHubDashboardS
 					} else if (frame.type === "deleteSession") {
 						await deleteSession(ctx, peer, frame.sessionId);
 					} else if (frame.type === "updateSessionMetadata") {
-						if (!ctx.cline) throw new Error("Hub is not connected.");
-						const session = await ctx.cline.get(frame.sessionId);
+						if (!ctx.rimeforge) throw new Error("Hub is not connected.");
+						const session = await ctx.rimeforge.get(frame.sessionId);
 						const metadata =
 							session?.metadata && typeof session.metadata === "object"
 								? (session.metadata as Record<string, unknown>)
 								: {};
-						await ctx.cline.update(frame.sessionId, {
+						await ctx.rimeforge.update(frame.sessionId, {
 							metadata: { ...metadata, ...frame.metadata },
 						});
 						await syncHubClientsAndSessions(ctx);
@@ -282,14 +282,14 @@ export async function startClineHubDashboardServer(): Promise<ClineHubDashboardS
 	};
 }
 
-export function printClineHubDashboardServerInfo(
-	server: ClineHubDashboardServer,
+export function printRimeforgeHubDashboardServerInfo(
+	server: RimeforgeHubDashboardServer,
 ): void {
-	console.log(`Cline Hub dashboard listening: ${server.listenUrl}`);
-	console.log(`Cline Hub public URL: ${server.publicUrl}`);
+	console.log(`Rimeforge Hub dashboard listening: ${server.listenUrl}`);
+	console.log(`Rimeforge Hub public URL: ${server.publicUrl}`);
 	console.log(`hub endpoint: ${server.hubUrl}`);
 	if (server.inviteRequired) {
-		console.log(`Cline Hub invite URL: ${server.inviteUrl}`);
+		console.log(`Rimeforge Hub invite URL: ${server.inviteUrl}`);
 	} else if (isNonLocalBindHost(server.bindHost)) {
 		console.warn("WARNING: non-local bind without ROOM_SECRET is not allowed.");
 	} else {
@@ -300,6 +300,6 @@ export function printClineHubDashboardServerInfo(
 }
 
 if (import.meta.main) {
-	const server = await startClineHubDashboardServer();
-	printClineHubDashboardServerInfo(server);
+	const server = await startRimeforgeHubDashboardServer();
+	printRimeforgeHubDashboardServerInfo(server);
 }

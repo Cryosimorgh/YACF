@@ -5,8 +5,8 @@ import { isDeepStrictEqual } from "node:util";
 import {
 	buildConnectionUpdate,
 	buildWorkspaceMetadata,
-	type ClineCore,
-	type ClineCoreStartConfig,
+	type RimeforgeCore,
+	type RimeforgeCoreStartConfig,
 	createContextCompactionPrepareTurn,
 	createSessionCompactionState,
 	createUserInstructionConfigService,
@@ -90,7 +90,7 @@ import type {
 } from "./types";
 
 type SessionConnectionUpdate = Parameters<
-	ClineCore["updateSessionConnection"]
+	RimeforgeCore["updateSessionConnection"]
 >[1];
 
 type WorkspaceMetadataLoader = (cwd: string) => Promise<string>;
@@ -134,7 +134,7 @@ const COMPACT_WHILE_RUNNING_MESSAGE =
  */
 async function compactSession(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: RimeforgeCore,
 	sessionId: string,
 	config: JsonRecord,
 	abortSignal: AbortSignal,
@@ -174,7 +174,7 @@ async function compactSession(
 	);
 	abortSignal.throwIfAborted();
 	const result = await compact?.({
-		agentId: "cline-desktop",
+		agentId: "rimeforge-desktop",
 		conversationId: sessionId,
 		parentAgentId: null,
 		iteration: 0,
@@ -501,7 +501,7 @@ const MISTAKE_LIMIT_DETAIL_MAX_CHARS = 600;
  * how to proceed. Without a decision callback the default is "stop", which
  * reaches the webview as a plain aborted turn: indistinguishable from the
  * user pressing Stop, with no explanation. A model stuck re-issuing the same
- * failing tool call therefore looked like Cline randomly gave up mid-task.
+ * failing tool call therefore looked like Rimeforge randomly gave up mid-task.
  * Route the decision through the existing ask-question channel instead so
  * the user sees what went wrong and can choose.
  *
@@ -530,9 +530,9 @@ export function createDesktopMistakeLimitPrompt(
 				? `${detail.slice(0, MISTAKE_LIMIT_DETAIL_MAX_CHARS)}…`
 				: detail;
 		const question = [
-			"Cline detected repeated mistakes or tool calls and needs your guidance.",
+			"Rimeforge detected repeated mistakes or tool calls and needs your guidance.",
 			truncatedDetail ? `Latest: ${truncatedDetail}` : "",
-			"How should Cline continue?",
+			"How should Rimeforge continue?",
 		]
 			.filter((line) => line.length > 0)
 			.join("\n");
@@ -998,7 +998,7 @@ function getSessionManager(
 	ctx: SidecarContext,
 	sessionId?: string,
 	config?: JsonRecord,
-): ClineCore {
+): RimeforgeCore {
 	return getSessionRuntimeBinding(ctx, sessionId, readEnvironmentId(config))
 		.sessionManager;
 }
@@ -1090,7 +1090,7 @@ async function handleStart(
 		modelId: String(coreConfig.modelId ?? ""),
 	});
 	const startResult = await manager.start({
-		...splitCoreSessionConfig(coreConfig as unknown as ClineCoreStartConfig),
+		...splitCoreSessionConfig(coreConfig as unknown as RimeforgeCoreStartConfig),
 		source: SessionSource.DESKTOP,
 		interactive: true,
 		...(initialMessages ? { initialMessages } : {}),
@@ -1243,7 +1243,7 @@ async function handleAttach(
 }
 
 async function startRebuiltSession(
-	manager: ClineCore,
+	manager: RimeforgeCore,
 	ctx: SidecarContext,
 	sessionId: string,
 	config: JsonRecord,
@@ -1264,7 +1264,7 @@ async function startRebuiltSession(
 				},
 				ctx.telemetryUser,
 				createDesktopMistakeRecovery(ctx, () => sessionId),
-			) as unknown as ClineCoreStartConfig,
+			) as unknown as RimeforgeCoreStartConfig,
 		),
 		source: SessionSource.DESKTOP,
 		interactive: true,
@@ -1374,7 +1374,7 @@ async function rebuildSessionForProviderChange(
 const HUB_RECONNECT_WINDOW_MS = 60_000;
 const HUB_RECONNECT_MAX_DELAY_MS = 5_000;
 const HUB_INTERRUPTED_TEXT =
-	"Interrupted: Cline Hub restarted. Send your message again to continue.";
+	"Interrupted: Rimeforge Hub restarted. Send your message again to continue.";
 
 // Reconnect loops in flight, so stop/abort/reset can end them before they
 // rebuild a session the user has since walked away from.
@@ -1451,7 +1451,7 @@ type HubReconnectOutcome = "rebuilt" | "survived" | "failed";
  */
 async function reconnectSessionAfterHubLoss(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: RimeforgeCore,
 	sessionId: string,
 	session: LiveSession | undefined,
 ): Promise<HubReconnectOutcome> {
@@ -1469,7 +1469,7 @@ async function reconnectSessionAfterHubLoss(
 		ctx,
 		sessionId,
 		"started",
-		"Cline Hub connection lost; reconnecting",
+		"Rimeforge Hub connection lost; reconnecting",
 	);
 	const completion = Promise.resolve(existing?.completion)
 		.catch(() => undefined)
@@ -1497,8 +1497,8 @@ async function reconnectSessionAfterHubLoss(
 					sessionId,
 					"finished",
 					result === "failed"
-						? "Cline Hub reconnect gave up"
-						: "Cline Hub reconnected",
+						? "Rimeforge Hub reconnect gave up"
+						: "Rimeforge Hub reconnected",
 				);
 			return result;
 		},
@@ -1531,7 +1531,7 @@ function waitForHubRecovery(
 
 async function recoverSessionAfterHubLoss(
 	ctx: SidecarContext,
-	manager: ClineCore,
+	manager: RimeforgeCore,
 	sessionId: string,
 	session: LiveSession,
 	signal: AbortSignal,
@@ -1817,7 +1817,7 @@ async function handleSendOnce(
 			request.attachments?.userFiles,
 		);
 		if (session?.attachedViaHub) {
-			// Once ClineCore sends a turn it owns the session: the attach-time
+			// Once RimeforgeCore sends a turn it owns the session: the attach-time
 			// connection refresh above has happened and the observer projection is
 			// muted by its subscription, so the session is no longer attach-only.
 			session.attachedViaHub = false;
@@ -1884,7 +1884,7 @@ async function handleSendOnce(
 			promptLength: prompt.length,
 			delivery,
 		});
-		let result: Awaited<ReturnType<ClineCore["send"]>>;
+		let result: Awaited<ReturnType<RimeforgeCore["send"]>>;
 		try {
 			result = await manager.send({
 				sessionId,
@@ -2196,7 +2196,7 @@ async function handleForkUnlocked(
 				},
 				ctx.telemetryUser,
 				createDesktopMistakeRecovery(ctx, () => newSessionId),
-			) as unknown as ClineCoreStartConfig,
+			) as unknown as RimeforgeCoreStartConfig,
 		),
 		source: SessionSource.DESKTOP,
 		interactive: true,
@@ -2364,7 +2364,7 @@ async function handleRestoreCheckpoint(
 						},
 						ctx.telemetryUser,
 						createDesktopMistakeRecovery(ctx, () => restoredSessionId),
-					) as unknown as ClineCoreStartConfig,
+					) as unknown as RimeforgeCoreStartConfig,
 				),
 				source: SessionSource.DESKTOP,
 				interactive: true,

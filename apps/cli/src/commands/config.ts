@@ -30,8 +30,8 @@ type ConfigIo = {
 };
 
 function resolveCliAgentConfigSearchPaths(cwd: string): string[] {
-	const clineDir = process.env.CLINE_DIR?.trim() || join(homedir(), ".cline");
-	return [join(cwd, ".cline", "agents"), join(clineDir, "agents")];
+	const rimeforgeDir = process.env.RIMEFORGE_DIR?.trim() || join(homedir(), ".rimeforge");
+	return [join(cwd, ".rimeforge", "agents"), join(rimeforgeDir, "agents")];
 }
 
 function createConfigUserInstructionService(cwd: string) {

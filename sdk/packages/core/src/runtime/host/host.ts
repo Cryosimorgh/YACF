@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { captureSdkError } from "@rimeforge/shared";
-import type { ClineCoreOptions } from "../../cline-core/types";
+import type { RimeforgeCoreOptions } from "../../rimeforge-core/types";
 import {
 	ensureCompatibleLocalHubUrl,
 	resolveCompatibleLocalHubUrl,
@@ -16,15 +16,15 @@ import { LocalRuntimeHost } from "./local-runtime-host";
 import type { RuntimeHost, RuntimeHostMode } from "./runtime-host";
 
 function resolveConfiguredBackendMode(
-	options: ClineCoreOptions,
+	options: RimeforgeCoreOptions,
 ): RuntimeHostMode {
 	if (options.backendMode) {
 		return options.backendMode;
 	}
-	if (process.env.CLINE_VCR?.trim()) {
+	if (process.env.RIMEFORGE_VCR?.trim()) {
 		return "local";
 	}
-	const raw = process.env.CLINE_SESSION_BACKEND_MODE?.trim().toLowerCase();
+	const raw = process.env.RIMEFORGE_SESSION_BACKEND_MODE?.trim().toLowerCase();
 	if (raw === "local" || raw === "hub" || raw === "remote") {
 		return raw;
 	}
@@ -38,7 +38,7 @@ let backendInitPromise: Promise<SessionBackend> | undefined;
 
 function prewarmLocalHubIfNeeded(
 	configuredMode: RuntimeHostMode,
-	options: ClineCoreOptions,
+	options: RimeforgeCoreOptions,
 ): void {
 	if (configuredMode !== "auto" && configuredMode !== "hub") {
 		return;
@@ -62,7 +62,7 @@ async function reconcileDeadSessionsIfSupported(
 	await service.reconcileDeadSessions?.().catch(() => {});
 }
 
-function createLocalBackend(options: ClineCoreOptions): SessionBackend {
+function createLocalBackend(options: RimeforgeCoreOptions): SessionBackend {
 	try {
 		const store = new SqliteSessionStore();
 		store.init();
@@ -98,7 +98,7 @@ function createLocalBackend(options: ClineCoreOptions): SessionBackend {
 }
 
 function createLocalRuntimeHost(
-	options: ClineCoreOptions,
+	options: RimeforgeCoreOptions,
 	distinctId: string,
 	backend?: SessionBackend,
 ): LocalRuntimeHost {
@@ -115,7 +115,7 @@ function createLocalRuntimeHost(
 }
 
 export async function resolveSessionBackend(
-	options: ClineCoreOptions,
+	options: RimeforgeCoreOptions,
 ): Promise<SessionBackend> {
 	if (cachedBackend) {
 		return cachedBackend;
@@ -136,7 +136,7 @@ export async function resolveSessionBackend(
 }
 
 export async function createRuntimeHost(
-	options: ClineCoreOptions,
+	options: RimeforgeCoreOptions,
 ): Promise<RuntimeHost> {
 	const distinctId = resolveCoreDistinctId(options.distinctId);
 	options.telemetry?.setDistinctId(distinctId);

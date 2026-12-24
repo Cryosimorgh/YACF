@@ -1,9 +1,9 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { writeBundleInputs } from "../../../scripts/third-party-notices/bundle-inputs";
 
-const sourcemap = Bun.env.CLINE_SOURCEMAPS === "1" ? "linked" : "none";
+const sourcemap = Bun.env.RIMEFORGE_SOURCEMAPS === "1" ? "linked" : "none";
 // minify: true keeps identifier mangling active even when sourcemaps are enabled.
-const minify = Bun.env.CLINE_SOURCEMAPS !== "1";
+const minify = Bun.env.RIMEFORGE_SOURCEMAPS !== "1";
 
 const result = await Bun.build({
 	entrypoints: ["./src/index.ts"],

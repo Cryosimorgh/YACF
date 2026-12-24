@@ -22,8 +22,8 @@ export type OnboardingStep =
 	| "byo_apikey"
 	| "local_cli_setup"
 	| "local_models"
-	| "cline_pass_subscription"
-	| "cline_model"
+	| "rimeforge_pass_subscription"
+	| "rimeforge_model"
 	| "model_picker"
 	| "custom_model_id"
 	| "thinking_level"
@@ -55,27 +55,27 @@ export interface MenuOption {
 	icon: string;
 }
 
-export type ClinePassSubscriptionAction =
+export type RimeforgePassSubscriptionAction =
 	| "subscribe"
 	| "refresh"
 	| "skip"
 	| "back";
 
-export interface ClinePassSubscriptionOption {
-	value: ClinePassSubscriptionAction;
+export interface RimeforgePassSubscriptionOption {
+	value: RimeforgePassSubscriptionAction;
 	label: string;
 }
 
 export const MAIN_MENU: MenuOption[] = [
 	{
-		label: "Sign in with Cline",
-		value: "cline",
+		label: "Sign in with Rimeforge",
+		value: "rimeforge",
 		detail: "Latest models with regular free promos",
 		icon: "\u263a",
 	},
 	{
-		label: "Sign in with ClinePass",
-		value: "cline-pass",
+		label: "Sign in with RimeforgePass",
+		value: "rimeforge-pass",
 		detail: "Low cost subscription for everyone",
 		icon: "\u2726",
 	},
@@ -129,17 +129,17 @@ export function canContinueLocalCliSetup(
 }
 
 export function getMainMenuOptions(options?: {
-	isClinePassEnabled?: boolean;
+	isRimeforgePassEnabled?: boolean;
 }): MenuOption[] {
 	return MAIN_MENU.filter(
-		(option) => option.value !== "cline-pass" || options?.isClinePassEnabled,
+		(option) => option.value !== "rimeforge-pass" || options?.isRimeforgePassEnabled,
 	);
 }
 
-export const CLINE_PASS_SUBSCRIPTION_OPTIONS: ClinePassSubscriptionOption[] = [
+export const RIMEFORGE_PASS_SUBSCRIPTION_OPTIONS: RimeforgePassSubscriptionOption[] = [
 	{
 		value: "subscribe",
-		label: "Subscribe to ClinePass",
+		label: "Subscribe to RimeforgePass",
 	},
 	{
 		value: "refresh",
@@ -180,7 +180,7 @@ export interface ModelEntry {
 	supportsReasoning: boolean;
 }
 
-export type ClinePassSubscriptionStatus =
+export type RimeforgePassSubscriptionStatus =
 	| "loading"
 	| "subscribed"
 	| "unsubscribed"
@@ -255,11 +255,11 @@ export function toModelEntriesFromKnownModels(
 }
 
 export function getOAuthProviderLabel(providerId: string): string {
-	if (providerId === "cline-pass") {
-		return "ClinePass";
+	if (providerId === "rimeforge-pass") {
+		return "RimeforgePass";
 	}
-	if (providerId === "cline") {
-		return "Cline";
+	if (providerId === "rimeforge") {
+		return "Rimeforge";
 	}
 	if (providerId === "openai-codex") {
 		return "ChatGPT";
@@ -267,7 +267,7 @@ export function getOAuthProviderLabel(providerId: string): string {
 	return providerId;
 }
 
-export function shouldUseFeaturedClineModelPicker(providerId: string): boolean {
-	// ClinePass uses the featured picker too, with Subscribed/Free sections
-	return providerId === "cline" || providerId === "cline-pass";
+export function shouldUseFeaturedRimeforgeModelPicker(providerId: string): boolean {
+	// RimeforgePass uses the featured picker too, with Subscribed/Free sections
+	return providerId === "rimeforge" || providerId === "rimeforge-pass";
 }

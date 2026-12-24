@@ -29,15 +29,15 @@ describe("buildSdkProviderConfig", () => {
 		vi.clearAllMocks()
 	})
 
-	it("uses shared Cline OAuth credentials for ClinePass direct handlers", () => {
+	it("uses shared Rimeforge OAuth credentials for RimeforgePass direct handlers", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockImplementation((providerId: string) => {
-			if (providerId !== "cline") {
+			if (providerId !== "rimeforge") {
 				return undefined
 			}
 			return {
-				provider: "cline",
+				provider: "rimeforge",
 				auth: {
-					accessToken: "workos:shared-cline-token",
+					accessToken: "workos:shared-rimeforge-token",
 					refreshToken: "refresh-token",
 				},
 			}
@@ -45,18 +45,18 @@ describe("buildSdkProviderConfig", () => {
 
 		const providerConfig = buildSdkProviderConfig(
 			{
-				actModeApiProvider: "cline-pass",
-				actModeClinePassModelId: "cline-pass/glm-5.2",
+				actModeApiProvider: "rimeforge-pass",
+				actModeRimeforgePassModelId: "rimeforge-pass/glm-5.2",
 			},
 			"act",
 		)
 
 		expect(providerConfig).toMatchObject({
-			providerId: "cline-pass",
-			modelId: "cline-pass/glm-5.2",
-			apiKey: "workos:shared-cline-token",
+			providerId: "rimeforge-pass",
+			modelId: "rimeforge-pass/glm-5.2",
+			apiKey: "workos:shared-rimeforge-token",
 		})
-		expect(mocks.providerSettingsManager.getProviderSettings).toHaveBeenCalledWith("cline")
+		expect(mocks.providerSettingsManager.getProviderSettings).toHaveBeenCalledWith("rimeforge")
 	})
 
 	it("uses provider-specific settings for SDK-backed direct handlers", () => {
@@ -107,15 +107,15 @@ describe("buildSdkProviderConfig", () => {
 		})
 	})
 
-	it("attaches the Cline surface headers for Cline billing providers", () => {
+	it("attaches the Rimeforge surface headers for Rimeforge billing providers", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
-			provider: "cline",
-			apiKey: "cline-token",
+			provider: "rimeforge",
+			apiKey: "rimeforge-token",
 		})
 
 		const providerConfig = buildSdkProviderConfig(
 			{
-				actModeApiProvider: "cline",
+				actModeApiProvider: "rimeforge",
 				actModeApiModelId: "deepseek/deepseek-v4-flash",
 			},
 			"act",
@@ -131,9 +131,9 @@ describe("buildSdkProviderConfig", () => {
 		)
 
 		expect(providerConfig.headers).toMatchObject({
-			"HTTP-Referer": "https://cline.bot",
-			"X-Title": "Cline",
-			"User-Agent": "Cline/4.1.16",
+			"HTTP-Referer": "https://rimeforge.bot",
+			"X-Title": "Rimeforge",
+			"User-Agent": "Rimeforge/4.1.16",
 			"X-IS-MULTIROOT": "false",
 			"X-CLIENT-TYPE": "VSCode Extension",
 			"X-CLIENT-VERSION": "4.1.16",
@@ -144,16 +144,16 @@ describe("buildSdkProviderConfig", () => {
 		expect(providerConfig.headers && "X-Task-ID" in providerConfig.headers).toBe(false)
 	})
 
-	it("attaches the Cline surface headers for ClinePass", () => {
+	it("attaches the Rimeforge surface headers for RimeforgePass", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
-			provider: "cline",
-			auth: { accessToken: "workos:shared-cline-token" },
+			provider: "rimeforge",
+			auth: { accessToken: "workos:shared-rimeforge-token" },
 		})
 
 		const providerConfig = buildSdkProviderConfig(
 			{
-				actModeApiProvider: "cline-pass",
-				actModeClinePassModelId: "cline-pass/glm-5.2",
+				actModeApiProvider: "rimeforge-pass",
+				actModeRimeforgePassModelId: "rimeforge-pass/glm-5.2",
 			},
 			"act",
 		)
@@ -163,11 +163,11 @@ describe("buildSdkProviderConfig", () => {
 			"X-CLIENT-TYPE": "VSCode Extension",
 			"X-CLIENT-VERSION": extensionVersion,
 			"X-CORE-VERSION": CORE_BUILD_VERSION,
-			"User-Agent": `Cline/${extensionVersion}`,
+			"User-Agent": `Rimeforge/${extensionVersion}`,
 		})
 	})
 
-	it("does not attach Cline surface headers to other providers, but keeps their stored headers", () => {
+	it("does not attach Rimeforge surface headers to other providers, but keeps their stored headers", () => {
 		mocks.providerSettingsManager.getProviderSettings.mockReturnValue({
 			provider: "anthropic",
 			apiKey: "sk-ant",

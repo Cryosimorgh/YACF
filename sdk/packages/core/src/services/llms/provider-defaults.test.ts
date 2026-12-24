@@ -111,7 +111,7 @@ describe("resolveProviderConfig", () => {
 			}),
 		);
 
-		const resolved = await resolveProviderConfig("cline", {
+		const resolved = await resolveProviderConfig("rimeforge", {
 			loadLatestOnInit: true,
 			failOnError: false,
 			cacheTtlMs: 0,
@@ -122,7 +122,7 @@ describe("resolveProviderConfig", () => {
 		);
 	});
 
-	it("includes Cline Cloud models only for explicit cloud callers", async () => {
+	it("includes Rimeforge Cloud models only for explicit cloud callers", async () => {
 		vi.stubGlobal(
 			"fetch",
 			vi.fn(async (input: string | URL | Request) => {
@@ -131,9 +131,9 @@ describe("resolveProviderConfig", () => {
 				}
 				return new Response(
 					JSON.stringify({
-						clineCloud: [
+						rimeforgeCloud: [
 							{
-								id: "cline-cloud/cloud-only",
+								id: "rimeforge-cloud/cloud-only",
 								name: "Cloud Only",
 							},
 						],
@@ -143,21 +143,21 @@ describe("resolveProviderConfig", () => {
 			}),
 		);
 
-		const local = await resolveProviderConfig("cline", {
+		const local = await resolveProviderConfig("rimeforge", {
 			loadLatestOnInit: true,
 			failOnError: false,
 		});
-		const cloud = await resolveProviderConfig("cline", {
+		const cloud = await resolveProviderConfig("rimeforge", {
 			loadLatestOnInit: true,
-			includeClineCloudModels: true,
+			includeCloudModels: true,
 			failOnError: false,
 		});
 
-		expect(local?.knownModels).not.toHaveProperty("cline-cloud/cloud-only");
-		expect(cloud?.knownModels).toHaveProperty("cline-cloud/cloud-only");
+		expect(local?.knownModels).not.toHaveProperty("rimeforge-cloud/cloud-only");
+		expect(cloud?.knownModels).toHaveProperty("rimeforge-cloud/cloud-only");
 	});
 
-	it("filters image-output models from the merged Cline catalog", async () => {
+	it("filters image-output models from the merged Rimeforge catalog", async () => {
 		vi.stubGlobal(
 			"fetch",
 			vi.fn(async () => {
@@ -189,14 +189,14 @@ describe("resolveProviderConfig", () => {
 		);
 
 		const resolved = await resolveProviderConfig(
-			"cline",
+			"rimeforge",
 			{
 				loadLatestOnInit: true,
 				failOnError: false,
 				cacheTtlMs: 0,
 			},
 			{
-				providerId: "cline",
+				providerId: "rimeforge",
 				modelId: "vendor/live-chat-model",
 				knownModels: {
 					"vendor/custom-image-model": {
@@ -228,7 +228,7 @@ describe("resolveProviderConfig", () => {
 		).toBeUndefined();
 	});
 
-	it("uses only live Cline recommended models for ClinePass when live models are found", async () => {
+	it("uses only live Rimeforge recommended models for RimeforgePass when live models are found", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.test/api.json") {
 				return new Response(
@@ -253,9 +253,9 @@ describe("resolveProviderConfig", () => {
 
 			return new Response(
 				JSON.stringify({
-					clinePass: [
+					rimeforgePass: [
 						{
-							id: "cline-pass/live-pass-model",
+							id: "rimeforge-pass/live-pass-model",
 							name: "vendor/live-pass-model",
 						},
 					],
@@ -268,7 +268,7 @@ describe("resolveProviderConfig", () => {
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const resolved = await resolveProviderConfig("cline-pass", {
+		const resolved = await resolveProviderConfig("rimeforge-pass", {
 			loadLatestOnInit: true,
 			failOnError: false,
 			cacheTtlMs: 0,
@@ -276,19 +276,19 @@ describe("resolveProviderConfig", () => {
 		});
 
 		expect(fetchMock).toHaveBeenCalledTimes(2);
-		expect(resolved?.knownModels?.["cline-pass/live-pass-model"]).toMatchObject(
+		expect(resolved?.knownModels?.["rimeforge-pass/live-pass-model"]).toMatchObject(
 			{
-				id: "cline-pass/live-pass-model",
+				id: "rimeforge-pass/live-pass-model",
 				name: "Live Pass Model",
 				contextWindow: 256_000,
 				maxInputTokens: 200_000,
 				maxTokens: 32_000,
 			},
 		);
-		expect(resolved?.knownModels?.["cline-pass/mimo-v2.5-pro"]).toBeUndefined();
+		expect(resolved?.knownModels?.["rimeforge-pass/mimo-v2.5-pro"]).toBeUndefined();
 	});
 
-	it("keeps ClinePass models ahead of newer free models in the served catalog", async () => {
+	it("keeps RimeforgePass models ahead of newer free models in the served catalog", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.test/api.json") {
 				return new Response(
@@ -323,13 +323,13 @@ describe("resolveProviderConfig", () => {
 
 			return new Response(
 				JSON.stringify({
-					clinePass: [
+					rimeforgePass: [
 						{
-							id: "cline-pass/live-pass-model",
+							id: "rimeforge-pass/live-pass-model",
 							name: "vendor/live-pass-model",
 						},
 					],
-					free: [{ id: "cline-free/live-free-model" }],
+					free: [{ id: "rimeforge-free/live-free-model" }],
 				}),
 				{
 					status: 200,
@@ -339,7 +339,7 @@ describe("resolveProviderConfig", () => {
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const resolved = await resolveProviderConfig("cline-pass", {
+		const resolved = await resolveProviderConfig("rimeforge-pass", {
 			loadLatestOnInit: true,
 			failOnError: false,
 			cacheTtlMs: 0,
@@ -350,17 +350,17 @@ describe("resolveProviderConfig", () => {
 		// id is not in the live list, so a subscription model must stay first
 		// even when a free model has a newer release date.
 		expect(Object.keys(resolved?.knownModels ?? {})).toEqual([
-			"cline-pass/live-pass-model",
-			"cline-free/live-free-model",
+			"rimeforge-pass/live-pass-model",
+			"rimeforge-free/live-free-model",
 		]);
-		expect(resolved?.knownModels?.["cline-free/live-free-model"]).toMatchObject(
+		expect(resolved?.knownModels?.["rimeforge-free/live-free-model"]).toMatchObject(
 			{
-				id: "cline-free/live-free-model",
+				id: "rimeforge-free/live-free-model",
 				name: "Live Free Model (free)",
 			},
 		);
 		expect(
-			resolved?.knownModels?.["cline-free/live-free-model"]?.pricing,
+			resolved?.knownModels?.["rimeforge-free/live-free-model"]?.pricing,
 		).toEqual({
 			input: 0,
 			output: 0,
@@ -369,7 +369,7 @@ describe("resolveProviderConfig", () => {
 		});
 	});
 
-	it("adds cline-free models from the recommended endpoint to the Cline catalog", async () => {
+	it("adds rimeforge-free models from the recommended endpoint to the Rimeforge catalog", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.test/api.json") {
 				return new Response(
@@ -402,7 +402,7 @@ describe("resolveProviderConfig", () => {
 				JSON.stringify({
 					free: [
 						{
-							id: "cline-free/live-free-model",
+							id: "rimeforge-free/live-free-model",
 						},
 					],
 				}),
@@ -414,7 +414,7 @@ describe("resolveProviderConfig", () => {
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const resolved = await resolveProviderConfig("cline", {
+		const resolved = await resolveProviderConfig("rimeforge", {
 			loadLatestOnInit: true,
 			failOnError: false,
 			cacheTtlMs: 0,
@@ -422,9 +422,9 @@ describe("resolveProviderConfig", () => {
 		});
 
 		expect(fetchMock).toHaveBeenCalledTimes(2);
-		expect(resolved?.knownModels?.["cline-free/live-free-model"]).toMatchObject(
+		expect(resolved?.knownModels?.["rimeforge-free/live-free-model"]).toMatchObject(
 			{
-				id: "cline-free/live-free-model",
+				id: "rimeforge-free/live-free-model",
 				name: "Live Free Model (free)",
 				contextWindow: 300_000,
 				maxInputTokens: 250_000,
@@ -434,7 +434,7 @@ describe("resolveProviderConfig", () => {
 		);
 	});
 
-	it("falls back to generated ClinePass models when no live ClinePass models are found", async () => {
+	it("falls back to generated RimeforgePass models when no live RimeforgePass models are found", async () => {
 		const fetchMock = vi.fn(async (url: string) => {
 			if (url === "https://models.test/api.json") {
 				return new Response(
@@ -455,14 +455,14 @@ describe("resolveProviderConfig", () => {
 				);
 			}
 
-			return new Response(JSON.stringify({ clinePass: [] }), {
+			return new Response(JSON.stringify({ rimeforgePass: [] }), {
 				status: 200,
 				headers: { "content-type": "application/json" },
 			});
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const resolved = await resolveProviderConfig("cline-pass", {
+		const resolved = await resolveProviderConfig("rimeforge-pass", {
 			loadLatestOnInit: true,
 			failOnError: false,
 			cacheTtlMs: 0,
@@ -470,8 +470,8 @@ describe("resolveProviderConfig", () => {
 		});
 
 		const [generatedId, generatedModel] =
-			Object.entries(getGeneratedModelsForProvider("cline-pass")).find(([id]) =>
-				id.startsWith("cline-pass/"),
+			Object.entries(getGeneratedModelsForProvider("rimeforge-pass")).find(([id]) =>
+				id.startsWith("rimeforge-pass/"),
 			) ?? [];
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 		expect(generatedId).toBeDefined();
@@ -483,8 +483,8 @@ describe("resolveProviderConfig", () => {
 		).toBeUndefined();
 	});
 
-	it("prefers Vercel-style Z.ai ids in Cline known models", async () => {
-		const resolved = await resolveProviderConfig("cline");
+	it("prefers Vercel-style Z.ai ids in Rimeforge known models", async () => {
+		const resolved = await resolveProviderConfig("rimeforge");
 
 		expect(resolved?.knownModels?.["zai/glm-5.2"]).toMatchObject({
 			id: "zai/glm-5.2",
@@ -495,9 +495,9 @@ describe("resolveProviderConfig", () => {
 		expect(resolved?.knownModels?.["z-ai/glm-5.2"]).toBeUndefined();
 	});
 
-	it("preserves explicit Cline known model overrides for alias ids", async () => {
-		const resolved = await resolveProviderConfig("cline", undefined, {
-			providerId: "cline",
+	it("preserves explicit Rimeforge known model overrides for alias ids", async () => {
+		const resolved = await resolveProviderConfig("rimeforge", undefined, {
+			providerId: "rimeforge",
 			modelId: "z-ai/glm-5.2",
 			knownModels: {
 				"z-ai/glm-5.2": {

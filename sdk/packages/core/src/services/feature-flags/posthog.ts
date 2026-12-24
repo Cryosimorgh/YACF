@@ -17,12 +17,12 @@ export interface PostHogFeatureFlagsProviderOptions {
 	client: PostHog;
 }
 
-export function buildClinePostHogClient(
+export function buildRimeforgePostHogClient(
 	apiKey: string,
 	options?: PostHogOptions | undefined,
 ): PostHog {
 	return new PostHog(apiKey, {
-		host: "https://data.cline.bot",
+		host: "https://data.rimeforge.bot",
 		...options,
 	});
 }

@@ -206,7 +206,7 @@ describe("FeatureFlagsService", () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date("2026-06-10T10:00:00Z"));
 		const cacheFilePath = join(
-			mkdtempSync(join(tmpdir(), "cline-feature-flags-")),
+			mkdtempSync(join(tmpdir(), "rimeforge-feature-flags-")),
 			"feature-flags.json",
 		);
 		writeFileSync(
@@ -237,7 +237,7 @@ describe("FeatureFlagsService", () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date("2026-06-10T10:00:00Z"));
 		const cacheFilePath = join(
-			mkdtempSync(join(tmpdir(), "cline-feature-flags-")),
+			mkdtempSync(join(tmpdir(), "rimeforge-feature-flags-")),
 			"nested",
 			"feature-flags.json",
 		);

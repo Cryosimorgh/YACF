@@ -36075,9 +36075,9 @@ export const GENERATED_PROVIDER_MODELS: {
       }
     }
   },
-  "cline": {
-    "cline-free/nemotron-3.5-super-vl": {
-      "id": "cline-free/nemotron-3.5-super-vl",
+  "rimeforge": {
+    "rimeforge-free/nemotron-3.5-super-vl": {
+      "id": "rimeforge-free/nemotron-3.5-super-vl",
       "name": "Nemotron 3.5 Super VL (free)",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,
@@ -36140,10 +36140,10 @@ export const GENERATED_PROVIDER_MODELS: {
       "description": ""
     }
   },
-  "cline-pass": {
-    "cline-pass/deepseek-v4.1-flash-1017": {
+  "rimeforge-pass": {
+    "rimeforge-pass/deepseek-v4.1-flash-1017": {
       "name": "DeepSeek V4.1 Flash 1017",
-      "id": "cline-pass/deepseek-v4.1-flash-1017",
+      "id": "rimeforge-pass/deepseek-v4.1-flash-1017",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,
       "maxTokens": 393216,
@@ -36176,9 +36176,9 @@ export const GENERATED_PROVIDER_MODELS: {
       "family": "deepseek-flash",
       "description": ""
     },
-    "cline-pass/deepseek-v4-pro": {
+    "rimeforge-pass/deepseek-v4-pro": {
       "name": "DeepSeek V4 Pro",
-      "id": "cline-pass/deepseek-v4-pro",
+      "id": "rimeforge-pass/deepseek-v4-pro",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,
       "maxTokens": 393216,
@@ -36212,9 +36212,9 @@ export const GENERATED_PROVIDER_MODELS: {
       },
       "description": "Frontier reasoning and coding with 1M context window"
     },
-    "cline-pass/glm-5.3": {
+    "rimeforge-pass/glm-5.3": {
       "name": "GLM-5.3",
-      "id": "cline-pass/glm-5.3",
+      "id": "rimeforge-pass/glm-5.3",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,
       "maxTokens": 131072,
@@ -36245,9 +36245,9 @@ export const GENERATED_PROVIDER_MODELS: {
       "family": "glm",
       "description": "Z-AI's new top open-weights model"
     },
-    "cline-pass/glm-5.3-flash": {
+    "rimeforge-pass/glm-5.3-flash": {
       "name": "GLM-5.3-Flash",
-      "id": "cline-pass/glm-5.3-flash",
+      "id": "rimeforge-pass/glm-5.3-flash",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,
       "maxTokens": 131072,
@@ -36280,9 +36280,9 @@ export const GENERATED_PROVIDER_MODELS: {
       "family": "glm-flash",
       "description": "Latest natively multimodal model in the GLM-5 series"
     },
-    "cline-pass/kimi-k3": {
+    "rimeforge-pass/kimi-k3": {
       "name": "Kimi K3",
-      "id": "cline-pass/kimi-k3",
+      "id": "rimeforge-pass/kimi-k3",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,
       "maxTokens": 1048576,
@@ -36316,9 +36316,9 @@ export const GENERATED_PROVIDER_MODELS: {
       "family": "kimi",
       "description": "Leading open weights model (reliability might be unstable and will consume usage faster than others)"
     },
-    "cline-pass/muse-spark-1.3-contributor": {
+    "rimeforge-pass/muse-spark-1.3-contributor": {
       "name": "Muse Spark 1.3 Contributor",
-      "id": "cline-pass/muse-spark-1.3-contributor",
+      "id": "rimeforge-pass/muse-spark-1.3-contributor",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,
       "maxTokens": 943718,
@@ -36355,9 +36355,9 @@ export const GENERATED_PROVIDER_MODELS: {
       "family": "muse-spark",
       "description": ""
     },
-    "cline-pass/kimi-k3.1-pro": {
+    "rimeforge-pass/kimi-k3.1-pro": {
       "name": "Kimi K3.1 Pro",
-      "id": "cline-pass/kimi-k3.1-pro",
+      "id": "rimeforge-pass/kimi-k3.1-pro",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,
       "maxTokens": 1048576,
@@ -36391,9 +36391,9 @@ export const GENERATED_PROVIDER_MODELS: {
       "family": "kimi-pro",
       "description": "Frontier model from Moonshot AI for complex reasoning, coding, and agentic workflows"
     },
-    "cline-pass/qwen3.8-max": {
+    "rimeforge-pass/qwen3.8-max": {
       "name": "Qwen 3.8 Max",
-      "id": "cline-pass/qwen3.8-max",
+      "id": "rimeforge-pass/qwen3.8-max",
       "contextWindow": 1000000,
       "maxInputTokens": 1000000,
       "maxTokens": 128000,
@@ -36432,9 +36432,9 @@ export const GENERATED_PROVIDER_MODELS: {
       "family": "qwen-max",
       "description": "Qwen's New SOTA coding model"
     },
-    "cline-pass/minimax-m3.1-flash": {
+    "rimeforge-pass/minimax-m3.1-flash": {
       "name": "MiniMax-M3.1-Flash",
-      "id": "cline-pass/minimax-m3.1-flash",
+      "id": "rimeforge-pass/minimax-m3.1-flash",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,
       "maxTokens": 131072,
@@ -36469,8 +36469,8 @@ export const GENERATED_PROVIDER_MODELS: {
       "family": "minimax-m-flash",
       "description": "Next-generation Flash model"
     },
-    "cline-free/nemotron-3.5-super-vl": {
-      "id": "cline-free/nemotron-3.5-super-vl",
+    "rimeforge-free/nemotron-3.5-super-vl": {
+      "id": "rimeforge-free/nemotron-3.5-super-vl",
       "name": "Nemotron 3.5 Super VL (free)",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,

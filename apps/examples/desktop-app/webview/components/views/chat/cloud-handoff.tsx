@@ -228,7 +228,7 @@ export function CloudHandoffStatus({
 								</PopoverTrigger>
 								<PopoverContent
 									aria-label="Cloud handoff details"
-									className="cline-chat-selectable max-h-64 max-w-[calc(100vw-2rem)] overflow-y-auto whitespace-pre-wrap break-words text-xs"
+									className="rimeforge-chat-selectable max-h-64 max-w-[calc(100vw-2rem)] overflow-y-auto whitespace-pre-wrap break-words text-xs"
 									side="top"
 								>
 									{failureMessage}

@@ -104,7 +104,7 @@ const CAPABILITY_LABELS: Record<string, string> = {
 /** Polling is quicker while waiting for the user to install or start the runtime. */
 const WAITING_FOR_RUNTIME_POLL_MS = 3000;
 const POLL_MS = 10_000;
-const RUNTIME_STORAGE_KEY = "cline.local-models.runtime.v1";
+const RUNTIME_STORAGE_KEY = "rimeforge.local-models.runtime.v1";
 
 const RUNTIME_BLURBS: Record<LocalRuntime, string> = {
 	ollama: "Lightweight and open source. Runs quietly in the background.",
@@ -112,7 +112,7 @@ const RUNTIME_BLURBS: Record<LocalRuntime, string> = {
 		"Desktop app with its own model browser. Runs MLX models for extra speed on Apple Silicon.",
 };
 
-/** The runtime picked here before, else the one Cline is chatting with. */
+/** The runtime picked here before, else the one Rimeforge is chatting with. */
 function readPreferredRuntime(): LocalRuntime | undefined {
 	if (typeof window === "undefined") {
 		return undefined;
@@ -898,7 +898,7 @@ export function LocalModelsContent() {
 							{action === "using" ? <Loader2 className="animate-spin" /> : null}
 							{isActive && action !== "using"
 								? "Apply context length"
-								: "Use with Cline"}
+								: "Use with Rimeforge"}
 						</Button>
 					) : null}
 					{installedModel && !runningModel ? (
@@ -956,7 +956,7 @@ export function LocalModelsContent() {
 							title={
 								installedModel.deletable
 									? undefined
-									: `Cline can only delete LM Studio Hub models with one variant, on this computer. Remove this one in ${runtimeName}.`
+									: `Rimeforge can only delete LM Studio Hub models with one variant, on this computer. Remove this one in ${runtimeName}.`
 							}
 							type="button"
 							variant="ghost"
@@ -998,8 +998,8 @@ export function LocalModelsContent() {
 					<>
 						Run models on your own machine with Ollama or LM Studio. Download
 						one, then click{" "}
-						<span className="font-medium text-foreground">Use with Cline</span>{" "}
-						to switch Cline to it with the right settings.
+						<span className="font-medium text-foreground">Use with Rimeforge</span>{" "}
+						to switch Rimeforge to it with the right settings.
 					</>
 				}
 				meta={<InUseBadge section="Local Models" />}
@@ -1283,7 +1283,7 @@ export function LocalModelsContent() {
 							This frees {formatGb(pendingDelete?.sizeBytes ?? 0)} on your disk.
 							You can download it again anytime.
 							{deleteName === activeModel
-								? " Cline is set to use this model, so pick another one before your next message."
+								? " Rimeforge is set to use this model, so pick another one before your next message."
 								: ""}
 						</AlertDialogDescription>
 					</AlertDialogHeader>

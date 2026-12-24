@@ -1,9 +1,9 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isClineAccountNotAuthenticatedResult } from "../webview/lib/cline-account-state";
+import { isRimeforgeAccountNotAuthenticatedResult } from "../webview/lib/rimeforge-account-state";
 import {
-	listClineGitHubRepositories,
-	listClineIntegrations,
+	listRimeforgeGitHubRepositories,
+	listRimeforgeIntegrations,
 	resolveGitHubInstallUrl,
 } from "./commands-integrations";
 import type { SidecarContext } from "./types";
@@ -63,7 +63,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-describe("listClineIntegrations", () => {
+describe("listRimeforgeIntegrations", () => {
 	it("lists integrations through the envelope with a bearer token", async () => {
 		const fetchImpl = vi
 			.fn()
@@ -71,7 +71,7 @@ describe("listClineIntegrations", () => {
 				jsonResponse({ success: true, data: [{ provider: "github" }] }),
 			);
 
-		const result = await listClineIntegrations(requestOptions(fetchImpl));
+		const result = await listRimeforgeIntegrations(requestOptions(fetchImpl));
 
 		expect(result).toEqual([{ provider: "github" }]);
 		const [url, init] = fetchImpl.mock.calls[0] as [URL, RequestInit];
@@ -82,17 +82,17 @@ describe("listClineIntegrations", () => {
 	});
 });
 
-describe("listClineGitHubRepositories", () => {
+describe("listRimeforgeGitHubRepositories", () => {
 	it("lists GitHub repositories from the repositories endpoint", async () => {
 		const fetchImpl = vi
 			.fn()
 			.mockResolvedValue(
-				jsonResponse({ success: true, data: [{ full_name: "cline/cline" }] }),
+				jsonResponse({ success: true, data: [{ full_name: "rimeforge/rimeforge" }] }),
 			);
 
-		const result = await listClineGitHubRepositories(requestOptions(fetchImpl));
+		const result = await listRimeforgeGitHubRepositories(requestOptions(fetchImpl));
 
-		expect(result).toEqual([{ full_name: "cline/cline" }]);
+		expect(result).toEqual([{ full_name: "rimeforge/rimeforge" }]);
 		expect(String(fetchImpl.mock.calls[0][0])).toBe(
 			"https://api.example.com/api/v1/integrations/github/repositories",
 		);
@@ -109,7 +109,7 @@ describe("listClineGitHubRepositories", () => {
 			);
 
 		await expect(
-			listClineIntegrations(requestOptions(fetchImpl)),
+			listRimeforgeIntegrations(requestOptions(fetchImpl)),
 		).rejects.toThrow("failed to list integrations");
 	});
 });
@@ -120,7 +120,7 @@ describe("resolveGitHubInstallUrl", () => {
 			new Response(null, {
 				status: 302,
 				headers: {
-					location: "https://github.com/apps/cline/installations/new?state=abc",
+					location: "https://github.com/apps/rimeforge/installations/new?state=abc",
 				},
 			}),
 		);
@@ -128,13 +128,13 @@ describe("resolveGitHubInstallUrl", () => {
 		const result = await resolveGitHubInstallUrl(requestOptions(fetchImpl));
 
 		expect(result).toEqual({
-			url: "https://github.com/apps/cline/installations/new?state=abc",
+			url: "https://github.com/apps/rimeforge/installations/new?state=abc",
 		});
 		const [url, init] = fetchImpl.mock.calls[0] as [URL, RequestInit];
 		expect(url.origin + url.pathname).toBe(
 			"https://api.example.com/api/v1/integrations/github/install",
 		);
-		// The post-install browser hop must land on the Cline dashboard.
+		// The post-install browser hop must land on the Rimeforge dashboard.
 		expect(url.searchParams.get("redirect")).toBe(
 			"https://app.example.com/dashboard/integrations",
 		);
@@ -146,7 +146,7 @@ describe("resolveGitHubInstallUrl", () => {
 		const fetchImpl = vi.fn().mockResolvedValue(
 			new Response(null, {
 				status: 302,
-				headers: { location: "//github.com/apps/cline/installations/new" },
+				headers: { location: "//github.com/apps/rimeforge/installations/new" },
 			}),
 		);
 
@@ -154,16 +154,16 @@ describe("resolveGitHubInstallUrl", () => {
 
 		// A bare relative Location would blow up later in the URL opener.
 		expect(result).toEqual({
-			url: "https://github.com/apps/cline/installations/new",
+			url: "https://github.com/apps/rimeforge/installations/new",
 		});
 	});
 
 	it.each([
-		["https://evil.example/apps/cline", "evil.example"],
-		["https://github.com.evil.example/apps/cline", "github.com.evil.example"],
+		["https://evil.example/apps/rimeforge", "evil.example"],
+		["https://github.com.evil.example/apps/rimeforge", "github.com.evil.example"],
 		// Subdomains are not part of the install flow, so they are not allowed
 		// either -- the host must be exactly github.com.
-		["https://gist.github.com/apps/cline", "gist.github.com"],
+		["https://gist.github.com/apps/rimeforge", "gist.github.com"],
 	])("rejects a redirect to a non-GitHub host (%s)", async (location, host) => {
 		const fetchImpl = vi
 			.fn()
@@ -180,7 +180,7 @@ describe("resolveGitHubInstallUrl", () => {
 		const fetchImpl = vi.fn().mockResolvedValue(
 			new Response(null, {
 				status: 302,
-				headers: { location: "http://github.com/apps/cline" },
+				headers: { location: "http://github.com/apps/rimeforge" },
 			}),
 		);
 
@@ -215,7 +215,7 @@ describe("resolveGitHubInstallUrl", () => {
 	});
 });
 
-describe("cline_integrations command auth states", () => {
+describe("rimeforge_integrations command auth states", () => {
 	it("returns a typed not-authenticated result when signed out, without calling the API", async () => {
 		const { ctx, capture } = createContext();
 		resolveProviderApiKeyMock.mockResolvedValue(null);
@@ -224,16 +224,16 @@ describe("cline_integrations command auth states", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		const { handleCommand } = await import("./commands");
-		const result = await handleCommand(ctx, "cline_integrations", {
+		const result = await handleCommand(ctx, "rimeforge_integrations", {
 			operation: "list",
 		});
 
-		expect(isClineAccountNotAuthenticatedResult(result)).toBe(true);
+		expect(isRimeforgeAccountNotAuthenticatedResult(result)).toBe(true);
 		expect(fetchMock).not.toHaveBeenCalled();
 		expect(capture).not.toHaveBeenCalled();
 	});
 
-	it("calls the Cline API with the resolved fresh token when signed in", async () => {
+	it("calls the Rimeforge API with the resolved fresh token when signed in", async () => {
 		const { ctx } = createContext();
 		resolveProviderApiKeyMock.mockResolvedValue({
 			apiKey: "fresh-token",
@@ -248,7 +248,7 @@ describe("cline_integrations command auth states", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		const { handleCommand } = await import("./commands");
-		const result = await handleCommand(ctx, "cline_integrations", {
+		const result = await handleCommand(ctx, "rimeforge_integrations", {
 			operation: "list",
 		});
 
@@ -272,10 +272,10 @@ describe("cline_integrations command auth states", () => {
 
 		const { handleCommand } = await import("./commands");
 		await expect(
-			handleCommand(ctx, "cline_integrations", {
+			handleCommand(ctx, "rimeforge_integrations", {
 				operation: "dropIntegrations",
 			}),
-		).rejects.toThrow("Unsupported Cline integrations operation");
+		).rejects.toThrow("Unsupported Rimeforge integrations operation");
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 });

@@ -12,7 +12,7 @@
  */
 
 import {
-	createClineTelemetryServiceConfig,
+	createRimeforgeTelemetryServiceConfig,
 	type ITelemetryService,
 } from "@rimeforge/shared";
 import {
@@ -107,10 +107,10 @@ async function smokeCli() {
 		"CLI: memoized captureCliExtensionActivated equivalent (only first call should emit)",
 	);
 	const logger = new CapturingLogger();
-	const cfg = createClineTelemetryServiceConfig({
+	const cfg = createRimeforgeTelemetryServiceConfig({
 		metadata: {
 			extension_version: "0.0.0-smoke",
-			cline_type: "cli",
+			rimeforge_type: "cli",
 			platform: "smoke-cli",
 			platform_version: process.version,
 			os_type: process.platform,
@@ -136,10 +136,10 @@ async function smokeCliAuthenticated() {
 		"CLI: authenticated captureCliExtensionActivated should carry organization_id",
 	);
 	const logger = new CapturingLogger();
-	const cfg = createClineTelemetryServiceConfig({
+	const cfg = createRimeforgeTelemetryServiceConfig({
 		metadata: {
 			extension_version: "0.0.0-smoke",
-			cline_type: "cli",
+			rimeforge_type: "cli",
 			platform: "smoke-cli",
 			platform_version: process.version,
 			os_type: process.platform,
@@ -154,7 +154,7 @@ async function smokeCliAuthenticated() {
 	captureCliActivation({
 		id: "user-smoke",
 		email: "user@example.com",
-		provider: "cline",
+		provider: "rimeforge",
 		organizationId: "org-smoke",
 		organizationName: "Smoke Org",
 		memberId: "member-smoke",
@@ -169,10 +169,10 @@ async function smokeCliAuthenticated() {
 async function smokeVscode() {
 	header("VS Code: createVscodeTelemetry-equivalent shared service");
 	const logger = new CapturingLogger();
-	const cfg = createClineTelemetryServiceConfig({
+	const cfg = createRimeforgeTelemetryServiceConfig({
 		metadata: {
 			extension_version: "0.0.0-smoke",
-			cline_type: "VSCode Extension",
+			rimeforge_type: "VSCode Extension",
 			platform: "Visual Studio Code",
 			platform_version: "1.113.0",
 			os_type: process.platform,

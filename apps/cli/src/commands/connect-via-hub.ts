@@ -8,7 +8,7 @@ import {
 } from "@rimeforge/core";
 import {
 	type ConnectorStartResult,
-	resolveClineBuildEnv,
+	resolveRimeforgeBuildEnv,
 	type SupervisedConnectorRecord,
 } from "@rimeforge/shared";
 import type { ConnectIo } from "../connectors/types";
@@ -31,7 +31,7 @@ export type HubDelegationOutcome =
 	| { delegated: false; reason: string };
 
 function resolveHubOwnerContext() {
-	return resolveClineBuildEnv() === "production"
+	return resolveRimeforgeBuildEnv() === "production"
 		? resolveProductionHubOwnerContext()
 		: resolveSharedHubOwnerContext();
 }
@@ -68,7 +68,7 @@ function describeRecord(record: SupervisedConnectorRecord | undefined): string {
 /**
  * What the running hub is supervising, or undefined when it cannot say.
  *
- * Deliberately does not start a hub: this exists for diagnostics, and `cline
+ * Deliberately does not start a hub: this exists for diagnostics, and `rimeforge
  * doctor` reporting on the system must never change it.
  */
 export async function listSupervisedConnectorsViaHub(): Promise<
@@ -270,7 +270,7 @@ export async function startConnectorViaHub(input: {
 			`[connect] ${input.channel} connector ${input.instanceId} started under hub supervision${describeRecord(record)}`,
 		);
 		input.io.writeln(
-			"[connect] the hub will restart it if it exits; use `cline connect --stop` to retire it",
+			"[connect] the hub will restart it if it exits; use `rimeforge connect --stop` to retire it",
 		);
 		return { delegated: true, exitCode: 0 };
 	} catch (error) {

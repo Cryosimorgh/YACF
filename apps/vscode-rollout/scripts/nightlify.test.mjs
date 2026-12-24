@@ -3,7 +3,7 @@ import { nightlifyPackageJson } from "./nightlify.mjs";
 
 const fixture = {
 	name: "claude-dev",
-	displayName: "Cline",
+	displayName: "Rimeforge",
 	publisher: "saoudrizwan",
 	version: "4.0.0",
 	main: "./dist/extension.js",
@@ -12,7 +12,7 @@ const fixture = {
 			activitybar: [
 				{
 					id: "claude-dev-ActivityBar",
-					title: "Cline",
+					title: "Rimeforge",
 					icon: "assets/icon.svg",
 				},
 			],
@@ -22,22 +22,22 @@ const fixture = {
 				{ type: "webview", id: "claude-dev.SidebarProvider" },
 			],
 		},
-		commands: [{ command: "cline.plusButtonClicked", title: "New Task" }],
-		keybindings: [{ command: "cline.addToChat", key: "ctrl+'" }],
+		commands: [{ command: "rimeforge.plusButtonClicked", title: "New Task" }],
+		keybindings: [{ command: "rimeforge.addToChat", key: "ctrl+'" }],
 		menus: {
 			"view/title": [
 				{
-					command: "cline.plusButtonClicked",
+					command: "rimeforge.plusButtonClicked",
 					when: "view == claude-dev.SidebarProvider",
 				},
 				// Mid-string references are NOT rewritten — a known limitation
 				// shared with the standalone nightly's publish-nightly.mjs.
-				{ command: "cline.addToChat", when: "config.cline.enableExtras" },
+				{ command: "rimeforge.addToChat", when: "config.rimeforge.enableExtras" },
 			],
 		},
 		configuration: {
-			title: "Cline",
-			properties: { "cline.enableExtras": { type: "boolean" } },
+			title: "Rimeforge",
+			properties: { "rimeforge.enableExtras": { type: "boolean" } },
 		},
 	},
 };
@@ -48,42 +48,42 @@ describe("nightlifyPackageJson", () => {
 	);
 
 	it("sets the nightly identity and the supplied version", () => {
-		expect(pkg.name).toBe("cline-nightly");
-		expect(pkg.displayName).toBe("Cline (Nightly)");
+		expect(pkg.name).toBe("rimeforge-nightly");
+		expect(pkg.displayName).toBe("Rimeforge (Nightly)");
 		expect(pkg.version).toBe("4.0.1752600000");
 		expect(pkg.publisher).toBe("saoudrizwan");
 	});
 
-	it("rewrites claude-dev IDs and the cline.* namespace", () => {
+	it("rewrites claude-dev IDs and the rimeforge.* namespace", () => {
 		expect(pkg.contributes.viewsContainers.activitybar[0].id).toBe(
-			"cline-nightly-ActivityBar",
+			"rimeforge-nightly-ActivityBar",
 		);
 		expect(pkg.contributes.viewsContainers.activitybar[0].title).toBe(
-			"Cline (Nightly)",
+			"Rimeforge (Nightly)",
 		);
 		expect(Object.keys(pkg.contributes.views)).toEqual([
-			"cline-nightly-ActivityBar",
+			"rimeforge-nightly-ActivityBar",
 		]);
-		expect(pkg.contributes.views["cline-nightly-ActivityBar"][0].id).toBe(
-			"cline-nightly.SidebarProvider",
+		expect(pkg.contributes.views["rimeforge-nightly-ActivityBar"][0].id).toBe(
+			"rimeforge-nightly.SidebarProvider",
 		);
 		expect(pkg.contributes.commands[0].command).toBe(
-			"cline-nightly.plusButtonClicked",
+			"rimeforge-nightly.plusButtonClicked",
 		);
 		expect(pkg.contributes.keybindings[0].command).toBe(
-			"cline-nightly.addToChat",
+			"rimeforge-nightly.addToChat",
 		);
 		expect(Object.keys(pkg.contributes.configuration.properties)).toEqual([
-			"cline-nightly.enableExtras",
+			"rimeforge-nightly.enableExtras",
 		]);
 	});
 
 	it("rewrites when-clauses that start with a rewritten ID, but not mid-string references", () => {
 		const [gated, midString] = pkg.contributes.menus["view/title"];
-		expect(gated.when).toBe("view == cline-nightly.SidebarProvider");
-		// Documented limitation: `config.cline.` does not match the `"cline.`
+		expect(gated.when).toBe("view == rimeforge-nightly.SidebarProvider");
+		// Documented limitation: `config.rimeforge.` does not match the `"rimeforge.`
 		// pattern, so it survives unrewritten (matches publish-nightly.mjs).
-		expect(midString.when).toBe("config.cline.enableExtras");
+		expect(midString.when).toBe("config.rimeforge.enableExtras");
 	});
 
 	it("requires a version", () => {

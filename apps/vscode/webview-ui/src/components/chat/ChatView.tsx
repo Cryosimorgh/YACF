@@ -1,18 +1,16 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { groupActivity } from "./chat-view/utils/promptSections"
-import { appendQuote } from "./chat-view/utils/quoteDraft"
+
 import { combineApiRequests } from "@shared/combineApiRequests"
 import { combineCommandSequences } from "@shared/combineCommandSequences"
 import { combineHookSequences } from "@shared/combineHookSequences"
 import { getApiMetrics, getLastApiReqTotalTokens } from "@shared/getApiMetrics"
-import { BooleanRequest, StringRequest } from "@shared/proto/cline/common"
+import { BooleanRequest, StringRequest } from "@shared/proto/rimeforge/common"
 import { useCallback, useEffect, useMemo, useRef } from "react"
 import { useMount } from "react-use"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useShowNavbar } from "@/context/PlatformContext"
 import { useNormalizedApiConfiguration } from "@/hooks/useNormalizedApiConfiguration"
 import { FileServiceClient, UiServiceClient } from "@/services/grpc-client"
-import { SelectionQuote } from "./SelectionQuote"
 import { Navbar } from "../menu/Navbar"
 // Import utilities and hooks from the new structure
 import {
@@ -37,6 +35,9 @@ import {
 	isPendingResponseUnconfirmed,
 	withPendingUserMessage,
 } from "./chat-view/utils/pendingResponse"
+import { groupActivity } from "./chat-view/utils/promptSections"
+import { appendQuote } from "./chat-view/utils/quoteDraft"
+import { SelectionQuote } from "./SelectionQuote"
 
 interface ChatViewProps {
 	isHidden: boolean
@@ -53,7 +54,7 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 	const showNavbar = useShowNavbar()
 	const {
 		version,
-		clineMessages: messages,
+		rimeforgeMessages: messages,
 		taskHistory,
 		telemetrySetting,
 		mode,
@@ -66,16 +67,19 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 		cloudTaskTarget,
 		currentCloudTask,
 	} = useExtensionState()
-	const isProdHostedApp = userInfo?.apiBaseUrl === "https://app.cline.bot"
+	const isProdHostedApp = userInfo?.apiBaseUrl === "https://app.rimeforge.bot"
 	const shouldShowQuickWins = isProdHostedApp && (!taskHistory || taskHistory.length < QUICK_WINS_HISTORY_THRESHOLD)
 
 	// Use custom hooks for state management
 	const chatState = useChatState(messages)
 	const quoteRoot = useRef<HTMLDivElement>(null)
-	const addQuote = useCallback((text: string) => {
-		chatState.setActiveQuote((current) => appendQuote(current, text))
-		chatState.textAreaRef.current?.focus()
-	}, [chatState.setActiveQuote, chatState.textAreaRef])
+	const addQuote = useCallback(
+		(text: string) => {
+			chatState.setActiveQuote((current) => appendQuote(current, text))
+			chatState.textAreaRef.current?.focus()
+		},
+		[chatState.setActiveQuote, chatState.textAreaRef],
+	)
 	const {
 		setInputValue,
 		selectedImages,
@@ -109,7 +113,7 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 	}, [messages.length, pendingResponse, setPendingResponse, turnState])
 
 	//const task = messages.length > 0 ? (messages[0].say === "task" ? messages[0] : undefined) : undefined) : undefined
-	const task = useMemo(() => displayMessages.at(0), [displayMessages]) // leaving this less safe version here since if the first message is not a task, then the extension is in a bad state and needs to be debugged (see Cline.abort)
+	const task = useMemo(() => displayMessages.at(0), [displayMessages]) // leaving this less safe version here since if the first message is not a task, then the extension is in a bad state and needs to be debugged (see Rimeforge.abort)
 	const modifiedMessages = useMemo(() => {
 		const slicedMessages = displayMessages.slice(1)
 		// Only combine hook sequences if hooks are enabled
@@ -398,7 +402,7 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 	return (
 		<ChatLayout isHidden={isHidden}>
 			<div className="flex flex-col flex-1 overflow-hidden" ref={quoteRoot}>
-				{task && !isHidden && <SelectionQuote key={task.ts} rootRef={quoteRoot} onQuote={addQuote} />}
+				{task && !isHidden && <SelectionQuote key={task.ts} onQuote={addQuote} rootRef={quoteRoot} />}
 				{showNavbar && <Navbar startNewTask={messageHandlers.startNewTask} />}
 				{task ? (
 					<TaskSection

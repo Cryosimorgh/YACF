@@ -1235,11 +1235,11 @@ export function useSessionHistory({
 		};
 
 		window.addEventListener(
-			"cline:session-title-updated",
+			"rimeforge:session-title-updated",
 			handleTitleUpdated as EventListener,
 		);
 		window.addEventListener(
-			"cline:session-deleted",
+			"rimeforge:session-deleted",
 			handleSessionDeleted as EventListener,
 		);
 		const unsubscribeTransportDelete = desktopClient.subscribe(
@@ -1256,7 +1256,7 @@ export function useSessionHistory({
 					return;
 				}
 				handleSessionDeleted(
-					new CustomEvent("cline:session-deleted", {
+					new CustomEvent("rimeforge:session-deleted", {
 						detail: { sessionId, environmentId: eventEnvironmentId(payload) },
 					}),
 				);
@@ -1403,11 +1403,11 @@ export function useSessionHistory({
 		);
 		return () => {
 			window.removeEventListener(
-				"cline:session-title-updated",
+				"rimeforge:session-title-updated",
 				handleTitleUpdated as EventListener,
 			);
 			window.removeEventListener(
-				"cline:session-deleted",
+				"rimeforge:session-deleted",
 				handleSessionDeleted as EventListener,
 			);
 			unsubscribeTransportDelete();
@@ -1566,7 +1566,7 @@ export function useSessionHistory({
 					sourceSession.environmentId,
 				);
 				window.dispatchEvent(
-					new CustomEvent("cline:session-title-updated", {
+					new CustomEvent("rimeforge:session-title-updated", {
 						detail: {
 							sessionId: sourceSession.sessionId,
 							environmentId: sourceSession.environmentId,
@@ -1745,7 +1745,7 @@ export function useSessionHistory({
 				}
 				onDeleteSession?.(sourceSession.sessionId, sourceSession.environmentId);
 				window.dispatchEvent(
-					new CustomEvent("cline:session-deleted", {
+					new CustomEvent("rimeforge:session-deleted", {
 						detail: {
 							sessionId: sourceSession.sessionId,
 							environmentId: sourceSession.environmentId,

@@ -16,7 +16,7 @@ function ruleRecord(name: string, extra: Partial<RuleConfig> = {}) {
 	return {
 		type: "rule",
 		id: name,
-		filePath: `/client/.clinerules/${name}.md`,
+		filePath: `/client/.rimeforgerules/${name}.md`,
 		item: {
 			name,
 			instructions: `${name} instructions`,

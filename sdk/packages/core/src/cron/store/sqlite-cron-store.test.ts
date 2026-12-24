@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SqliteCronStore } from "./sqlite-cron-store";
 
 function tempDbPath(): { dir: string; path: string } {
-	const dir = mkdtempSync(join(tmpdir(), "cline-cron-store-"));
+	const dir = mkdtempSync(join(tmpdir(), "rimeforge-cron-store-"));
 	return { dir, path: join(dir, "cron.db") };
 }
 

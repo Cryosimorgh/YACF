@@ -3,7 +3,6 @@ import {
 	type GatewayModelDefinition,
 	type GatewayProviderContext,
 	type GatewayStreamRequest,
-	isClineProvider,
 	type ModelReasoningOption,
 	resolveReasoningBudgetFromRatio,
 } from "@rimeforge/shared/browser";
@@ -71,13 +70,12 @@ export function normalizeReasoningRequest(
 		return request;
 	}
 
-	// Cline routes Claude through an OpenRouter-compatible backend. Vercel's
-	// catalog advertises a toggle for Fable 5, but Fable reasoning is mandatory
-	// and the backend rejects an explicit disable. Treat "off" as unsupported
-	// and let the model keep its mandatory default.
+	// Some catalogs (e.g. Vercel) advertise a reasoning toggle for Fable 5,
+	// but Fable reasoning is mandatory and the backend rejects an explicit
+	// disable. Treat "off" as unsupported and let the model keep its
+	// mandatory default.
 	if (
 		reasoning.enabled === false &&
-		isClineProvider(request.providerId) &&
 		isClaudeFableModelId(request.modelId)
 	) {
 		return { ...request, reasoning: undefined };

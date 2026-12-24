@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { ModelModalities, ModelOperation, ModelOperationMode } from "@rimeforge/shared"
-import { ApiFormat } from "./proto/cline/models"
+import { ApiFormat } from "./proto/rimeforge/models"
 import type { ApiHandlerSettings } from "./storage/state-keys"
 
 export type ApiProvider =
@@ -23,8 +23,8 @@ export type ApiProvider =
 	| "doubao"
 	| "mistral"
 	| "vscode-lm"
-	| "cline"
-	| "cline-pass"
+	| "rimeforge"
+	| "rimeforge-pass"
 	| "litellm"
 	| "moonshot"
 	| "nebius"
@@ -163,8 +163,8 @@ export const openRouterDefaultModelInfo: ModelInfo = {
 		"Claude Sonnet 5.5 is an Anthropic model for coding, agentic search, and AI agent workflows. It supports planning and implementation tasks across the software development lifecycle.\n\nRead more in the [blog post here](https://www.anthropic.com/claude/sonnet)",
 }
 
-export const clinePassDefaultModelId = "cline-pass/glm-5.2"
-export const clinePassModelInfoSaneDefaults: ModelInfo = {
+export const rimeforgePassDefaultModelId = "rimeforge-pass/glm-5.2"
+export const rimeforgePassModelInfoSaneDefaults: ModelInfo = {
 	maxTokens: 8_192,
 	contextWindow: 128_000,
 	supportsImages: false,
@@ -191,8 +191,8 @@ export function buildModelInfoNameMap(models: Record<string, ModelInfo>): Record
 	return nameMap
 }
 
-export function resolveClinePassModelInfo(modelId: string, modelInfoByName?: Record<string, ModelInfo>): ModelInfo {
-	return modelInfoByName?.[getModelSlug(modelId)] ?? clinePassModelInfoSaneDefaults
+export function resolveRimeforgePassModelInfo(modelId: string, modelInfoByName?: Record<string, ModelInfo>): ModelInfo {
+	return modelInfoByName?.[getModelSlug(modelId)] ?? rimeforgePassModelInfoSaneDefaults
 }
 
 export const openAiModelInfoSafeDefaults: OpenAiCompatibleModelInfo = {

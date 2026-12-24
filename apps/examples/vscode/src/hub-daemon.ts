@@ -8,8 +8,8 @@ import {
 	resolveSharedHubOwnerContext,
 } from "@rimeforge/core/hub";
 import {
-	createClineTelemetryServiceConfig,
-	createClineTelemetryServiceMetadata,
+	createRimeforgeTelemetryServiceConfig,
+	createRimeforgeTelemetryServiceMetadata,
 	type TelemetryMetadata,
 } from "@rimeforge/shared";
 
@@ -54,10 +54,10 @@ function createDaemonTelemetry(
 	if (!metadata || Object.keys(metadata).length === 0) {
 		return undefined;
 	}
-	const config = createClineTelemetryServiceConfig({
-		metadata: createClineTelemetryServiceMetadata({
+	const config = createRimeforgeTelemetryServiceConfig({
+		metadata: createRimeforgeTelemetryServiceMetadata({
 			extension_version: metadata.extension_version,
-			cline_type: metadata.cline_type,
+			rimeforge_type: metadata.rimeforge_type,
 			platform: metadata.platform,
 			platform_version: metadata.platform_version,
 			os_type: metadata.os_type ?? os.platform(),
@@ -104,7 +104,7 @@ async function main(): Promise<void> {
 
 void main().catch((error) => {
 	process.stderr.write(
-		`[cline-vscode hub-daemon] ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
+		`[rimeforge-vscode hub-daemon] ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
 	);
 	process.exit(1);
 });

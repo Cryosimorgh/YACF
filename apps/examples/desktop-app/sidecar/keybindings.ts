@@ -1,7 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { resolveClineDataDir } from "@rimeforge/shared/storage";
+import { resolveRimeforgeDataDir } from "@rimeforge/shared/storage";
 
 /**
  * One user-configurable shortcut. `key` is an accelerator such as "Mod+N"
@@ -24,7 +24,7 @@ const MAX_HOLD_MS = 5_000;
 
 export function resolveKeybindingsPath(): string {
 	return join(
-		resolveClineDataDir(),
+		resolveRimeforgeDataDir(),
 		"settings",
 		"clients",
 		"desktop",

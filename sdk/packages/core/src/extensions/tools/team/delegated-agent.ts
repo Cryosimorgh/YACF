@@ -39,8 +39,8 @@ export interface DelegatedAgentRuntimeConfig
 	extends DelegatedAgentConnectionConfig {
 	cwd?: string;
 	providerId: string;
-	clinePlatform?: string;
-	clineIdeName?: string;
+	rimeforgePlatform?: string;
+	rimeforgeIdeName?: string;
 	maxIterations?: number;
 	hooks?: AgentHooks;
 	extensions?: AgentExtension[];

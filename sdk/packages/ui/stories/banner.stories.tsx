@@ -169,7 +169,7 @@ export const Sizes: Story = {
 					key={size}
 					className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-3"
 				>
-					<span className="text-cline-ui-muted-foreground text-cline-ui-xs">
+					<span className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 						{size}
 					</span>
 					<BannerExample {...args} size={size} />
@@ -204,7 +204,7 @@ export const Responsive: Story = {
 		const [width, setWidth] = useState(260);
 		return (
 			<div className="grid grid-cols-1 gap-4">
-				<label className="grid gap-2 text-cline-ui-xs" htmlFor={widthId}>
+				<label className="grid gap-2 text-rimeforge-ui-xs" htmlFor={widthId}>
 					Container width: {width}px (limited to available space)
 					<input
 						id={widthId}

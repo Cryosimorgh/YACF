@@ -31,7 +31,7 @@ function schedule(overrides: Partial<ScheduleRecord> = {}): ScheduleRecord {
 		prompt: "Review open pull requests.",
 		workspaceRoot: WORKSPACE_ROOT,
 		cwd: WORKSPACE_ROOT,
-		modelSelection: { providerId: "cline", modelId: "model-1" },
+		modelSelection: { providerId: "rimeforge", modelId: "model-1" },
 		enabled: true,
 		mode: "yolo",
 		maxParallel: 1,
@@ -106,7 +106,7 @@ describe("schedule agent tool", () => {
 			resolveSessionDefaults: async () => ({
 				workspaceRoot: WORKSPACE_ROOT,
 				cwd: WORKSPACE_ROOT,
-				modelSelection: { providerId: "cline", modelId: "model-current" },
+				modelSelection: { providerId: "rimeforge", modelId: "model-current" },
 				interactive: true,
 			}),
 		});
@@ -137,7 +137,7 @@ describe("schedule agent tool", () => {
 				workspaceRoot: WORKSPACE_ROOT,
 				cwd: WORKSPACE_ROOT,
 				modelSelection: {
-					providerId: "cline",
+					providerId: "rimeforge",
 					modelId: "model-current",
 				},
 				createdBy: "agent:agent_1",
@@ -264,7 +264,7 @@ describe("schedule agent tool", () => {
 	});
 
 	it("rejects a symlink and parent-segment workspace escape", async () => {
-		const root = mkdtempSync(join(tmpdir(), "cline-schedule-scope-"));
+		const root = mkdtempSync(join(tmpdir(), "rimeforge-schedule-scope-"));
 		try {
 			const sessionWorkspace = join(root, "workspace");
 			const outside = join(root, "outside");

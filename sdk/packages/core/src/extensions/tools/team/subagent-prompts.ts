@@ -7,16 +7,16 @@ export function buildTeammateSystemPrompt(
 	config: DelegatedAgentRuntimeConfig,
 ): string {
 	const trimmedPrompt = prompt.trim();
-	if (config.providerId.toLowerCase() !== "cline") {
+	if (config.providerId.toLowerCase() !== "rimeforge") {
 		return trimmedPrompt;
 	}
 
 	return buildRimeForgeSystemPrompt({
-		ide: config.clineIdeName?.trim() || "Terminal",
+		ide: config.rimeforgeIdeName?.trim() || "Terminal",
 		workspaceRoot: config.cwd?.trim() || "/",
 		providerId: config.providerId,
 		rules: `# Team Teammate Role\n${trimmedPrompt}`,
-		platform: config.clinePlatform,
+		platform: config.rimeforgePlatform,
 		metadata: config.workspaceMetadata,
 	});
 }
@@ -27,16 +27,16 @@ export function buildSubAgentSystemPrompt(
 	config: DelegatedAgentRuntimeConfig,
 ): string {
 	const trimmedPrompt = prompt.trim();
-	if (config.providerId.toLowerCase() !== "cline") {
+	if (config.providerId.toLowerCase() !== "rimeforge") {
 		return trimmedPrompt;
 	}
 
 	return buildRimeForgeSystemPrompt({
-		ide: config.clineIdeName || "Terminal",
+		ide: config.rimeforgeIdeName || "Terminal",
 		workspaceRoot: config.cwd?.trim() || "/",
 		providerId: config.providerId,
 		overridePrompt: trimmedPrompt,
 		metadata: config.workspaceMetadata,
-		platform: config.clinePlatform,
+		platform: config.rimeforgePlatform,
 	});
 }

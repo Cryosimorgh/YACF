@@ -1,8 +1,8 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import ChatTextArea from "./ChatTextArea"
 import { FileServiceClient, ModelsServiceClient, StateServiceClient } from "@/services/grpc-client"
+import ChatTextArea from "./ChatTextArea"
 
 const mocks = vi.hoisted(() => ({
 	supportsImages: true as boolean | undefined,
@@ -22,7 +22,9 @@ vi.mock("@/context/ExtensionStateContext", () => ({
 		remoteConfigSettings: undefined,
 		navigateToSettingsModelPicker: mocks.navigateToSettingsModelPicker,
 		mcpServers: [],
-		autoApprovalSettings: { actions: { readFiles: true, editFiles: false, executeSafeCommands: false, useBrowser: true, useMcp: false } },
+		autoApprovalSettings: {
+			actions: { readFiles: true, editFiles: false, executeSafeCommands: false, useBrowser: true, useMcp: false },
+		},
 		...mocks.cloudState,
 	}),
 }))
@@ -49,14 +51,17 @@ vi.mock("@/services/grpc-client", () => ({
 		openFile: vi.fn(async () => ({})),
 	},
 	UiServiceClient: { manageYacfUpdates: vi.fn(async () => ({ value: JSON.stringify({ enabled: false, saved: false }) })) },
-	ModelsServiceClient: { manageYacfProfiles: vi.fn(async () => ({ profiles: [], activeId: "" })), preparePrompt: vi.fn(async () => ({ text: "reviewed", projectQuery: "project", solutionQuery: "solution" })) },
+	ModelsServiceClient: {
+		manageYacfProfiles: vi.fn(async () => ({ profiles: [], activeId: "" })),
+		preparePrompt: vi.fn(async () => ({ text: "reviewed", projectQuery: "project", solutionQuery: "solution" })),
+	},
 	StateServiceClient: {
 		togglePlanActModeProto: vi.fn(async () => ({})),
 		updateAutoApprovalSettings: vi.fn(async () => ({})),
 	},
 }))
 
-vi.mock("../cline-rules/ClineRulesToggleModal", () => ({ default: () => <div data-testid="rules-toggle" /> }))
+vi.mock("../rimeforge-rules/RimeforgeRulesToggleModal", () => ({ default: () => <div data-testid="rules-toggle" /> }))
 vi.mock("./ServersToggleModal", () => ({ default: () => <div data-testid="mcp-toggle" /> }))
 
 const PNG_DATA_URL = "data:image/png;base64,iVBORw0KGgo="
@@ -83,7 +88,14 @@ function renderTextArea(selectedImages: string[] = [], draft = "") {
 		/>
 	)
 	const view = render(element())
-	return { rerender: (value = draft) => view.rerender(element(value)), textarea: screen.getByPlaceholderText("Type a message"), setSelectedImages, setSelectedFiles, onSend, setInputValue }
+	return {
+		rerender: (value = draft) => view.rerender(element(value)),
+		textarea: screen.getByPlaceholderText("Type a message"),
+		setSelectedImages,
+		setSelectedFiles,
+		onSend,
+		setInputValue,
+	}
 }
 
 function pasteImage(target: HTMLElement) {
@@ -136,7 +148,7 @@ describe("ChatTextArea model label", () => {
 	])("shows the cloud model and hides local-only controls when %s", (_case, cloudState) => {
 		mocks.cloudState = { ...cloudState, cloudModelId: "anthropic/claude-sonnet-4.5" }
 		const { textarea } = renderTextArea()
-		expect(screen.getByTitle("Open API Settings")).toHaveTextContent("cline:anthropic/claude-sonnet-4.5")
+		expect(screen.getByTitle("Open API Settings")).toHaveTextContent("rimeforge:anthropic/claude-sonnet-4.5")
 		expect(screen.queryByTestId("mode-switch")).not.toBeInTheDocument()
 		expect(screen.queryByTestId("context-button")).not.toBeInTheDocument()
 		expect(screen.queryByTestId("mcp-toggle")).not.toBeInTheDocument()
@@ -217,7 +229,6 @@ describe("ChatTextArea image attachments vs. model capability", () => {
 	})
 })
 
-
 describe("RimeForge drag and drop", () => {
 	beforeEach(() => {
 		mocks.cloudState = {}
@@ -230,41 +241,82 @@ describe("RimeForge drag and drop", () => {
 		vi.mocked(FileServiceClient.attachDroppedFile)
 			.mockResolvedValueOnce({ file: "/attachments/report.PDF", image: "", error: "", directory: false })
 			.mockResolvedValueOnce({ file: "", image: PNG_DATA_URL, error: "", directory: false })
-		fireEvent.drop(textarea, { dataTransfer: {
-			files: [new File(["pdf"], "report.PDF"), new File(["png"], "photo.png", { type: "image/png" })],
-			getData: (kind: string) => kind === "text" ? "ignored path text" : "",
-		} })
+		fireEvent.drop(textarea, {
+			dataTransfer: {
+				files: [new File(["pdf"], "report.PDF"), new File(["png"], "photo.png", { type: "image/png" })],
+				getData: (kind: string) => (kind === "text" ? "ignored path text" : ""),
+			},
+		})
 		await waitFor(() => expect(setSelectedFiles).toHaveBeenCalled())
 		expect(setSelectedFiles.mock.calls[0][0]([])).toEqual(["/attachments/report.PDF"])
 		expect(setSelectedImages.mock.calls[0][0]([])).toEqual([PNG_DATA_URL])
-		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(expect.objectContaining({ name: "report.PDF", base64: "cGRm" }))
+		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(
+			expect.objectContaining({ name: "report.PDF", base64: "cGRm" }),
+		)
 	})
 
 	it("attaches files dragged from VS Code Explorer by URI", async () => {
 		const { textarea, setSelectedFiles } = renderTextArea()
-		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({ file: "/workspace/data.csv", image: "", error: "", directory: false })
-		fireEvent.drop(textarea, { dataTransfer: { files: [], getData: (kind: string) => kind === "resourceurls" ? JSON.stringify(["file:///workspace/data.csv"]) : "" } })
+		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({
+			file: "/workspace/data.csv",
+			image: "",
+			error: "",
+			directory: false,
+		})
+		fireEvent.drop(textarea, {
+			dataTransfer: {
+				files: [],
+				getData: (kind: string) => (kind === "resourceurls" ? JSON.stringify(["file:///workspace/data.csv"]) : ""),
+			},
+		})
 		await waitFor(() => expect(setSelectedFiles).toHaveBeenCalled())
-		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(expect.objectContaining({ uri: "file:///workspace/data.csv" }))
+		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(
+			expect.objectContaining({ uri: "file:///workspace/data.csv" }),
+		)
 	})
 
 	it("attaches Windows path-only Explorer drops", async () => {
 		const { textarea, setSelectedFiles } = renderTextArea()
-		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({ file: "C:/work/report.csv", image: "", error: "", directory: false })
-		fireEvent.drop(textarea, { dataTransfer: { files: [], getData: (kind: string) => kind === "text/plain" ? "C:\\work\\report.csv" : "" } })
+		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({
+			file: "C:/work/report.csv",
+			image: "",
+			error: "",
+			directory: false,
+		})
+		fireEvent.drop(textarea, {
+			dataTransfer: { files: [], getData: (kind: string) => (kind === "text/plain" ? "C:\\work\\report.csv" : "") },
+		})
 		await waitFor(() => expect(setSelectedFiles).toHaveBeenCalled())
-		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(expect.objectContaining({ uri: "file:///C:/work/report.csv" }))
+		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(
+			expect.objectContaining({ uri: "file:///C:/work/report.csv" }),
+		)
 	})
 	it("imports Explorer codeeditors resource records", async () => {
 		const { textarea, setSelectedFiles } = renderTextArea()
-		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({ file: "/work/a.csv", image: "", error: "", directory: false })
-		fireEvent.drop(textarea, { dataTransfer: { files: [], getData: (kind: string) => kind === "codeeditors" ? JSON.stringify([{ resource: { scheme: "file", path: "/work/a.csv" } }]) : "" } })
+		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({
+			file: "/work/a.csv",
+			image: "",
+			error: "",
+			directory: false,
+		})
+		fireEvent.drop(textarea, {
+			dataTransfer: {
+				files: [],
+				getData: (kind: string) =>
+					kind === "codeeditors" ? JSON.stringify([{ resource: { scheme: "file", path: "/work/a.csv" } }]) : "",
+			},
+		})
 		await waitFor(() => expect(setSelectedFiles).toHaveBeenCalled())
 		expect(FileServiceClient.attachDroppedFile).toHaveBeenCalledWith(expect.objectContaining({ uri: "file:///work/a.csv" }))
 	})
 	it("imports native Explorer attachment events without a DOM drag", async () => {
 		const { setSelectedFiles } = renderTextArea()
-		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({ file: "/work/a.csv", image: "", error: "", directory: false })
+		vi.mocked(FileServiceClient.attachDroppedFile).mockResolvedValueOnce({
+			file: "/work/a.csv",
+			image: "",
+			error: "",
+			directory: false,
+		})
 		fireEvent(window, new MessageEvent("message", { data: { type: "rimeforge.attach-uris", uris: ["file:///work/a.csv"] } }))
 		await waitFor(() => expect(setSelectedFiles).toHaveBeenCalled())
 	})
@@ -291,7 +343,9 @@ describe("RimeForge draft Markdown", () => {
 		expect(screen.getByTestId("draft-highlight-layer").querySelector(".draft-markdown-code")).toHaveTextContent("const a = 1")
 		fireEvent.click(screen.getByRole("button", { name: "More composer tools" }))
 		fireEvent.click(screen.getByRole("button", { name: "Preview" }))
-		expect(screen.getByRole("region", { name: "Formatted draft preview" }).querySelector("pre code")).toHaveTextContent("const a = 1")
+		expect(screen.getByRole("region", { name: "Formatted draft preview" }).querySelector("pre code")).toHaveTextContent(
+			"const a = 1",
+		)
 	})
 	it("does not send when Enter is pressed inside a fence", () => {
 		const draft = "```\nhello\n```\nnormal"
@@ -334,15 +388,15 @@ describe("RimeForge compact composer", () => {
 		}
 		fireEvent.click(screen.getByRole("button", { name: "Research" }))
 		await waitFor(() => expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledTimes(1))
-		expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledWith(expect.objectContaining({action: "plan"}))
+		expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledWith(expect.objectContaining({ action: "plan" }))
 	})
 	it("runs clarification once from the overflow and keeps the results panel visible", async () => {
 		renderTextArea([], "Clarify this")
 		fireEvent.click(screen.getByRole("button", { name: "More composer tools" }))
 		fireEvent.click(screen.getByRole("button", { name: "Clarify" }))
 		await waitFor(() => expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledTimes(1))
-		expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledWith(expect.objectContaining({action: "clarify"}))
-		expect(screen.getByRole("button", {name: "More composer tools"})).toHaveAttribute("aria-expanded", "false")
+		expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledWith(expect.objectContaining({ action: "clarify" }))
+		expect(screen.getByRole("button", { name: "More composer tools" })).toHaveAttribute("aria-expanded", "false")
 		expect(await screen.findByLabelText("Clarifications to append")).toBeInTheDocument()
 	})
 	it("opens labeled permissions and sends a real settings update", async () => {
@@ -350,7 +404,11 @@ describe("RimeForge compact composer", () => {
 		fireEvent.click(screen.getByRole("button", { name: "More composer tools" }))
 		fireEvent.click(screen.getByRole("button", { name: "Auto-approve & task reference" }))
 		fireEvent.click(screen.getByRole("checkbox", { name: "Auto-approve Edit files" }))
-		await waitFor(() => expect(StateServiceClient.updateAutoApprovalSettings).toHaveBeenCalledWith(expect.objectContaining({actions: expect.objectContaining({editFiles: true})})))
+		await waitFor(() =>
+			expect(StateServiceClient.updateAutoApprovalSettings).toHaveBeenCalledWith(
+				expect.objectContaining({ actions: expect.objectContaining({ editFiles: true }) }),
+			),
+		)
 		fireEvent.click(screen.getByRole("button", { name: "More composer tools" }))
 		expect(screen.queryByRole("checkbox", { name: "Auto-approve Edit files" })).not.toBeInTheDocument()
 	})

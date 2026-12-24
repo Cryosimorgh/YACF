@@ -1,5 +1,5 @@
 import { AuthService } from "@/sdk/auth-service"
-import { AuthState, EmptyRequest } from "@/shared/proto/index.cline"
+import { AuthState, EmptyRequest } from "@/shared/proto/index.rimeforge"
 import { Controller } from ".."
 import { StreamingResponseHandler } from "../grpc-handler"
 

@@ -41,7 +41,7 @@ import type { HubScheduleRuntimeHandlers } from "./schedule-service";
 export interface CronServiceOptions {
 	/** Default runtime workspace for the hub/daemon process. */
 	workspaceRoot: string;
-	/** Cron spec source/report location. Defaults to global `~/.cline/cron`. */
+	/** Cron spec source/report location. Defaults to global `~/.rimeforge/cron`. */
 	specs?: ResolveCronSpecsDirOptions;
 	runtimeHandlers: HubScheduleRuntimeHandlers;
 	dbPath?: string;

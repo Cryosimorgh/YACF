@@ -33,23 +33,23 @@ import { HubServerTransport } from "./hub-server-transport";
 
 describe("Hub agenda task vertical slice", () => {
 	it("creates an approved user task, starts it, and completes it", async () => {
-		const root = mkdtempSync(join(tmpdir(), "cline-hub-agenda-"));
+		const root = mkdtempSync(join(tmpdir(), "rimeforge-hub-agenda-"));
 		const chatWorkspace = join(root, "chat-workspace");
 		mkdirSync(chatWorkspace);
 		const canonicalChatWorkspace = realpathSync.native(chatWorkspace);
-		// Agent-created schedules anchor in the ~/.cline/schedules home; point
-		// the Cline dir at the test root so that home stays inside this test.
+		// Agent-created schedules anchor in the ~/.rimeforge/schedules home; point
+		// the Rimeforge dir at the test root so that home stays inside this test.
 		// Restore via onTestFinished so an early throw (before the try below)
 		// cannot leave the override behind for later tests in this worker.
-		const clineHome = join(root, "cline-home");
-		mkdirSync(clineHome);
-		const previousClineDir = process.env.CLINE_DIR;
-		process.env.CLINE_DIR = clineHome;
+		const rimeforgeHome = join(root, "rimeforge-home");
+		mkdirSync(rimeforgeHome);
+		const previousRimeforgeDir = process.env.RIMEFORGE_DIR;
+		process.env.RIMEFORGE_DIR = rimeforgeHome;
 		onTestFinished(() => {
-			if (previousClineDir === undefined) {
-				delete process.env.CLINE_DIR;
+			if (previousRimeforgeDir === undefined) {
+				delete process.env.RIMEFORGE_DIR;
 			} else {
-				process.env.CLINE_DIR = previousClineDir;
+				process.env.RIMEFORGE_DIR = previousRimeforgeDir;
 			}
 		});
 		const sessions = new Map<string, Record<string, unknown>>();
@@ -266,7 +266,7 @@ describe("Hub agenda task vertical slice", () => {
 			// the chat workspace that created them.
 			expect((scheduled as { error?: unknown })?.error).toBeUndefined();
 			const canonicalSchedulesHome = realpathSync.native(
-				join(clineHome, "schedules"),
+				join(rimeforgeHome, "schedules"),
 			);
 			expect(scheduled).toMatchObject({
 				ok: true,
@@ -443,7 +443,7 @@ describe("Hub agenda task vertical slice", () => {
 	});
 
 	it("keeps agenda spec watchers off while the todo tool is disabled", async () => {
-		const root = mkdtempSync(join(tmpdir(), "cline-hub-agenda-watch-"));
+		const root = mkdtempSync(join(tmpdir(), "rimeforge-hub-agenda-watch-"));
 		const canonicalRoot = realpathSync.native(root);
 		const specWatchTargets = () =>
 			fsWatchSpy.mock.calls

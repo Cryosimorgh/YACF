@@ -1,23 +1,23 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { AgentEvent } from "@rimeforge/core";
-import { setClineClientIdentity } from "@rimeforge/shared";
+import { setRimeforgeClientIdentity } from "@rimeforge/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { registerClineClientIdentity } from "./cline-client-identity";
+import { registerRimeforgeClientIdentity } from "./rimeforge-client-identity";
 import {
-	clearClineFreeModelCostCache,
-	shouldZeroClineFreeModelCost,
+	clearRimeforgeFreeModelCostCache,
+	shouldZeroRimeforgeFreeModelCost,
 	zeroCliAgentEventCost,
 	zeroCliUsageCost,
 } from "./free-model-cost";
 
 afterEach(() => {
-	clearClineFreeModelCostCache();
-	setClineClientIdentity(undefined);
+	clearRimeforgeFreeModelCostCache();
+	setRimeforgeClientIdentity(undefined);
 	vi.unstubAllGlobals();
 });
 
-describe("shouldZeroClineFreeModelCost", () => {
-	it("uses the Cline free model list", async () => {
+describe("shouldZeroRimeforgeFreeModelCost", () => {
+	it("uses the Rimeforge free model list", async () => {
 		const fetchMock = vi.fn(
 			async (_input: Parameters<typeof fetch>[0], _init?: RequestInit) => {
 				return new Response(
@@ -31,15 +31,15 @@ describe("shouldZeroClineFreeModelCost", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
-				providerId: "cline",
+			shouldZeroRimeforgeFreeModelCost({
+				providerId: "rimeforge",
 				modelId: "deepseek/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://rimeforge.test/api/v1",
 			}),
 		).resolves.toBe(true);
 
 		expect(fetchMock.mock.calls[0]?.[0]).toBe(
-			"https://cline.test/api/v1/ai/cline/recommended-models",
+			"https://rimeforge.test/api/v1/ai/rimeforge/recommended-models",
 		);
 	});
 
@@ -53,26 +53,26 @@ describe("shouldZeroClineFreeModelCost", () => {
 			},
 		);
 		vi.stubGlobal("fetch", fetchMock);
-		registerClineClientIdentity("cline-cli");
+		registerRimeforgeClientIdentity("rimeforge-cli");
 
-		await shouldZeroClineFreeModelCost({
-			providerId: "cline",
+		await shouldZeroRimeforgeFreeModelCost({
+			providerId: "rimeforge",
 			modelId: "deepseek/deepseek-v4-flash",
-			baseUrl: "https://cline.test/api/v1",
+			baseUrl: "https://rimeforge.test/api/v1",
 		});
 
 		expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
-			"X-CLIENT-TYPE": "cline-cli",
+			"X-CLIENT-TYPE": "rimeforge-cli",
 		});
 	});
 
-	it("matches cline-free model ids from the free endpoint bucket exactly", async () => {
+	it("matches rimeforge-free model ids from the free endpoint bucket exactly", async () => {
 		vi.stubGlobal(
 			"fetch",
 			vi.fn(async () => {
 				return new Response(
 					JSON.stringify({
-						free: [{ id: "cline-free/deepseek-v4-flash" }],
+						free: [{ id: "rimeforge-free/deepseek-v4-flash" }],
 					}),
 					{ status: 200, headers: { "content-type": "application/json" } },
 				);
@@ -80,37 +80,37 @@ describe("shouldZeroClineFreeModelCost", () => {
 		);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
-				providerId: "cline",
-				modelId: "cline-free/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+			shouldZeroRimeforgeFreeModelCost({
+				providerId: "rimeforge",
+				modelId: "rimeforge-free/deepseek-v4-flash",
+				baseUrl: "https://rimeforge.test/api/v1",
 			}),
 		).resolves.toBe(true);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
-				providerId: "cline-pass",
+			shouldZeroRimeforgeFreeModelCost({
+				providerId: "rimeforge-pass",
 				modelId: "deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://rimeforge.test/api/v1",
 			}),
 		).resolves.toBe(false);
 	});
 
-	it("does not zero non-Cline providers", async () => {
+	it("does not zero non-Rimeforge providers", async () => {
 		const fetchMock = vi.fn();
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
+			shouldZeroRimeforgeFreeModelCost({
 				providerId: "openrouter",
 				modelId: "deepseek/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://rimeforge.test/api/v1",
 			}),
 		).resolves.toBe(false);
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
-	it("zeros cost of free models selected on the cline-pass provider", async () => {
+	it("zeros cost of free models selected on the rimeforge-pass provider", async () => {
 		vi.stubGlobal(
 			"fetch",
 			vi.fn(async () => {
@@ -124,19 +124,19 @@ describe("shouldZeroClineFreeModelCost", () => {
 		);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
-				providerId: "cline-pass",
+			shouldZeroRimeforgeFreeModelCost({
+				providerId: "rimeforge-pass",
 				modelId: "deepseek/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://rimeforge.test/api/v1",
 			}),
 		).resolves.toBe(true);
 
-		// subscription (cline-pass/...) models are not in the free bucket
+		// subscription (rimeforge-pass/...) models are not in the free bucket
 		await expect(
-			shouldZeroClineFreeModelCost({
-				providerId: "cline-pass",
-				modelId: "cline-pass/glm-5.1",
-				baseUrl: "https://cline.test/api/v1",
+			shouldZeroRimeforgeFreeModelCost({
+				providerId: "rimeforge-pass",
+				modelId: "rimeforge-pass/glm-5.1",
+				baseUrl: "https://rimeforge.test/api/v1",
 			}),
 		).resolves.toBe(false);
 	});
@@ -155,10 +155,10 @@ describe("shouldZeroClineFreeModelCost", () => {
 		);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
-				providerId: "cline",
+			shouldZeroRimeforgeFreeModelCost({
+				providerId: "rimeforge",
 				modelId: "acme/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://rimeforge.test/api/v1",
 			}),
 		).resolves.toBe(false);
 	});
@@ -178,17 +178,17 @@ describe("shouldZeroClineFreeModelCost", () => {
 		vi.stubGlobal("fetch", fetchMock);
 
 		await expect(
-			shouldZeroClineFreeModelCost({
-				providerId: "cline",
+			shouldZeroRimeforgeFreeModelCost({
+				providerId: "rimeforge",
 				modelId: "deepseek/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://rimeforge.test/api/v1",
 			}),
 		).resolves.toBe(false);
 		await expect(
-			shouldZeroClineFreeModelCost({
-				providerId: "cline",
+			shouldZeroRimeforgeFreeModelCost({
+				providerId: "rimeforge",
 				modelId: "deepseek/deepseek-v4-flash",
-				baseUrl: "https://cline.test/api/v1",
+				baseUrl: "https://rimeforge.test/api/v1",
 			}),
 		).resolves.toBe(true);
 		expect(fetchMock).toHaveBeenCalledTimes(2);

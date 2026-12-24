@@ -12,7 +12,7 @@ export type {
 } from "@rimeforge/core/cloud";
 
 type CloudRepositorySelection = { repoUrl: string; branch: string };
-const SELECTION_KEY = "cline.code.cloud-repository.v1:";
+const SELECTION_KEY = "rimeforge.code.cloud-repository.v1:";
 
 export function readCloudRepositorySelection(
 	scope: string,

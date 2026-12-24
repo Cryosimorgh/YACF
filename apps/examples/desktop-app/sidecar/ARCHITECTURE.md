@@ -3,7 +3,7 @@
 ## Overview
 
 The sidecar is a Bun process that adapts the desktop UI and native operations to
-the shared Cline Hub.
+the shared Rimeforge Hub.
 
 It imports `@rimeforge/core`, discovers or starts the canonical shared Hub, registers
 as a Hub client, and serves the Next.js frontend over HTTP + WebSocket. The
@@ -20,7 +20,7 @@ sidecar/
 ├── commands.ts           # Command router
 ├── chat-session.ts       # Shared-Hub chat session adapter (local + cloud routing)
 ├── cloud-sessions.ts     # Desktop projection of hub-owned cloud sessions
-├── cline-auth.ts         # Refresh-aware Cline auth token resolution
+├── rimeforge-auth.ts         # Refresh-aware Rimeforge auth token resolution
 ├── feature-flags.ts      # Cloud sessions gate (env override + settings toggle)
 ├── session-data/         # Shared discovery, messages, artifacts, search helpers
 ├── paths.ts              # Path resolution
@@ -40,20 +40,20 @@ Event:    { "type": "event", "event": { "name": string, "payload": unknown } }
 
 ### 1. Chat Sessions — Shared Hub Client
 
-`ClineCore` uses Hub mode without an explicit endpoint. Core therefore reuses
+`RimeforgeCore` uses Hub mode without an explicit endpoint. Core therefore reuses
 the same compatible Hub discovered by the CLI or starts the canonical detached
 Hub when the desktop is the first client:
 
 ```typescript
-const sessionManager = await ClineCore.create({
-  clientName: "cline-code",
+const sessionManager = await RimeforgeCore.create({
+  clientName: "rimeforge-code",
   backendMode: "hub",
   hub: {
     strategy: "require-hub",
     workspaceRoot,
     cwd: workspaceRoot,
     clientType: "code-sidecar",
-    displayName: "Cline Desktop sidecar",
+    displayName: "Rimeforge Desktop sidecar",
   },
   capabilities: {
     requestToolApproval: async (request) => {
@@ -81,8 +81,8 @@ sessionManager.subscribe((event) => {
 });
 ```
 
-The packaged backend runs on the bundled Cline CLI and has it start the Hub:
-`cline-cli hub ensure` reuses a compatible healthy Hub or starts one, and the
+The packaged backend runs on the bundled Rimeforge CLI and has it start the Hub:
+`rimeforge-cli hub ensure` reuses a compatible healthy Hub or starts one, and the
 Hub daemon is that same CLI binary. Any Hub the backend itself has to start
 later goes through the same binary (`setHubDaemonLauncher`). Startup discovery
 and locking ensure concurrent clients converge on one Hub.
@@ -96,8 +96,8 @@ Every create, restart, fork, and restore also attaches the serializable Desktop
 `ExtensionContext.client` and current `ExtensionContext.user`. Core forwards
 that context across the Hub transport and scopes the daemon-owned telemetry
 service to the originating surface. This keeps lifecycle events centralized in
-Core while reporting Desktop dimensions (`cline_type: "desktop"`, `platform:
-"Cline Desktop"`, and the Desktop app version) and the current account and
+Core while reporting Desktop dimensions (`rimeforge_type: "desktop"`, `platform:
+"Rimeforge Desktop"`, and the Desktop app version) and the current account and
 organization. The shared Hub telemetry singleton is never mutated per session,
 so concurrent CLI and Desktop tasks retain their own attribution.
 
@@ -220,10 +220,10 @@ Supported commands:
 
 | Command | Implementation |
 |---------|---------------|
-| `chat_session_command` | shared Hub through `ClineCore`; cloud sessions use `HubCloudSessionClient` through `CloudSessionManager` |
+| `chat_session_command` | shared Hub through `RimeforgeCore`; cloud sessions use `HubCloudSessionClient` through `CloudSessionManager` |
 | `list_provider_catalog` | shared Hub `providers.list` |
 | `list_provider_models` | shared Hub `providers.models.list` |
-| `list_cline_recommended_models` | shared Hub `providers.models.recommended` |
+| `list_rimeforge_recommended_models` | shared Hub `providers.models.recommended` |
 | `update_provider_models` | shared Hub `providers.models.update` |
 | `list_transcription_models` | `getLocalTranscriptionModels` |
 | `save_voice_input_settings` | validates and persists the selected transcription provider/model |
@@ -245,7 +245,7 @@ Supported commands:
 | `update_chat_session_title` | `resolveSessionBackend().updateSession`; cloud sessions PATCH the cloud API |
 | `get_feature_flags` | PostHog flag snapshot + `isCloudAgentsEnabled()` (env override + `code-cloud-agents` rollout flag) |
 | `list_cloud_repositories` | `CloudSessionManager.listRepositories()` (GitHub integration) |
-| `list_cloud_models` | `CloudSessionManager.listModels()` (account-scoped Usage-Billing, ClinePass, and ClineFree catalogs; model IDs use the Cline cloud transport) |
+| `list_cloud_models` | `CloudSessionManager.listModels()` (account-scoped Usage-Billing, RimeforgePass, and RimeforgeFree catalogs; model IDs use the Rimeforge cloud transport) |
 | `list_cloud_branches` | `CloudSessionManager.listBranches()` (paginated) |
 | `list_mcp_servers` | Direct file I/O |
 | `authorize_mcp_server_oauth` | Shared Hub OAuth lifecycle via `createHubMcpApi`; Desktop opens the browser |
@@ -255,7 +255,7 @@ Supported commands:
 | `get_git_branch` | async `execFile("git", ...)` |
 | `list_git_branches` | async `execFile("git", ...)` |
 | `checkout_git_branch` | async `execFile("git", ...)` |
-| `create_git_worktree` | async `execFile("git", ...)` → `~/.cline/worktrees/<id>/<repo>` |
+| `create_git_worktree` | async `execFile("git", ...)` → `~/.rimeforge/worktrees/<id>/<repo>` |
 | `get_session_changes` | `session-changes.ts`: the first and latest checkpoints (each tree plus its untracked-files parent) and the working tree (via a temp copy of the index) become git trees; `diff-tree` against the working tree gives the session's and the last turn's files and line counts. Local only |
 | `read_session_change` | `session-changes.ts`: both sides of one change by blob id, capped at 1 MiB, binary-aware |
 | `search_workspace_files` | `getFileIndex` |

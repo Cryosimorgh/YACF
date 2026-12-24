@@ -31,11 +31,11 @@ export function resolveBrowserDefaults(ctx: HubContext): {
 		provider:
 			lastUsed?.provider ??
 			ctx.lastSessionContext?.providerId ??
-			process.env.CLINE_PROVIDER?.trim(),
+			process.env.RIMEFORGE_PROVIDER?.trim(),
 		model:
 			lastUsed?.model ??
 			ctx.lastSessionContext?.modelId ??
-			process.env.CLINE_MODEL?.trim(),
+			process.env.RIMEFORGE_MODEL?.trim(),
 		workspaceRoot: ctx.lastSessionContext?.workspaceRoot ?? workspaceRoot,
 		cwd:
 			ctx.lastSessionContext?.cwd ??
@@ -125,7 +125,7 @@ export async function sendProviderCatalog(
 ): Promise<void> {
 	await ensureCustomProvidersLoaded(providerSettingsManager);
 	const payload = await listLocalProviders(providerSettingsManager, {
-		isClinePassEnabled: true,
+		isRimeforgePassEnabled: true,
 	});
 	ctx.send(peer, {
 		type: "provider_catalog",

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Cline Hook: PreToolUse (Block Destructive)
+# Rimeforge Hook: PreToolUse (Block Destructive)
 # Blocks dangerous operations
-# Copy to ~/.cline/hooks/PreToolUse.sh and chmod +x
+# Copy to ~/.rimeforge/hooks/PreToolUse.sh and chmod +x
 
 input=$(cat)
 tool=$(echo "$input" | jq -r '.tool_call.name // ""')

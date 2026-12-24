@@ -41,11 +41,11 @@ describe("isSameRepoStatus", () => {
 
 describe("parseGitHubRepoFullName", () => {
 	it.each([
-		["https://github.com/cline/cline.git", "cline/cline"],
-		["https://github.com/Cline/Cline", "cline/cline"],
-		["git@github.com:cline/cline.git", "cline/cline"],
-		["ssh://git@github.com/cline/cline-docs/", "cline/cline-docs"],
-		["https://x-access-token:secret@github.com/cline/cline.git", "cline/cline"],
+		["https://github.com/rimeforge/rimeforge.git", "rimeforge/rimeforge"],
+		["https://github.com/Rimeforge/Rimeforge", "rimeforge/rimeforge"],
+		["git@github.com:rimeforge/rimeforge.git", "rimeforge/rimeforge"],
+		["ssh://git@github.com/rimeforge/rimeforge-docs/", "rimeforge/rimeforge-docs"],
+		["https://x-access-token:secret@github.com/rimeforge/rimeforge.git", "rimeforge/rimeforge"],
 	])("reads %s", (remote, expected) => {
 		expect(parseGitHubRepoFullName(remote)).toBe(expected);
 	});
@@ -53,7 +53,7 @@ describe("parseGitHubRepoFullName", () => {
 	it.each([
 		undefined,
 		"",
-		"https://gitlab.com/cline/cline.git",
+		"https://gitlab.com/rimeforge/rimeforge.git",
 	])("ignores %s", (remote) => {
 		expect(parseGitHubRepoFullName(remote)).toBeUndefined();
 	});

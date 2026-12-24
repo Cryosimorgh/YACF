@@ -30,7 +30,7 @@
 //
 // This pattern is documented in the OpenAI Chat Completions spec
 // (consecutive `user` messages are concatenated by the model) and is a
-// direct port of the proven wire pattern used by classic Cline's
+// direct port of the proven wire pattern used by classic Rimeforge's
 // `convertToOpenAiMessages` (see `src/core/api/transform/openai-format.ts`
 // in origin/main).
 //

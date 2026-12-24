@@ -12,7 +12,7 @@
 // lightweight stubs in unit tests:
 //
 //   vscode       -> src/test/vscode-vitest-stub.ts     (no VS Code host under bun)
-//   @rimeforge/core  -> src/test/cline-core-vitest-stub.ts (lightweight SDK stub)
+//   @rimeforge/core  -> src/test/rimeforge-core-vitest-stub.ts (lightweight SDK stub)
 //
 // bun's runtime plugin `onResolve` hook does NOT intercept these (`vscode` is
 // host/builtin-like and `@rimeforge/core` is a symlinked workspace package — both
@@ -24,7 +24,7 @@
 // bun's ESM linker statically validates every named import against the names on
 // the mock namespace. The stub only implements the @rimeforge/core exports these
 // tests exercise, but other modules in the import graph statically import
-// additional names (e.g. `prepareRemoteConfigCoreIntegration`, `ClineCore`,
+// additional names (e.g. `prepareRemoteConfigCoreIntegration`, `RimeforgeCore`,
 // `createMcpTools`); a missing name is a hard "Export named 'X' not found" link
 // error. So we seed the mock namespace with every name the real @rimeforge/core
 // exports (value `undefined`) and overlay the stub on top: stub names keep stub
@@ -45,13 +45,13 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import * as vscodeStub from "./vscode-vitest-stub"
 
-function readRealClineCoreExportNames(): string[] {
+function readRealRimeforgeCoreExportNames(): string[] {
 	const distEntry = path.resolve(import.meta.dir, "../../../../sdk/packages/core/dist/index.js")
 	const stamp = (() => {
 		const stat = statSync(distEntry)
 		return `${stat.mtimeMs}:${stat.size}`
 	})()
-	const cacheFile = path.resolve(import.meta.dir, "../../node_modules/.cache/cline-core-export-names.json")
+	const cacheFile = path.resolve(import.meta.dir, "../../node_modules/.cache/rimeforge-core-export-names.json")
 	try {
 		const cached = JSON.parse(readFileSync(cacheFile, "utf-8")) as { stamp: string; names: string[] }
 		if (cached.stamp === stamp && Array.isArray(cached.names)) {
@@ -77,18 +77,18 @@ function readRealClineCoreExportNames(): string[] {
 	return names
 }
 
-const clineCoreNamespace: Record<string, unknown> = {}
-for (const name of readRealClineCoreExportNames()) {
-	clineCoreNamespace[name] = undefined
+const rimeforgeCoreNamespace: Record<string, unknown> = {}
+for (const name of readRealRimeforgeCoreExportNames()) {
+	rimeforgeCoreNamespace[name] = undefined
 }
-mock.module("@rimeforge/core", () => clineCoreNamespace)
+mock.module("@rimeforge/core", () => rimeforgeCoreNamespace)
 
-const clineCoreStub = await import("./cline-core-vitest-stub")
-Object.assign(clineCoreNamespace, clineCoreStub)
+const rimeforgeCoreStub = await import("./rimeforge-core-vitest-stub")
+Object.assign(rimeforgeCoreNamespace, rimeforgeCoreStub)
 const LlmsModels = await import("@rimeforge/llms")
 
 bunBeforeEach(() => {
-	clineCoreStub.resetModelsFileState()
+	rimeforgeCoreStub.resetModelsFileState()
 	// The stub's syncStoredProviderRegistration mutates the real shared
 	// @rimeforge/llms registry; reset it so registrations never leak across tests.
 	LlmsModels.resetRegistry()
@@ -158,7 +158,7 @@ const viWaitFor = async <T>(predicate: () => T | Promise<T>, options?: { timeout
 // substitutes. `importActual` serves these directly to avoid the re-entrant
 // mock-factory deadlock described above.
 const actualNamespaceRegistry: Record<string, unknown> = {
-	"@rimeforge/core": clineCoreNamespace,
+	"@rimeforge/core": rimeforgeCoreNamespace,
 	vscode: { ...vscodeStub, default: vscodeStub.default },
 }
 

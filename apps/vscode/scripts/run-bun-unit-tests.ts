@@ -41,7 +41,7 @@ const IGNORED = new Set<string>([
 	"src/core/controller/models/__tests__/providerCatalogSmoke.test.ts",
 	"src/core/controller/models/__tests__/providerSwitchNormalization.test.ts",
 	"src/core/controller/models/__tests__/resolveModelInfo.test.ts",
-	"src/core/controller/models/__tests__/refreshClineRecommendedModels.test.ts",
+	"src/core/controller/models/__tests__/refreshRimeforgeRecommendedModels.test.ts",
 ])
 
 // Files that require the real VSCode Electron host (@vscode/test-cli). Excluded

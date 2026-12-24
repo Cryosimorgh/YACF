@@ -10,7 +10,7 @@ import {
 } from "@rimeforge/shared";
 import { z } from "zod";
 import { getProviderAuthHandler } from "../../../auth/provider-auth-registry";
-import { fetchClineRecommendedModels } from "../../../services/llms/cline-recommended-models";
+import { fetchRimeforgeRecommendedModels } from "../../../services/llms/rimeforge-recommended-models";
 import { ProviderSettingsSchema } from "../../../services/llms/provider-settings";
 import { clearLegacyProviderCredentials } from "../../../services/providers/legacy-provider-credentials";
 import {
@@ -26,7 +26,7 @@ import { errorReply, okReply } from "./context";
 
 const providerId = z.string().trim().min(1);
 const listSchema = z
-	.object({ isClinePassEnabled: z.boolean().optional() })
+	.object({ isRimeforgePassEnabled: z.boolean().optional() })
 	.strict();
 const modelsSchema = z
 	.object({
@@ -129,7 +129,7 @@ export async function handleProviderCommand(
 						}),
 						{
 							loadLatest:
-								input.providerId === "cline" &&
+								input.providerId === "rimeforge" &&
 								input.includeCloudModels === true,
 						},
 					),
@@ -138,7 +138,7 @@ export async function handleProviderCommand(
 			case "providers.models.recommended": {
 				z.object({}).strict().parse(payload);
 				return okReply(envelope, {
-					...(await fetchClineRecommendedModels({
+					...(await fetchRimeforgeRecommendedModels({
 						providerSettingsManager: manager,
 					})),
 				});
@@ -149,8 +149,8 @@ export async function handleProviderCommand(
 					getProviderAuthHandler(input.providerId)?.storageProviderId ??
 					input.providerId;
 				const stored = manager.getProviderSettings(storageProviderId);
-				const previous = storageProviderId === "cline" ? stored : undefined;
-				// A pasted key replaces browser sign-in, including shared Cline Pass auth.
+				const previous = storageProviderId === "rimeforge" ? stored : undefined;
+				// A pasted key replaces browser sign-in, including shared Rimeforge Pass auth.
 				if (
 					input.apiKey?.trim() &&
 					getProviderAuthHandler(input.providerId) &&
@@ -173,7 +173,7 @@ export async function handleProviderCommand(
 				}
 				const saved = await saveLocalProviderSettings(manager, input);
 				if (!saved.enabled) {
-					// Cline Pass stores its credentials under "cline"; removing just the
+					// Rimeforge Pass stores its credentials under "rimeforge"; removing just the
 					// visible provider would leave the shared account signed in.
 					if (storageProviderId !== saved.providerId) {
 						await saveLocalProviderSettings(manager, {
@@ -188,13 +188,13 @@ export async function handleProviderCommand(
 				// Ordinary preferences must not reset cloud views. Compare credentials
 				// so hosts can react specifically to sign-in, sign-out, or a key change.
 				const current =
-					storageProviderId === "cline"
-						? manager.getProviderSettings("cline")
+					storageProviderId === "rimeforge"
+						? manager.getProviderSettings("rimeforge")
 						: undefined;
 				return okReply(envelope, {
 					...saved,
-					clineCredentialsChanged:
-						storageProviderId === "cline" &&
+					rimeforgeCredentialsChanged:
+						storageProviderId === "rimeforge" &&
 						(previous?.apiKey !== current?.apiKey ||
 							!isDeepStrictEqual(previous?.auth, current?.auth)),
 				});

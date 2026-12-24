@@ -2,22 +2,22 @@
 import * as readline from "node:readline";
 import {
 	type AgentEvent,
-	ClineCore,
+	RimeforgeCore,
 	Llms,
 	type ToolApprovalRequest,
 } from "@rimeforge/sdk";
 
-// ClineCore does not choose a model automatically; each session config must provide one.
-// These example defaults use the Cline gateway with Claude Sonnet, and can be overridden with env vars.
-const providerId = process.env.CLINE_PROVIDER_ID ?? "cline";
-const modelId = process.env.CLINE_MODEL_ID ?? Llms.CLINE_DEFAULT_MODEL_ID;
-const apiKey = process.env.CLINE_API_KEY;
+// RimeforgeCore does not choose a model automatically; each session config must provide one.
+// These example defaults use the Rimeforge gateway with Claude Sonnet, and can be overridden with env vars.
+const providerId = process.env.RIMEFORGE_PROVIDER_ID ?? "rimeforge";
+const modelId = process.env.RIMEFORGE_MODEL_ID ?? Llms.RIMEFORGE_DEFAULT_MODEL_ID;
+const apiKey = process.env.RIMEFORGE_API_KEY;
 const cwd = process.cwd();
 
 const systemPrompt = `You are a helpful assistant in an interactive terminal chat.
 Be concise. You can use built-in tools to inspect files, search the workspace, and run shell commands when helpful.`;
 
-let cline: ClineCore | undefined;
+let rimeforge: RimeforgeCore | undefined;
 let unsubscribe: (() => void) | undefined;
 let activeSessionId: string | undefined;
 let hasPrintedAssistantPrefix = false;
@@ -73,24 +73,24 @@ function handleAgentEvent(event: AgentEvent): void {
 	}
 }
 
-async function ensureCline(): Promise<ClineCore> {
-	if (cline) {
-		return cline;
+async function ensureRimeforge(): Promise<RimeforgeCore> {
+	if (rimeforge) {
+		return rimeforge;
 	}
 
-	cline = await ClineCore.create({
-		clientName: "cline-core-cli-agent",
+	rimeforge = await RimeforgeCore.create({
+		clientName: "rimeforge-core-cli-agent",
 		backendMode: "local",
 		capabilities: {
 			requestToolApproval,
 		},
 	});
-	unsubscribe = cline.subscribe((event) => {
+	unsubscribe = rimeforge.subscribe((event) => {
 		if (event.type === "agent_event") {
 			handleAgentEvent(event.payload.event);
 		}
 	});
-	return cline;
+	return rimeforge;
 }
 
 const rl = readline.createInterface({
@@ -120,7 +120,7 @@ function prompt(): Promise<string> {
 }
 
 async function startSession(): Promise<string> {
-	const runtime = await ensureCline();
+	const runtime = await ensureRimeforge();
 	const result = await runtime.start({
 		source: "cli",
 		interactive: true,
@@ -150,7 +150,7 @@ async function startSession(): Promise<string> {
 async function runTurn(input: string): Promise<void> {
 	activeSessionId ??= await startSession();
 	hasPrintedAssistantPrefix = false;
-	const runtime = await ensureCline();
+	const runtime = await ensureRimeforge();
 	await runtime.send({
 		sessionId: activeSessionId,
 		prompt: input,
@@ -158,7 +158,7 @@ async function runTurn(input: string): Promise<void> {
 	console.log();
 }
 
-console.log("ClineCore CLI Agent (type 'exit' to quit)\n");
+console.log("RimeforgeCore CLI Agent (type 'exit' to quit)\n");
 console.log(`Provider: ${providerId}`);
 console.log(`Model:    ${modelId}`);
 console.log(`CWD:      ${cwd}`);
@@ -179,9 +179,9 @@ try {
 } finally {
 	rl.close();
 	unsubscribe?.();
-	if (activeSessionId && cline) {
-		await cline.stop(activeSessionId).catch(() => undefined);
+	if (activeSessionId && rimeforge) {
+		await rimeforge.stop(activeSessionId).catch(() => undefined);
 	}
-	await cline?.dispose();
+	await rimeforge?.dispose();
 	console.log("Goodbye!");
 }

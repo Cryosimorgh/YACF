@@ -599,7 +599,7 @@ export function SessionsView({ activeSessionId, history }: SessionsViewProps) {
 													showLabel={false}
 													style={
 														{
-															"--cline-ui-session-status-color":
+															"--rimeforge-ui-session-status-color":
 																sessionStatusColor(thread.status),
 														} as CSSProperties
 													}

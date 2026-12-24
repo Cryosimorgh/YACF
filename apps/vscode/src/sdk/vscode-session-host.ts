@@ -1,16 +1,14 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-// VscodeSessionHost — wraps ClineCore with VSCode-specific customizations
+// VscodeSessionHost — wraps RimeforgeCore with VSCode-specific customizations
 //
-// Uses ClineCore.create() so the SDK owns session input normalization,
+// Uses RimeforgeCore.create() so the SDK owns session input normalization,
 // lifecycle bootstrapping, and host selection while the VSCode extension
 // still provides its custom McpHub-backed runtime builder.
 
+import fs from "node:fs/promises"
 import {
 	type ApplyPatchExecutor,
 	type AskQuestionExecutor,
-	ClineCore,
-	type ClineCoreListHistoryOptions,
-	type ClineCoreStartInput,
 	type CompareCheckpointInput,
 	type CompareCheckpointResult,
 	type CoreSessionEvent,
@@ -24,6 +22,9 @@ import {
 	type PreparedRemoteConfigCoreIntegration,
 	type RestoreInput,
 	type RestoreResult,
+	RimeforgeCore,
+	type RimeforgeCoreListHistoryOptions,
+	type RimeforgeCoreStartInput,
 	type SendSessionInput,
 	type SessionAccumulatedUsage,
 	type SessionCompactionState,
@@ -33,15 +34,19 @@ import {
 	type StartSessionInput,
 	type StartSessionResult,
 	type ToolExecutors,
-	toClineCoreStartInput,
+	toRimeforgeCoreStartInput,
 } from "@rimeforge/core"
-import { RUNTIME_CONFIG_EXTENSION_KINDS, type ToolApprovalRequest, type ToolApprovalResult, type ToolPolicy } from "@rimeforge/shared"
+import {
+	RUNTIME_CONFIG_EXTENSION_KINDS,
+	type ToolApprovalRequest,
+	type ToolApprovalResult,
+	type ToolPolicy,
+} from "@rimeforge/shared"
 import { isWorkspaceTrusted } from "@rimeforge/shared/storage"
-import { StateManager } from "@/core/storage/StateManager"
-import { extractTextFromFile } from "@/integrations/misc/extract-text"
-import fs from "node:fs/promises"
 import { MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
+import { StateManager } from "@/core/storage/StateManager"
 import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTerminalManager"
+import { extractTextFromFile } from "@/integrations/misc/extract-text"
 import { getDistinctId } from "@/services/logging/distinctId"
 import type { McpHub } from "@/services/mcp/McpHub"
 import { Logger } from "@/shared/services/Logger"
@@ -98,12 +103,12 @@ export interface VscodeSessionHostOptions {
 
 export class VscodeSessionHost implements SdkSessionHost {
 	readonly runtimeAddress: string | undefined
-	private readonly inner: ClineCore
-	private readonly prepareStartSessionInput: (input: ClineCoreStartInput) => Promise<ClineCoreStartInput>
+	private readonly inner: RimeforgeCore
+	private readonly prepareStartSessionInput: (input: RimeforgeCoreStartInput) => Promise<RimeforgeCoreStartInput>
 
 	private constructor(
-		inner: ClineCore,
-		prepareStartSessionInput: (input: ClineCoreStartInput) => Promise<ClineCoreStartInput>,
+		inner: RimeforgeCore,
+		prepareStartSessionInput: (input: RimeforgeCoreStartInput) => Promise<RimeforgeCoreStartInput>,
 	) {
 		this.inner = inner
 		this.runtimeAddress = inner.runtimeAddress
@@ -139,7 +144,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		}
 
 		// Both start and checkpoint restore use the same input preparation.
-		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
+		const prepareStartSessionInput = async (input: RimeforgeCoreStartInput): Promise<RimeforgeCoreStartInput> => {
 			// The trust view only covers the open folders. A task resumed from
 			// History runs in the folder it was saved with, which may be another.
 			const { cwd } = input.config
@@ -161,7 +166,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 				vscodeTerminalExecutionMode: getEffectiveTerminalExecutionMode(requestedTerminalExecutionMode),
 				foregroundCommands: options.foregroundCommands,
 			})
-			const config: ClineCoreStartInput["config"] = {
+			const config: RimeforgeCoreStartInput["config"] = {
 				...inputWithRemoteConfig.config,
 				telemetry: inputWithRemoteConfig.config.telemetry ?? options.telemetry,
 				extraTools: [...(inputWithRemoteConfig.config.extraTools ?? []), ...extraTools],
@@ -184,12 +189,13 @@ export class VscodeSessionHost implements SdkSessionHost {
 			}
 		}
 
-		const inner = await ClineCore.create({
+		const inner = await RimeforgeCore.create({
 			backendMode: "local",
 			capabilities: {
 				userFileContentLoader: async (filePath) => {
 					const stat = await fs.stat(filePath)
-					if (!stat.isFile() || stat.size > MAX_ATTACHMENT_BYTES) throw new Error("Attachment is not a readable file or exceeds 20 MB.")
+					if (!stat.isFile() || stat.size > MAX_ATTACHMENT_BYTES)
+						throw new Error("Attachment is not a readable file or exceeds 20 MB.")
 					return extractTextFromFile(filePath)
 				},
 				requestToolApproval: options.requestToolApproval as
@@ -202,7 +208,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 			distinctId: getDistinctId() || undefined,
 		})
 
-		Logger.log("[VscodeSessionHost] Initialized with ClineCore + VSCode extra tools")
+		Logger.log("[VscodeSessionHost] Initialized with RimeforgeCore + VSCode extra tools")
 		if (options.getTerminalManager) {
 			Logger.log("[VscodeSessionHost] SDK run_commands suppressed; using custom foreground/background terminal tool")
 		}
@@ -210,9 +216,9 @@ export class VscodeSessionHost implements SdkSessionHost {
 	}
 
 	async start(input: StartSessionInput): Promise<StartSessionResult>
-	async start(input: ClineCoreStartInput): Promise<StartSessionResult>
-	async start(input: StartSessionInput | ClineCoreStartInput): Promise<StartSessionResult> {
-		return this.inner.start(await this.prepareStartSessionInput(toClineCoreStartInput(input)))
+	async start(input: RimeforgeCoreStartInput): Promise<StartSessionResult>
+	async start(input: StartSessionInput | RimeforgeCoreStartInput): Promise<StartSessionResult> {
+		return this.inner.start(await this.prepareStartSessionInput(toRimeforgeCoreStartInput(input)))
 	}
 
 	async send(input: SendSessionInput) {
@@ -261,11 +267,11 @@ export class VscodeSessionHost implements SdkSessionHost {
 		return this.inner.get(sessionId)
 	}
 
-	async list(limit?: number, options: Omit<ClineCoreListHistoryOptions, "limit"> = {}): Promise<SessionHistoryRecord[]> {
+	async list(limit?: number, options: Omit<RimeforgeCoreListHistoryOptions, "limit"> = {}): Promise<SessionHistoryRecord[]> {
 		return this.inner.list(limit, options)
 	}
 
-	async listHistory(options: ClineCoreListHistoryOptions = {}): Promise<SessionHistoryRecord[]> {
+	async listHistory(options: RimeforgeCoreListHistoryOptions = {}): Promise<SessionHistoryRecord[]> {
 		return this.inner.listHistory(options)
 	}
 
@@ -288,7 +294,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 	async restore(input: RestoreInput): Promise<RestoreResult> {
 		// Apply the same preparation to checkpoint-restore replacement sessions.
 		if (input.start) {
-			input = { ...input, start: await this.prepareStartSessionInput(toClineCoreStartInput(input.start)) }
+			input = { ...input, start: await this.prepareStartSessionInput(toRimeforgeCoreStartInput(input.start)) }
 		}
 		return this.inner.restore(input)
 	}

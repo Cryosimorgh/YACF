@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { Worker } from "node:worker_threads";
-import { withResolvedClineBuildEnv } from "@rimeforge/shared";
+import { withResolvedRimeforgeBuildEnv } from "@rimeforge/shared";
 import type { SandboxCallOptions } from "./subprocess-sandbox";
 import {
 	MAX_NODE_TIMER_DELAY_MS,
@@ -272,7 +272,7 @@ export class WorkerSandbox {
 			eval: evalScript,
 			stdout: true,
 			stderr: true,
-			env: withResolvedClineBuildEnv(process.env),
+			env: withResolvedRimeforgeBuildEnv(process.env),
 		};
 	}
 

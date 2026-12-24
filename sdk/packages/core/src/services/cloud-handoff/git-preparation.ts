@@ -186,7 +186,7 @@ export async function inspectHandoffGit(
 		);
 	}
 	const indexTree = await git(root, ["write-tree"]);
-	const temporary = await mkdtemp(join(tmpdir(), "cline-handoff-index-"));
+	const temporary = await mkdtemp(join(tmpdir(), "rimeforge-handoff-index-"));
 	let treeSha: string;
 	try {
 		const env = { GIT_INDEX_FILE: join(temporary, "index") };
@@ -314,7 +314,7 @@ export async function inspectHandoffGit(
 		workspaceRelativePath,
 		repoUrl,
 		remote,
-		branch: `cline/handoff-${randomUUID().slice(0, 12)}`,
+		branch: `rimeforge/handoff-${randomUUID().slice(0, 12)}`,
 		sourceBranch,
 		headSha,
 		treeSha,
@@ -382,7 +382,7 @@ export async function applyHandoffGit(
 					plan.headSha,
 					"--no-gpg-sign",
 					"-m",
-					"Cline cloud handoff checkpoint",
+					"Rimeforge cloud handoff checkpoint",
 					plan.treeSha,
 				]);
 	try {

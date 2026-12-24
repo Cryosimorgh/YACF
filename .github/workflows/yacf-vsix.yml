@@ -19,7 +19,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 35
     env:
-      CLINE_ENVIRONMENT: production
+      RIMEFORGE_ENVIRONMENT: production
       OTEL_TELEMETRY_ENABLED: 'false'
       OTEL_LOGS_EXPORTER: none
       OTEL_METRICS_EXPORTER: none
@@ -54,7 +54,7 @@ jobs:
       - run: bun run build:sdk
       - name: Verify agent identity in all modes
         working-directory: sdk/packages/shared
-        run: bun run test:unit src/prompt/cline.test.ts
+        run: bun run test:unit src/prompt/rimeforge.test.ts
       - name: Verify YACF interruption and steering
         working-directory: sdk/packages/agents
         run: bun run test src/agent-runtime.test.ts

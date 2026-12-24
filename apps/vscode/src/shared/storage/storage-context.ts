@@ -2,8 +2,8 @@
 import fsSync from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { ClineFileStorage } from "./ClineFileStorage"
-import { ClineMemento } from "./ClineStorage"
+import { RimeforgeFileStorage } from "./RimeforgeFileStorage"
+import { RimeforgeMemento } from "./RimeforgeStorage"
 
 /**
  * The storage backend context object used by StateManager and other components.
@@ -15,22 +15,22 @@ import { ClineMemento } from "./ClineStorage"
  */
 export interface StorageContext {
 	/** Global state — settings, task history references, UI state, etc. */
-	readonly globalState: ClineMemento
+	readonly globalState: RimeforgeMemento
 
 	// TODO: Privatize this field after StorageContext becomes class with a reset method.
 	/**
 	 * The backing store for global state. Prefer `globalState` when possible.
 	 *
-	 * This split exists because CLI needs to intercept the ClineMemento interface to global state,
+	 * This split exists because CLI needs to intercept the RimeforgeMemento interface to global state,
 	 * but state resets need to write through to the backing store.
 	 */
-	readonly globalStateBackingStore: ClineFileStorage
+	readonly globalStateBackingStore: RimeforgeFileStorage
 
 	/** Secrets — API keys and other sensitive values. File uses restricted permissions (0o600). */
-	readonly secrets: ClineFileStorage<string>
+	readonly secrets: RimeforgeFileStorage<string>
 
 	/** Workspace-scoped state — per-project toggles, rules, etc. */
-	readonly workspaceState: ClineFileStorage
+	readonly workspaceState: RimeforgeFileStorage
 
 	/** The resolved path to the data directory (~/.rimeforge/data) */
 	readonly dataDir: string
@@ -41,11 +41,11 @@ export interface StorageContext {
 
 export interface StorageContextOptions {
 	/**
-	 * Override the Cline home directory. When set, the data directory is always
-	 * `<clineDir>/data`. Defaults to env-based resolution: RIMEFORGE_DATA_DIR, then
+	 * Override the Rimeforge home directory. When set, the data directory is always
+	 * `<rimeforgeDir>/data`. Defaults to env-based resolution: RIMEFORGE_DATA_DIR, then
 	 * RIMEFORGE_DIR + "/data", then ~/.rimeforge/data.
 	 */
-	clineDir?: string
+	rimeforgeDir?: string
 
 	/**
 	 * The workspace/project directory path. Used to compute a hash-based
@@ -81,11 +81,11 @@ function hashString(str: string): string {
 }
 
 /**
- * Resolve the Cline data directory from the environment:
+ * Resolve the Rimeforge data directory from the environment:
  * RIMEFORGE_DATA_DIR (trimmed) > RIMEFORGE_DIR + "/data" > ~/.rimeforge/data.
  *
  * Single source of truth shared by createStorageContext and the SDK adapter's
- * legacy-state-reader, matching the SDK's own resolveClineDataDir. Every
+ * legacy-state-reader, matching the SDK's own resolveRimeforgeDataDir. Every
  * reader/writer of globalState.json, secrets.json, and providers.json must
  * resolve through the same rules — diverging resolvers split provider state
  * across directories, so requests can run on a provider the settings never
@@ -96,8 +96,8 @@ export function resolveDataDirFromEnv(): string {
 	if (envDataDir) {
 		return envDataDir
 	}
-	const clineDir = process.env.RIMEFORGE_DIR?.trim() || path.join(os.homedir(), ".rimeforge")
-	return path.join(clineDir, SETTINGS_SUBFOLDER)
+	const rimeforgeDir = process.env.RIMEFORGE_DIR?.trim() || path.join(os.homedir(), ".rimeforge")
+	return path.join(rimeforgeDir, SETTINGS_SUBFOLDER)
 }
 
 /**
@@ -115,7 +115,7 @@ export function resolveDataDirFromEnv(): string {
  * @returns A StorageContext ready for use by StateManager
  */
 export function createStorageContext(opts: StorageContextOptions = {}): StorageContext {
-	const dataDir = opts.clineDir ? path.join(opts.clineDir, SETTINGS_SUBFOLDER) : resolveDataDirFromEnv()
+	const dataDir = opts.rimeforgeDir ? path.join(opts.rimeforgeDir, SETTINGS_SUBFOLDER) : resolveDataDirFromEnv()
 
 	// Resolve workspace storage directory
 	let workspaceDir: string
@@ -133,15 +133,15 @@ export function createStorageContext(opts: StorageContextOptions = {}): StorageC
 	fsSync.mkdirSync(dataDir, { recursive: true })
 	fsSync.mkdirSync(workspaceDir, { recursive: true })
 
-	const globalState = new ClineFileStorage(path.join(dataDir, "globalState.json"), "GlobalState")
+	const globalState = new RimeforgeFileStorage(path.join(dataDir, "globalState.json"), "GlobalState")
 
 	return {
 		globalState,
 		globalStateBackingStore: globalState,
-		secrets: new ClineFileStorage<string>(path.join(dataDir, "secrets.json"), "Secrets", {
+		secrets: new RimeforgeFileStorage<string>(path.join(dataDir, "secrets.json"), "Secrets", {
 			fileMode: 0o600, // Owner read/write only — protects API keys
 		}),
-		workspaceState: new ClineFileStorage(path.join(workspaceDir, "workspaceState.json"), "WorkspaceState"),
+		workspaceState: new RimeforgeFileStorage(path.join(workspaceDir, "workspaceState.json"), "WorkspaceState"),
 		dataDir,
 		workspaceStoragePath: workspaceDir,
 	}

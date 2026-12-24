@@ -58,7 +58,7 @@ describe("CloudSessionHost status", () => {
 			taskId: "inner-session",
 			socketUrl: "ws://127.0.0.1:1/session",
 			getAuthToken: async () => "token",
-			restoreConfig: async () => ({ providerId: "cline", modelId: "sandbox-model", systemPrompt: "guidance" }) as never,
+			restoreConfig: async () => ({ providerId: "rimeforge", modelId: "sandbox-model", systemPrompt: "guidance" }) as never,
 		})
 
 		await host.send({ sessionId: "ses-outer", prompt: "follow-up" })
@@ -82,7 +82,7 @@ describe("CloudSessionHost status", () => {
 			taskId: "inner-session",
 			socketUrl: "ws://127.0.0.1:1/session",
 			getAuthToken: async () => "token",
-			restoreConfig: async () => ({ providerId: "cline", modelId: "sandbox-model" }) as never,
+			restoreConfig: async () => ({ providerId: "rimeforge", modelId: "sandbox-model" }) as never,
 		})
 		runtime.updateSessionConnection.mockRejectedValueOnce(new Error("connection closed"))
 		await expect(host.send({ sessionId: "ses-outer", prompt: "follow-up" })).rejects.toThrow("connection closed")
@@ -102,7 +102,7 @@ describe("CloudSessionHost status", () => {
 			taskId: "inner-session",
 			socketUrl: "ws://127.0.0.1:1/session",
 			getAuthToken: async () => "token",
-			restoreConfig: async () => ({ providerId: "cline", modelId: "sandbox-model" }) as never,
+			restoreConfig: async () => ({ providerId: "rimeforge", modelId: "sandbox-model" }) as never,
 		})
 		runtime.runTurn.mockRejectedValueOnce(missing)
 		await expect(host.send({ sessionId: "ses-outer", prompt: "follow-up" })).rejects.toThrow(missing.message)
@@ -171,7 +171,7 @@ describe("CloudSessionHost status", () => {
 			socketUrl: "ws://127.0.0.1:1/session",
 			getAuthToken: async () => "token",
 		})
-		await host.start({ config: { providerId: "cline", modelId: "sandbox-model" }, interactive: true } as never)
+		await host.start({ config: { providerId: "rimeforge", modelId: "sandbox-model" }, interactive: true } as never)
 
 		// The Hub protocol has no command to change a running session's model,
 		// so the lifecycle must see no capability and the composer must keep

@@ -243,7 +243,7 @@ function contrastRatio(first: number[], second: number[]): number {
 }
 
 describe("@rimeforge/ui theme contract", () => {
-	it("owns complete Cline brand and Radix solid and alpha palettes", () => {
+	it("owns complete Rimeforge brand and Radix solid and alpha palettes", () => {
 		const palette = read("palette.css");
 		const light = block(palette, ":root");
 		const dark = block(palette, ".dark");
@@ -278,7 +278,7 @@ describe("@rimeforge/ui theme contract", () => {
 		const dark = block(tokens, ".dark");
 
 		expect(tokens).toContain('@import "@rimeforge/ui/theme/palette.css";');
-		expect(tokens).not.toContain("--cline-");
+		expect(tokens).not.toContain("--rimeforge-");
 		for (const token of [
 			...visualRoleTokens,
 			...statusRoleTokens,
@@ -395,9 +395,9 @@ describe("@rimeforge/ui theme contract", () => {
 		expect(rules).toHaveLength(5);
 		expect(rules.every((rule) => !rule.selector.includes(":root"))).toBe(true);
 		expect(rules.every((rule) => rule.selector !== ".dark")).toBe(true);
-		expect(scoped).toContain(".cline-ui-theme");
-		expect(scoped).toContain(".dark .cline-ui-theme");
-		expect(scoped).toContain(".cline-ui-theme.dark");
+		expect(scoped).toContain(".rimeforge-ui-theme");
+		expect(scoped).toContain(".dark .rimeforge-ui-theme");
+		expect(scoped).toContain(".rimeforge-ui-theme.dark");
 		expect(scoped).toContain("--background: var(--surface-1);");
 		const globalRules = [
 			...topLevelRules(read("palette.css")),
@@ -442,29 +442,29 @@ describe("@rimeforge/ui theme contract", () => {
 			expect(theme).toContain(`--color-${token}: var(--${token});`);
 			expect(componentTheme).toMatch(
 				new RegExp(
-					`--color-cline-ui-${token}:\\s*var\\(\\s*--${token}\\s*\\);`,
+					`--color-rimeforge-ui-${token}:\\s*var\\(\\s*--${token}\\s*\\);`,
 				),
 			);
 		}
 		expect(theme).not.toMatch(
 			/--color-(?:neutral|accent|error|success|warning|info)-(?:a)?\d+:/,
 		);
-		expect(componentTheme).toContain("@custom-variant cline-ui-dark");
+		expect(componentTheme).toContain("@custom-variant rimeforge-ui-dark");
 		expect(componentTheme).not.toContain("@custom-variant dark ");
 		expect(componentTheme).toContain(
-			"--font-weight-cline-ui-medium: var(--font-weight-medium);",
+			"--font-weight-rimeforge-ui-medium: var(--font-weight-medium);",
 		);
-		expect(componentTheme).toContain("--text-cline-ui-xs: var(--text-xs);");
-		expect(componentTheme).toContain("--text-cline-ui-md: var(--text-md);");
-		expect(componentTheme).toContain("--radius-cline-ui-lg: var(--radius-lg);");
+		expect(componentTheme).toContain("--text-rimeforge-ui-xs: var(--text-xs);");
+		expect(componentTheme).toContain("--text-rimeforge-ui-md: var(--text-md);");
+		expect(componentTheme).toContain("--radius-rimeforge-ui-lg: var(--radius-lg);");
 		expect(componentTheme).not.toMatch(
-			/--color-cline-ui-(?:neutral|accent|error|success|warning|info)-(?:a)?\d+:/,
+			/--color-rimeforge-ui-(?:neutral|accent|error|success|warning|info)-(?:a)?\d+:/,
 		);
 		expect(components).toContain('@import "./theme/component-theme.css";');
 		expect(base).toContain(
 			'@import "@rimeforge/ui/components/markdown.css" layer(components);',
 		);
-		expect(markdown).toContain(":is(.markdown, .cline-markdown)");
+		expect(markdown).toContain(":is(.markdown, .rimeforge-markdown)");
 		expect(markdown).not.toContain("@apply");
 		expect(markdown).not.toContain("@layer");
 		expect(base).toContain("--scrollbar-thumb");
@@ -479,7 +479,7 @@ describe("@rimeforge/ui theme contract", () => {
 	it("keeps destructive text and fill utilities compatible", async () => {
 		for (const [file, prefix, dark] of [
 			["theme.css", "", "dark"],
-			["component-theme.css", "cline-ui-", "cline-ui-dark"],
+			["component-theme.css", "rimeforge-ui-", "rimeforge-ui-dark"],
 		]) {
 			for (const [candidate, property, token] of [
 				[`text-${prefix}destructive`, "color", "error-text"],
@@ -533,8 +533,8 @@ describe("@rimeforge/ui theme contract", () => {
 				new RegExp(`(?<![a-z0-9-])${utility}(?![a-z0-9-])`),
 			);
 		}
-		expect(componentSources).not.toMatch(/(?<!cline-ui-)dark:/);
-		expect(componentSources).toContain("cline-ui-dark:");
+		expect(componentSources).not.toMatch(/(?<!rimeforge-ui-)dark:/);
+		expect(componentSources).toContain("rimeforge-ui-dark:");
 	});
 
 	it("uses status roles in shared components", () => {

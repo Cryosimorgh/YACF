@@ -7,7 +7,7 @@ import type {
 	ProviderAuthInfo,
 } from "@rimeforge/shared/browser";
 
-/** Which tier of the Cline recommended-models feed featured a model. */
+/** Which tier of the Rimeforge recommended-models feed featured a model. */
 export type ProviderModelFeaturedTier = "recommended" | "free" | "subscribed";
 
 export interface ProviderModelFeatured {
@@ -22,7 +22,7 @@ export interface ProviderModel {
 	id: string;
 	name: string;
 	description?: string;
-	/** Set by the SDK for cline/cline-pass models featured by the feed. */
+	/** Set by the SDK for rimeforge/rimeforge-pass models featured by the feed. */
 	featured?: ProviderModelFeatured;
 	operation?: ModelOperation;
 	operationModes?: ModelOperationMode[];

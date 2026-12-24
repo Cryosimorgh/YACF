@@ -2,9 +2,9 @@
 // Environment helpers for test setup.
 //
 // Usage:
-//   test.use({ env: clineEnv("default") });
-//   test.use({ env: clineEnv("claude-sonnet-4.6") });
-//   test.use({ env: clineEnv("/absolute/path/to/config") });
+//   test.use({ env: rimeforgeEnv("default") });
+//   test.use({ env: rimeforgeEnv("claude-sonnet-4.6") });
+//   test.use({ env: rimeforgeEnv("/absolute/path/to/config") });
 // ---------------------------------------------------------------------------
 
 import { execFileSync } from "node:child_process";
@@ -32,9 +32,9 @@ export function trustTestWorkspaces(dataDir: string): void {
 	);
 }
 
-function createIsolatedClineDir(sourceDir: string): string {
-	const tempRoot = mkdtempSync(path.join(os.tmpdir(), "cline-tui-test-"));
-	const targetDir = path.join(tempRoot, "cline");
+function createIsolatedRimeforgeDir(sourceDir: string): string {
+	const tempRoot = mkdtempSync(path.join(os.tmpdir(), "rimeforge-tui-test-"));
+	const targetDir = path.join(tempRoot, "rimeforge");
 	cpSync(sourceDir, targetDir, {
 		recursive: true,
 		errorOnExist: false,
@@ -51,34 +51,34 @@ function nextHubPort(): string {
 }
 
 /**
- * Build the process environment for a cline test.
+ * Build the process environment for a rimeforge test.
  *
  * @param configDir - Named config under `configs/`, or an absolute path.
  * @param extra     - Additional env vars to merge in (override defaults).
  */
-export function clineEnv(
+export function rimeforgeEnv(
 	configDir: string,
 	extra: NodeJS.ProcessEnv = {},
 ): NodeJS.ProcessEnv {
-	const clinePath = path.isAbsolute(configDir)
+	const rimeforgePath = path.isAbsolute(configDir)
 		? configDir
 		: path.join(TEST_SUITE_ROOT, "configs", configDir);
-	const isolatedClinePath = createIsolatedClineDir(clinePath);
-	const dataDir = path.join(isolatedClinePath, "data");
+	const isolatedRimeforgePath = createIsolatedRimeforgeDir(rimeforgePath);
+	const dataDir = path.join(isolatedRimeforgePath, "data");
 	trustTestWorkspaces(dataDir);
 
 	// Determine effective VCR mode: extra overrides > parent env > default "playback"
 	const effectiveVcrMode =
-		extra.CLINE_VCR ?? process.env.CLINE_VCR ?? "playback";
+		extra.RIMEFORGE_VCR ?? process.env.RIMEFORGE_VCR ?? "playback";
 
 	// During recording, authenticated configs read real OAuth credentials from
-	// ~/.cline/data/settings/providers.json while keeping all other settings
+	// ~/.rimeforge/data/settings/providers.json while keeping all other settings
 	// (model, provider, global state) from the mock config directory.
 	const isRecording = effectiveVcrMode === "record";
 	const isAuthenticated = configDir !== "unauthenticated";
 	const realProvidersFile =
 		isRecording && isAuthenticated
-			? path.join(os.homedir(), ".cline", "data", "settings", "providers.json")
+			? path.join(os.homedir(), ".rimeforge", "data", "settings", "providers.json")
 			: undefined;
 
 	// Remove CI so terminal renderers treat the spawned process as interactive.
@@ -88,17 +88,17 @@ export function clineEnv(
 	// recording/playback is silently skipped.
 	const { CI: _ci, VITEST: _vitest, ...cleanEnv } = process.env;
 	if (!isAuthenticated) {
-		delete cleanEnv.CLINE_API_KEY;
+		delete cleanEnv.RIMEFORGE_API_KEY;
 	}
 
 	// Only enable VCR when a cassette path is provided (via extra or parent env),
 	// otherwise tests without cassettes would trigger a spurious
-	// "[VCR] No CLINE_VCR_CASSETTE" warning on every run.
+	// "[VCR] No RIMEFORGE_VCR_CASSETTE" warning on every run.
 	const hasCassette = !!(
-		extra.CLINE_VCR_CASSETTE ?? process.env.CLINE_VCR_CASSETTE
+		extra.RIMEFORGE_VCR_CASSETTE ?? process.env.RIMEFORGE_VCR_CASSETTE
 	);
 	const vcrDefaults = hasCassette
-		? { CLINE_VCR: "playback", CLINE_VCR_FILTER: "" }
+		? { RIMEFORGE_VCR: "playback", RIMEFORGE_VCR_FILTER: "" }
 		: {};
 
 	// the order of these env vars matter; later ones override earlier ones
@@ -106,45 +106,45 @@ export function clineEnv(
 		...vcrDefaults,
 		...cleanEnv,
 		...(realProvidersFile
-			? { CLINE_PROVIDER_SETTINGS_PATH: realProvidersFile }
+			? { RIMEFORGE_PROVIDER_SETTINGS_PATH: realProvidersFile }
 			: {}),
-		CLINE_TELEMETRY_DISABLED: "1",
-		HOME: path.join(isolatedClinePath, "home"),
-		CLINE_DIR: isolatedClinePath,
-		CLINE_DATA_DIR: dataDir,
-		CLINE_DB_DATA_DIR: path.join(dataDir, "db"),
-		CLINE_GLOBAL_SETTINGS_PATH: path.join(
+		RIMEFORGE_TELEMETRY_DISABLED: "1",
+		HOME: path.join(isolatedRimeforgePath, "home"),
+		RIMEFORGE_DIR: isolatedRimeforgePath,
+		RIMEFORGE_DATA_DIR: dataDir,
+		RIMEFORGE_DB_DATA_DIR: path.join(dataDir, "db"),
+		RIMEFORGE_GLOBAL_SETTINGS_PATH: path.join(
 			dataDir,
 			"settings",
 			"global-settings.json",
 		),
-		CLINE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
-		CLINE_HUB_DISCOVERY_PATH: path.join(
+		RIMEFORGE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
+		RIMEFORGE_HUB_DISCOVERY_PATH: path.join(
 			dataDir,
 			"locks",
 			"hub",
 			"discovery.json",
 		),
-		CLINE_HUB_PORT: nextHubPort(),
-		CLINE_MCP_SETTINGS_PATH: path.join(
+		RIMEFORGE_HUB_PORT: nextHubPort(),
+		RIMEFORGE_MCP_SETTINGS_PATH: path.join(
 			dataDir,
 			"settings",
-			"cline_mcp_settings.json",
+			"rimeforge_mcp_settings.json",
 		),
 		...(realProvidersFile
 			? {}
 			: {
-					CLINE_PROVIDER_SETTINGS_PATH: path.join(
+					RIMEFORGE_PROVIDER_SETTINGS_PATH: path.join(
 						dataDir,
 						"settings",
 						"providers.json",
 					),
 				}),
-		CLINE_SESSION_DATA_DIR: path.join(dataDir, "sessions"),
-		CLINE_TEAM_DATA_DIR: path.join(dataDir, "teams"),
-		CLINE_DISABLE_CLINE_PASS_NOTICE: "1",
+		RIMEFORGE_SESSION_DATA_DIR: path.join(dataDir, "sessions"),
+		RIMEFORGE_TEAM_DATA_DIR: path.join(dataDir, "teams"),
+		RIMEFORGE_DISABLE_RIMEFORGE_PASS_NOTICE: "1",
 		NO_UPDATE_NOTIFIER: "1",
-		CLINE_NO_AUTO_UPDATE: "1",
+		RIMEFORGE_NO_AUTO_UPDATE: "1",
 		...extra,
 	};
 }

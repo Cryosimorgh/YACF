@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
-	ClineCore,
+	RimeforgeCore,
 	ensureDetachedHubServer,
 	type HubServerDiscoveryRecord,
 	HubUIClient,
@@ -98,8 +98,8 @@ export async function attachHub(ctx: HubContext): Promise<void> {
 	ctx.hubUrl = hub.url;
 	ctx.hubAuthToken = hub.authToken;
 
-	ctx.cline = await ClineCore.create({
-		clientName: "cline-hub",
+	ctx.rimeforge = await RimeforgeCore.create({
+		clientName: "rimeforge-hub",
 		backendMode: "hub",
 		capabilities: {
 			requestToolApproval: (request) =>
@@ -108,8 +108,8 @@ export async function attachHub(ctx: HubContext): Promise<void> {
 		hub: {
 			endpoint: ctx.hubUrl,
 			authToken: ctx.hubAuthToken,
-			clientType: "cline-hub-chat",
-			displayName: "Cline Hub Chat",
+			clientType: "rimeforge-hub-chat",
+			displayName: "Rimeforge Hub Chat",
 			workspaceRoot,
 		},
 	});
@@ -117,8 +117,8 @@ export async function attachHub(ctx: HubContext): Promise<void> {
 	ctx.uiClient = new HubUIClient({
 		address: ctx.hubUrl,
 		authToken: ctx.hubAuthToken,
-		clientType: "cline-hub-server",
-		displayName: "Cline Hub Server",
+		clientType: "rimeforge-hub-server",
+		displayName: "Rimeforge Hub Server",
 	});
 	await ctx.uiClient.connect();
 
@@ -221,7 +221,7 @@ export async function attachHub(ctx: HubContext): Promise<void> {
 		},
 	});
 
-	ctx.cline.subscribe((event) => handleSessionEvent(ctx, event));
+	ctx.rimeforge.subscribe((event) => handleSessionEvent(ctx, event));
 
 	await syncHubClientsAndSessions(ctx);
 	await syncHubHealth(ctx);
@@ -243,11 +243,11 @@ export async function detachHub(ctx: HubContext): Promise<void> {
 	}
 	ctx.uiClient = undefined;
 	try {
-		await ctx.cline?.dispose();
+		await ctx.rimeforge?.dispose();
 	} catch {
 		// ignore
 	}
-	ctx.cline = undefined;
+	ctx.rimeforge = undefined;
 	ctx.clients.clear();
 	ctx.sessions.clear();
 	ctx.hubStartedAt = undefined;

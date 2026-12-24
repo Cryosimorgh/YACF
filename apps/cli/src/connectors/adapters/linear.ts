@@ -320,7 +320,7 @@ class LinearConnector extends ConnectorBase<
 				.option(
 					"--rpc-address <host:port>",
 					"RPC address",
-					process.env.CLINE_RPC_ADDRESS?.trim() ||
+					process.env.RIMEFORGE_RPC_ADDRESS?.trim() ||
 						resolveDefaultCliRpcAddress(),
 				)
 				.option("--host <host>", "Webhook listen host")
@@ -408,11 +408,11 @@ class LinearConnector extends ConnectorBase<
 			enableTools: opts.tools !== false,
 			rpcAddress:
 				opts.rpcAddress?.trim() ||
-				process.env.CLINE_RPC_ADDRESS?.trim() ||
+				process.env.RIMEFORGE_RPC_ADDRESS?.trim() ||
 				resolveDefaultCliRpcAddress(),
 			hookCommand:
 				opts.hookCommand?.trim() ||
-				process.env.CLINE_CONNECT_HOOK_COMMAND?.trim(),
+				process.env.RIMEFORGE_CONNECT_HOOK_COMMAND?.trim(),
 			port,
 			host: opts.host?.trim() || process.env.HOST?.trim() || "0.0.0.0",
 			baseUrl:
@@ -524,7 +524,7 @@ class LinearConnector extends ConnectorBase<
 			rawArgs,
 			io,
 			interactive: options.interactive,
-			childEnvVar: "CLINE_LINEAR_CONNECT_CHILD",
+			childEnvVar: "RIMEFORGE_LINEAR_CONNECT_CHILD",
 			statePath,
 			readState: (path) => this.readConnectorState(path),
 			isRunning: (state) => isProcessRunning(state.pid),
@@ -533,7 +533,7 @@ class LinearConnector extends ConnectorBase<
 			formatBackgroundStartMessage: (pid) =>
 				`[linear] starting background connector pid=${pid} user=${options.userName}`,
 			foregroundHint:
-				"[linear] use `cline connect linear -i ...` to run in the foreground",
+				"[linear] use `rimeforge connect linear -i ...` to run in the foreground",
 			launchFailureMessage: "failed to launch Linear connector in background",
 		});
 		if (backgroundExitCode !== undefined) {

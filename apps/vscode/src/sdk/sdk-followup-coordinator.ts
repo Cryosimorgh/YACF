@@ -1,10 +1,10 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { stageReference } from "./task-reference"
+
 import { withTaskReference } from "@rimeforge/core"
-import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
-import type { ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
+import type { RimeforgeMessage, TurnPhase } from "@shared/ExtensionMessage"
+import { RIMEFORGE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/RimeforgeAccount"
 import type { Mode } from "@shared/storage/types"
-import type { ClineAskResponse } from "@shared/WebviewMessage"
+import type { RimeforgeAskResponse } from "@shared/WebviewMessage"
 import type { StateManager } from "@/core/storage/StateManager"
 import { Logger } from "@/shared/services/Logger"
 import type { SdkInteractionCoordinator } from "./sdk-interaction-coordinator"
@@ -15,6 +15,7 @@ import type { SdkTaskHistory } from "./sdk-task-history"
 import { prepareTaskResumeStartInput } from "./sdk-task-resume"
 import type { SdkSessionHost } from "./session-host"
 import type { TaskProxy } from "./task-proxy"
+import { stageReference } from "./task-reference"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
 type StartInput = Parameters<VscodeSessionHost["start"]>[0]
@@ -42,8 +43,8 @@ export interface SdkFollowupCoordinatorOptions {
 	loadInitialMessages: (sessionHost: SdkSessionHost, taskId: string) => Promise<unknown[] | undefined>
 	buildStartSessionInput: (config: SessionConfig, input: { cwd: string; mode: Mode }) => StartInput
 	resolveContextMentions: (text: string) => Promise<string>
-	isClineManagedProviderActive: () => boolean
-	emitClineAuthError: () => void
+	isRimeforgeManagedProviderActive: () => boolean
+	emitRimeforgeAuthError: () => void
 	resetMessageTranslator: () => void
 	postStateToWebview: () => Promise<void>
 	/** Serializes transcript preparation and session start with rebuilds and displayed-task compaction. */
@@ -69,11 +70,13 @@ export class SdkFollowupCoordinator {
 		prompt?: string,
 		images?: string[],
 		files?: string[],
-		askResponse?: ClineAskResponse,
+		askResponse?: RimeforgeAskResponse,
 		turnPhaseAtSubmit?: TurnPhase,
 	): Promise<void> {
-		if (this.options.interactions.resolvePendingToolApproval(prompt, askResponse, images, files) ||
-			this.options.interactions.resolvePendingAskQuestion(prompt, images, files)) {
+		if (
+			this.options.interactions.resolvePendingToolApproval(prompt, askResponse, images, files) ||
+			this.options.interactions.resolvePendingAskQuestion(prompt, images, files)
+		) {
 			const id = this.options.getTask()?.taskId
 			if (id && prompt && this.options.stateManager.getGlobalSettingsKey("autoApprovalSettings")?.actions?.taskReference) {
 				withTaskReference(id, (ref) => ref.answer(prompt))
@@ -250,14 +253,14 @@ export class SdkFollowupCoordinator {
 			Logger.error("[SdkController] Failed to resume session from task:", error)
 
 			const errorMsg = error instanceof Error ? error.message : String(error)
-			const isClineAuth =
-				this.options.isClineManagedProviderActive() &&
-				(errorMsg.includes(CLINE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
+			const isRimeforgeAuth =
+				this.options.isRimeforgeManagedProviderActive() &&
+				(errorMsg.includes(RIMEFORGE_ACCOUNT_AUTH_ERROR_MESSAGE) ||
 					errorMsg.toLowerCase().includes("missing api key") ||
 					errorMsg.toLowerCase().includes("unauthorized"))
 
-			if (isClineAuth) {
-				this.options.emitClineAuthError()
+			if (isRimeforgeAuth) {
+				this.options.emitRimeforgeAuthError()
 			} else {
 				this.options.messages.emitSessionEvents(
 					[
@@ -379,7 +382,7 @@ export class SdkFollowupCoordinator {
 			return
 		}
 
-		const userMessage: ClineMessage = {
+		const userMessage: RimeforgeMessage = {
 			ts: Date.now(),
 			type: "say",
 			say: "user_feedback",

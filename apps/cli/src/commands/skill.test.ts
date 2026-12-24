@@ -12,18 +12,18 @@ describe("buildSkillsArgs", () => {
 		]);
 	});
 
-	it("injects --agent cline for install-style subcommands", () => {
+	it("injects --agent rimeforge for install-style subcommands", () => {
 		expect(buildSkillsArgs(["install", "owner/repo"])).toEqual([
 			"-y",
 			SKILLS_CLI_PACKAGE,
 			"add",
 			"owner/repo",
 			"--agent",
-			"cline",
+			"rimeforge",
 		]);
-		expect(buildSkillsArgs(["add", "owner/repo"])).toContain("cline");
-		expect(buildSkillsArgs(["i", "owner/repo"])).toContain("cline");
-		expect(buildSkillsArgs(["update", "owner/repo"])).toContain("cline");
+		expect(buildSkillsArgs(["add", "owner/repo"])).toContain("rimeforge");
+		expect(buildSkillsArgs(["i", "owner/repo"])).toContain("rimeforge");
+		expect(buildSkillsArgs(["update", "owner/repo"])).toContain("rimeforge");
 	});
 
 	it("aliases uninstall to the skills remove subcommand", () => {
@@ -33,20 +33,20 @@ describe("buildSkillsArgs", () => {
 			"remove",
 			"my-skill",
 			"--agent",
-			"cline",
+			"rimeforge",
 		]);
 	});
 
 	it("does not inject when the user already targeted an agent", () => {
 		expect(
 			buildSkillsArgs(["install", "owner/repo", "--agent", "cursor"]),
-		).not.toContain("cline");
+		).not.toContain("rimeforge");
 		expect(
 			buildSkillsArgs(["install", "owner/repo", "-a", "cursor"]),
-		).not.toContain("cline");
+		).not.toContain("rimeforge");
 		expect(
 			buildSkillsArgs(["install", "owner/repo", "--agent=cursor"]),
-		).not.toContain("cline");
+		).not.toContain("rimeforge");
 	});
 
 	it("aliases install and uninstall when agent options come before the subcommand", () => {
@@ -71,26 +71,26 @@ describe("buildSkillsArgs", () => {
 		]);
 	});
 
-	it("does not scope non-install subcommands to cline", () => {
+	it("does not scope non-install subcommands to rimeforge", () => {
 		expect(buildSkillsArgs(["use", "owner/repo"])).not.toContain("--agent");
 		expect(buildSkillsArgs(["list"])).not.toContain("--agent");
 	});
 
-	it("scopes remove-style subcommands to cline", () => {
+	it("scopes remove-style subcommands to rimeforge", () => {
 		expect(buildSkillsArgs(["remove"])).toEqual([
 			"-y",
 			SKILLS_CLI_PACKAGE,
 			"remove",
 			"--agent",
-			"cline",
+			"rimeforge",
 		]);
-		expect(buildSkillsArgs(["rm", "my-skill"])).toContain("cline");
-		expect(buildSkillsArgs(["r", "my-skill"])).toContain("cline");
+		expect(buildSkillsArgs(["rm", "my-skill"])).toContain("rimeforge");
+		expect(buildSkillsArgs(["r", "my-skill"])).toContain("rimeforge");
 	});
 
 	it("ignores leading flags when detecting the subcommand", () => {
 		expect(buildSkillsArgs(["--global", "install", "owner/repo"])).toContain(
-			"cline",
+			"rimeforge",
 		);
 	});
 

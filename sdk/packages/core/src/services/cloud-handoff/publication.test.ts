@@ -14,12 +14,12 @@ function fixture() {
 			workspaceRelativePath: "packages/example",
 			repoUrl: "https://github.com/example/project",
 			remote: "origin",
-			branch: "cline/handoff-12345678-abc",
+			branch: "rimeforge/handoff-12345678-abc",
 			headSha: "a".repeat(40),
 			treeSha: "b".repeat(40),
 		},
 		repoUrl: "https://github.com/example/project",
-		branch: "cline/handoff-12345678-abc",
+		branch: "rimeforge/handoff-12345678-abc",
 		workspaceRelativePath: "packages/example",
 		requestId: "confirmed-attempt",
 		organizationId: null,
@@ -33,7 +33,7 @@ function fixture() {
 		})),
 		listModels: vi.fn(
 			async (): ReturnType<CloudSessionController["listModels"]> => [
-				{ id: "model", name: "Model", catalogId: "cline" },
+				{ id: "model", name: "Model", catalogId: "rimeforge" },
 			],
 		),
 		create: vi.fn(

@@ -24,13 +24,13 @@ import { resolveKeybindingsPath } from "./keybindings";
 let dataDir: string;
 
 beforeEach(() => {
-	dataDir = mkdtempSync(join(tmpdir(), "cline-commands-keybindings-"));
-	process.env.CLINE_DATA_DIR = dataDir;
+	dataDir = mkdtempSync(join(tmpdir(), "rimeforge-commands-keybindings-"));
+	process.env.RIMEFORGE_DATA_DIR = dataDir;
 	spawn.mockClear();
 });
 
 afterEach(() => {
-	delete process.env.CLINE_DATA_DIR;
+	delete process.env.RIMEFORGE_DATA_DIR;
 	rmSync(dataDir, { recursive: true, force: true });
 });
 

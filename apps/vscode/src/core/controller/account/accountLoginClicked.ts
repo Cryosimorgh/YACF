@@ -1,10 +1,10 @@
-import { EmptyRequest, String } from "@shared/proto/cline/common"
+import { EmptyRequest, String } from "@shared/proto/rimeforge/common"
 import { AuthService } from "@/sdk/auth-service"
 import { Controller } from "../index"
 
 /**
  * Handles the user clicking the login link in the UI.
- * Uses the SDK-backed AuthService to initiate the Cline OAuth flow.
+ * Uses the SDK-backed AuthService to initiate the Rimeforge OAuth flow.
  * The SDK spawns a local callback server and opens the browser.
  *
  * @param controller The controller instance.

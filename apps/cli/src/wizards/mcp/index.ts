@@ -178,7 +178,7 @@ function warnIfPlaceholder(header: string): void {
 }
 
 /**
- * Ask for one header per prompt, parsed exactly as `cline mcp add --header`
+ * Ask for one header per prompt, parsed exactly as `rimeforge mcp add --header`
  * parses each flag. Prefilled headers come first, and clearing one drops only
  * that header. Returns null when the user cancels.
  */

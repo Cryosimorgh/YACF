@@ -1,6 +1,6 @@
 import { BannerService } from "@/services/banner/BannerService"
-import type { StringRequest } from "@/shared/proto/cline/common"
-import { Empty } from "@/shared/proto/cline/common"
+import type { StringRequest } from "@/shared/proto/rimeforge/common"
+import { Empty } from "@/shared/proto/rimeforge/common"
 import { Logger } from "@/shared/services/Logger"
 import type { Controller } from ".."
 

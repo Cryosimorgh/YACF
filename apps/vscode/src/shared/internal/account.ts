@@ -1,16 +1,16 @@
 /**
- * List of email domains that are considered trusted testers for Cline.
+ * List of email domains that are considered trusted testers for Rimeforge.
  */
-const CLINE_TRUSTED_TESTER_DOMAINS = ["fibilabs.tech"]
+const RIMEFORGE_TRUSTED_TESTER_DOMAINS = ["fibilabs.tech"]
 
 /**
- * Checks if the given email belongs to a Cline bot user.
- * E.g. Emails ending with @cline.bot
+ * Checks if the given email belongs to a Rimeforge bot user.
+ * E.g. Emails ending with @rimeforge.bot
  */
-function isClineBotUser(email: string): boolean {
-	return email.endsWith("@cline.bot")
+function isRimeforgeBotUser(email: string): boolean {
+	return email.endsWith("@rimeforge.bot")
 }
 
-export function isClineInternalTester(email: string): boolean {
-	return isClineBotUser(email) || CLINE_TRUSTED_TESTER_DOMAINS.some((d) => email.endsWith(`@${d}`))
+export function isRimeforgeInternalTester(email: string): boolean {
+	return isRimeforgeBotUser(email) || RIMEFORGE_TRUSTED_TESTER_DOMAINS.some((d) => email.endsWith(`@${d}`))
 }

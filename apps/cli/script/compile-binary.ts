@@ -119,11 +119,11 @@ export async function compileCliBinary(
 			: "/tmp";
 	mkdirSync(scratchRoot, { recursive: true });
 	const tmpDir = mkdtempSync(
-		join(scratchRoot, `cline-build-${input.bunTarget}-`),
+		join(scratchRoot, `rimeforge-build-${input.bunTarget}-`),
 	);
 	const tmpOutfile = join(
 		tmpDir,
-		input.outfile.endsWith(".exe") ? "cline.exe" : "cline",
+		input.outfile.endsWith(".exe") ? "rimeforge.exe" : "rimeforge",
 	);
 
 	const previousCwd = process.cwd();
@@ -152,10 +152,10 @@ export async function compileCliBinary(
 			define: {
 				OTUI_TREE_SITTER_WORKER_PATH: bunfsRoot + parserWorkerPath,
 				// compile.assets keeps each directory tree under its basename.
-				__CLINE_PLUGIN_RUNTIME_DIR__: JSON.stringify(
+				__RIMEFORGE_PLUGIN_RUNTIME_DIR__: JSON.stringify(
 					`${bunfsRoot}plugin-runtime`,
 				),
-				__CLINE_DASHBOARD_RUNTIME_DIR__: JSON.stringify(`${bunfsRoot}webview`),
+				__RIMEFORGE_DASHBOARD_RUNTIME_DIR__: JSON.stringify(`${bunfsRoot}webview`),
 				// Inline telemetry/OTEL env vars at build time so the compiled
 				// binary ships with production telemetry configuration baked in.
 				...buildInlinedEnvDefines(),

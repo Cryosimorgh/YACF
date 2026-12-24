@@ -167,7 +167,7 @@ export async function createClaudeCodeProviderModule(
 	if (defaultSettings.settingSources === undefined) {
 		defaultSettings.settingSources = ["user", "project"];
 	}
-	// Cline has no interactive permission prompt wired into the CLI session
+	// Rimeforge has no interactive permission prompt wired into the CLI session
 	// (no canUseTool), so anything not pre-approved is denied outright. In
 	// default mode that means every file write fails. acceptEdits
 	// auto-approves file edits under cwd while leaving command execution
@@ -426,8 +426,8 @@ export async function createSapAiCoreProviderModule(
 			? { defaultSettings: options.defaultSettings }
 			: {}),
 		requestConfig: {
-			headers: { "ai-client-type": "Cline" },
-			// Standard cline axios settings mirroring `getAxiosSettings()`
+			headers: { "ai-client-type": "Rimeforge" },
+			// Standard rimeforge axios settings mirroring `getAxiosSettings()`
 			adapter: "fetch",
 			...(config.fetch ? { fetch: config.fetch } : {}),
 			maxBodyLength: Number.POSITIVE_INFINITY,

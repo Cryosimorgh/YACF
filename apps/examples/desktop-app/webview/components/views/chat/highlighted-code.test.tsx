@@ -54,7 +54,7 @@ describe("CodeFile", () => {
 			root.render(
 				<CodeFile
 					contents={
-						'export const answer: number = 42;\nconst name = "cline";\n'
+						'export const answer: number = 42;\nconst name = "rimeforge";\n'
 					}
 					path="/repo/src/answer.ts"
 				/>,

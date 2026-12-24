@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import "opentui-spinner/react";
-import type { AgentMode, ClineSubscriptionPlan } from "@rimeforge/core";
+import type { AgentMode, RimeforgeSubscriptionPlan } from "@rimeforge/core";
 import type { ScrollBoxRenderable } from "@opentui/core";
 import {
 	forwardRef,
@@ -22,7 +22,7 @@ export interface TranscriptScrollHandle {
 interface ChatMessageListProps {
 	entries: ChatEntry[];
 	isStreaming?: boolean;
-	loadIndividualSubscriptionPlans?: () => Promise<ClineSubscriptionPlan[]>;
+	loadIndividualSubscriptionPlans?: () => Promise<RimeforgeSubscriptionPlan[]>;
 	uiMode?: AgentMode;
 }
 

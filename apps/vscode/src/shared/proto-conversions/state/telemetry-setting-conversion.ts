@@ -1,4 +1,4 @@
-import { TelemetrySettingEnum } from "@shared/proto/cline/state"
+import { TelemetrySettingEnum } from "@shared/proto/rimeforge/state"
 import { TelemetrySetting } from "../../TelemetrySetting"
 
 /**

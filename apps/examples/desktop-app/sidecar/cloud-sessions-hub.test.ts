@@ -22,7 +22,7 @@ const REMOTE_SESSION: CloudSessionRecord = {
 	id: "ses-outer",
 	status: "ready",
 	sandboxUrl: "https://pod.example/hub",
-	repoContext: { repoUrl: "https://github.com/cline/test" },
+	repoContext: { repoUrl: "https://github.com/rimeforge/test" },
 	metadata: { modelId: "anthropic/claude-sonnet-5" },
 	createdAt: "2026-08-05T10:00:00.000Z",
 	updatedAt: "2026-08-05T10:01:00.000Z",
@@ -30,7 +30,7 @@ const REMOTE_SESSION: CloudSessionRecord = {
 
 const CREATE_INPUT = {
 	modelId: "anthropic/claude-sonnet-5",
-	repoUrl: "https://github.com/cline/test",
+	repoUrl: "https://github.com/rimeforge/test",
 };
 const createRemote = async () => ({
 	sessionId: "ses-outer",
@@ -822,7 +822,7 @@ describe("CloudSessionManager Hub runtime", () => {
 		});
 		await manager.create({
 			modelId: "model",
-			repoUrl: "https://github.com/cline/test",
+			repoUrl: "https://github.com/rimeforge/test",
 		});
 		const rejected = expect(
 			manager.send("ses-outer", "Fix this"),
@@ -1346,7 +1346,7 @@ describe("CloudSessionManager Hub runtime", () => {
 			getActiveOrganizationId: async () => {
 				organizationLookups += 1;
 				if (organizationLookups > 1) throw new Error("account endpoint down");
-				return "org-cline-bot";
+				return "org-rimeforge-bot";
 			},
 			hub,
 		});
@@ -1358,7 +1358,7 @@ describe("CloudSessionManager Hub runtime", () => {
 		await vi.waitFor(() => expect(organizationLookups).toBe(2));
 
 		expect(hub.disposed).toBe(false);
-		expect(listScopes).toEqual(["org-cline-bot"]);
+		expect(listScopes).toEqual(["org-rimeforge-bot"]);
 		expect(
 			events.some((event) => event.name === "cloud_session_sync_failed"),
 		).toBe(true);
@@ -1559,8 +1559,8 @@ describe("CloudSessionManager Hub runtime", () => {
 	});
 
 	it.each([
-		[" tsk-01ABCDEF1234ABCD ", "cline/1234abcd"],
-		[undefined, "cline/es-outer"],
+		[" tsk-01ABCDEF1234ABCD ", "rimeforge/1234abcd"],
+		[undefined, "rimeforge/es-outer"],
 	])("includes save-work guidance when the task id is %s", async (taskId, branch) => {
 		const { manager, hub } = await createFixture({
 			hub: new FakeHubClient(false),
@@ -1614,7 +1614,7 @@ describe("CloudSessionManager Hub runtime", () => {
 
 		const created = await manager.create({
 			modelId: "anthropic/claude-sonnet-5",
-			repoUrl: "https://github.com/cline/test",
+			repoUrl: "https://github.com/rimeforge/test",
 			initialPrompt: "Fix it",
 			thinking: true,
 			reasoningEffort: "high",
@@ -1636,7 +1636,7 @@ describe("CloudSessionManager Hub runtime", () => {
 						reasoningEffort: "high",
 					}),
 					modelSelection: {
-						provider: "cline",
+						provider: "rimeforge",
 						model: "anthropic/claude-sonnet-5",
 					},
 				}),
@@ -2112,7 +2112,7 @@ describe("CloudSessionManager Hub runtime", () => {
 		});
 		const creating = manager.create({
 			modelId: "anthropic/claude-sonnet-5",
-			repoUrl: "https://github.com/cline/test",
+			repoUrl: "https://github.com/rimeforge/test",
 		});
 		await new Promise((resolve) => setTimeout(resolve, 0));
 		authToken = "workos:new-account";
@@ -2143,16 +2143,16 @@ describe("CloudSessionManager Hub runtime", () => {
 			api: {
 				list: async (organizationId?: string) => {
 					listCalls.push(organizationId);
-					return organizationId === "org-cline-bot" ? [orgSession] : [];
+					return organizationId === "org-rimeforge-bot" ? [orgSession] : [];
 				},
 			} as unknown as CloudSessionApi,
-			getActiveOrganizationId: async () => "org-cline-bot",
+			getActiveOrganizationId: async () => "org-rimeforge-bot",
 		});
 
 		await manager.list();
 		await expect(manager.attach("ses-org")).rejects.toThrow("pod offline");
 
-		expect(listCalls).toEqual(["org-cline-bot", "org-cline-bot"]);
+		expect(listCalls).toEqual(["org-rimeforge-bot", "org-rimeforge-bot"]);
 	});
 
 	it("recovers with a fresh connection after inner-session creation fails", async () => {

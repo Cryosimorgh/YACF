@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import * as LlmsModels from "@rimeforge/llms";
 import { ReasoningLevelSchema } from "@rimeforge/shared";
-import { resolveClineDataDir } from "@rimeforge/shared/storage";
+import { resolveRimeforgeDataDir } from "@rimeforge/shared/storage";
 import {
 	emptyStoredProviderSettings,
 	type ProviderSettings,
@@ -87,8 +87,8 @@ interface LegacyGlobalState {
 	minimaxApiLine?: "china" | "international";
 	planModeOpenRouterModelId?: string;
 	actModeOpenRouterModelId?: string;
-	planModeClineModelId?: string;
-	actModeClineModelId?: string;
+	planModeRimeforgeModelId?: string;
+	actModeRimeforgeModelId?: string;
 	planModeOpenAiModelId?: string;
 	actModeOpenAiModelId?: string;
 	planModeOpenAiModelInfo?: LegacyOpenAiModelInfo;
@@ -131,9 +131,9 @@ interface LegacyGlobalState {
 
 interface LegacySecrets {
 	apiKey?: string;
-	clineApiKey?: string;
-	"cline:clineAccountId"?: string;
-	clineAccountId?: string;
+	rimeforgeApiKey?: string;
+	"rimeforge:rimeforgeAccountId"?: string;
+	rimeforgeAccountId?: string;
 	openRouterApiKey?: string;
 	awsAccessKey?: string;
 	awsSecretKey?: string;
@@ -198,7 +198,7 @@ export interface MigrateLegacyProviderSettingsResult {
 	lastUsedProvider?: string;
 }
 
-export type LegacyClineUserInfo = {
+export type LegacyRimeforgeUserInfo = {
 	idToken: string;
 	expiresAt: number;
 	refreshToken: string;
@@ -207,7 +207,7 @@ export type LegacyClineUserInfo = {
 		email: string;
 		displayName: string;
 		termsAcceptedAt: string;
-		clineBenchConsent: boolean;
+		rimeforgeBenchConsent: boolean;
 		createdAt: string;
 		updatedAt: string;
 	};
@@ -216,13 +216,13 @@ export type LegacyClineUserInfo = {
 };
 
 /**
- * Resolves legacy Cline account auth data from the raw `cline:clineAccountId`
+ * Resolves legacy Rimeforge account auth data from the raw `rimeforge:rimeforgeAccountId`
  * secret string into the auth fields used by `ProviderSettings`.
  *
  * Returns `undefined` when the input is missing, empty, whitespace-only, or
  * unparseable JSON.
  */
-export function resolveLegacyClineAuth(
+export function resolveLegacyRimeforgeAuth(
 	rawAccountData: string | undefined,
 ): ProviderSettings["auth"] | undefined {
 	const trimmed = rawAccountData?.trim();
@@ -230,7 +230,7 @@ export function resolveLegacyClineAuth(
 		return undefined;
 	}
 	try {
-		const data = JSON.parse(trimmed) as LegacyClineUserInfo;
+		const data = JSON.parse(trimmed) as LegacyRimeforgeUserInfo;
 		if (!data) {
 			return undefined;
 		}
@@ -284,7 +284,7 @@ function readJsonObject<T extends object>(filePath: string): T | undefined {
 function resolveLegacyStorage(
 	options: MigrateLegacyProviderSettingsOptions,
 ): LegacyProviderStorage | undefined {
-	const dataDir = options.dataDir ?? resolveClineDataDir();
+	const dataDir = options.dataDir ?? resolveRimeforgeDataDir();
 	const globalStatePath =
 		options.globalStatePath ?? join(dataDir, "globalState.json");
 	const secretsPath = options.secretsPath ?? join(dataDir, "secrets.json");
@@ -335,7 +335,7 @@ function resolveModelForProvider(
 			: undefined;
 	const providerModelKeyById: Record<string, keyof LegacyGlobalState> = {
 		openrouter: `${modePrefix}OpenRouterModelId` as keyof LegacyGlobalState,
-		cline: `${modePrefix}ClineModelId` as keyof LegacyGlobalState,
+		rimeforge: `${modePrefix}RimeforgeModelId` as keyof LegacyGlobalState,
 		openai: `${modePrefix}OpenAiModelId` as keyof LegacyGlobalState,
 		ollama: `${modePrefix}OllamaModelId` as keyof LegacyGlobalState,
 		lmstudio: `${modePrefix}LmStudioModelId` as keyof LegacyGlobalState,
@@ -446,7 +446,7 @@ function getDefaultModelForProvider(providerId: string): string | undefined {
 	const providerCollection = LlmsModels.getProviderCollectionSync(providerId);
 	const defaultModelId = providerCollection?.provider.defaultModelId;
 	// The declared default may live only in the collection's model list (e.g.
-	// Cline's generated block holds a few free models while its default,
+	// Rimeforge's generated block holds a few free models while its default,
 	// anthropic/claude-sonnet-5, comes from the collection catalog).
 	if (
 		defaultModelId &&
@@ -461,20 +461,20 @@ function getDefaultModelForProvider(providerId: string): string | undefined {
 }
 
 /**
- * Cline is a fixed-catalog provider: an unknown legacy model id (retired
+ * Rimeforge is a fixed-catalog provider: an unknown legacy model id (retired
  * model, a suffixed variant like `...:1m`, corrupted state) would otherwise
  * be carried into inference requests as-is. Resolve the legacy id against the
- * runtime catalog (the collection model list, which `buildClineModels` in
+ * runtime catalog (the collection model list, which `buildRimeforgeModels` in
  * @rimeforge/llms mirrors), folding alias spellings onto their canonical ids
  * (e.g. OpenRouter's `z-ai/...` -> `zai/...`) so those users keep their
  * model. Returns undefined for unavailable models so the caller falls back
  * to the catalog default.
  */
-function resolveKnownClineModel(
+function resolveKnownRimeforgeModel(
 	providerId: string,
 	modelId: string | undefined,
 ): string | undefined {
-	if (!modelId || providerId !== "cline") {
+	if (!modelId || providerId !== "rimeforge") {
 		return modelId;
 	}
 	const catalogModels =
@@ -513,7 +513,7 @@ function buildLegacyProviderSettings(
 		? normalizeLegacyProviderId(rawActiveProviderForMode)
 		: undefined;
 	const model =
-		resolveKnownClineModel(
+		resolveKnownRimeforgeModel(
 			targetProviderId,
 			resolveModelForProvider(
 				legacyGlobalState,
@@ -532,7 +532,7 @@ function buildLegacyProviderSettings(
 
 	const secretByProvider: Record<string, string | undefined> = {
 		anthropic: legacySecrets.apiKey,
-		cline: legacySecrets.clineApiKey,
+		rimeforge: legacySecrets.rimeforgeApiKey,
 		openai: legacySecrets.openAiApiKey,
 		"openai-native": legacySecrets.openAiNativeApiKey,
 		openrouter: legacySecrets.openRouterApiKey,
@@ -571,20 +571,20 @@ function buildLegacyProviderSettings(
 	if (providerId === "openai-codex") {
 		Object.assign(providerSpecific, resolveLegacyCodexAuth(legacySecrets));
 	}
-	if (providerId === "cline") {
+	if (providerId === "rimeforge") {
 		try {
 			const legacyAuthString = trimNonEmpty(
-				legacySecrets["cline:clineAccountId"],
+				legacySecrets["rimeforge:rimeforgeAccountId"],
 			);
 
 			if (legacyAuthString) {
 				providerSpecific.auth = {
 					...(providerSpecific.auth ?? {}),
-					...resolveLegacyClineAuth(legacyAuthString),
+					...resolveLegacyRimeforgeAuth(legacyAuthString),
 				};
 			}
 		} catch {
-			// Failed to parse stored cline auth data
+			// Failed to parse stored rimeforge auth data
 		}
 	}
 	if (
@@ -605,7 +605,7 @@ function buildLegacyProviderSettings(
 		// mirroring how the settings UI displays that state and how the Next
 		// extension resolves it from live settings — otherwise the migrated
 		// entry has no profile and providers.json readers (CLI, desktop) fall
-		// back to the default credential chain (cline/cline#14095).
+		// back to the default credential chain (rimeforge/rimeforge#14095).
 		const useBedrockProfile =
 			legacyBedrockAuthentication === "profile" ||
 			legacyGlobalState.awsUseProfile === true ||
@@ -858,16 +858,16 @@ function collectCandidateProviderIds(
 	) {
 		candidates.add("vertex");
 	}
-	if (trimNonEmpty(legacySecrets.clineApiKey)) candidates.add("cline");
-	const legacyClineAuth = resolveLegacyClineAuth(
-		trimNonEmpty(legacySecrets["cline:clineAccountId"]),
+	if (trimNonEmpty(legacySecrets.rimeforgeApiKey)) candidates.add("rimeforge");
+	const legacyRimeforgeAuth = resolveLegacyRimeforgeAuth(
+		trimNonEmpty(legacySecrets["rimeforge:rimeforgeAccountId"]),
 	);
 	if (
-		legacyClineAuth?.accessToken ||
-		legacyClineAuth?.refreshToken ||
-		legacyClineAuth?.accountId
+		legacyRimeforgeAuth?.accessToken ||
+		legacyRimeforgeAuth?.refreshToken ||
+		legacyRimeforgeAuth?.accountId
 	) {
-		candidates.add("cline");
+		candidates.add("rimeforge");
 	}
 	if (trimNonEmpty(legacySecrets.ocaApiKey)) candidates.add("oca");
 	if (

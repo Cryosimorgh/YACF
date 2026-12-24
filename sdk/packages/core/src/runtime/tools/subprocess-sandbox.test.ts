@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	buildSubprocessSandboxCommand,
-	CLINE_JS_RUNTIME_PATH_ENV,
+	RIMEFORGE_JS_RUNTIME_PATH_ENV,
 	resolveSubprocessRuntimeExecutable,
 	SubprocessSandbox,
 } from "./subprocess-sandbox";
@@ -45,14 +45,14 @@ describe("SubprocessSandbox runtime resolution", () => {
 	it("does not reuse packaged CLI binaries as helper runtimes", () => {
 		expect(
 			resolveSubprocessRuntimeExecutable({
-				execPath: "/usr/local/bin/cline",
+				execPath: "/usr/local/bin/rimeforge",
 				env: {},
 			}),
 		).toBe("node");
 	});
 
 	it("uses the current compiled Bun executable without relying on PATH", () => {
-		const path = "/opt/cline/cline";
+		const path = "/opt/rimeforge/rimeforge";
 		expect(
 			resolveSubprocessRuntimeExecutable({
 				execPath: path,
@@ -69,7 +69,7 @@ describe("SubprocessSandbox runtime resolution", () => {
 		).toBe("node");
 		expect(
 			resolveSubprocessRuntimeExecutable({
-				execPath: "/other/cline",
+				execPath: "/other/rimeforge",
 				env: {},
 				host: { isBunRuntime: true, selfExecPath: path },
 			}),
@@ -77,7 +77,7 @@ describe("SubprocessSandbox runtime resolution", () => {
 	});
 
 	it("retains system CA trust when a compiled executable becomes the helper runtime", () => {
-		const executable = "/opt/cline/cline";
+		const executable = "/opt/rimeforge/rimeforge";
 		const originalExecPath = process.execPath;
 		vi.stubGlobal("Bun", {});
 		try {
@@ -99,12 +99,12 @@ describe("SubprocessSandbox runtime resolution", () => {
 		expect(
 			buildSubprocessSandboxCommand(["/embedded/plugin-sandbox-bootstrap.js"], {
 				launcher: {
-					command: "/opt/cline/cline",
+					command: "/opt/rimeforge/rimeforge",
 					argsPrefix: ["--plugin-sandbox"],
 				},
 			}),
 		).toEqual([
-			"/opt/cline/cline",
+			"/opt/rimeforge/rimeforge",
 			"--plugin-sandbox",
 			"/embedded/plugin-sandbox-bootstrap.js",
 		]);
@@ -113,8 +113,8 @@ describe("SubprocessSandbox runtime resolution", () => {
 	it("allows an explicit helper runtime override", () => {
 		expect(
 			resolveSubprocessRuntimeExecutable({
-				execPath: "/usr/local/bin/cline",
-				env: { [CLINE_JS_RUNTIME_PATH_ENV]: "/opt/runtime/js" },
+				execPath: "/usr/local/bin/rimeforge",
+				env: { [RIMEFORGE_JS_RUNTIME_PATH_ENV]: "/opt/runtime/js" },
 			}),
 		).toBe("/opt/runtime/js");
 	});
@@ -122,13 +122,13 @@ describe("SubprocessSandbox runtime resolution", () => {
 	it("uses known runtime env vars when execPath is not a runtime", () => {
 		expect(
 			resolveSubprocessRuntimeExecutable({
-				execPath: "/usr/local/bin/cline",
+				execPath: "/usr/local/bin/rimeforge",
 				env: { BUN_EXEC_PATH: "/Users/me/.bun/bin/bun" },
 			}),
 		).toBe("/Users/me/.bun/bin/bun");
 		expect(
 			resolveSubprocessRuntimeExecutable({
-				execPath: "/usr/local/bin/cline",
+				execPath: "/usr/local/bin/rimeforge",
 				env: { npm_node_execpath: "/opt/node/bin/node" },
 			}),
 		).toBe("/opt/node/bin/node");
@@ -137,8 +137,8 @@ describe("SubprocessSandbox runtime resolution", () => {
 	it("builds plugin sandbox commands with the resolved runtime", () => {
 		expect(
 			buildSubprocessSandboxCommand(["-e", "console.log('ok')"], {
-				execPath: "/usr/local/bin/cline",
-				env: { CLINE_BUILD_ENV: "production" },
+				execPath: "/usr/local/bin/rimeforge",
+				env: { RIMEFORGE_BUILD_ENV: "production" },
 				name: "plugin-sandbox",
 			}),
 		).toEqual(["node", "-e", "console.log('ok')"]);
@@ -147,8 +147,8 @@ describe("SubprocessSandbox runtime resolution", () => {
 	it("preserves development debugging flags for resolved runtimes", () => {
 		expect(
 			buildSubprocessSandboxCommand(["bootstrap.js"], {
-				execPath: "/usr/local/bin/cline",
-				env: { CLINE_BUILD_ENV: "development" },
+				execPath: "/usr/local/bin/rimeforge",
+				env: { RIMEFORGE_BUILD_ENV: "development" },
 				name: "plugin-sandbox",
 			}),
 		).toEqual([
@@ -162,7 +162,7 @@ describe("SubprocessSandbox runtime resolution", () => {
 
 describe("SubprocessSandbox call", () => {
 	it("clears plain Bun mode for host-dispatched children without mutating the parent environment", async () => {
-		vi.stubEnv("CLINE_BUILD_ENV", "production");
+		vi.stubEnv("RIMEFORGE_BUILD_ENV", "production");
 		vi.stubEnv("BUN_BE_BUN", "parent-value");
 		const sandbox = new SubprocessSandbox({
 			launcher: { command: process.execPath, argsPrefix: [] },

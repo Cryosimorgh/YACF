@@ -62,29 +62,29 @@ export const AgentSessionRow = forwardRef<HTMLDivElement, AgentSessionRowProps>(
 	) {
 		const statusDotClass =
 			status === "pending"
-				? "bg-cline-ui-warning-solid"
+				? "bg-rimeforge-ui-warning-solid"
 				: status === "provisioning"
-					? "animate-pulse bg-cline-ui-warning-solid"
+					? "animate-pulse bg-rimeforge-ui-warning-solid"
 					: status === "running"
-						? "bg-cline-ui-success-solid"
+						? "bg-rimeforge-ui-success-solid"
 						: unread
-							? "bg-cline-ui-info-solid"
+							? "bg-rimeforge-ui-info-solid"
 							: "";
 		const navigationClassName = clsx(
-			"group grid h-8 w-full max-w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 overflow-hidden rounded-cline-ui-md px-2 text-left text-cline-ui-sm font-cline-ui-normal",
+			"group grid h-8 w-full max-w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 overflow-hidden rounded-rimeforge-ui-md px-2 text-left text-rimeforge-ui-sm font-rimeforge-ui-normal",
 			active
-				? "bg-cline-ui-surface-hover text-cline-ui-sidebar-foreground"
-				: "text-cline-ui-sidebar-foreground/80 group-hover/row:bg-cline-ui-surface-hover",
+				? "bg-rimeforge-ui-surface-hover text-rimeforge-ui-sidebar-foreground"
+				: "text-rimeforge-ui-sidebar-foreground/80 group-hover/row:bg-rimeforge-ui-surface-hover",
 		);
 		const navigationContent = (
 			<>
 				<span className="flex max-w-full min-w-0 items-center gap-1.5 overflow-hidden">
 					{leading}
-					<span className="block min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-cline-ui-sm font-cline-ui-normal leading-tight">
+					<span className="block min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-rimeforge-ui-sm font-rimeforge-ui-normal leading-tight">
 						{label}
 					</span>
 				</span>
-				<span className="flex shrink-0 items-center gap-1.5 text-cline-ui-sm text-cline-ui-muted-foreground">
+				<span className="flex shrink-0 items-center gap-1.5 text-rimeforge-ui-sm text-rimeforge-ui-muted-foreground">
 					{statusDotClass ? (
 						<span
 							aria-hidden="true"
@@ -138,10 +138,10 @@ export function AgentSessionRowEditor({
 	return (
 		<div
 			className={clsx(
-				"grid h-8 w-full max-w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 overflow-hidden rounded-cline-ui-md px-2",
+				"grid h-8 w-full max-w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1 overflow-hidden rounded-rimeforge-ui-md px-2",
 				active
-					? "bg-cline-ui-surface-hover text-cline-ui-sidebar-foreground"
-					: "text-cline-ui-sidebar-foreground/80",
+					? "bg-rimeforge-ui-surface-hover text-rimeforge-ui-sidebar-foreground"
+					: "text-rimeforge-ui-sidebar-foreground/80",
 			)}
 		>
 			{children}
@@ -162,15 +162,15 @@ export function AgentSessionOverview({
 }: AgentSessionOverviewProps) {
 	return (
 		<div className="min-w-0 space-y-2">
-			<div className="wrap-break-word text-cline-ui-sm font-cline-ui-medium">
+			<div className="wrap-break-word text-rimeforge-ui-sm font-rimeforge-ui-medium">
 				{title}
 			</div>
-			<div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1.5 text-cline-ui-xs">
+			<div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1.5 text-rimeforge-ui-xs">
 				{items.map(([label, value, fullValue]) => (
 					<div className="contents" key={label}>
-						<span className="text-cline-ui-muted-foreground">{label}</span>
+						<span className="text-rimeforge-ui-muted-foreground">{label}</span>
 						<span
-							className="min-w-0 truncate font-cline-ui-mono text-cline-ui-foreground"
+							className="min-w-0 truncate font-rimeforge-ui-mono text-rimeforge-ui-foreground"
 							title={fullValue}
 						>
 							{value}

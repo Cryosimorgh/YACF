@@ -1,11 +1,11 @@
 // ---------------------------------------------------------------------------
-// CLI headless use cases  (cline -y / cline --json / piped stdin)
+// CLI headless use cases  (rimeforge -y / rimeforge --json / piped stdin)
 //
-// These tests run cline as a child process (no TUI harness) and assert on
+// These tests run rimeforge as a child process (no TUI harness) and assert on
 // stdout, stderr, and exit codes.
 //
 // Tests tagged @live require a configured provider and are skipped by default.
-// Run them with:  CLINE_BIN=... npm test -- headless @live
+// Run them with:  RIMEFORGE_BIN=... npm test -- headless @live
 //
 // Cassette-backed runs pass --act. The cassettes were recorded in act mode,
 // where a text-only reply ends the run. The default yolo mode ends only on a
@@ -14,24 +14,24 @@
 
 import { test } from "@microsoft/tui-test";
 import {
-	CLINE_BIN,
+	RIMEFORGE_BIN,
 	EXIT_CODE_FAIL,
 	EXIT_CODE_SUCCESS,
 	TERMINAL_WIDE,
 } from "../helpers/constants.js";
-import { clineEnv } from "../helpers/env.js";
+import { rimeforgeEnv } from "../helpers/env.js";
 import { expectExitCode, expectVisible } from "../helpers/terminal.js";
 
 // ---------------------------------------------------------------------------
-// cline -y "tell me a joke"
+// rimeforge -y "tell me a joke"
 // Golden path: prints only LLM output (no chrome), then exits 0.
 // Unauthenticated: prints "Not authenticated" and exits 1.
 // ---------------------------------------------------------------------------
-test.describe("cline -y (headless auth failure mode) - unauthenticated", () => {
+test.describe("rimeforge -y (headless auth failure mode) - unauthenticated", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["-y", "tell me a joke"] },
+		program: { file: RIMEFORGE_BIN, args: ["-y", "tell me a joke"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: rimeforgeEnv("unauthenticated"),
 	});
 
 	test("prints Not authenticated and exits 1", async ({ terminal }) => {
@@ -41,20 +41,20 @@ test.describe("cline -y (headless auth failure mode) - unauthenticated", () => {
 });
 
 // ---------------------------------------------------------------------------
-// echo "max paulus" | cline "print only the second word I gave you"
+// echo "max paulus" | rimeforge "print only the second word I gave you"
 // Piped stdin test - uses TUI harness with stdin pre-written
 // ---------------------------------------------------------------------------
-test.describe("piped stdin | cline - unauthenticated", () => {
+test.describe("piped stdin | rimeforge - unauthenticated", () => {
 	test.use({
 		program: {
 			file: "sh",
 			args: [
 				"-c",
-				`echo "max paulus" | ${CLINE_BIN} "print only the second word I gave you"`,
+				`echo "max paulus" | ${RIMEFORGE_BIN} "print only the second word I gave you"`,
 			],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: rimeforgeEnv("unauthenticated"),
 	});
 
 	test("prints Not Authenticated for piped stdin", async ({ terminal }) => {
@@ -64,17 +64,17 @@ test.describe("piped stdin | cline - unauthenticated", () => {
 });
 
 // ---------------------------------------------------------------------------
-// cline -y --verbose "tell me a joke" 2>&1
+// rimeforge -y --verbose "tell me a joke" 2>&1
 // Golden path: prints model info, prompt, api request, reasoning, task_completion lines
 // ---------------------------------------------------------------------------
-test.describe("cline -y --verbose - unauthenticated", () => {
+test.describe("rimeforge -y --verbose - unauthenticated", () => {
 	test.use({
 		program: {
 			file: "sh",
-			args: ["-c", `${CLINE_BIN} -y --verbose "tell me a joke" 2>&1`],
+			args: ["-c", `${RIMEFORGE_BIN} -y --verbose "tell me a joke" 2>&1`],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: rimeforgeEnv("unauthenticated"),
 	});
 
 	test("shows verbose output or not-authenticated", async ({ terminal }) => {
@@ -84,14 +84,14 @@ test.describe("cline -y --verbose - unauthenticated", () => {
 });
 
 // ---------------------------------------------------------------------------
-// cline -y --json "tell me a joke"
+// rimeforge -y --json "tell me a joke"
 // Headless yolo with JSON output (one JSON object per line)
 // ---------------------------------------------------------------------------
-test.describe("cline -y --json - unauthenticated", () => {
+test.describe("rimeforge -y --json - unauthenticated", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["-y", "--json", "tell me a joke"] },
+		program: { file: RIMEFORGE_BIN, args: ["-y", "--json", "tell me a joke"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("unauthenticated"),
+		env: rimeforgeEnv("unauthenticated"),
 	});
 
 	test("outputs JSON error for unauthenticated", async ({ terminal }) => {
@@ -101,12 +101,12 @@ test.describe("cline -y --json - unauthenticated", () => {
 	});
 });
 
-test.describe("cline (headless prompt mode) - authenticated @live", () => {
+test.describe("rimeforge (headless prompt mode) - authenticated @live", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["--act", "tell me a joke"] },
+		program: { file: RIMEFORGE_BIN, args: ["--act", "tell me a joke"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-yolo-basic.json",
+		env: rimeforgeEnv("default", {
+			RIMEFORGE_VCR_CASSETTE: "./fixtures/headless-yolo-basic.json",
 		}),
 	});
 
@@ -118,21 +118,21 @@ test.describe("cline (headless prompt mode) - authenticated @live", () => {
 });
 
 // ---------------------------------------------------------------------------
-// echo "max paulus" | cline "..." - authenticated
+// echo "max paulus" | rimeforge "..." - authenticated
 // Piped stdin test with valid credentials
 // ---------------------------------------------------------------------------
-test.describe("piped stdin | cline - authenticated", () => {
+test.describe("piped stdin | rimeforge - authenticated", () => {
 	test.use({
 		program: {
 			file: "sh",
 			args: [
 				"-c",
-				`echo "butterfly horse country" | ${CLINE_BIN} --act "print only the second word I gave you"`,
+				`echo "butterfly horse country" | ${RIMEFORGE_BIN} --act "print only the second word I gave you"`,
 			],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-piped-stdin.json",
+		env: rimeforgeEnv("default", {
+			RIMEFORGE_VCR_CASSETTE: "./fixtures/headless-piped-stdin.json",
 		}),
 	});
 
@@ -144,18 +144,18 @@ test.describe("piped stdin | cline - authenticated", () => {
 });
 
 // ---------------------------------------------------------------------------
-// cline --verbose "tell me a joke" 2>&1 - authenticated
+// rimeforge --verbose "tell me a joke" 2>&1 - authenticated
 // Golden path: prints model info, prompt, api request, reasoning, task_completion
 // ---------------------------------------------------------------------------
-test.describe("cline --verbose - authenticated @live", () => {
+test.describe("rimeforge --verbose - authenticated @live", () => {
 	test.use({
 		program: {
 			file: "sh",
-			args: ["-c", `${CLINE_BIN} --act --verbose "tell me a joke" 2>&1`],
+			args: ["-c", `${RIMEFORGE_BIN} --act --verbose "tell me a joke" 2>&1`],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-verbose.json",
+		env: rimeforgeEnv("default", {
+			RIMEFORGE_VCR_CASSETTE: "./fixtures/headless-verbose.json",
 		}),
 	});
 
@@ -169,15 +169,15 @@ test.describe("cline --verbose - authenticated @live", () => {
 });
 
 // ---------------------------------------------------------------------------
-// cline --json "tell me a joke" - authenticated
+// rimeforge --json "tell me a joke" - authenticated
 // All output must conform to JSON (one JSON object per line)
 // ---------------------------------------------------------------------------
-test.describe("cline --json - authenticated @live", () => {
+test.describe("rimeforge --json - authenticated @live", () => {
 	test.use({
-		program: { file: CLINE_BIN, args: ["--act", "--json", "tell me a joke"] },
+		program: { file: RIMEFORGE_BIN, args: ["--act", "--json", "tell me a joke"] },
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-json.json",
+		env: rimeforgeEnv("default", {
+			RIMEFORGE_VCR_CASSETTE: "./fixtures/headless-json.json",
 		}),
 	});
 
@@ -188,18 +188,18 @@ test.describe("cline --json - authenticated @live", () => {
 });
 
 // ---------------------------------------------------------------------------
-// cline -t 2 -y "tell me a joke"
+// rimeforge -t 2 -y "tell me a joke"
 // Timeout: should print "Error: Timeout" and exit 1
 // ---------------------------------------------------------------------------
-test.describe("cline -t (timeout) - headless yolo", () => {
+test.describe("rimeforge -t (timeout) - headless yolo", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: RIMEFORGE_BIN,
 			args: ["-t", "2", "-y", "tell me a long detailed joke"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-timeout.json",
+		env: rimeforgeEnv("default", {
+			RIMEFORGE_VCR_CASSETTE: "./fixtures/headless-timeout.json",
 		}),
 	});
 
@@ -211,15 +211,15 @@ test.describe("cline -t (timeout) - headless yolo", () => {
 	});
 });
 
-test.describe("cline --json -t (timeout) - JSON mode", () => {
+test.describe("rimeforge --json -t (timeout) - JSON mode", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: RIMEFORGE_BIN,
 			args: ["--json", "-t", "2", "tell me a long detailed joke"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-json-timeout.json",
+		env: rimeforgeEnv("default", {
+			RIMEFORGE_VCR_CASSETTE: "./fixtures/headless-json-timeout.json",
 		}),
 	});
 
@@ -230,25 +230,25 @@ test.describe("cline --json -t (timeout) - JSON mode", () => {
 });
 
 // ---------------------------------------------------------------------------
-// cline -y -m <model-id> "what model are you"
+// rimeforge -y -m <model-id> "what model are you"
 // Model flag in headless mode - should use specified model but not persist
 // ---------------------------------------------------------------------------
-test.describe("cline -m (model flag in headless) @live", () => {
+test.describe("rimeforge -m (model flag in headless) @live", () => {
 	test.use({
 		program: {
-			file: CLINE_BIN,
+			file: RIMEFORGE_BIN,
 			args: ["--act", "-m", "anthropic/claude-sonnet-4", "what model are you"],
 		},
 		...TERMINAL_WIDE,
-		env: clineEnv("default", {
-			CLINE_VCR_CASSETTE: "./fixtures/headless-model-flag.json",
+		env: rimeforgeEnv("default", {
+			RIMEFORGE_VCR_CASSETTE: "./fixtures/headless-model-flag.json",
 		}),
 	});
 
 	test("prints a message and exits 0 with --model flag", async ({
 		terminal,
 	}) => {
-		await expectVisible(terminal, /Cline/i);
+		await expectVisible(terminal, /Rimeforge/i);
 		await expectExitCode(terminal, EXIT_CODE_SUCCESS);
 	});
 });

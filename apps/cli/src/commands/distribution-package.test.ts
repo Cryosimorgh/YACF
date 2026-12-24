@@ -19,7 +19,7 @@ import {
 describe("CLI distribution package shape", () => {
 	it("rejects direct source package publishing by default", () => {
 		expect(shouldAllowDirectPublish({})).toBe(false);
-		expect(shouldAllowDirectPublish({ CLINE_ALLOW_DIRECT_PUBLISH: "1" })).toBe(
+		expect(shouldAllowDirectPublish({ RIMEFORGE_ALLOW_DIRECT_PUBLISH: "1" })).toBe(
 			true,
 		);
 		expect(DIRECT_PUBLISH_GUARD_MESSAGE).toContain(
@@ -40,25 +40,25 @@ describe("CLI distribution package shape", () => {
 	});
 
 	it("packs the generated npm wrapper package", async () => {
-		const packageDir = await mkdtemp(join(tmpdir(), "cline-cli-pack-"));
+		const packageDir = await mkdtemp(join(tmpdir(), "rimeforge-cli-pack-"));
 		try {
 			await mkdir(join(packageDir, "bin"), { recursive: true });
 			await writeFile(
 				join(packageDir, "package.json"),
 				`${JSON.stringify(
 					{
-						name: "cline",
+						name: "rimeforge",
 						version: "1.2.3",
 						description: "CLI test package",
 						license: "Apache-2.0",
 						bin: {
-							cline: "./bin/cline",
+							rimeforge: "./bin/rimeforge",
 						},
 						scripts: {
 							postinstall: "node ./postinstall.mjs || true",
 						},
 						optionalDependencies: {
-							"@cline/cli-linux-x64": "1.2.3",
+							"@rimeforge/cli-linux-x64": "1.2.3",
 						},
 					},
 					null,
@@ -66,14 +66,14 @@ describe("CLI distribution package shape", () => {
 				)}\n`,
 			);
 			await writeFile(
-				join(packageDir, "bin", "cline"),
+				join(packageDir, "bin", "rimeforge"),
 				[
 					"#!/usr/bin/env node",
-					'console.log("cline wrapper smoke test");',
+					'console.log("rimeforge wrapper smoke test");',
 					"",
 				].join("\n"),
 			);
-			await chmod(join(packageDir, "bin", "cline"), 0o755);
+			await chmod(join(packageDir, "bin", "rimeforge"), 0o755);
 			await writeFile(
 				join(packageDir, "postinstall.mjs"),
 				"process.exit(0);\n",

@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-export const HUB_THEME_STORAGE_KEY = "cline-hub-theme";
+export const HUB_THEME_STORAGE_KEY = "rimeforge-hub-theme";
 
 export type HubTheme = "light" | "dark";
 
@@ -36,7 +36,7 @@ export const HUB_THEME_BOOTSTRAP_SCRIPT = `(() => {
 		theme = ${JSON.stringify(DEFAULT_HUB_THEME)};
 	}
 	root.classList.toggle("dark", theme === "dark");
-	root.dataset.clineHubTheme = theme;
+	root.dataset.rimeforgeHubTheme = theme;
 })();`;
 
 export function readStoredHubTheme(): HubTheme | null {
@@ -71,7 +71,7 @@ export function readSystemHubTheme(): HubTheme {
 
 export function applyHubTheme(theme: HubTheme): HubTheme {
 	document.documentElement.classList.toggle("dark", theme === "dark");
-	document.documentElement.dataset.clineHubTheme = theme;
+	document.documentElement.dataset.rimeforgeHubTheme = theme;
 	return theme;
 }
 
@@ -88,12 +88,12 @@ export function setStoredHubTheme(theme: HubTheme): HubTheme {
 	return applyHubTheme(theme);
 }
 
-export const HUB_ACCENT_STORAGE_KEY = "cline.code.accent.v1";
+export const HUB_ACCENT_STORAGE_KEY = "rimeforge.code.accent.v1";
 
 /**
  * Accent palettes selectable in Settings. "violet" is the built-in brand
  * accent from @rimeforge/ui tokens; the others override the interactive tokens
- * via `[data-cline-accent]` blocks in globals.css.
+ * via `[data-rimeforge-accent]` blocks in globals.css.
  */
 export const HUB_ACCENTS = [
 	"violet",
@@ -126,9 +126,9 @@ export function readStoredHubAccent(): HubAccent {
 
 export function applyHubAccent(accent: HubAccent): HubAccent {
 	if (accent === DEFAULT_HUB_ACCENT) {
-		delete document.documentElement.dataset.clineAccent;
+		delete document.documentElement.dataset.rimeforgeAccent;
 	} else {
-		document.documentElement.dataset.clineAccent = accent;
+		document.documentElement.dataset.rimeforgeAccent = accent;
 	}
 	return accent;
 }

@@ -44,9 +44,9 @@ describe("saveOAuthProviderSettings", () => {
 
 		const merged = saveOAuthProviderSettings(
 			manager,
-			"cline",
+			"rimeforge",
 			{
-				provider: "cline",
+				provider: "rimeforge",
 				apiKey: "manual-key",
 				auth: {
 					accessToken: "workos:old-access",
@@ -63,7 +63,7 @@ describe("saveOAuthProviderSettings", () => {
 		);
 
 		expect(merged).toMatchObject({
-			provider: "cline",
+			provider: "rimeforge",
 			apiKey: "manual-key",
 			auth: {
 				accessToken: "workos:new-access",
@@ -74,7 +74,7 @@ describe("saveOAuthProviderSettings", () => {
 		});
 		expect(save).toHaveBeenCalledWith(
 			expect.objectContaining({
-				provider: "cline",
+				provider: "rimeforge",
 				apiKey: "manual-key",
 				auth: expect.objectContaining({
 					accessToken: "workos:new-access",
@@ -86,10 +86,10 @@ describe("saveOAuthProviderSettings", () => {
 });
 
 describe("getPersistedProviderApiKey", () => {
-	it("does not double-prefix persisted Cline OAuth tokens", () => {
+	it("does not double-prefix persisted Rimeforge OAuth tokens", () => {
 		expect(
-			getPersistedProviderApiKey("cline", {
-				provider: "cline",
+			getPersistedProviderApiKey("rimeforge", {
+				provider: "rimeforge",
 				auth: {
 					accessToken: "workos:oauth-access",
 				},

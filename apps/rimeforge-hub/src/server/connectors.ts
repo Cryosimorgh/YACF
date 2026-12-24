@@ -9,7 +9,7 @@ import {
 	CONNECTOR_PLATFORMS,
 	listConnectorCatalog,
 	setConnectorCliLaunchSpec,
-	withResolvedClineBuildEnv,
+	withResolvedRimeforgeBuildEnv,
 } from "@rimeforge/shared";
 import type {
 	WebviewConnectorChannel,
@@ -134,7 +134,7 @@ async function runCliConnectCommand(args: string[]): Promise<{
 	const { launcher, childArgs } = buildCliConnectCommand(args);
 	const child = spawn(launcher, childArgs, {
 		cwd: workspaceRoot,
-		env: withResolvedClineBuildEnv(process.env),
+		env: withResolvedRimeforgeBuildEnv(process.env),
 		stdio: ["ignore", "pipe", "pipe"],
 		// Prevent a console window from flashing on Windows.
 		windowsHide: true,

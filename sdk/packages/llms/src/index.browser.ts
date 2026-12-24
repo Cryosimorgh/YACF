@@ -2,7 +2,6 @@
 /** @deprecated Import from `@rimeforge/shared`; kept for compatibility. */
 export {
 	ANTHROPIC_DEFAULT_MODEL_ID,
-	CLINE_DEFAULT_MODEL_ID,
 	type ProviderLocalCli,
 	resolveProviderLocalCli,
 } from "@rimeforge/shared/browser";
@@ -20,8 +19,8 @@ export {
 	CODEX_EFFECTIVE_CONTEXT_WINDOW_PERCENT,
 	filterImageOutputModels,
 	filterOpenAICodexModels,
-	GENERATED_CLINE_RECOMMENDED_MODELS,
 	getAllProviders,
+	GENERATED_RIMEFORGE_RECOMMENDED_MODELS,
 	getGeneratedModelsForProvider,
 	getModelOverridesForProvider,
 	getModelsForProvider,
@@ -44,7 +43,6 @@ export {
 	resolveProviderUsageCostDisplay,
 	shouldShowProviderUsageCost,
 } from "./providers/billing";
-export { buildClineClientHeaders } from "./providers/cline-client-headers";
 export { toGatewayModelCapabilities } from "./providers/model-capabilities";
 export {
 	BUILTIN_MODEL_OPERATION_CAPABILITIES,
@@ -69,23 +67,25 @@ export type {
 	ProviderCapability,
 	ProviderId,
 } from "./providers.browser";
+export { buildRimeforgeClientHeaders } from "./providers/rimeforge-client-headers";
 export {
-	ClineFreeModelLimitError,
-	ClineNotSubscribedError,
-	ClineOrgIndividualInferenceSubscriptionError,
-	ClinePassLimitError,
-	extractClineFreeModelLimitResetTime,
-	getClineNotSubscribedMessage,
-	getClineOrgIndividualInferenceSubscriptionMessage,
-	getClinePassSubscriptionUrl,
-	isClineFreeModelLimitError,
-	isClineFreeModelLimitMessage,
-	isClineModelNotFoundMessage,
-	isClineNotSubscribedError,
-	isClineNotSubscribedMessage,
-	isClineOrgIndividualInferenceSubscriptionError,
-	isClineOrgIndividualInferenceSubscriptionMessage,
-	isClinePassLimitError,
-	isClinePassLimitMessage,
+	RimeforgeFreeModelLimitError,
+	RimeforgeNotSubscribedError,
+	RimeforgeOrgIndividualInferenceSubscriptionError,
+	RimeforgePassLimitError,
+	extractRimeforgeFreeModelLimitResetTime,
+	extractRimeforgePassLimitMessage,
+	getRimeforgeNotSubscribedMessage,
+	getRimeforgeOrgIndividualInferenceSubscriptionMessage,
+	getRimeforgePassSubscriptionUrl,
+	isRimeforgeFreeModelLimitError,
+	isRimeforgeFreeModelLimitMessage,
+	isRimeforgeModelNotFoundMessage,
+	isRimeforgeNotSubscribedError,
+	isRimeforgeNotSubscribedMessage,
+	isRimeforgeOrgIndividualInferenceSubscriptionError,
+	isRimeforgeOrgIndividualInferenceSubscriptionMessage,
+	isRimeforgePassLimitError,
+	isRimeforgePassLimitMessage,
 	normalizeProviderId,
 } from "./providers.browser";

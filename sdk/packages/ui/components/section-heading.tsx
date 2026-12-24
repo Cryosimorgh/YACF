@@ -42,20 +42,20 @@ export const SectionHeading = forwardRef<HTMLDivElement, SectionHeadingProps>(
 			<div
 				{...props}
 				ref={ref}
-				className={clsx("cline-ui-section-heading", className)}
+				className={clsx("rimeforge-ui-section-heading", className)}
 				data-slot="section-heading"
 				data-size={size}
 			>
-				<div className="cline-ui-section-heading__label">
+				<div className="rimeforge-ui-section-heading__label">
 					<Heading
-						className="cline-ui-section-heading__title"
+						className="rimeforge-ui-section-heading__title"
 						data-slot="section-heading-title"
 					>
 						{title}
 					</Heading>
 					{count !== undefined ? (
 						<span
-							className="cline-ui-section-heading__count"
+							className="rimeforge-ui-section-heading__count"
 							data-slot="section-heading-count"
 						>
 							{count}
@@ -64,7 +64,7 @@ export const SectionHeading = forwardRef<HTMLDivElement, SectionHeadingProps>(
 				</div>
 				{hasContent(actions) ? (
 					<div
-						className="cline-ui-section-heading__actions"
+						className="rimeforge-ui-section-heading__actions"
 						data-slot="section-heading-actions"
 					>
 						{actions}
@@ -72,7 +72,7 @@ export const SectionHeading = forwardRef<HTMLDivElement, SectionHeadingProps>(
 				) : null}
 				{hasContent(description) ? (
 					<div
-						className="cline-ui-section-heading__description"
+						className="rimeforge-ui-section-heading__description"
 						data-slot="section-heading-description"
 					>
 						{description}

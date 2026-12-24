@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { type PromptPreparationRequest, PromptPreparationResponse } from "@shared/proto/cline/models"
+import { type PromptPreparationRequest, PromptPreparationResponse } from "@shared/proto/rimeforge/models"
 import { collectAcceptanceProjectContext } from "@/sdk/acceptance-project-context"
 import { parseProviderId } from "@/sdk/model-catalog/provider-id"
 import { type Ask, acceptanceCriteria, clarify, planResearch, type ReadPublic, research } from "@/sdk/prompt-preparation"

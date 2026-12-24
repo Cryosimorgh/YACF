@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-// Registers the VS Code Language Model handler with the Cline SDK.
+// Registers the VS Code Language Model handler with the Rimeforge SDK.
 //
 // The SDK's `@rimeforge/llms` factory registry (registerHandler) exists for
 // providers that need host-only dependencies — here, the `vscode` module /

@@ -30,7 +30,7 @@ vi.mock("@services/telemetry", async () => {
 		TerminalUserInterventionAction,
 		telemetryService: new TelemetryService([provider], {
 			extension_version: "test",
-			cline_type: "cline-unit-tests",
+			rimeforge_type: "rimeforge-unit-tests",
 			platform: "test-platform",
 			platform_version: "1.0.0",
 			os_type: "test-os",

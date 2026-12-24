@@ -1,7 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @vitest-environment jsdom
 
-import { CLINE_DEFAULT_MODEL_ID } from "@rimeforge/shared/browser";
+import { RIMEFORGE_DEFAULT_MODEL_ID } from "@rimeforge/shared/browser";
 import { beforeEach, expect, it } from "vitest";
 import {
 	getInitialChatConfig,
@@ -33,8 +33,8 @@ it("remembers the execution target and keeps Cloud and Local models separate", (
 		lastModelByProvider: { openrouter: "local-model" },
 	};
 	const cloud = {
-		lastProvider: "cline",
-		lastModelByProvider: { cline: "cloud-model" },
+		lastProvider: "rimeforge",
+		lastModelByProvider: { rimeforge: "cloud-model" },
 	};
 	writeModelSelectionStorageToWindow(local);
 	writeExecutionTargetToWindow("cloud");
@@ -49,10 +49,10 @@ it("remembers the execution target and keeps Cloud and Local models separate", (
 });
 
 it.each([
-	["cline", "openai/gpt-test", "openai/gpt-test"],
-	["cline-pass", "cline-pass/pass-test", "cline-pass/pass-test"],
-	["cline-pass", "cline-free/free-test", "cline-free/free-test"],
-	["openrouter", "openai/gpt-test", CLINE_DEFAULT_MODEL_ID],
+	["rimeforge", "openai/gpt-test", "openai/gpt-test"],
+	["rimeforge-pass", "rimeforge-pass/pass-test", "rimeforge-pass/pass-test"],
+	["rimeforge-pass", "rimeforge-free/free-test", "rimeforge-free/free-test"],
+	["openrouter", "openai/gpt-test", RIMEFORGE_DEFAULT_MODEL_ID],
 ])("starts Cloud from the local %s model when nothing is remembered", (provider, model, expected) => {
 	writeModelSelectionStorageToWindow({
 		lastProvider: provider,
@@ -60,9 +60,9 @@ it.each([
 	});
 	expect(
 		getInitialChatConfig("local", { executionTarget: "cloud" }),
-	).toMatchObject({ provider: "cline", model: expected });
+	).toMatchObject({ provider: "rimeforge", model: expected });
 	writeModelSelectionStorageToWindow(
-		{ lastProvider: "cline", lastModelByProvider: { cline: "cloud-model" } },
+		{ lastProvider: "rimeforge", lastModelByProvider: { rimeforge: "cloud-model" } },
 		"cloud",
 	);
 	expect(getInitialCloudModel(provider, model)).toBe("cloud-model");

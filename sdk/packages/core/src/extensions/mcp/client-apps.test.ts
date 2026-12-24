@@ -67,7 +67,7 @@ process.stdin.on("end", () => process.exit(0));
 let tempRoot = "";
 
 beforeAll(() => {
-	tempRoot = mkdtempSync(join(tmpdir(), "cline-mcp-apps-"));
+	tempRoot = mkdtempSync(join(tmpdir(), "rimeforge-mcp-apps-"));
 	writeFileSync(join(tempRoot, "apps-server.js"), APPS_SERVER_SCRIPT);
 });
 

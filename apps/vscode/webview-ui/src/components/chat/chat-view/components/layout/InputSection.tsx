@@ -1,8 +1,8 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { isCloudTargetReady } from "@shared/cloud/cloud-sessions"
+import { GRAPHIZE_EVENT, GRAPHIZE_PROMPT } from "@shared/slashCommands"
 import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import React, { useCallback, useEffect, useRef, useState } from "react"
-import { GRAPHIZE_EVENT, GRAPHIZE_PROMPT } from "@shared/slashCommands"
 import ChatTextArea from "@/components/chat/ChatTextArea"
 import GitCompletionControls, { withGitCompletion } from "@/components/chat/GitCompletionControls"
 import QuotedMessagePreview from "@/components/chat/QuotedMessagePreview"
@@ -52,7 +52,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
 	const [processingAttachments, setProcessingAttachments] = useState(false)
 	const deliveryInFlight = useRef(false)
 	const { isAtBottom, scrollToBottomAuto } = scrollBehavior
-	const { turnState, cloudSessionsEnabled, cloudTaskTarget, currentCloudTask, clineMessages = [] } = useExtensionState()
+	const { turnState, cloudSessionsEnabled, cloudTaskTarget, currentCloudTask, rimeforgeMessages = [] } = useExtensionState()
 	const legacyTaskRunning =
 		turnState === undefined &&
 		(lastMessage?.partial === true || (lastMessage?.type === "say" && lastMessage.say === "api_req_started"))
@@ -61,7 +61,8 @@ export const InputSection: React.FC<InputSectionProps> = ({
 		turnState?.phase === "awaiting_approval" ||
 		(messageHandlers.errorRecoveryAvailable && pendingResponse === undefined && !messageHandlers.recoveryActionInFlight) ||
 		legacyTaskRunning
-	const cloudSelectedForNewTask = clineMessages.length === 0 && !!cloudSessionsEnabled && cloudTaskTarget?.target === "cloud"
+	const cloudSelectedForNewTask =
+		rimeforgeMessages.length === 0 && !!cloudSessionsEnabled && cloudTaskTarget?.target === "cloud"
 	// The task-target panel above the composer shows what is still missing.
 	const cloudTargetIncomplete = cloudSelectedForNewTask && !isCloudTargetReady(cloudTaskTarget)
 	// Local file paths cannot be read from a cloud sandbox. Refuse the send
@@ -69,7 +70,8 @@ export const InputSection: React.FC<InputSectionProps> = ({
 	const cloudFilesUnsupported = cloudSelectedForNewTask && selectedFiles.length > 0
 	// A provisioning sandbox has no session to queue a follow-up on yet; the draft stays in the composer.
 	const submitDisabled =
-		processingAttachments || (sendingDisabled && !allowSubmitWhileDisabled) ||
+		processingAttachments ||
+		(sendingDisabled && !allowSubmitWhileDisabled) ||
 		cloudTargetIncomplete ||
 		cloudFilesUnsupported ||
 		currentCloudTask?.status === "provisioning"
@@ -78,9 +80,17 @@ export const InputSection: React.FC<InputSectionProps> = ({
 	const quotes = quoteItems(activeQuote)
 	const hasText = !!inputValue.trim() || hasQuoteReplies(activeQuote)
 	const hasAttachments = selectedImages.length > 0 || selectedFiles.length > 0
-	const graphizeDisabled = submittingDelivery || submitDisabled || !!pendingResponse || hasText || quotes.length > 0 || hasAttachments ||
-		!!currentCloudTask || cloudSelectedForNewTask || legacyTaskRunning ||
-		(clineMessages.length > 0 && turnState?.phase !== "completed")
+	const graphizeDisabled =
+		submittingDelivery ||
+		submitDisabled ||
+		!!pendingResponse ||
+		hasText ||
+		quotes.length > 0 ||
+		hasAttachments ||
+		!!currentCloudTask ||
+		cloudSelectedForNewTask ||
+		legacyTaskRunning ||
+		(rimeforgeMessages.length > 0 && turnState?.phase !== "completed")
 	const graphize = useCallback(async () => {
 		if (deliveryInFlight.current) return
 		if (graphizeDisabled) {
@@ -110,7 +120,14 @@ export const InputSection: React.FC<InputSectionProps> = ({
 		setSubmittingDelivery(true)
 		setDeliveryError("")
 		try {
-			await messageHandlers.handleSendMessage(delivery === "queue" && !currentCloudTask && !cloudSelectedForNewTask ? withGitCompletion(inputValue, gitBranch) : inputValue, selectedImages, selectedFiles, delivery)
+			await messageHandlers.handleSendMessage(
+				delivery === "queue" && !currentCloudTask && !cloudSelectedForNewTask
+					? withGitCompletion(inputValue, gitBranch)
+					: inputValue,
+				selectedImages,
+				selectedFiles,
+				delivery,
+			)
 		} catch (error) {
 			setDeliveryError(error instanceof Error ? error.message : "Follow-up could not be sent.")
 		} finally {
@@ -133,13 +150,15 @@ export const InputSection: React.FC<InputSectionProps> = ({
 					{quotes.map((quote) => (
 						<QuotedMessagePreview
 							key={quote.index}
-							quote={quote}
 							onDismiss={() => setActiveQuote((current) => removeQuote(current, quote.index))}
-							onReplyChange={(reply) => setActiveQuote((current) => updateQuoteReply(current, quote.index, reply))}
 							onReference={() => {
-								setInputValue((current) => current + (current && !/\s$/.test(current) ? " " : "") + `#${quote.index} `)
+								setInputValue(
+									(current) => current + (current && !/\s$/.test(current) ? " " : "") + `#${quote.index} `,
+								)
 								textAreaRef.current?.focus()
 							}}
+							onReplyChange={(reply) => setActiveQuote((current) => updateQuoteReply(current, quote.index, reply))}
+							quote={quote}
 						/>
 					))}
 				</div>
@@ -171,26 +190,44 @@ export const InputSection: React.FC<InputSectionProps> = ({
 							Shove
 						</VSCodeButton>
 					</div>
-					<div className="text-xs text-description">Queue after task · Steer at next request · Shove interrupts generation</div>
+					<div className="text-xs text-description">
+						Queue after task · Steer at next request · Shove interrupts generation
+					</div>
 					{hasAttachments && <div className="text-xs text-description">Attachments require Queue.</div>}
 				</div>
 			)}
-			{deliveryError && <p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">{deliveryError}</p>}
+			{deliveryError && (
+				<p className="mx-3 text-xs text-[var(--vscode-errorForeground)]" role="alert">
+					{deliveryError}
+				</p>
+			)}
 			<ChatTextArea
 				activeQuote={activeQuote}
-				gitCompletionControls={!currentCloudTask && !cloudSelectedForNewTask ? <GitCompletionControls branch={gitBranch} onChange={setGitBranch} /> : undefined}
+				gitCompletionControls={
+					!currentCloudTask && !cloudSelectedForNewTask ? (
+						<GitCompletionControls branch={gitBranch} onChange={setGitBranch} />
+					) : undefined
+				}
 				graphizeDisabled={graphizeDisabled}
 				inputValue={inputValue}
-				onGraphize={() => void graphize()}
+				onAttachmentProcessingChange={setProcessingAttachments}
 				onFocusChange={handleFocusChange}
+				onGraphize={() => void graphize()}
 				onHeightChange={() => {
 					if (isAtBottom) {
 						scrollToBottomAuto()
 					}
 				}}
-				onAttachmentProcessingChange={setProcessingAttachments}
 				onSelectFilesAndImages={selectFilesAndImages}
-				onSend={() => messageHandlers.handleSendMessage(!currentCloudTask && !cloudSelectedForNewTask && (hasText || hasAttachments) ? withGitCompletion(inputValue, gitBranch) : inputValue, selectedImages, selectedFiles)}
+				onSend={() =>
+					messageHandlers.handleSendMessage(
+						!currentCloudTask && !cloudSelectedForNewTask && (hasText || hasAttachments)
+							? withGitCompletion(inputValue, gitBranch)
+							: inputValue,
+						selectedImages,
+						selectedFiles,
+					)
+				}
 				placeholderText={placeholderText}
 				ref={textAreaRef}
 				selectedFiles={selectedFiles}

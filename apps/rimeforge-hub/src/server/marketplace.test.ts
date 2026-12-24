@@ -24,21 +24,21 @@ import {
 } from "./marketplace";
 
 describe("marketplace installer", () => {
-	const originalWrapperPath = process.env.CLINE_WRAPPER_PATH;
-	const originalClineDir = process.env.CLINE_DIR;
+	const originalWrapperPath = process.env.RIMEFORGE_WRAPPER_PATH;
+	const originalRimeforgeDir = process.env.RIMEFORGE_DIR;
 	const originalHome = process.env.HOME;
-	const originalMcpSettingsPath = process.env.CLINE_MCP_SETTINGS_PATH;
+	const originalMcpSettingsPath = process.env.RIMEFORGE_MCP_SETTINGS_PATH;
 
 	afterEach(() => {
 		if (originalWrapperPath === undefined) {
-			delete process.env.CLINE_WRAPPER_PATH;
+			delete process.env.RIMEFORGE_WRAPPER_PATH;
 		} else {
-			process.env.CLINE_WRAPPER_PATH = originalWrapperPath;
+			process.env.RIMEFORGE_WRAPPER_PATH = originalWrapperPath;
 		}
-		if (originalClineDir === undefined) {
-			delete process.env.CLINE_DIR;
+		if (originalRimeforgeDir === undefined) {
+			delete process.env.RIMEFORGE_DIR;
 		} else {
-			process.env.CLINE_DIR = originalClineDir;
+			process.env.RIMEFORGE_DIR = originalRimeforgeDir;
 		}
 		if (originalHome === undefined) {
 			delete process.env.HOME;
@@ -46,24 +46,24 @@ describe("marketplace installer", () => {
 			process.env.HOME = originalHome;
 		}
 		if (originalMcpSettingsPath === undefined) {
-			delete process.env.CLINE_MCP_SETTINGS_PATH;
+			delete process.env.RIMEFORGE_MCP_SETTINGS_PATH;
 		} else {
-			process.env.CLINE_MCP_SETTINGS_PATH = originalMcpSettingsPath;
+			process.env.RIMEFORGE_MCP_SETTINGS_PATH = originalMcpSettingsPath;
 		}
 		vi.restoreAllMocks();
 	});
 
 	function createInstalledOfficialPlugin(
-		clineDir: string,
+		rimeforgeDir: string,
 		slug: string,
 	): string {
-		const sourceKey = `official:https://github.com/cline/plugins.git#plugins/${slug}`;
+		const sourceKey = `official:https://github.com/rimeforge/plugins.git#plugins/${slug}`;
 		const hash = createHash("sha256")
 			.update(sourceKey)
 			.digest("hex")
 			.slice(0, 12);
 		const installPath = join(
-			clineDir,
+			rimeforgeDir,
 			"plugins",
 			"_installed",
 			"official",
@@ -135,8 +135,8 @@ describe("marketplace installer", () => {
 		});
 	});
 
-	it("runs skills globally for Cline without prompts", async () => {
-		const homeDir = mkdtempSync(join(tmpdir(), "cline-marketplace-home-"));
+	it("runs skills globally for Rimeforge without prompts", async () => {
+		const homeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-home-"));
 		process.env.HOME = homeDir;
 		const spawnCommand = vi.fn(async () => {
 			mkdirSync(join(homeDir, ".agents", "skills", "web-design-guidelines"), {
@@ -180,20 +180,20 @@ describe("marketplace installer", () => {
 			"web-design-guidelines",
 			"-g",
 			"-a",
-			"cline",
+			"rimeforge",
 			"-y",
 		]);
 	});
 
 	it("skips skill install commands when the global skill already exists", async () => {
-		const homeDir = mkdtempSync(join(tmpdir(), "cline-marketplace-home-"));
+		const homeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-home-"));
 		process.env.HOME = homeDir;
-		mkdirSync(join(homeDir, ".agents", "skills", "cline-sdk"), {
+		mkdirSync(join(homeDir, ".agents", "skills", "rimeforge-sdk"), {
 			recursive: true,
 		});
 		writeFileSync(
-			join(homeDir, ".agents", "skills", "cline-sdk", "SKILL.md"),
-			"---\nname: cline-sdk\n---\n",
+			join(homeDir, ".agents", "skills", "rimeforge-sdk", "SKILL.md"),
+			"---\nname: rimeforge-sdk\n---\n",
 		);
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
@@ -205,58 +205,58 @@ describe("marketplace installer", () => {
 			installMarketplaceEntry(
 				{
 					entry: {
-						id: "cline-sdk",
+						id: "rimeforge-sdk",
 						type: "skill",
-						name: "Cline SDK",
-						install: { args: ["cline/sdk-skill"] },
+						name: "Rimeforge SDK",
+						install: { args: ["rimeforge/sdk-skill"] },
 					},
 				},
 				{ spawnCommand },
 			),
 		).resolves.toMatchObject({
 			status: "installed",
-			message: "Cline SDK is already installed.",
+			message: "Rimeforge SDK is already installed.",
 		});
 		expect(spawnCommand).not.toHaveBeenCalled();
 	});
 
-	it("reports Cline global skills as marketplace-installed", () => {
-		const clineDir = mkdtempSync(join(tmpdir(), "cline-marketplace-cline-"));
-		process.env.CLINE_DIR = clineDir;
-		mkdirSync(join(clineDir, "skills", "cline-sdk"), {
+	it("reports Rimeforge global skills as marketplace-installed", () => {
+		const rimeforgeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-rimeforge-"));
+		process.env.RIMEFORGE_DIR = rimeforgeDir;
+		mkdirSync(join(rimeforgeDir, "skills", "rimeforge-sdk"), {
 			recursive: true,
 		});
 		writeFileSync(
-			join(clineDir, "skills", "cline-sdk", "SKILL.md"),
-			"---\nname: cline-sdk\n---\n",
+			join(rimeforgeDir, "skills", "rimeforge-sdk", "SKILL.md"),
+			"---\nname: rimeforge-sdk\n---\n",
 		);
 
 		expect(
 			listMarketplaceInstalledEntries({
 				entries: [
 					{
-						id: "cline-sdk",
+						id: "rimeforge-sdk",
 						type: "skill",
-						name: "Cline SDK",
-						install: { args: ["cline/sdk-skill"] },
+						name: "Rimeforge SDK",
+						install: { args: ["rimeforge/sdk-skill"] },
 					},
 				],
 			}),
-		).toEqual({ installedKeys: ["skill:cline-sdk"] });
+		).toEqual({ installedKeys: ["skill:rimeforge-sdk"] });
 	});
 
-	it("accepts skill installs that create Cline global skills", async () => {
-		const homeDir = mkdtempSync(join(tmpdir(), "cline-marketplace-home-"));
-		const clineDir = join(homeDir, ".cline");
+	it("accepts skill installs that create Rimeforge global skills", async () => {
+		const homeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-home-"));
+		const rimeforgeDir = join(homeDir, ".rimeforge");
 		process.env.HOME = homeDir;
-		process.env.CLINE_DIR = clineDir;
+		process.env.RIMEFORGE_DIR = rimeforgeDir;
 		const spawnCommand = vi.fn(async () => {
-			mkdirSync(join(clineDir, "skills", "cline-sdk"), {
+			mkdirSync(join(rimeforgeDir, "skills", "rimeforge-sdk"), {
 				recursive: true,
 			});
 			writeFileSync(
-				join(clineDir, "skills", "cline-sdk", "SKILL.md"),
-				"---\nname: cline-sdk\n---\n",
+				join(rimeforgeDir, "skills", "rimeforge-sdk", "SKILL.md"),
+				"---\nname: rimeforge-sdk\n---\n",
 			);
 			return {
 				exitCode: 0,
@@ -269,26 +269,26 @@ describe("marketplace installer", () => {
 			installMarketplaceEntry(
 				{
 					entry: {
-						id: "cline-sdk",
+						id: "rimeforge-sdk",
 						type: "skill",
-						name: "Cline SDK",
-						install: { args: ["cline/sdk-skill"] },
+						name: "Rimeforge SDK",
+						install: { args: ["rimeforge/sdk-skill"] },
 					},
 				},
 				{ spawnCommand },
 			),
 		).resolves.toMatchObject({
 			status: "installed",
-			message: "Installed Cline SDK globally for Cline.",
+			message: "Installed Rimeforge SDK globally for Rimeforge.",
 		});
 	});
 
-	it("removes Cline global marketplace skills without prompts", async () => {
-		const homeDir = mkdtempSync(join(tmpdir(), "cline-marketplace-home-"));
+	it("removes Rimeforge global marketplace skills without prompts", async () => {
+		const homeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-home-"));
 		process.env.HOME = homeDir;
-		const skillDir = join(homeDir, ".agents", "skills", "cline-sdk");
+		const skillDir = join(homeDir, ".agents", "skills", "rimeforge-sdk");
 		mkdirSync(skillDir, { recursive: true });
-		writeFileSync(join(skillDir, "SKILL.md"), "---\nname: cline-sdk\n---\n");
+		writeFileSync(join(skillDir, "SKILL.md"), "---\nname: rimeforge-sdk\n---\n");
 		const spawnCommand = vi.fn(async () => {
 			rmSync(skillDir, { recursive: true, force: true });
 			return {
@@ -302,30 +302,30 @@ describe("marketplace installer", () => {
 			uninstallMarketplaceEntry(
 				{
 					entry: {
-						id: "cline-sdk",
+						id: "rimeforge-sdk",
 						type: "skill",
-						name: "Cline SDK",
-						install: { args: ["cline/sdk-skill"] },
+						name: "Rimeforge SDK",
+						install: { args: ["rimeforge/sdk-skill"] },
 					},
 				},
 				{ spawnCommand },
 			),
 		).resolves.toMatchObject({
 			status: "uninstalled",
-			message: "Uninstalled Cline SDK.",
+			message: "Uninstalled Rimeforge SDK.",
 		});
 		expect(spawnCommand).toHaveBeenCalledWith("npx", [
 			"-y",
 			SKILLS_CLI_PACKAGE,
 			"remove",
-			"cline-sdk",
+			"rimeforge-sdk",
 			"-g",
 			"-y",
 		]);
 	});
 
 	it("does not report project-local skills as marketplace-installed globals", () => {
-		const homeDir = mkdtempSync(join(tmpdir(), "cline-marketplace-home-"));
+		const homeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-home-"));
 		process.env.HOME = homeDir;
 
 		expect(
@@ -333,19 +333,19 @@ describe("marketplace installer", () => {
 				{
 					entries: [
 						{
-							id: "cline-sdk",
+							id: "rimeforge-sdk",
 							type: "skill",
-							name: "Cline SDK",
-							install: { args: ["cline/sdk-skill"] },
+							name: "Rimeforge SDK",
+							install: { args: ["rimeforge/sdk-skill"] },
 						},
 					],
 				},
 				{
 					skills: [
 						{
-							id: "cline-sdk",
-							name: "cline-sdk",
-							path: "/workspace/project/.agents/skills/cline-sdk/SKILL.md",
+							id: "rimeforge-sdk",
+							name: "rimeforge-sdk",
+							path: "/workspace/project/.agents/skills/rimeforge-sdk/SKILL.md",
 						},
 					],
 				},
@@ -354,7 +354,7 @@ describe("marketplace installer", () => {
 	});
 
 	it("rejects skill installs that exit zero but report failure", async () => {
-		const homeDir = mkdtempSync(join(tmpdir(), "cline-marketplace-home-"));
+		const homeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-home-"));
 		process.env.HOME = homeDir;
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
@@ -366,10 +366,10 @@ describe("marketplace installer", () => {
 			installMarketplaceEntry(
 				{
 					entry: {
-						id: "cline-sdk",
+						id: "rimeforge-sdk",
 						type: "skill",
-						name: "Cline SDK",
-						install: { args: ["cline/sdk-skill"] },
+						name: "Rimeforge SDK",
+						install: { args: ["rimeforge/sdk-skill"] },
 					},
 				},
 				{ spawnCommand },
@@ -378,7 +378,7 @@ describe("marketplace installer", () => {
 	});
 
 	it("redacts common secret formats from failed install output", async () => {
-		const homeDir = mkdtempSync(join(tmpdir(), "cline-marketplace-home-"));
+		const homeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-home-"));
 		process.env.HOME = homeDir;
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 1,
@@ -393,10 +393,10 @@ describe("marketplace installer", () => {
 			await installMarketplaceEntry(
 				{
 					entry: {
-						id: "cline-sdk",
+						id: "rimeforge-sdk",
 						type: "skill",
-						name: "Cline SDK",
-						install: { args: ["cline/sdk-skill"] },
+						name: "Rimeforge SDK",
+						install: { args: ["rimeforge/sdk-skill"] },
 					},
 				},
 				{ spawnCommand },
@@ -423,7 +423,7 @@ describe("marketplace installer", () => {
 	});
 
 	it("rejects skill installs before spawning when the global skill directory is not writable", async () => {
-		const homeDir = mkdtempSync(join(tmpdir(), "cline-marketplace-home-"));
+		const homeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-home-"));
 		process.env.HOME = homeDir;
 		mkdirSync(join(homeDir, ".agents"), { recursive: true });
 		writeFileSync(join(homeDir, ".agents", "skills"), "");
@@ -437,10 +437,10 @@ describe("marketplace installer", () => {
 			installMarketplaceEntry(
 				{
 					entry: {
-						id: "cline-sdk",
+						id: "rimeforge-sdk",
 						type: "skill",
-						name: "Cline SDK",
-						install: { args: ["cline/sdk-skill"] },
+						name: "Rimeforge SDK",
+						install: { args: ["rimeforge/sdk-skill"] },
 					},
 				},
 				{ spawnCommand },
@@ -452,7 +452,7 @@ describe("marketplace installer", () => {
 	});
 
 	it("rejects skill installs that do not create a global skill", async () => {
-		const homeDir = mkdtempSync(join(tmpdir(), "cline-marketplace-home-"));
+		const homeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-home-"));
 		process.env.HOME = homeDir;
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
@@ -464,19 +464,19 @@ describe("marketplace installer", () => {
 			installMarketplaceEntry(
 				{
 					entry: {
-						id: "cline-sdk",
+						id: "rimeforge-sdk",
 						type: "skill",
-						name: "Cline SDK",
-						install: { args: ["cline/sdk-skill"] },
+						name: "Rimeforge SDK",
+						install: { args: ["rimeforge/sdk-skill"] },
 					},
 				},
 				{ spawnCommand },
 			),
-		).rejects.toThrow("was not found in Cline's global skills directories");
+		).rejects.toThrow("was not found in Rimeforge's global skills directories");
 	});
 
-	it("runs official plugin installs through the current Cline CLI", async () => {
-		process.env.CLINE_WRAPPER_PATH = "/usr/local/bin/cline";
+	it("runs official plugin installs through the current Rimeforge CLI", async () => {
+		process.env.RIMEFORGE_WRAPPER_PATH = "/usr/local/bin/rimeforge";
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
 			stdout: JSON.stringify({ installPath: "/tmp/plugin" }),
@@ -495,7 +495,7 @@ describe("marketplace installer", () => {
 			{ spawnCommand },
 		);
 
-		expect(spawnCommand).toHaveBeenCalledWith("/usr/local/bin/cline", [
+		expect(spawnCommand).toHaveBeenCalledWith("/usr/local/bin/rimeforge", [
 			"plugin",
 			"install",
 			"marketplace-test-plugin",
@@ -503,8 +503,8 @@ describe("marketplace installer", () => {
 		]);
 	});
 
-	it("runs MCP installs through the current Cline CLI without prompts", async () => {
-		process.env.CLINE_WRAPPER_PATH = "/usr/local/bin/cline";
+	it("runs MCP installs through the current Rimeforge CLI without prompts", async () => {
+		process.env.RIMEFORGE_WRAPPER_PATH = "/usr/local/bin/rimeforge";
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
 			stdout: JSON.stringify({
@@ -551,7 +551,7 @@ describe("marketplace installer", () => {
 			},
 		});
 
-		expect(spawnCommand).toHaveBeenCalledWith("/usr/local/bin/cline", [
+		expect(spawnCommand).toHaveBeenCalledWith("/usr/local/bin/rimeforge", [
 			"mcp",
 			"install",
 			"--yes",
@@ -566,9 +566,9 @@ describe("marketplace installer", () => {
 	});
 
 	it("uninstalls official marketplace plugins through the shared core service", async () => {
-		const clineDir = mkdtempSync(join(tmpdir(), "cline-marketplace-plugin-"));
-		process.env.CLINE_DIR = clineDir;
-		const installPath = createInstalledOfficialPlugin(clineDir, "goal");
+		const rimeforgeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-plugin-"));
+		process.env.RIMEFORGE_DIR = rimeforgeDir;
+		const installPath = createInstalledOfficialPlugin(rimeforgeDir, "goal");
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
 			stdout: "",
@@ -597,7 +597,7 @@ describe("marketplace installer", () => {
 	});
 
 	it("resolves desktop installs from the server catalog instead of browser-sent args", async () => {
-		process.env.CLINE_WRAPPER_PATH = "/usr/local/bin/cline";
+		process.env.RIMEFORGE_WRAPPER_PATH = "/usr/local/bin/rimeforge";
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
 			stdout: JSON.stringify({ installPath: "/tmp/plugin" }),
@@ -628,7 +628,7 @@ describe("marketplace installer", () => {
 			},
 		);
 
-		expect(spawnCommand).toHaveBeenCalledWith("/usr/local/bin/cline", [
+		expect(spawnCommand).toHaveBeenCalledWith("/usr/local/bin/rimeforge", [
 			"plugin",
 			"install",
 			"marketplace-test-plugin",
@@ -637,9 +637,9 @@ describe("marketplace installer", () => {
 	});
 
 	it("resolves desktop uninstalls from the server catalog instead of browser-sent args", async () => {
-		const clineDir = mkdtempSync(join(tmpdir(), "cline-marketplace-plugin-"));
-		process.env.CLINE_DIR = clineDir;
-		const installPath = createInstalledOfficialPlugin(clineDir, "goal");
+		const rimeforgeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-plugin-"));
+		process.env.RIMEFORGE_DIR = rimeforgeDir;
+		const installPath = createInstalledOfficialPlugin(rimeforgeDir, "goal");
 		const spawnCommand = vi.fn(async () => ({
 			exitCode: 0,
 			stdout: "",
@@ -674,12 +674,12 @@ describe("marketplace installer", () => {
 		expect(existsSync(installPath)).toBe(false);
 	});
 
-	it("uninstalls MCP marketplace entries from Cline MCP settings", async () => {
+	it("uninstalls MCP marketplace entries from Rimeforge MCP settings", async () => {
 		const settingsPath = join(
-			mkdtempSync(join(tmpdir(), "cline-marketplace-mcp-")),
-			"cline_mcp_settings.json",
+			mkdtempSync(join(tmpdir(), "rimeforge-marketplace-mcp-")),
+			"rimeforge_mcp_settings.json",
 		);
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.RIMEFORGE_MCP_SETTINGS_PATH = settingsPath;
 		writeFileSync(
 			settingsPath,
 			JSON.stringify(
@@ -741,10 +741,10 @@ describe("marketplace installer", () => {
 
 	it("uninstalls local MCP servers by name", async () => {
 		const settingsPath = join(
-			mkdtempSync(join(tmpdir(), "cline-local-mcp-")),
-			"cline_mcp_settings.json",
+			mkdtempSync(join(tmpdir(), "rimeforge-local-mcp-")),
+			"rimeforge_mcp_settings.json",
 		);
-		process.env.CLINE_MCP_SETTINGS_PATH = settingsPath;
+		process.env.RIMEFORGE_MCP_SETTINGS_PATH = settingsPath;
 		writeFileSync(
 			settingsPath,
 			JSON.stringify(
@@ -777,8 +777,8 @@ describe("marketplace installer", () => {
 	});
 
 	it("uninstalls local skills by removing their configured skill directory", async () => {
-		const workspaceRoot = mkdtempSync(join(tmpdir(), "cline-local-skill-"));
-		const skillDir = join(workspaceRoot, ".cline", "skills", "review");
+		const workspaceRoot = mkdtempSync(join(tmpdir(), "rimeforge-local-skill-"));
+		const skillDir = join(workspaceRoot, ".rimeforge", "skills", "review");
 		mkdirSync(skillDir, { recursive: true });
 		const skillPath = join(skillDir, "SKILL.md");
 		writeFileSync(skillPath, "---\nname: review\n---\nReview changes.");
@@ -800,17 +800,17 @@ describe("marketplace installer", () => {
 		expect(existsSync(skillDir)).toBe(false);
 	});
 
-	it("reports official plugin marketplace entries installed from Cline home", () => {
-		const clineDir = mkdtempSync(join(tmpdir(), "cline-marketplace-test-"));
-		process.env.CLINE_DIR = clineDir;
+	it("reports official plugin marketplace entries installed from Rimeforge home", () => {
+		const rimeforgeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-test-"));
+		process.env.RIMEFORGE_DIR = rimeforgeDir;
 		const sourceKey =
-			"official:https://github.com/cline/plugins.git#plugins/goal";
+			"official:https://github.com/rimeforge/plugins.git#plugins/goal";
 		const hash = createHash("sha256")
 			.update(sourceKey)
 			.digest("hex")
 			.slice(0, 12);
 		mkdirSync(
-			join(clineDir, "plugins", "_installed", "official", `goal-${hash}`),
+			join(rimeforgeDir, "plugins", "_installed", "official", `goal-${hash}`),
 			{
 				recursive: true,
 			},
@@ -831,8 +831,8 @@ describe("marketplace installer", () => {
 	});
 
 	it("does not report plugin inventory substring matches as installed", () => {
-		process.env.CLINE_DIR = mkdtempSync(
-			join(tmpdir(), "cline-marketplace-test-"),
+		process.env.RIMEFORGE_DIR = mkdtempSync(
+			join(tmpdir(), "rimeforge-marketplace-test-"),
 		);
 
 		expect(
@@ -851,7 +851,7 @@ describe("marketplace installer", () => {
 					plugins: [
 						{
 							name: "goal-helper",
-							path: "/workspace/.cline/plugins/goal-helper/index.ts",
+							path: "/workspace/.rimeforge/plugins/goal-helper/index.ts",
 						},
 					],
 				},
@@ -860,16 +860,16 @@ describe("marketplace installer", () => {
 	});
 
 	it("skips invalid marketplace entries during installed-status checks", () => {
-		const clineDir = mkdtempSync(join(tmpdir(), "cline-marketplace-test-"));
-		process.env.CLINE_DIR = clineDir;
+		const rimeforgeDir = mkdtempSync(join(tmpdir(), "rimeforge-marketplace-test-"));
+		process.env.RIMEFORGE_DIR = rimeforgeDir;
 		const sourceKey =
-			"official:https://github.com/cline/plugins.git#plugins/goal";
+			"official:https://github.com/rimeforge/plugins.git#plugins/goal";
 		const hash = createHash("sha256")
 			.update(sourceKey)
 			.digest("hex")
 			.slice(0, 12);
 		mkdirSync(
-			join(clineDir, "plugins", "_installed", "official", `goal-${hash}`),
+			join(rimeforgeDir, "plugins", "_installed", "official", `goal-${hash}`),
 			{
 				recursive: true,
 			},
@@ -936,7 +936,7 @@ describe("marketplace installer", () => {
 			entries: [],
 		});
 		expect(fetchImpl).toHaveBeenCalledWith(
-			"https://cline.github.io/marketplace/catalog.json",
+			"https://rimeforge.github.io/marketplace/catalog.json",
 			{ headers: { Accept: "application/json" } },
 		);
 	});

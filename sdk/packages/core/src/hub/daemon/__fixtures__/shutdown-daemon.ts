@@ -7,9 +7,9 @@ import {
 	HUB_DAEMON_SHUTDOWN_DEADLINE_MS,
 } from "../shutdown-coordinator";
 
-const discoveryPath = process.env.CLINE_HUB_DISCOVERY_PATH?.trim();
-const dataDir = process.env.CLINE_DATA_DIR?.trim();
-const port = Number(process.env.CLINE_HUB_TEST_PORT);
+const discoveryPath = process.env.RIMEFORGE_HUB_DISCOVERY_PATH?.trim();
+const dataDir = process.env.RIMEFORGE_DATA_DIR?.trim();
+const port = Number(process.env.RIMEFORGE_HUB_TEST_PORT);
 const bunVersion = (process.versions as { bun?: string }).bun;
 
 if (

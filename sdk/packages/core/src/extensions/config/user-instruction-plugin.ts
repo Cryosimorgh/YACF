@@ -239,7 +239,7 @@ export function createUserInstructionPlugin(
 	].filter((value): value is "rules" | "tools" | "commands" => Boolean(value));
 
 	return {
-		name: "cline-user-instructions",
+		name: "rimeforge-user-instructions",
 		manifest: {
 			capabilities,
 		},
@@ -248,7 +248,7 @@ export function createUserInstructionPlugin(
 
 			if (options.includeRules) {
 				api.registerRule({
-					id: "cline-user-instructions:rules",
+					id: "rimeforge-user-instructions:rules",
 					source: "user-instruction-watcher",
 					content: () => loadRulesForSystemPromptFromWatcher(options.watcher),
 				});

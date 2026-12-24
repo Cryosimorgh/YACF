@@ -5,15 +5,15 @@ import type { AgentExtension, AgentTool, BasicLogger } from "@rimeforge/shared";
 import {
 	createTool,
 	FeatureFlag,
-	getClineEnvironmentConfig,
+	getRimeforgeEnvironmentConfig,
 } from "@rimeforge/shared";
-import { resolveClineDataDir } from "@rimeforge/shared/storage";
+import { resolveRimeforgeDataDir } from "@rimeforge/shared/storage";
 import {
 	OAuthReauthRequiredError,
 	RuntimeOAuthTokenManager,
 } from "../../runtime/orchestration/runtime-oauth-token-manager";
-import { isClineAccountFeatureEnabled } from "../../services/feature-flags/cline-account-feature-flags";
-import { resolveLocalClineAuthToken } from "../../services/providers/local-provider-service";
+import { isRimeforgeAccountFeatureEnabled } from "../../services/feature-flags/rimeforge-account-feature-flags";
+import { resolveLocalRimeforgeAuthToken } from "../../services/providers/local-provider-service";
 import { ProviderSettingsManager } from "../../services/storage/provider-settings-manager";
 import {
 	type ConnectorsRequest,
@@ -27,25 +27,25 @@ import {
  * multi-execute; saved desktop connection state never supplies model tools.
  * Local executions recheck account identity and beta access. Hosts supplying
  * a request callback own authentication without accessing local credentials.
- * The Cline API proxy scopes the tool-router session to the caller.
+ * The Rimeforge API proxy scopes the tool-router session to the caller.
  */
 const COMPOSIO_TOOL_TIMEOUT_MS = 120_000;
 
 export function resolveComposioConnectionStatePath(accountId: string): string {
 	const key = createHash("sha256").update(accountId).digest("hex");
-	return join(resolveClineDataDir(), "settings", "composio", `${key}.json`);
+	return join(resolveRimeforgeDataDir(), "settings", "composio", `${key}.json`);
 }
 
 function getAccountId(): string | undefined {
 	return (
 		new ProviderSettingsManager()
-			.getProviderSettings("cline")
+			.getProviderSettings("rimeforge")
 			?.auth?.accountId?.trim() || undefined
 	);
 }
 
 /**
- * Resolves the Cline account bearer token and API base URL for the proxy.
+ * Resolves the Rimeforge account bearer token and API base URL for the proxy.
  * Uses the refresh-aware OAuth manager (tokens expire between launches) and
  * falls back to the persisted token on transient failures. Managers coordinate
  * single-use refresh tokens through a lock shared across processes.
@@ -60,20 +60,20 @@ async function resolveConnectorsAuth(
 	try {
 		sharedTokenManager ??= new RuntimeOAuthTokenManager();
 		const resolution = await sharedTokenManager.resolveProviderApiKey({
-			providerId: "cline",
+			providerId: "rimeforge",
 		});
 		token = resolution?.apiKey ?? undefined;
 	} catch (error) {
 		if (error instanceof OAuthReauthRequiredError) return undefined;
 		// Fall back to the persisted token below.
 	}
-	token ??= resolveLocalClineAuthToken(manager.getProviderSettings("cline"));
+	token ??= resolveLocalRimeforgeAuthToken(manager.getProviderSettings("rimeforge"));
 	if (!token || getAccountId() !== accountId) {
 		return undefined;
 	}
-	const settings = manager.getProviderSettings("cline");
+	const settings = manager.getProviderSettings("rimeforge");
 	const baseUrl = (
-		settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl
+		settings?.baseUrl?.trim() || getRimeforgeEnvironmentConfig().apiBaseUrl
 	).replace(/\/+$/, "");
 	return { baseUrl, token };
 }
@@ -93,11 +93,11 @@ async function authorizeExecution(
 			error: {
 				successful: false,
 				error:
-					"The Cline account changed. Start a new session to use connector tools.",
+					"The Rimeforge account changed. Start a new session to use connector tools.",
 			},
 		};
 	}
-	if (!(await isClineAccountFeatureEnabled(FeatureFlag.CLINE_COMPOSIO_BETA))) {
+	if (!(await isRimeforgeAccountFeatureEnabled(FeatureFlag.RIMEFORGE_COMPOSIO_BETA))) {
 		return {
 			error: {
 				successful: false,
@@ -111,7 +111,7 @@ async function authorizeExecution(
 			error: {
 				successful: false,
 				error:
-					"Sign in to your Cline account to use connector tools (no account token available).",
+					"Sign in to your Rimeforge account to use connector tools (no account token available).",
 			},
 		};
 	}
@@ -147,7 +147,7 @@ export async function createComposioToolsExtension(options?: {
 	} else {
 		if (!accountId) return undefined;
 		if (
-			!(await isClineAccountFeatureEnabled(FeatureFlag.CLINE_COMPOSIO_BETA))
+			!(await isRimeforgeAccountFeatureEnabled(FeatureFlag.RIMEFORGE_COMPOSIO_BETA))
 		) {
 			return undefined;
 		}

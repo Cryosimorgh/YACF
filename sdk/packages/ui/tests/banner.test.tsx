@@ -69,7 +69,7 @@ describe("Banner", () => {
 				icon={[]}
 			/>,
 		);
-		expect(dom.container.querySelector(".cline-ui-banner__body")).toBeNull();
+		expect(dom.container.querySelector(".rimeforge-ui-banner__body")).toBeNull();
 		await render(<Banner description={0} />);
 		expect(
 			dom.container.querySelector('[data-slot="banner-description"]')
@@ -155,8 +155,8 @@ describe("Banner", () => {
 			/>,
 		);
 		const [retry, remove] = dom.container.querySelectorAll("button");
-		expect(retry.classList.contains("cline-ui-button-neutral")).toBe(true);
-		expect(remove.classList.contains("cline-ui-button-destructive")).toBe(true);
+		expect(retry.classList.contains("rimeforge-ui-button-neutral")).toBe(true);
+		expect(remove.classList.contains("rimeforge-ui-button-destructive")).toBe(true);
 	});
 
 	it("keeps dismissal optional and independent without hiding itself or submitting a form", async () => {

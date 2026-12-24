@@ -225,7 +225,7 @@ export const CompleteConversation = () => (
 					Done. Settings now uses the shared background, card, border, and
 					typography tokens in both light and dark modes.
 				</p>
-				<ul className="cline-markdown list-disc pl-5">
+				<ul className="rimeforge-markdown list-disc pl-5">
 					<li>Aligned navigation surfaces</li>
 					<li>Preserved product-specific settings behavior</li>
 					<li>Verified keyboard focus states</li>

@@ -140,7 +140,7 @@ describe("ItemCard", () => {
 		);
 		expect(
 			dom.container.querySelector(
-				'[data-slot="item-card-count"], [data-slot="item-card-content"], [data-slot="item-card-footer"], [data-slot="item-card-actions"], .cline-ui-item-card__icon, .cline-ui-item-card__description, .cline-ui-item-card__badges',
+				'[data-slot="item-card-count"], [data-slot="item-card-content"], [data-slot="item-card-footer"], [data-slot="item-card-actions"], .rimeforge-ui-item-card__icon, .rimeforge-ui-item-card__description, .rimeforge-ui-item-card__badges',
 			),
 		).toBeNull();
 	});

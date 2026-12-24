@@ -1,4 +1,4 @@
-import { ResolveProviderModelsRequest } from "@shared/proto/cline/models"
+import { ResolveProviderModelsRequest } from "@shared/proto/rimeforge/models"
 import { useCallback, useEffect } from "react"
 import { type ProviderId, useExtensionState } from "@/context/ExtensionStateContext"
 import { ModelsServiceClient } from "@/services/grpc-client"

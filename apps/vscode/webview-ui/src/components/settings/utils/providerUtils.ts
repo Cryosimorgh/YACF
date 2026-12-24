@@ -45,8 +45,8 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 			requestyModelId: undefined,
 			openAiModelId: undefined,
 			openRouterModelId: undefined,
-			clineModelId: undefined,
-			clinePassModelId: undefined,
+			rimeforgeModelId: undefined,
+			rimeforgePassModelId: undefined,
 			groqModelId: undefined,
 			basetenModelId: undefined,
 			huggingFaceModelId: undefined,
@@ -60,7 +60,7 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 			openAiModelInfo: undefined,
 			liteLlmModelInfo: undefined,
 			openRouterModelInfo: undefined,
-			clineModelInfo: undefined,
+			rimeforgeModelInfo: undefined,
 			requestyModelInfo: undefined,
 			groqModelInfo: undefined,
 			basetenModelInfo: undefined,
@@ -86,12 +86,14 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 	const openRouterModelInfo =
 		mode === "plan" ? apiConfiguration.planModeOpenRouterModelInfo : apiConfiguration.actModeOpenRouterModelInfo
 
-	const clineModelId = mode === "plan" ? apiConfiguration.planModeClineModelId : apiConfiguration.actModeClineModelId
-	const clineModelInfo = mode === "plan" ? apiConfiguration.planModeClineModelInfo : apiConfiguration.actModeClineModelInfo
-	const clinePassModelId =
-		mode === "plan" ? apiConfiguration.planModeClinePassModelId : apiConfiguration.actModeClinePassModelId
-	const clinePassModelInfo =
-		mode === "plan" ? apiConfiguration.planModeClinePassModelInfo : apiConfiguration.actModeClinePassModelInfo
+	const rimeforgeModelId =
+		mode === "plan" ? apiConfiguration.planModeRimeforgeModelId : apiConfiguration.actModeRimeforgeModelId
+	const rimeforgeModelInfo =
+		mode === "plan" ? apiConfiguration.planModeRimeforgeModelInfo : apiConfiguration.actModeRimeforgeModelInfo
+	const rimeforgePassModelId =
+		mode === "plan" ? apiConfiguration.planModeRimeforgePassModelId : apiConfiguration.actModeRimeforgePassModelId
+	const rimeforgePassModelInfo =
+		mode === "plan" ? apiConfiguration.planModeRimeforgePassModelInfo : apiConfiguration.actModeRimeforgePassModelInfo
 
 	return {
 		// Core fields
@@ -107,8 +109,8 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 		requestyModelId: mode === "plan" ? apiConfiguration.planModeRequestyModelId : apiConfiguration.actModeRequestyModelId,
 		openAiModelId: mode === "plan" ? apiConfiguration.planModeOpenAiModelId : apiConfiguration.actModeOpenAiModelId,
 		openRouterModelId,
-		clineModelId,
-		clinePassModelId,
+		rimeforgeModelId,
+		rimeforgePassModelId,
 		groqModelId: mode === "plan" ? apiConfiguration.planModeGroqModelId : apiConfiguration.actModeGroqModelId,
 		basetenModelId: mode === "plan" ? apiConfiguration.planModeBasetenModelId : apiConfiguration.actModeBasetenModelId,
 		huggingFaceModelId:
@@ -127,8 +129,8 @@ export function getModeSpecificFields(apiConfiguration: ApiConfiguration | undef
 		openAiModelInfo: mode === "plan" ? apiConfiguration.planModeOpenAiModelInfo : apiConfiguration.actModeOpenAiModelInfo,
 		liteLlmModelInfo: mode === "plan" ? apiConfiguration.planModeLiteLlmModelInfo : apiConfiguration.actModeLiteLlmModelInfo,
 		openRouterModelInfo,
-		clineModelInfo,
-		clinePassModelInfo,
+		rimeforgeModelInfo,
+		rimeforgePassModelInfo,
 		requestyModelInfo:
 			mode === "plan" ? apiConfiguration.planModeRequestyModelInfo : apiConfiguration.actModeRequestyModelInfo,
 		groqModelInfo: mode === "plan" ? apiConfiguration.planModeGroqModelInfo : apiConfiguration.actModeGroqModelInfo,
@@ -210,18 +212,18 @@ export async function syncModeConfigurations(
 			updates.actModeOpenRouterModelInfo = sourceFields.openRouterModelInfo
 			break
 
-		case "cline":
-			updates.planModeClineModelId = sourceFields.clineModelId
-			updates.actModeClineModelId = sourceFields.clineModelId
-			updates.planModeClineModelInfo = sourceFields.clineModelInfo
-			updates.actModeClineModelInfo = sourceFields.clineModelInfo
+		case "rimeforge":
+			updates.planModeRimeforgeModelId = sourceFields.rimeforgeModelId
+			updates.actModeRimeforgeModelId = sourceFields.rimeforgeModelId
+			updates.planModeRimeforgeModelInfo = sourceFields.rimeforgeModelInfo
+			updates.actModeRimeforgeModelInfo = sourceFields.rimeforgeModelInfo
 			break
 
-		case "cline-pass":
-			updates.planModeClinePassModelId = sourceFields.clinePassModelId
-			updates.actModeClinePassModelId = sourceFields.clinePassModelId
-			updates.planModeClinePassModelInfo = sourceFields.clinePassModelInfo
-			updates.actModeClinePassModelInfo = sourceFields.clinePassModelInfo
+		case "rimeforge-pass":
+			updates.planModeRimeforgePassModelId = sourceFields.rimeforgePassModelId
+			updates.actModeRimeforgePassModelId = sourceFields.rimeforgePassModelId
+			updates.planModeRimeforgePassModelInfo = sourceFields.rimeforgePassModelInfo
+			updates.actModeRimeforgePassModelInfo = sourceFields.rimeforgePassModelInfo
 			break
 
 		case "requesty":

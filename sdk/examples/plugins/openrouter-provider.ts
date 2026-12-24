@@ -3,14 +3,14 @@
  * Custom Model Provider Plugin Example
  *
  * Shows how a plugin can register a brand-new model provider so the agent can
- * run inference against it, no changes to Cline itself required.
+ * run inference against it, no changes to Rimeforge itself required.
  *
  * This example registers an OpenAI-compatible provider pointed at OpenRouter.
- * OpenRouter ships as a built-in provider in Cline already, so this example
+ * OpenRouter ships as a built-in provider in Rimeforge already, so this example
  * registers under a distinct id (`openrouter-plugin`) to avoid colliding with
  * the built-in. It exists to demonstrate the pattern. Swap the `BASE_URL`,
  * `API_KEY_ENV`, and `MODELS` below to add any OpenAI-compatible endpoint
- * (a self-hosted LiteLLM/vLLM gateway, an internal proxy, a niche provider Cline
+ * (a self-hosted LiteLLM/vLLM gateway, an internal proxy, a niche provider Rimeforge
  * does not bundle, etc.).
  *
  * How it works:
@@ -39,7 +39,7 @@ const BASE_URL = "https://openrouter.ai/api/v1";
 /** Env var the gateway reads for the API key when one is not passed in the
  * session config. */
 const API_KEY_ENV = "OPENROUTER_API_KEY";
-const DEFAULT_MODEL_ID = Llms.CLINE_DEFAULT_MODEL_ID;
+const DEFAULT_MODEL_ID = Llms.RIMEFORGE_DEFAULT_MODEL_ID;
 
 // ---------------------------------------------------------------------------
 // Model catalog

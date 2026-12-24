@@ -1,9 +1,9 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { isLocalRuntime } from "@rimeforge/shared/browser"
-import { buildModelInfoNameMap, type ModelInfo, openAiModelInfoSafeDefaults, resolveClinePassModelInfo } from "@shared/api"
-import type { OnboardingModel, OnboardingModelGroup } from "@shared/cline/onboarding"
-import { StringRequest } from "@shared/proto/cline/common"
-import type { OpenRouterModelInfo } from "@shared/proto/index.cline"
+import { buildModelInfoNameMap, type ModelInfo, openAiModelInfoSafeDefaults, resolveRimeforgePassModelInfo } from "@shared/api"
+import type { OpenRouterModelInfo } from "@shared/proto/index.rimeforge"
+import { StringRequest } from "@shared/proto/rimeforge/common"
+import type { OnboardingModel, OnboardingModelGroup } from "@shared/rimeforge/onboarding"
 import { VSCodeLink } from "@vscode/webview-ui-toolkit/react"
 import { AlertCircleIcon, CircleCheckIcon, CircleIcon, ListIcon, LoaderCircleIcon, ZapIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -22,17 +22,17 @@ import LocalModelsSection from "../settings/sections/LocalModelsSection"
 import { getModeSpecificFields } from "../settings/utils/providerUtils"
 import { useApiConfigurationHandlers } from "../settings/utils/useApiConfigurationHandlers"
 import WelcomeView from "../welcome/WelcomeView"
-import { setPendingClinePassSubscribe } from "./clinePassSubscribe"
 import {
-	CLINEPASS_GROUP,
 	getCapabilities,
-	getClineUIOnboardingGroups,
 	getOnboardingGroupDisplayName,
 	getPriceRange,
+	getRimeforgeUIOnboardingGroups,
 	getSpeedLabel,
 	type OnboardingModelsByGroup,
+	RIMEFORGEPASS_GROUP,
 } from "./data-models"
 import { getUserTypeSelections, NEW_USER_TYPE, STEP_CONFIG } from "./data-steps"
+import { setPendingRimeforgePassSubscribe } from "./rimeforgePassSubscribe"
 import { useOnboardingModels } from "./useOnboardingModels"
 
 type OnboardingPage =
@@ -64,7 +64,7 @@ const getOnboardingPage = (step: number, userType: NEW_USER_TYPE): OnboardingPag
 }
 
 type ModelSelectionProps = {
-	userType: NEW_USER_TYPE.FREE | NEW_USER_TYPE.POWER | NEW_USER_TYPE.CLINE_PASS
+	userType: NEW_USER_TYPE.FREE | NEW_USER_TYPE.POWER | NEW_USER_TYPE.RIMEFORGE_PASS
 	selectedModelId: string
 	onSelectModel: (modelId: string) => void
 	onboardingModels: OnboardingModelsByGroup
@@ -74,8 +74,8 @@ type ModelSelectionProps = {
 }
 
 function getModelGroupKey(userType: ModelSelectionProps["userType"]): keyof OnboardingModelsByGroup {
-	if (userType === NEW_USER_TYPE.CLINE_PASS) {
-		return "clinePass"
+	if (userType === NEW_USER_TYPE.RIMEFORGE_PASS) {
+		return "rimeforgePass"
 	}
 	return userType === NEW_USER_TYPE.FREE ? "free" : "power"
 }
@@ -89,10 +89,10 @@ const ModelSelection = ({
 	setSearchTerm,
 	onboardingModels,
 }: ModelSelectionProps) => {
-	const isClinePass = userType === NEW_USER_TYPE.CLINE_PASS
+	const isRimeforgePass = userType === NEW_USER_TYPE.RIMEFORGE_PASS
 	const modelGroups = onboardingModels[getModelGroupKey(userType)]
-	// ClinePass costs are covered by the subscription, so prices are hidden.
-	const hidePrice = isClinePass
+	// RimeforgePass costs are covered by the subscription, so prices are hidden.
+	const hidePrice = isRimeforgePass
 
 	const searchedModels = useMemo(() => {
 		if (!models || !searchTerm) {
@@ -159,11 +159,11 @@ const ModelSelection = ({
 		)
 	}
 
-	// No curated ClinePass models available: show an empty state rather than other models.
-	if (isClinePass && modelGroups.length === 0) {
+	// No curated RimeforgePass models available: show an empty state rather than other models.
+	if (isRimeforgePass && modelGroups.length === 0) {
 		return (
 			<div className="flex w-full max-w-lg flex-col items-center justify-center my-8 px-2 text-center">
-				<p className="text-foreground text-sm m-0">No ClinePass models are available right now.</p>
+				<p className="text-foreground text-sm m-0">No RimeforgePass models are available right now.</p>
 				<p className="text-foreground/70 text-sm mt-1">Please choose another option or try again later.</p>
 			</div>
 		)
@@ -173,13 +173,13 @@ const ModelSelection = ({
 		<div className="flex flex-col w-full items-center px-2">
 			<div className="flex w-full max-w-lg flex-col gap-6 my-4">
 				{modelGroups.map((group) => {
-					const isClinePassGroup = group.group === CLINEPASS_GROUP
+					const isRimeforgePassGroup = group.group === RIMEFORGEPASS_GROUP
 					return (
 						<div className="flex flex-col gap-3" key={group.group}>
 							<h4
 								className={cn(
 									"text-sm font-bold text-foreground/70 mb-2",
-									isClinePassGroup ? "normal-case" : "uppercase",
+									isRimeforgePassGroup ? "normal-case" : "uppercase",
 								)}>
 								{getOnboardingGroupDisplayName(group.group)}
 							</h4>
@@ -191,8 +191,8 @@ const ModelSelection = ({
 				})}
 			</div>
 
-			{/* SEARCH MODEL — hidden for ClinePass, whose selection is constrained to the curated list. */}
-			{!isClinePass && (
+			{/* SEARCH MODEL — hidden for RimeforgePass, whose selection is constrained to the curated list. */}
+			{!isRimeforgePass && (
 				<div className="flex w-full max-w-lg flex-col gap-6 my-4 border-t border-muted-foreground">
 					<div className="flex flex-col gap-3 mt-6" key="search-results">
 						<h4 className="text-sm font-bold text-foreground/70 uppercase mb-2">other options</h4>
@@ -345,7 +345,7 @@ const OnboardingStepContent = ({
 	if (step === 2) {
 		return null
 	}
-	if (userType === NEW_USER_TYPE.FREE || userType === NEW_USER_TYPE.POWER || userType === NEW_USER_TYPE.CLINE_PASS) {
+	if (userType === NEW_USER_TYPE.FREE || userType === NEW_USER_TYPE.POWER || userType === NEW_USER_TYPE.RIMEFORGE_PASS) {
 		return (
 			<ModelSelection
 				models={models}
@@ -372,10 +372,10 @@ const OnboardingStepContent = ({
 const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: OnboardingModelGroup }) => {
 	const { handleFieldsChange } = useApiConfigurationHandlers()
 	const { openRouterModels, hideSettings, hideAccount, setShowWelcome, apiConfiguration, mode } = useExtensionState()
-	// Only Use with Cline sets the provider, so finishing before it would leave Cline without one.
+	// Only Use with Rimeforge sets the provider, so finishing before it would leave Rimeforge without one.
 	const localModelChosen = isLocalRuntime(getModeSpecificFields(apiConfiguration, mode).apiProvider)
-	const { models: clineModels } = useProviderModels("cline")
-	const { commitSelection } = useProviderConfig("cline")
+	const { models: rimeforgeModels } = useProviderModels("rimeforge")
+	const { commitSelection } = useProviderConfig("rimeforge")
 	const loginAttemptIdRef = useRef(0)
 	const loginLoadingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 	const viewedPageTelemetryKeysRef = useRef<Set<string>>(new Set())
@@ -387,12 +387,12 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 	const [selectedModelId, setSelectedModelId] = useState("")
 	const [searchTerm, setSearchTerm] = useState("")
 
-	const models = useMemo(() => getClineUIOnboardingGroups(onboardingModels), [onboardingModels])
+	const models = useMemo(() => getRimeforgeUIOnboardingGroups(onboardingModels), [onboardingModels])
 	// Gate on models so a fallback/empty response can't route users into the dead-end empty step.
-	const showClinePass = models.clinePass.length > 0
-	const userTypeSelections = useMemo(() => getUserTypeSelections(showClinePass), [showClinePass])
-	// ClinePass model IDs (e.g. "cline-pass/glm-5.2") aren't keyed in openRouterModels,
-	// so resolve their info via the slug-based lookup used by ClinePassProvider.
+	const showRimeforgePass = models.rimeforgePass.length > 0
+	const userTypeSelections = useMemo(() => getUserTypeSelections(showRimeforgePass), [showRimeforgePass])
+	// RimeforgePass model IDs (e.g. "rimeforge-pass/glm-5.2") aren't keyed in openRouterModels,
+	// so resolve their info via the slug-based lookup used by RimeforgePassProvider.
 	const openRouterModelsByName = useMemo(() => buildModelInfoNameMap(openRouterModels), [openRouterModels])
 	const onboardingModelById = useMemo(() => {
 		return new Map(onboardingModels.models.map((model) => [model.id, model]))
@@ -401,10 +401,12 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 
 	useEffect(() => {
 		setSearchTerm("")
-		const groupKey = userType === NEW_USER_TYPE.CLINE_PASS ? "clinePass" : userType === NEW_USER_TYPE.POWER ? "power" : "free"
-		// ClinePass must stay within its curated list (never fall back to a free/OpenRouter model
-		// under the cline-pass provider). Free/Frontier fall back to free if their group is empty.
-		const modelGroup = userType === NEW_USER_TYPE.CLINE_PASS ? models[groupKey][0] : (models[groupKey][0] ?? models.free[0])
+		const groupKey =
+			userType === NEW_USER_TYPE.RIMEFORGE_PASS ? "rimeforgePass" : userType === NEW_USER_TYPE.POWER ? "power" : "free"
+		// RimeforgePass must stay within its curated list (never fall back to a free/OpenRouter model
+		// under the rimeforge-pass provider). Free/Frontier fall back to free if their group is empty.
+		const modelGroup =
+			userType === NEW_USER_TYPE.RIMEFORGE_PASS ? models[groupKey][0] : (models[groupKey][0] ?? models.free[0])
 		const userGroupInitModel = modelGroup?.models[0]
 		setSelectedModelId(userGroupInitModel?.id ?? "")
 	}, [userType, models])
@@ -465,21 +467,21 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 	const finishOnboarding = useCallback(
 		async (updateModelId: boolean, step: number, markCompleted = true) => {
 			const modelSelected = (updateModelId && selectedModelId) || undefined
-			// Guard: never save a non-ClinePass model id under the cline-pass provider.
-			const isClinePassModel = selectedModelId.startsWith("cline-pass/")
+			// Guard: never save a non-RimeforgePass model id under the rimeforge-pass provider.
+			const isRimeforgePassModel = selectedModelId.startsWith("rimeforge-pass/")
 			if (modelSelected) {
-				if (userType === NEW_USER_TYPE.CLINE_PASS && isClinePassModel) {
-					const clinePassModelInfo = resolveClinePassModelInfo(selectedModelId, openRouterModelsByName)
+				if (userType === NEW_USER_TYPE.RIMEFORGE_PASS && isRimeforgePassModel) {
+					const rimeforgePassModelInfo = resolveRimeforgePassModelInfo(selectedModelId, openRouterModelsByName)
 					await handleFieldsChange({
-						planModeClinePassModelId: selectedModelId,
-						actModeClinePassModelId: selectedModelId,
-						planModeClinePassModelInfo: clinePassModelInfo,
-						actModeClinePassModelInfo: clinePassModelInfo,
-						planModeApiProvider: "cline-pass",
-						actModeApiProvider: "cline-pass",
+						planModeRimeforgePassModelId: selectedModelId,
+						actModeRimeforgePassModelId: selectedModelId,
+						planModeRimeforgePassModelInfo: rimeforgePassModelInfo,
+						actModeRimeforgePassModelInfo: rimeforgePassModelInfo,
+						planModeApiProvider: "rimeforge-pass",
+						actModeApiProvider: "rimeforge-pass",
 					})
-				} else if (userType !== NEW_USER_TYPE.CLINE_PASS) {
-					const selectedModelInfo = clineModels[selectedModelId] ??
+				} else if (userType !== NEW_USER_TYPE.RIMEFORGE_PASS) {
+					const selectedModelInfo = rimeforgeModels[selectedModelId] ??
 						onboardingModelById.get(selectedModelId)?.info ?? {
 							...openAiModelInfoSafeDefaults,
 							name: selectedModelId,
@@ -487,27 +489,27 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 
 					await Promise.all([
 						commitSelection("plan", {
-							providerId: "cline",
+							providerId: "rimeforge",
 							modelId: selectedModelId,
 						}),
 						commitSelection("act", {
-							providerId: "cline",
+							providerId: "rimeforge",
 							modelId: selectedModelId,
 						}),
 					])
 
 					await handleFieldsChange({
-						planModeClineModelId: selectedModelId,
-						actModeClineModelId: selectedModelId,
-						planModeClineModelInfo: selectedModelInfo,
-						actModeClineModelInfo: selectedModelInfo,
-						planModeApiProvider: "cline",
-						actModeApiProvider: "cline",
+						planModeRimeforgeModelId: selectedModelId,
+						actModeRimeforgeModelId: selectedModelId,
+						planModeRimeforgeModelInfo: selectedModelInfo,
+						actModeRimeforgeModelInfo: selectedModelInfo,
+						planModeApiProvider: "rimeforge",
+						actModeApiProvider: "rimeforge",
 					})
 				} else {
-					// ClinePass selected but the id isn't a cline-pass/ model: skip the write
+					// RimeforgePass selected but the id isn't a rimeforge-pass/ model: skip the write
 					// (avoids a bad provider config) and log so the no-op is observable.
-					console.error(`Skipped ClinePass provider setup: unexpected model id "${selectedModelId}"`)
+					console.error(`Skipped RimeforgePass provider setup: unexpected model id "${selectedModelId}"`)
 				}
 			}
 
@@ -533,7 +535,7 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 			selectedModelId,
 			openRouterModels,
 			openRouterModelsByName,
-			clineModels,
+			rimeforgeModels,
 			onboardingModelById,
 			commitSelection,
 			setShowWelcome,
@@ -596,15 +598,15 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 
 			switch (action) {
 				case "signup":
-					// ClinePass: record the intent so App opens the subscription page once auth
+					// RimeforgePass: record the intent so App opens the subscription page once auth
 					// completes (App outlives this view, which unmounts on auth). Login flow unchanged.
-					setPendingClinePassSubscribe(userType === NEW_USER_TYPE.CLINE_PASS)
+					setPendingRimeforgePassSubscribe(userType === NEW_USER_TYPE.RIMEFORGE_PASS)
 					captureNavigation("signup_clicked", stepNumber + 1)
 					setStepNumber(stepNumber + 1)
 					await loginAndFinishOnboarding(true, stepNumber + 1)
 					break
 				case "signin":
-					setPendingClinePassSubscribe(false)
+					setPendingRimeforgePassSubscribe(false)
 					captureNavigation("signin_clicked")
 					await loginAndFinishOnboarding(true, stepNumber)
 					break
@@ -613,8 +615,8 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 					setStepNumber(stepNumber + 1)
 					break
 				case "back":
-					// Abandon any pending ClinePass subscription redirect when the user goes back.
-					setPendingClinePassSubscribe(false)
+					// Abandon any pending RimeforgePass subscription redirect when the user goes back.
+					setPendingRimeforgePassSubscribe(false)
 					captureNavigation("back_clicked", stepNumber - 1)
 					setStepNumber(stepNumber - 1)
 					break
@@ -650,7 +652,7 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 
 				<div className="flex-1 w-full flex max-w-lg overflow-y-auto min-h-0">
 					<OnboardingStepContent
-						models={Object.keys(clineModels).length > 0 ? clineModels : openRouterModels}
+						models={Object.keys(rimeforgeModels).length > 0 ? rimeforgeModels : openRouterModels}
 						onboardingModels={models}
 						onSelectModel={onModelClick}
 						onSelectUserType={onUserTypeClick}
@@ -665,12 +667,12 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 
 				<footer className="flex w-full max-w-lg flex-col gap-3 my-2 px-2 overflow-hidden flex-shrink-0">
 					{stepDisplayInfo.buttons.map((btn) => {
-						// Block ClinePass signup when no ClinePass model is selected (e.g. empty list).
+						// Block RimeforgePass signup when no RimeforgePass model is selected (e.g. empty list).
 						const isLoginAction = btn.action === "signin" || btn.action === "signup"
 						const showSpinner = isActionLoading && isLoginAction
 						const disabled =
 							isActionLoading ||
-							(btn.action === "signup" && userType === NEW_USER_TYPE.CLINE_PASS && !selectedModelId) ||
+							(btn.action === "signup" && userType === NEW_USER_TYPE.RIMEFORGE_PASS && !selectedModelId) ||
 							(btn.action === "done" && currentPage === "local_models" && !localModelChosen)
 						return (
 							<Button
@@ -695,7 +697,7 @@ const OnboardingViewContent = ({ onboardingModels }: { onboardingModels: Onboard
 						<div className="items-center justify-center flex text-sm text-foreground gap-2 mb-3 text-pretty">
 							<AlertCircleIcon className="shrink-0 size-2" />{" "}
 							{currentPage === "local_models" && !localModelChosen
-								? "Choose Use with Cline on a model to continue"
+								? "Choose Use with Rimeforge on a model to continue"
 								: "You can change this later in settings"}
 						</div>
 					)}

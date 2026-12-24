@@ -106,7 +106,7 @@ describe.skipIf(!windows)("Windows installer process cleanup", () => {
 			Bun.spawnSync([nsis, "/VERSION"]).stdout.toString().trim(),
 			`makensis is not the ${NSIS_VERSION} that the locked Tauri CLI bundles installers with`,
 		).toBe(NSIS_VERSION);
-		root = mkdtempSync(path.join(tmpdir(), "cline-installer-test-"));
+		root = mkdtempSync(path.join(tmpdir(), "rimeforge-installer-test-"));
 		fixture = path.join(root, "fixture.exe");
 		const source = path.join(root, "fixture.ts");
 		writeFileSync(
@@ -136,8 +136,8 @@ Unicode true
 RequestExecutionLevel user
 !include FileFunc.nsh
 !include "${nsisString(hook)}"
-!define MAINBINARYNAME "cline-app"
-Name "Cline cleanup test"
+!define MAINBINARYNAME "rimeforge-app"
+Name "Rimeforge cleanup test"
 OutFile "${nsisString(installer)}"
 Page instfiles
 AutoCloseWindow true
@@ -158,7 +158,7 @@ Section
     Quit
   CreateDirectory "$INSTDIR"
   ClearErrors
-  FileOpen $0 "$INSTDIR\\cline-cli.exe" w
+  FileOpen $0 "$INSTDIR\\rimeforge-cli.exe" w
   IfErrors 0 +3
     SetErrorLevel 4
     Quit
@@ -170,8 +170,8 @@ SectionEnd
 Section "Uninstall"
   !insertmacro NSIS_HOOK_PREUNINSTALL
   ClearErrors
-  Delete "$INSTDIR\\cline-cli.exe"
-  Delete "$INSTDIR\\cline-app.exe"
+  Delete "$INSTDIR\\rimeforge-cli.exe"
+  Delete "$INSTDIR\\rimeforge-app.exe"
   IfErrors 0 +2
     SetErrorLevel 5
 SectionEnd
@@ -201,28 +201,28 @@ SectionEnd
 		const dir = path.join(root, "fresh install");
 		expect(await run(installer, ["/S", `/D=${dir}`])).toBe(0);
 		expect(await run(installer, ["/S", `/D=${dir}`])).toBe(0);
-		expect(readFileSync(path.join(dir, "cline-cli.exe"), "utf8")).toBe(
+		expect(readFileSync(path.join(dir, "rimeforge-cli.exe"), "utf8")).toBe(
 			"replaced",
 		);
 	}, 120_000);
 
 	test("stops all target x64 processes, releases the file, and preserves another install", async () => {
-		const dir = path.join(root, "Cline 'quoted' $ space (测试)");
-		const beta = await start(`${dir} Beta`, "cline-cli.exe");
+		const dir = path.join(root, "Rimeforge 'quoted' $ space (测试)");
+		const beta = await start(`${dir} Beta`, "rimeforge-cli.exe");
 		const targets = [
-			await start(dir, "cline-app.exe"),
-			await start(dir, "cline-cli.exe"),
-			await start(dir, "cline-cli.exe"),
+			await start(dir, "rimeforge-app.exe"),
+			await start(dir, "rimeforge-cli.exe"),
+			await start(dir, "rimeforge-cli.exe"),
 		];
 		// Windows must actually have the executable locked before the test.
 		expect(() =>
-			writeFileSync(path.join(dir, "cline-cli.exe"), "locked"),
+			writeFileSync(path.join(dir, "rimeforge-cli.exe"), "locked"),
 		).toThrow();
 		expect(await run(installer, ["/S", `/D=${dir}`])).toBe(0);
 		await waitFor(() =>
 			targets.every((p) => p.exitCode !== null || p.signalCode !== null),
 		);
-		expect(readFileSync(path.join(dir, "cline-cli.exe"), "utf8")).toBe(
+		expect(readFileSync(path.join(dir, "rimeforge-cli.exe"), "utf8")).toBe(
 			"replaced",
 		);
 		expect(beta.exitCode).toBeNull();
@@ -232,14 +232,14 @@ SectionEnd
 	test("uninstaller releases the same files before deleting them", async () => {
 		const dir = path.join(root, "uninstall");
 		expect(await run(installer, ["/S", `/D=${dir}`])).toBe(0);
-		copyFileSync(fixture, path.join(dir, "cline-cli.exe"));
-		const target = await start(dir, "cline-cli.exe");
+		copyFileSync(fixture, path.join(dir, "rimeforge-cli.exe"));
+		const target = await start(dir, "rimeforge-cli.exe");
 		// _?= disables NSIS's temp-copy trampoline so we wait for the real exit.
 		expect(
 			await run(path.join(dir, "uninstall.exe"), ["/S", `_?=${dir}`]),
 		).toBe(0);
 		await waitFor(() => target.exitCode !== null || target.signalCode !== null);
-		expect(existsSync(path.join(dir, "cline-cli.exe"))).toBe(false);
+		expect(existsSync(path.join(dir, "rimeforge-cli.exe"))).toBe(false);
 	}, 120_000);
 
 	test("upgrade stops and removes the earlier backend executable", async () => {
@@ -248,7 +248,7 @@ SectionEnd
 		expect(await run(installer, ["/S", `/D=${dir}`])).toBe(0);
 		await waitFor(() => legacy.exitCode !== null || legacy.signalCode !== null);
 		expect(existsSync(path.join(dir, "code-sidecar.exe"))).toBe(false);
-		expect(readFileSync(path.join(dir, "cline-cli.exe"), "utf8")).toBe(
+		expect(readFileSync(path.join(dir, "rimeforge-cli.exe"), "utf8")).toBe(
 			"replaced",
 		);
 	}, 120_000);
@@ -259,10 +259,10 @@ SectionEnd
 		const dir = path.join(root, "failure");
 		// RmRegisterResources rejects directories with ERROR_ACCESS_DENIED.
 		// This exercises a real native error, not an injected API mock.
-		mkdirSync(path.join(dir, "cline-app.exe"), { recursive: true });
-		writeFileSync(path.join(dir, "cline-cli.exe"), "untouched");
+		mkdirSync(path.join(dir, "rimeforge-app.exe"), { recursive: true });
+		writeFileSync(path.join(dir, "rimeforge-cli.exe"), "untouched");
 		expect(await run(installer, ["/S", `/D=${dir}`])).toBe(2);
-		expect(readFileSync(path.join(dir, "cline-cli.exe"), "utf8")).toBe(
+		expect(readFileSync(path.join(dir, "rimeforge-cli.exe"), "utf8")).toBe(
 			"untouched",
 		);
 		expect(existsSync(path.join(dir, "uninstall.exe"))).toBe(false);

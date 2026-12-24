@@ -43,23 +43,23 @@ function createCliEnv(
 
 	return {
 		HOME: homeDir,
-		CLINE_DATA_DIR: dataDir,
-		CLINE_DB_DATA_DIR: path.join(dataDir, "db"),
-		CLINE_SESSION_DATA_DIR: sessionDir,
-		CLINE_TEAM_DATA_DIR: teamDir,
-		CLINE_SESSION_BACKEND_MODE: "local",
-		CLINE_PROVIDER_SETTINGS_PATH: path.join(
+		RIMEFORGE_DATA_DIR: dataDir,
+		RIMEFORGE_DB_DATA_DIR: path.join(dataDir, "db"),
+		RIMEFORGE_SESSION_DATA_DIR: sessionDir,
+		RIMEFORGE_TEAM_DATA_DIR: teamDir,
+		RIMEFORGE_SESSION_BACKEND_MODE: "local",
+		RIMEFORGE_PROVIDER_SETTINGS_PATH: path.join(
 			dataDir,
 			"settings",
 			"providers.json",
 		),
-		CLINE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
-		CLINE_TELEMETRY_DISABLED: "1",
-		CLINE_NO_AUTO_UPDATE: "1",
-		// Without this, the ClinePass promo dialog renders over the chat view.
+		RIMEFORGE_HOOKS_LOG_PATH: path.join(dataDir, "logs", "hooks.jsonl"),
+		RIMEFORGE_TELEMETRY_DISABLED: "1",
+		RIMEFORGE_NO_AUTO_UPDATE: "1",
+		// Without this, the RimeforgePass promo dialog renders over the chat view.
 		// The stream-grepping interactive suite doesn't notice the overlay, but
 		// tuistory's screen snapshot reflects what the user actually sees.
-		CLINE_DISABLE_CLINE_PASS_NOTICE: "1",
+		RIMEFORGE_DISABLE_RIMEFORGE_PASS_NOTICE: "1",
 		// The parent vitest process sets CI/VITEST; clear them so the spawned
 		// CLI renders as a real interactive terminal.
 		CI: undefined,
@@ -201,7 +201,7 @@ describe("cli tuistory e2e", () => {
 		expect(await session.text()).not.toContain("←/→ switch tabs");
 	});
 
-	it("launches config view directly with `cline config`", async () => {
+	it("launches config view directly with `rimeforge config`", async () => {
 		const session = await launchCli(["config"]);
 		await session.waitForText("←/→ switch tabs", {
 			timeout: LAUNCH_TIMEOUT_MS,
@@ -211,13 +211,13 @@ describe("cli tuistory e2e", () => {
 		expect(screen).toContain("▸ Provider");
 	});
 
-	it("dismisses the ClinePass promo with any key and marks it as shown", async () => {
+	it("dismisses the RimeforgePass promo with any key and marks it as shown", async () => {
 		// Re-enable the promo dialog that the shared env suppresses.
-		const env = createCliEnv({ CLINE_DISABLE_CLINE_PASS_NOTICE: undefined });
-		const dataDir = env.CLINE_DATA_DIR as string;
+		const env = createCliEnv({ RIMEFORGE_DISABLE_RIMEFORGE_PASS_NOTICE: undefined });
+		const dataDir = env.RIMEFORGE_DATA_DIR as string;
 		const session = await launchCli([], env);
 
-		await session.waitForText("Try ClinePass", { timeout: LAUNCH_TIMEOUT_MS });
+		await session.waitForText("Try RimeforgePass", { timeout: LAUNCH_TIMEOUT_MS });
 		await session.waitForText("Press Enter to open, any other key to close", {
 			timeout: UI_TIMEOUT_MS,
 		});
@@ -226,13 +226,13 @@ describe("cli tuistory e2e", () => {
 		// some terminals, notably on Windows).
 		await session.type("x");
 		await session.text({
-			waitFor: (text) => !text.includes("Try ClinePass"),
+			waitFor: (text) => !text.includes("Try RimeforgePass"),
 			timeout: UI_TIMEOUT_MS,
 		});
 
 		const screen = await session.text();
 		expect(screen).toContain("What can I do for you?");
-		expect(screen).not.toContain("Open ClinePass");
+		expect(screen).not.toContain("Open RimeforgePass");
 
 		// The "shown" marker is persisted once the dialog is dismissed so the
 		// promo doesn't reappear on the next launch.
@@ -240,14 +240,14 @@ describe("cli tuistory e2e", () => {
 		await session.waitIdle({ timeout: UI_TIMEOUT_MS });
 		expect(existsSync(markerPath)).toBe(true);
 		expect(readFileSync(markerPath, "utf8")).toContain(
-			'"cline-cli-cline-pass-intro": true',
+			'"rimeforge-cli-rimeforge-pass-intro": true',
 		);
 	});
 
 	it("asks once before starting in a folder that is not trusted yet", async () => {
 		const env = createCliEnv();
 		const trustPath = path.join(
-			env.CLINE_DATA_DIR as string,
+			env.RIMEFORGE_DATA_DIR as string,
 			"settings",
 			"trusted-workspaces.json",
 		);

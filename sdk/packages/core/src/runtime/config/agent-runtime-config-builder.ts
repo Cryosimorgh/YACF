@@ -26,7 +26,7 @@ import type {
 	BasicLogger,
 	ITelemetryService,
 } from "@rimeforge/shared";
-import { version as clineCoreVersion } from "../../../package.json";
+import { version as coreVersion } from "../../../package.json";
 
 /**
  * Inputs required to assemble an `AgentRuntimeConfig`. Distinct from
@@ -103,7 +103,7 @@ export function createAgentRuntimeConfig(
 		distinctId: agentConfig.distinctId,
 		clientName: agentConfig.extensionContext?.client?.name,
 		clientVersion: agentConfig.extensionContext?.client?.version,
-		clineCoreVersion,
+		coreVersion,
 		sessionId: input.sessionId ?? agentConfig.sessionId,
 		agentId: input.agentId,
 		conversationId: input.conversationId,

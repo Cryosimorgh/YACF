@@ -35,8 +35,8 @@ export const AgentComposer = forwardRef<HTMLDivElement, AgentComposerProps>(
 					ref={ref}
 					className={clsx(
 						variant === "welcome"
-							? "overflow-visible rounded-cline-ui-xl border border-cline-ui-border/90 bg-cline-ui-surface-1/40 shadow-[0_24px_80px_-56px_color-mix(in_oklab,var(--primary)_72%,transparent)] backdrop-blur-md"
-							: "overflow-visible rounded-cline-ui-xl border border-cline-ui-border bg-cline-ui-surface-2 backdrop-blur-sm focus-within:border-cline-ui-primary/50 focus-within:ring-1 focus-within:ring-cline-ui-primary/20",
+							? "overflow-visible rounded-rimeforge-ui-xl border border-rimeforge-ui-border/90 bg-rimeforge-ui-surface-1/40 shadow-[0_24px_80px_-56px_color-mix(in_oklab,var(--primary)_72%,transparent)] backdrop-blur-md"
+							: "overflow-visible rounded-rimeforge-ui-xl border border-rimeforge-ui-border bg-rimeforge-ui-surface-2 backdrop-blur-sm focus-within:border-rimeforge-ui-primary/50 focus-within:ring-1 focus-within:ring-rimeforge-ui-primary/20",
 						className,
 					)}
 				/>
@@ -89,8 +89,8 @@ export const AgentComposerField = forwardRef<
 			ref={ref}
 			className={clsx(
 				variant === "welcome"
-					? "flex items-end gap-2 border-cline-ui-border focus-within:border-cline-ui-primary/50 focus-within:ring-cline-ui-primary/20 min-h-16 rounded-none border-0 bg-transparent px-0 py-0 focus-within:ring-0"
-					: "flex gap-2 border-cline-ui-border focus-within:ring-cline-ui-primary/20 min-h-24 items-start rounded-none border-0 bg-transparent px-0 py-0 focus-within:border-transparent focus-within:ring-0",
+					? "flex items-end gap-2 border-rimeforge-ui-border focus-within:border-rimeforge-ui-primary/50 focus-within:ring-rimeforge-ui-primary/20 min-h-16 rounded-none border-0 bg-transparent px-0 py-0 focus-within:ring-0"
+					: "flex gap-2 border-rimeforge-ui-border focus-within:ring-rimeforge-ui-primary/20 min-h-24 items-start rounded-none border-0 bg-transparent px-0 py-0 focus-within:border-transparent focus-within:ring-0",
 				className,
 			)}
 		/>
@@ -99,7 +99,7 @@ export const AgentComposerField = forwardRef<
 
 /** Chip style for composer tokens; hosts reuse it where sent messages echo them. */
 export const agentComposerTokenClassName =
-	"-mx-0.5 rounded-cline-ui-md bg-cline-ui-primary/25 px-0.5 py-px inset-ring inset-ring-cline-ui-primary/50";
+	"-mx-0.5 rounded-rimeforge-ui-md bg-rimeforge-ui-primary/25 px-0.5 py-px inset-ring inset-ring-rimeforge-ui-primary/50";
 
 export type AgentComposerTextareaProps = ComponentPropsWithoutRef<"textarea"> &
 	VariantProps & {
@@ -142,7 +142,7 @@ export const AgentComposerTextarea = forwardRef<
 			{highlights && highlights.length > 0 && (
 				<div
 					aria-hidden
-					className="pointer-events-none absolute inset-0 overflow-y-hidden [scrollbar-gutter:stable] whitespace-pre-wrap break-words text-cline-ui-sm leading-5 text-transparent"
+					className="pointer-events-none absolute inset-0 overflow-y-hidden [scrollbar-gutter:stable] whitespace-pre-wrap break-words text-rimeforge-ui-sm leading-5 text-transparent"
 				>
 					<div style={{ transform: `translateY(${-scrollTop}px)` }}>
 						{highlights.map(({ start, end }) => {
@@ -188,7 +188,7 @@ export const AgentComposerTextarea = forwardRef<
 					onScroll?.(event);
 				}}
 				className={clsx(
-					"relative field-sizing-content flex-1 resize-none overflow-y-auto [scrollbar-gutter:stable] bg-transparent text-cline-ui-sm leading-5 text-cline-ui-foreground placeholder:text-cline-ui-muted-foreground outline-none",
+					"relative field-sizing-content flex-1 resize-none overflow-y-auto [scrollbar-gutter:stable] bg-transparent text-rimeforge-ui-sm leading-5 text-rimeforge-ui-foreground placeholder:text-rimeforge-ui-muted-foreground outline-none",
 					className,
 				)}
 			/>
@@ -238,8 +238,8 @@ export const AgentComposerStopButton = forwardRef<
 			ref={ref}
 			className={clsx(
 				variant === "welcome"
-					? "bg-cline-ui-foreground p-1.5 text-cline-ui-background hover:bg-cline-ui-destructive hover:text-cline-ui-destructive-foreground rounded-cline-ui-md"
-					: "bg-cline-ui-foreground p-1.5 text-cline-ui-background hover:bg-cline-ui-destructive hover:text-cline-ui-destructive-foreground rounded-full",
+					? "bg-rimeforge-ui-foreground p-1.5 text-rimeforge-ui-background hover:bg-rimeforge-ui-destructive hover:text-rimeforge-ui-destructive-foreground rounded-rimeforge-ui-md"
+					: "bg-rimeforge-ui-foreground p-1.5 text-rimeforge-ui-background hover:bg-rimeforge-ui-destructive hover:text-rimeforge-ui-destructive-foreground rounded-full",
 				className,
 			)}
 		/>
@@ -263,8 +263,8 @@ export const AgentComposerSendButton = forwardRef<
 			ref={ref}
 			className={clsx(
 				variant === "welcome"
-					? "p-1.5 disabled:cursor-not-allowed disabled:opacity-50 rounded-cline-ui-md bg-[linear-gradient(145deg,var(--primary-emphasis),var(--primary))] text-cline-ui-primary-foreground shadow-sm hover:bg-cline-ui-primary-emphasis hover:bg-none"
-					: "p-1.5 disabled:cursor-not-allowed disabled:opacity-50 rounded-full bg-cline-ui-primary text-cline-ui-primary-foreground hover:bg-cline-ui-primary-emphasis",
+					? "p-1.5 disabled:cursor-not-allowed disabled:opacity-50 rounded-rimeforge-ui-md bg-[linear-gradient(145deg,var(--primary-emphasis),var(--primary))] text-rimeforge-ui-primary-foreground shadow-sm hover:bg-rimeforge-ui-primary-emphasis hover:bg-none"
+					: "p-1.5 disabled:cursor-not-allowed disabled:opacity-50 rounded-full bg-rimeforge-ui-primary text-rimeforge-ui-primary-foreground hover:bg-rimeforge-ui-primary-emphasis",
 				className,
 			)}
 		/>
@@ -297,7 +297,7 @@ export const AgentComposerSettings = forwardRef<
 			{...props}
 			ref={ref}
 			className={clsx(
-				"flex min-w-0 items-center justify-between gap-x-3 gap-y-2 rounded-b-cline-ui-xl border-t border-cline-ui-border bg-cline-ui-muted/20 px-2 py-2 text-cline-ui-sm text-cline-ui-muted-foreground",
+				"flex min-w-0 items-center justify-between gap-x-3 gap-y-2 rounded-b-rimeforge-ui-xl border-t border-rimeforge-ui-border bg-rimeforge-ui-muted/20 px-2 py-2 text-rimeforge-ui-sm text-rimeforge-ui-muted-foreground",
 				className,
 			)}
 		/>

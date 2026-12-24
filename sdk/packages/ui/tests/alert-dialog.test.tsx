@@ -54,9 +54,9 @@ function Example({
 
 describe("AlertDialog", () => {
 	it("keeps its content and overlay inside an explicitly scoped theme", async () => {
-		dom.container.className = "cline-ui-theme dark";
+		dom.container.className = "rimeforge-ui-theme dark";
 		await render(<Example portalContainer={dom.container} />);
-		expect(dialog()?.closest(".cline-ui-theme")).toBe(dom.container);
+		expect(dialog()?.closest(".rimeforge-ui-theme")).toBe(dom.container);
 		expect(dialog()?.closest(".dark")).toBe(dom.container);
 		expect(
 			dom.container.querySelector('[data-slot="alert-dialog-overlay"]'),
@@ -332,8 +332,8 @@ describe("AlertDialog", () => {
 		const props: AlertDialogProps = {
 			open: true,
 			onOpenChange,
-			title: "Cline Hub update required",
-			description: "Choose whether to update the Hub or quit Cline.",
+			title: "Rimeforge Hub update required",
+			description: "Choose whether to update the Hub or quit Rimeforge.",
 			confirmLabel: "Update Now",
 			onConfirm: vi.fn(),
 		};

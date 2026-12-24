@@ -138,13 +138,21 @@ export class SdkDiffEditCoordinator {
 			const proposals: ProposedChange[] = []
 			if (sessionId && this.options.changeJournal) {
 				try {
-					proposals.push(await this.options.changeJournal.propose(cwd, input.path, before =>
-						computeNewEditorContent(before ?? "", input, input.path, before === undefined ? "create" : "modify")))
-				} catch { /* Untracked paths must not alter tool semantics. */ }
+					proposals.push(
+						await this.options.changeJournal.propose(cwd, input.path, (before) =>
+							computeNewEditorContent(before ?? "", input, input.path, before === undefined ? "create" : "modify"),
+						),
+					)
+				} catch {
+					/* Untracked paths must not alter tool semantics. */
+				}
 			}
 			let result: string
-			try { result = await this.fallbackEditorExecutor(input, cwd, context) }
-			finally { await this.recordChanges(sessionId, proposals, prompt) }
+			try {
+				result = await this.fallbackEditorExecutor(input, cwd, context)
+			} finally {
+				await this.recordChanges(sessionId, proposals, prompt)
+			}
 			if (!hadPreApprovalPreview && this.sessions.get(toolCallId)?.preview) {
 				// Keep the auto-approve preview visible briefly after the write; an abort
 				// just cuts the linger short (the edit has already been applied).
@@ -191,18 +199,34 @@ export class SdkDiffEditCoordinator {
 						// Moves require a paired transaction; do not expose unsafe independent rollbacks.
 						if (change.movePath) continue
 						try {
-							proposals.push(await this.options.changeJournal.propose(cwd, file, before => {
-								if (change.type === PatchActionType.ADD && before !== undefined) throw new Error("File already exists")
-								if (change.oldContent !== undefined && before !== change.oldContent) throw new Error("File changed before patch")
-								return change.type === PatchActionType.DELETE ? null : change.newContent ?? (() => { throw new Error("No patch output") })()
-							}))
-						} catch { /* Unsupported file or conflicting change. */ }
+							proposals.push(
+								await this.options.changeJournal.propose(cwd, file, (before) => {
+									if (change.type === PatchActionType.ADD && before !== undefined)
+										throw new Error("File already exists")
+									if (change.oldContent !== undefined && before !== change.oldContent)
+										throw new Error("File changed before patch")
+									return change.type === PatchActionType.DELETE
+										? null
+										: (change.newContent ??
+												(() => {
+													throw new Error("No patch output")
+												})())
+								}),
+							)
+						} catch {
+							/* Unsupported file or conflicting change. */
+						}
 					}
-				} catch { /* Leave error reporting to the original executor. */ }
+				} catch {
+					/* Leave error reporting to the original executor. */
+				}
 			}
 			let result: string
-			try { result = await this.fallbackApplyPatchExecutor(input, cwd, context) }
-			finally { await this.recordChanges(sessionId, proposals, prompt) }
+			try {
+				result = await this.fallbackApplyPatchExecutor(input, cwd, context)
+			} finally {
+				await this.recordChanges(sessionId, proposals, prompt)
+			}
 			if (!hadPreApprovalPreview && this.sessions.get(toolCallId)?.preview) {
 				await lingerDelay(this.autoApprovePreviewLingerMs, context.signal)
 			}
@@ -218,7 +242,9 @@ export class SdkDiffEditCoordinator {
 	private async recordChanges(sessionId: string | undefined, proposals: ProposedChange[], prompt?: ChangePrompt) {
 		if (!sessionId || !this.options.changeJournal) return
 		for (const proposal of proposals) {
-			await this.options.changeJournal.commit(sessionId, proposal, prompt).catch(error => Logger.warn(`[RimeForge] Change history could not be saved: ${error}`))
+			await this.options.changeJournal
+				.commit(sessionId, proposal, prompt)
+				.catch((error) => Logger.warn(`[RimeForge] Change history could not be saved: ${error}`))
 		}
 	}
 
@@ -372,7 +398,7 @@ export class SdkDiffEditCoordinator {
 		const title =
 			content.editType === "create"
 				? `${fileName}: New File (Preview)`
-				: `${fileName}: Original ↔ Cline's Changes (Preview)`
+				: `${fileName}: Original ↔ Rimeforge's Changes (Preview)`
 		// The preview is cosmetic, so a vscode.diff call that rejects or stalls must never
 		// block the approval ask or fail the edit: race the open against a timer and let
 		// callers catch the failure and proceed without a preview.
@@ -430,7 +456,7 @@ function normalizeLineEndings(text: string, eol: "\r\n" | "\n"): string {
  * before matching: reads strip "\r", so models emit LF-only text even for CRLF
  * files, and an exact match would fail on every multi-line old_text in a CRLF
  * file — silently skipping the preview while the executor applies the edit
- * (github.com/cline/cline/issues/13296).
+ * (github.com/rimeforge/rimeforge/issues/13296).
  */
 export function computeNewEditorContent(
 	originalContent: string,

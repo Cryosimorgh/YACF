@@ -1,57 +1,68 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { ExtensionMessage } from "@shared/ExtensionMessage"
-import { isClineInternalTester } from "@shared/internal/account"
-import { ResetStateRequest } from "@shared/proto/cline/state"
-import type { UserOrganization } from "@shared/proto/index.cline"
+import { isRimeforgeInternalTester } from "@shared/internal/account"
+import type { UserOrganization } from "@shared/proto/index.rimeforge"
+import { ResetStateRequest } from "@shared/proto/rimeforge/state"
 import {
-	CheckCheck,
 	Brain,
+	CheckCheck,
 	Cpu,
 	FlaskConical,
 	HardDriveDownload,
 	Info,
 	type LucideIcon,
 	SlidersHorizontal,
-	SquareTerminal,
 	Smartphone,
+	SquareTerminal,
 	Wrench,
 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useEvent } from "react-use"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { type ClineUser, useClineAuth } from "@/context/ClineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
+import { type RimeforgeUser, useRimeforgeAuth } from "@/context/RimeforgeAuthContext"
 import { cn } from "@/lib/utils"
 import { StateServiceClient } from "@/services/grpc-client"
 import { isAdminOrOwner } from "../account/helpers"
+import ClarifyInspector from "../chat/ClarifyInspector"
 import { Tab, TabContent, TabList, TabTrigger } from "../common/Tab"
 import ViewHeader from "../common/ViewHeader"
 import SectionHeader from "./SectionHeader"
 import SettingsTargetHighlight from "./SettingsTargetHighlight"
-import ClarifyInspector from "../chat/ClarifyInspector"
 import AboutSection from "./sections/AboutSection"
 import ApiConfigurationSection from "./sections/ApiConfigurationSection"
 import DebugSection from "./sections/DebugSection"
 import FeatureSettingsSection from "./sections/FeatureSettingsSection"
 import GeneralSettingsSection from "./sections/GeneralSettingsSection"
 import LocalModelsSection from "./sections/LocalModelsSection"
-import { RemoteConfigSection } from "./sections/RemoteConfigSection"
-import RemoteAccessSection from "./sections/RemoteAccessSection"
 import PermanentMemorySection from "./sections/PermanentMemorySection"
+import RemoteAccessSection from "./sections/RemoteAccessSection"
+import { RemoteConfigSection } from "./sections/RemoteConfigSection"
 import TerminalSettingsSection from "./sections/TerminalSettingsSection"
 import { getNextSettingsNavigationRequestId, resolveSettingsTarget, type SettingsNavigationRequest } from "./settingsTargets"
 
 const IS_DEV = process.env.IS_DEV
 
 // Tab definitions
-type SettingsTabID = "api-config" | "local-models" | "features" | "terminal" | "general" | "about" | "debug" | "remote-config" | "remote-access" | "permanent-memory" | "clarify-benchmark"
+type SettingsTabID =
+	| "api-config"
+	| "local-models"
+	| "features"
+	| "terminal"
+	| "general"
+	| "about"
+	| "debug"
+	| "remote-config"
+	| "remote-access"
+	| "permanent-memory"
+	| "clarify-benchmark"
 interface SettingsTab {
 	id: SettingsTabID
 	name: string
 	tooltipText: string
 	headerText: string
 	icon: LucideIcon
-	hidden?: (params?: { user: ClineUser | null; activeOrganization: UserOrganization | null }) => boolean
+	hidden?: (params?: { user: RimeforgeUser | null; activeOrganization: UserOrganization | null }) => boolean
 }
 
 const SETTINGS_TABS: SettingsTab[] = [
@@ -120,7 +131,13 @@ const SETTINGS_TABS: SettingsTab[] = [
 		headerText: "About",
 		icon: Info,
 	},
- {id:"clarify-benchmark",name:"Benchmark",tooltipText:"Clarify and Research benchmark",headerText:"Clarify and Research benchmark",icon:FlaskConical},
+	{
+		id: "clarify-benchmark",
+		name: "Benchmark",
+		tooltipText: "Clarify and Research benchmark",
+		headerText: "Clarify and Research benchmark",
+		icon: FlaskConical,
+	},
 	// Only show in dev mode
 	{
 		id: "debug",
@@ -128,7 +145,7 @@ const SETTINGS_TABS: SettingsTab[] = [
 		tooltipText: "Debug Tools",
 		headerText: "Debug",
 		icon: FlaskConical,
-		hidden: ({ user } = { user: null, activeOrganization: null }) => !IS_DEV && !isClineInternalTester(user?.email || ""),
+		hidden: ({ user } = { user: null, activeOrganization: null }) => !IS_DEV && !isRimeforgeInternalTester(user?.email || ""),
 	},
 ]
 
@@ -169,13 +186,18 @@ const SettingsView = ({ navigationRequest, onDone }: SettingsViewProps) => {
 			"permanent-memory": PermanentMemorySection,
 			about: AboutSection,
 			debug: DebugSection,
- "clarify-benchmark": () => <>{renderSectionHeader("clarify-benchmark")}<ClarifyInspector defaultOpen /></>,
+			"clarify-benchmark": () => (
+				<>
+					{renderSectionHeader("clarify-benchmark")}
+					<ClarifyInspector defaultOpen />
+				</>
+			),
 		}),
 		[],
 	) // Empty deps - these imports never change
 
 	const { version, extensionVariant, environment, settingsInitialModelTab } = useExtensionState()
-	const { activeOrganization, clineUser } = useClineAuth()
+	const { activeOrganization, rimeforgeUser } = useRimeforgeAuth()
 
 	const [activeTab, setActiveTab] = useState<string>(initialTarget?.tabId || SETTINGS_TABS[0].id)
 	const [pendingTarget, setPendingTarget] = useState<{ requestId: number; target: string } | undefined>(undefined)
@@ -291,7 +313,7 @@ const SettingsView = ({ navigationRequest, onDone }: SettingsViewProps) => {
 					className="shrink-0 flex flex-col overflow-y-auto border-r border-sidebar-background"
 					onValueChange={setActiveTab}
 					value={activeTab}>
-					{SETTINGS_TABS.filter((tab) => !tab.hidden?.({ user: clineUser, activeOrganization })).map(renderTabItem)}
+					{SETTINGS_TABS.filter((tab) => !tab.hidden?.({ user: rimeforgeUser, activeOrganization })).map(renderTabItem)}
 				</TabList>
 
 				<TabContent className="flex-1 overflow-auto">

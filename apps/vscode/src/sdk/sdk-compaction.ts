@@ -52,7 +52,7 @@ export interface CompactSessionMessagesResult {
  * Run a manual context compaction over the supplied messages.
  *
  * Returns `{ compacted: false }` (with the original messages) when there is
- * nothing to compact or the configured strategy declines to compact.
+ * nothing to compact or the configured strategy derimeforges to compact.
  */
 export async function compactSessionMessages(input: CompactSessionMessagesInput): Promise<CompactSessionMessagesResult> {
 	if (input.messages.length === 0) {
@@ -96,7 +96,7 @@ export async function compactSessionMessages(input: CompactSessionMessagesInput)
 	}
 
 	const result = await compact({
-		agentId: "cline-vscode",
+		agentId: "rimeforge-vscode",
 		conversationId: input.sessionId,
 		parentAgentId: null,
 		iteration: 0,

@@ -4,10 +4,10 @@ import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	AGENT_CONFIG_DIRECTORY_NAME,
-	CLINE_CHAT_WORKSPACE_DIRECTORY_NAME,
-	CLINE_CONNECTOR_SETTINGS_FILE_NAME,
-	CLINE_MCP_SETTINGS_FILE_NAME,
-	CLINE_WORKSPACES_DIRECTORY_NAME,
+	RIMEFORGE_CHAT_WORKSPACE_DIRECTORY_NAME,
+	RIMEFORGE_CONNECTOR_SETTINGS_FILE_NAME,
+	RIMEFORGE_MCP_SETTINGS_FILE_NAME,
+	RIMEFORGE_WORKSPACES_DIRECTORY_NAME,
 	discoverPluginModulePaths,
 	getPluginDisplayName,
 	HOOKS_CONFIG_DIRECTORY_NAME,
@@ -17,7 +17,7 @@ import {
 	resolveAgentPluginSearchPaths,
 	resolveAgentsConfigDirPath,
 	resolveChatWorkspacePath,
-	resolveClineDataDir,
+	resolveRimeforgeDataDir,
 	resolveConfiguredPluginModulePaths,
 	resolveConnectorDataDir,
 	resolveConnectorSettingsPath,
@@ -38,46 +38,46 @@ import {
 } from "./paths";
 
 type EnvSnapshot = {
-	CLINE_DIR: string | undefined;
-	CLINE_DATA_DIR: string | undefined;
-	CLINE_CONNECTOR_DATA_DIR: string | undefined;
-	CLINE_CONNECTOR_SETTINGS_PATH: string | undefined;
-	CLINE_DB_DATA_DIR: string | undefined;
-	CLINE_GLOBAL_SETTINGS_PATH: string | undefined;
-	CLINE_MCP_SETTINGS_PATH: string | undefined;
-	CLINE_PROVIDER_SETTINGS_PATH: string | undefined;
-	CLINE_SESSION_DATA_DIR: string | undefined;
-	CLINE_TEAM_DATA_DIR: string | undefined;
+	RIMEFORGE_DIR: string | undefined;
+	RIMEFORGE_DATA_DIR: string | undefined;
+	RIMEFORGE_CONNECTOR_DATA_DIR: string | undefined;
+	RIMEFORGE_CONNECTOR_SETTINGS_PATH: string | undefined;
+	RIMEFORGE_DB_DATA_DIR: string | undefined;
+	RIMEFORGE_GLOBAL_SETTINGS_PATH: string | undefined;
+	RIMEFORGE_MCP_SETTINGS_PATH: string | undefined;
+	RIMEFORGE_PROVIDER_SETTINGS_PATH: string | undefined;
+	RIMEFORGE_SESSION_DATA_DIR: string | undefined;
+	RIMEFORGE_TEAM_DATA_DIR: string | undefined;
 };
 
 function captureEnv(): EnvSnapshot {
 	return {
-		CLINE_DIR: process.env.CLINE_DIR,
-		CLINE_DATA_DIR: process.env.CLINE_DATA_DIR,
-		CLINE_CONNECTOR_DATA_DIR: process.env.CLINE_CONNECTOR_DATA_DIR,
-		CLINE_CONNECTOR_SETTINGS_PATH: process.env.CLINE_CONNECTOR_SETTINGS_PATH,
-		CLINE_DB_DATA_DIR: process.env.CLINE_DB_DATA_DIR,
-		CLINE_GLOBAL_SETTINGS_PATH: process.env.CLINE_GLOBAL_SETTINGS_PATH,
-		CLINE_MCP_SETTINGS_PATH: process.env.CLINE_MCP_SETTINGS_PATH,
-		CLINE_PROVIDER_SETTINGS_PATH: process.env.CLINE_PROVIDER_SETTINGS_PATH,
-		CLINE_SESSION_DATA_DIR: process.env.CLINE_SESSION_DATA_DIR,
-		CLINE_TEAM_DATA_DIR: process.env.CLINE_TEAM_DATA_DIR,
+		RIMEFORGE_DIR: process.env.RIMEFORGE_DIR,
+		RIMEFORGE_DATA_DIR: process.env.RIMEFORGE_DATA_DIR,
+		RIMEFORGE_CONNECTOR_DATA_DIR: process.env.RIMEFORGE_CONNECTOR_DATA_DIR,
+		RIMEFORGE_CONNECTOR_SETTINGS_PATH: process.env.RIMEFORGE_CONNECTOR_SETTINGS_PATH,
+		RIMEFORGE_DB_DATA_DIR: process.env.RIMEFORGE_DB_DATA_DIR,
+		RIMEFORGE_GLOBAL_SETTINGS_PATH: process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH,
+		RIMEFORGE_MCP_SETTINGS_PATH: process.env.RIMEFORGE_MCP_SETTINGS_PATH,
+		RIMEFORGE_PROVIDER_SETTINGS_PATH: process.env.RIMEFORGE_PROVIDER_SETTINGS_PATH,
+		RIMEFORGE_SESSION_DATA_DIR: process.env.RIMEFORGE_SESSION_DATA_DIR,
+		RIMEFORGE_TEAM_DATA_DIR: process.env.RIMEFORGE_TEAM_DATA_DIR,
 	};
 }
 
 function restoreEnv(snapshot: EnvSnapshot): void {
-	process.env.CLINE_DATA_DIR = snapshot.CLINE_DATA_DIR;
-	process.env.CLINE_CONNECTOR_DATA_DIR = snapshot.CLINE_CONNECTOR_DATA_DIR;
-	process.env.CLINE_CONNECTOR_SETTINGS_PATH =
-		snapshot.CLINE_CONNECTOR_SETTINGS_PATH;
-	process.env.CLINE_DIR = snapshot.CLINE_DIR;
-	process.env.CLINE_DB_DATA_DIR = snapshot.CLINE_DB_DATA_DIR;
-	process.env.CLINE_GLOBAL_SETTINGS_PATH = snapshot.CLINE_GLOBAL_SETTINGS_PATH;
-	process.env.CLINE_MCP_SETTINGS_PATH = snapshot.CLINE_MCP_SETTINGS_PATH;
-	process.env.CLINE_PROVIDER_SETTINGS_PATH =
-		snapshot.CLINE_PROVIDER_SETTINGS_PATH;
-	process.env.CLINE_SESSION_DATA_DIR = snapshot.CLINE_SESSION_DATA_DIR;
-	process.env.CLINE_TEAM_DATA_DIR = snapshot.CLINE_TEAM_DATA_DIR;
+	process.env.RIMEFORGE_DATA_DIR = snapshot.RIMEFORGE_DATA_DIR;
+	process.env.RIMEFORGE_CONNECTOR_DATA_DIR = snapshot.RIMEFORGE_CONNECTOR_DATA_DIR;
+	process.env.RIMEFORGE_CONNECTOR_SETTINGS_PATH =
+		snapshot.RIMEFORGE_CONNECTOR_SETTINGS_PATH;
+	process.env.RIMEFORGE_DIR = snapshot.RIMEFORGE_DIR;
+	process.env.RIMEFORGE_DB_DATA_DIR = snapshot.RIMEFORGE_DB_DATA_DIR;
+	process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = snapshot.RIMEFORGE_GLOBAL_SETTINGS_PATH;
+	process.env.RIMEFORGE_MCP_SETTINGS_PATH = snapshot.RIMEFORGE_MCP_SETTINGS_PATH;
+	process.env.RIMEFORGE_PROVIDER_SETTINGS_PATH =
+		snapshot.RIMEFORGE_PROVIDER_SETTINGS_PATH;
+	process.env.RIMEFORGE_SESSION_DATA_DIR = snapshot.RIMEFORGE_SESSION_DATA_DIR;
+	process.env.RIMEFORGE_TEAM_DATA_DIR = snapshot.RIMEFORGE_TEAM_DATA_DIR;
 }
 
 describe("storage path resolution", () => {
@@ -88,7 +88,7 @@ describe("storage path resolution", () => {
 	});
 
 	it("only auto-discovers Agent Plugins from the user home", () => {
-		const homeRoot = mkdtempSync(join(tmpdir(), "cline-agent-plugin-home-"));
+		const homeRoot = mkdtempSync(join(tmpdir(), "rimeforge-agent-plugin-home-"));
 		const previousHome = process.env.HOME ?? "~";
 		try {
 			setHomeDir(homeRoot);
@@ -101,150 +101,150 @@ describe("storage path resolution", () => {
 		}
 	});
 
-	it("uses CLINE_DATA_DIR as-is when set", () => {
+	it("uses RIMEFORGE_DATA_DIR as-is when set", () => {
 		snapshot = captureEnv();
-		process.env.CLINE_DATA_DIR = "/tmp/cline-data";
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/rimeforge-data";
 
-		expect(resolveClineDataDir()).toBe("/tmp/cline-data");
+		expect(resolveRimeforgeDataDir()).toBe("/tmp/rimeforge-data");
 	});
 
-	it("falls back to CLINE_DATA_DIR/sessions for session storage", () => {
+	it("falls back to RIMEFORGE_DATA_DIR/sessions for session storage", () => {
 		snapshot = captureEnv();
-		delete process.env.CLINE_SESSION_DATA_DIR;
-		process.env.CLINE_DATA_DIR = "/tmp/cline-data";
+		delete process.env.RIMEFORGE_SESSION_DATA_DIR;
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/rimeforge-data";
 
-		expect(resolveSessionDataDir()).toBe(join("/tmp/cline-data", "sessions"));
+		expect(resolveSessionDataDir()).toBe(join("/tmp/rimeforge-data", "sessions"));
 	});
 
-	it("falls back to CLINE_DATA_DIR/teams for team storage", () => {
+	it("falls back to RIMEFORGE_DATA_DIR/teams for team storage", () => {
 		snapshot = captureEnv();
-		delete process.env.CLINE_TEAM_DATA_DIR;
-		process.env.CLINE_DATA_DIR = "/tmp/cline-data";
+		delete process.env.RIMEFORGE_TEAM_DATA_DIR;
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/rimeforge-data";
 
-		expect(resolveTeamDataDir()).toBe(join("/tmp/cline-data", "teams"));
+		expect(resolveTeamDataDir()).toBe(join("/tmp/rimeforge-data", "teams"));
 	});
 
-	it("falls back to CLINE_DATA_DIR/connectors for connector storage", () => {
+	it("falls back to RIMEFORGE_DATA_DIR/connectors for connector storage", () => {
 		snapshot = captureEnv();
-		delete process.env.CLINE_CONNECTOR_DATA_DIR;
-		process.env.CLINE_DATA_DIR = "/tmp/cline-data";
+		delete process.env.RIMEFORGE_CONNECTOR_DATA_DIR;
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/rimeforge-data";
 
 		expect(resolveConnectorDataDir()).toBe(
-			join("/tmp/cline-data", "connectors"),
+			join("/tmp/rimeforge-data", "connectors"),
 		);
 	});
 
-	it("falls back to CLINE_DATA_DIR/connectors/settings.json for connector settings", () => {
+	it("falls back to RIMEFORGE_DATA_DIR/connectors/settings.json for connector settings", () => {
 		snapshot = captureEnv();
-		delete process.env.CLINE_CONNECTOR_DATA_DIR;
-		delete process.env.CLINE_CONNECTOR_SETTINGS_PATH;
-		process.env.CLINE_DATA_DIR = "/tmp/cline-data";
+		delete process.env.RIMEFORGE_CONNECTOR_DATA_DIR;
+		delete process.env.RIMEFORGE_CONNECTOR_SETTINGS_PATH;
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/rimeforge-data";
 
 		expect(resolveConnectorSettingsPath()).toBe(
-			join("/tmp/cline-data", "connectors", CLINE_CONNECTOR_SETTINGS_FILE_NAME),
+			join("/tmp/rimeforge-data", "connectors", RIMEFORGE_CONNECTOR_SETTINGS_FILE_NAME),
 		);
 	});
 
-	it("uses CLINE_CONNECTOR_SETTINGS_PATH as-is when set", () => {
+	it("uses RIMEFORGE_CONNECTOR_SETTINGS_PATH as-is when set", () => {
 		snapshot = captureEnv();
-		process.env.CLINE_CONNECTOR_SETTINGS_PATH =
-			"/tmp/cline-connectors/custom-settings.json";
+		process.env.RIMEFORGE_CONNECTOR_SETTINGS_PATH =
+			"/tmp/rimeforge-connectors/custom-settings.json";
 
 		expect(resolveConnectorSettingsPath()).toBe(
-			"/tmp/cline-connectors/custom-settings.json",
+			"/tmp/rimeforge-connectors/custom-settings.json",
 		);
 	});
 
-	it("falls back to CLINE_DATA_DIR/db for sqlite storage", () => {
+	it("falls back to RIMEFORGE_DATA_DIR/db for sqlite storage", () => {
 		snapshot = captureEnv();
-		delete process.env.CLINE_DB_DATA_DIR;
-		process.env.CLINE_DATA_DIR = "/tmp/cline-data";
+		delete process.env.RIMEFORGE_DB_DATA_DIR;
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/rimeforge-data";
 
-		expect(resolveDbDataDir()).toBe(join("/tmp/cline-data", "db"));
+		expect(resolveDbDataDir()).toBe(join("/tmp/rimeforge-data", "db"));
 	});
 
-	it("falls back to CLINE_DATA_DIR/settings/providers.json for provider settings", () => {
+	it("falls back to RIMEFORGE_DATA_DIR/settings/providers.json for provider settings", () => {
 		snapshot = captureEnv();
-		delete process.env.CLINE_PROVIDER_SETTINGS_PATH;
-		process.env.CLINE_DATA_DIR = "/tmp/cline-data";
+		delete process.env.RIMEFORGE_PROVIDER_SETTINGS_PATH;
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/rimeforge-data";
 
 		expect(resolveProviderSettingsPath()).toBe(
-			join("/tmp/cline-data", "settings", "providers.json"),
+			join("/tmp/rimeforge-data", "settings", "providers.json"),
 		);
 	});
 
-	it("falls back to CLINE_DATA_DIR/settings/global-settings.json for global settings", () => {
+	it("falls back to RIMEFORGE_DATA_DIR/settings/global-settings.json for global settings", () => {
 		snapshot = captureEnv();
-		delete process.env.CLINE_GLOBAL_SETTINGS_PATH;
-		process.env.CLINE_DATA_DIR = "/tmp/cline-data";
+		delete process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH;
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/rimeforge-data";
 
 		expect(resolveGlobalSettingsPath()).toBe(
-			join("/tmp/cline-data", "settings", "global-settings.json"),
+			join("/tmp/rimeforge-data", "settings", "global-settings.json"),
 		);
 	});
 
-	it("falls back to CLINE_DATA_DIR/settings/cline_mcp_settings.json for MCP settings", () => {
+	it("falls back to RIMEFORGE_DATA_DIR/settings/rimeforge_mcp_settings.json for MCP settings", () => {
 		snapshot = captureEnv();
-		delete process.env.CLINE_MCP_SETTINGS_PATH;
-		process.env.CLINE_DATA_DIR = "/tmp/cline-data";
+		delete process.env.RIMEFORGE_MCP_SETTINGS_PATH;
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/rimeforge-data";
 
 		expect(resolveMcpSettingsPath()).toBe(
-			join("/tmp/cline-data", "settings", CLINE_MCP_SETTINGS_FILE_NAME),
+			join("/tmp/rimeforge-data", "settings", RIMEFORGE_MCP_SETTINGS_FILE_NAME),
 		);
 	});
 
-	it("falls back to ~/.cline/.agents for agent configs", () => {
+	it("falls back to ~/.rimeforge/.agents for agent configs", () => {
 		snapshot = captureEnv();
-		process.env.CLINE_DIR = "/tmp/home/.cline";
+		process.env.RIMEFORGE_DIR = "/tmp/home/.rimeforge";
 
 		expect(resolveAgentsConfigDirPath()).toBe(
-			join("/tmp/home", ".cline", AGENT_CONFIG_DIRECTORY_NAME),
+			join("/tmp/home", ".rimeforge", AGENT_CONFIG_DIRECTORY_NAME),
 		);
 	});
 
-	it("resolves global hooks from ~/.cline", () => {
+	it("resolves global hooks from ~/.rimeforge", () => {
 		snapshot = captureEnv();
-		process.env.CLINE_DIR = "/tmp/home/.cline";
-		process.env.CLINE_DATA_DIR = "/tmp/home/.cline/data";
+		process.env.RIMEFORGE_DIR = "/tmp/home/.rimeforge";
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/home/.rimeforge/data";
 
 		expect(resolveHooksConfigSearchPaths()).toEqual(
 			expect.arrayContaining([
-				join("/tmp/home", ".cline", HOOKS_CONFIG_DIRECTORY_NAME),
+				join("/tmp/home", ".rimeforge", HOOKS_CONFIG_DIRECTORY_NAME),
 			]),
 		);
 		expect(resolveHooksConfigSearchPaths()).not.toContain(
-			join("/tmp/home", ".cline", "data", HOOKS_CONFIG_DIRECTORY_NAME),
+			join("/tmp/home", ".rimeforge", "data", HOOKS_CONFIG_DIRECTORY_NAME),
 		);
 	});
 
-	it("resolves global rules from ~/.cline", () => {
+	it("resolves global rules from ~/.rimeforge", () => {
 		snapshot = captureEnv();
-		process.env.CLINE_DIR = "/tmp/home/.cline";
-		process.env.CLINE_DATA_DIR = "/tmp/home/.cline/data";
+		process.env.RIMEFORGE_DIR = "/tmp/home/.rimeforge";
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/home/.rimeforge/data";
 
 		expect(resolveRulesConfigSearchPaths()).toEqual(
 			expect.arrayContaining([
 				resolveGlobalAgentsRulesPath(),
-				join("/tmp/home", ".cline", RULES_CONFIG_DIRECTORY_NAME),
-				// xdg-user-dir's unconfigured Documents fallback (cline/cline#13542)
+				join("/tmp/home", ".rimeforge", RULES_CONFIG_DIRECTORY_NAME),
+				// xdg-user-dir's unconfigured Documents fallback (rimeforge/rimeforge#13542)
 				join(
 					dirname(dirname(resolveGlobalAgentsRulesPath())),
-					"Cline",
+					"Rimeforge",
 					"Rules",
 				),
 			]),
 		);
 		expect(resolveRulesConfigSearchPaths()).not.toContain(
-			join("/tmp/home", ".cline", "data", RULES_CONFIG_DIRECTORY_NAME),
+			join("/tmp/home", ".rimeforge", "data", RULES_CONFIG_DIRECTORY_NAME),
 		);
 	});
 
-	it("resolves both workspace rule layouts (.clinerules and .cline/rules)", () => {
+	it("resolves both workspace rule layouts (.rimeforgerules and .rimeforge/rules)", () => {
 		const workspacePath = join("/repo", "demo");
 
 		expect(resolveWorkspaceRulesConfigPaths(workspacePath)).toEqual([
-			join(workspacePath, ".clinerules"),
-			join(workspacePath, ".cline", RULES_CONFIG_DIRECTORY_NAME),
+			join(workspacePath, ".rimeforgerules"),
+			join(workspacePath, ".rimeforge", RULES_CONFIG_DIRECTORY_NAME),
 		]);
 		expect(resolveRulesConfigSearchPaths(workspacePath)).toEqual(
 			expect.arrayContaining(resolveWorkspaceRulesConfigPaths(workspacePath)),
@@ -265,11 +265,11 @@ describe("storage path resolution", () => {
 				globalPaths.filter(
 					(candidate) =>
 						candidate ===
-						join("/tmp", "user", "OneDrive", "Documents", "Cline", "Rules"),
+						join("/tmp", "user", "OneDrive", "Documents", "Rimeforge", "Rules"),
 				),
 			).toHaveLength(1);
 			expect(resolveRulesConfigSearchPaths("/repo/demo")).toContain(
-				join("/tmp", "user", "OneDrive", "Documents", "Cline", "Rules"),
+				join("/tmp", "user", "OneDrive", "Documents", "Rimeforge", "Rules"),
 			);
 		} finally {
 			process.env.OneDrive = previousOneDrive;
@@ -296,18 +296,18 @@ describe("storage path resolution", () => {
 		}
 	});
 
-	it("resolves legacy and new workflow paths, with .cline paths later for duplicate-name precedence", () => {
+	it("resolves legacy and new workflow paths, with .rimeforge paths later for duplicate-name precedence", () => {
 		snapshot = captureEnv();
-		process.env.CLINE_DIR = "/tmp/home/.cline";
+		process.env.RIMEFORGE_DIR = "/tmp/home/.rimeforge";
 		const workspacePath = "/repo/demo";
 
 		const paths = resolveWorkflowsConfigSearchPaths(workspacePath);
 
 		expect(paths).toEqual([
-			join(workspacePath, ".clinerules", "workflows"),
-			expect.stringContaining(join("Documents", "Cline", "Workflows")),
-			join("/tmp/home", ".cline", "workflows"),
-			join(workspacePath, ".cline", "workflows"),
+			join(workspacePath, ".rimeforgerules", "workflows"),
+			expect.stringContaining(join("Documents", "Rimeforge", "Workflows")),
+			join("/tmp/home", ".rimeforge", "workflows"),
+			join(workspacePath, ".rimeforge", "workflows"),
 		]);
 	});
 });
@@ -320,48 +320,48 @@ describe("chat workspace paths", () => {
 	});
 
 	it("exports the canonical path segments", () => {
-		expect(CLINE_WORKSPACES_DIRECTORY_NAME).toBe("workspaces");
-		expect(CLINE_CHAT_WORKSPACE_DIRECTORY_NAME).toBe("chat");
+		expect(RIMEFORGE_WORKSPACES_DIRECTORY_NAME).toBe("workspaces");
+		expect(RIMEFORGE_CHAT_WORKSPACE_DIRECTORY_NAME).toBe("chat");
 	});
 
-	it("resolves the shared chat workspace under the cline data dir", () => {
+	it("resolves the shared chat workspace under the rimeforge data dir", () => {
 		snapshot = captureEnv();
-		delete process.env.CLINE_DATA_DIR;
-		process.env.CLINE_DIR = "/tmp/home/.cline";
+		delete process.env.RIMEFORGE_DATA_DIR;
+		process.env.RIMEFORGE_DIR = "/tmp/home/.rimeforge";
 
 		expect(resolveChatWorkspacePath()).toBe(
-			join("/tmp/home/.cline", "data", "workspaces", "chat"),
+			join("/tmp/home/.rimeforge", "data", "workspaces", "chat"),
 		);
 	});
 
-	it("honors the CLINE_DATA_DIR override", () => {
+	it("honors the RIMEFORGE_DATA_DIR override", () => {
 		snapshot = captureEnv();
-		process.env.CLINE_DATA_DIR = "/tmp/cline-data";
+		process.env.RIMEFORGE_DATA_DIR = "/tmp/rimeforge-data";
 
 		expect(resolveChatWorkspacePath()).toBe(
-			join("/tmp/cline-data", "workspaces", "chat"),
+			join("/tmp/rimeforge-data", "workspaces", "chat"),
 		);
 	});
 
 	it.each([
-		"/home/user/.cline/data/workspaces/chat",
-		"//home//user//.cline//data//workspaces//chat//",
-		"C:\\Users\\dev\\.cline\\data\\workspaces\\chat\\",
-		"\\\\server\\share\\.cline\\data\\workspaces\\chat",
+		"/home/user/.rimeforge/data/workspaces/chat",
+		"//home//user//.rimeforge//data//workspaces//chat//",
+		"C:\\Users\\dev\\.rimeforge\\data\\workspaces\\chat\\",
+		"\\\\server\\share\\.rimeforge\\data\\workspaces\\chat",
 	])("recognizes chat workspace root %s", (path) => {
 		expect(isChatWorkspacePath(path)).toBe(true);
 	});
 
 	it.each([
-		".cline/data/workspaces/chat",
+		".rimeforge/data/workspaces/chat",
 		"/tmp/chat",
-		"/tmp/cline/sessions/session-a1b2c3-temp/project",
-		"/home/user/cline/data/workspaces/chat",
-		"/home/user/.cline/workspaces/chat",
-		"/home/user/.cline/data/other/chat",
-		"/home/user/.cline/data/workspaces/Chat",
-		"/home/user/.cline/data/workspaces/chat/my-app",
-		"/home/user/.cline/data/workspaces",
+		"/tmp/rimeforge/sessions/session-a1b2c3-temp/project",
+		"/home/user/rimeforge/data/workspaces/chat",
+		"/home/user/.rimeforge/workspaces/chat",
+		"/home/user/.rimeforge/data/other/chat",
+		"/home/user/.rimeforge/data/workspaces/Chat",
+		"/home/user/.rimeforge/data/workspaces/chat/my-app",
+		"/home/user/.rimeforge/data/workspaces",
 	])("rejects non-chat workspace path %s", (path) => {
 		expect(isChatWorkspacePath(path)).toBe(false);
 	});
@@ -371,7 +371,7 @@ describe("getPluginDisplayName", () => {
 	const tempRoots: string[] = [];
 
 	function createTempRoot(): string {
-		const root = mkdtempSync(join(tmpdir(), "cline-plugin-name-"));
+		const root = mkdtempSync(join(tmpdir(), "rimeforge-plugin-name-"));
 		tempRoots.push(root);
 		return root;
 	}
@@ -394,13 +394,13 @@ describe("getPluginDisplayName", () => {
 		mkdirSync(packageDir, { recursive: true });
 		writeFileSync(
 			join(packageDir, "package.json"),
-			JSON.stringify({ name: "cline-agents-squad-plugin" }),
+			JSON.stringify({ name: "rimeforge-agents-squad-plugin" }),
 		);
 		const entryPath = join(packageDir, "index.ts");
 		writeFileSync(entryPath, "export default {};");
 
 		expect(getPluginDisplayName(entryPath, root)).toBe(
-			"cline-agents-squad-plugin",
+			"rimeforge-agents-squad-plugin",
 		);
 	});
 
@@ -453,11 +453,11 @@ describe("getPluginDisplayName", () => {
 	});
 });
 
-describe("Cline plugin discovery boundary", () => {
+describe("Rimeforge plugin discovery boundary", () => {
 	const tempRoots: string[] = [];
 
 	function createTempRoot(): string {
-		const root = mkdtempSync(join(tmpdir(), "cline-plugin-boundary-"));
+		const root = mkdtempSync(join(tmpdir(), "rimeforge-plugin-boundary-"));
 		tempRoots.push(root);
 		return root;
 	}
@@ -471,7 +471,7 @@ describe("Cline plugin discovery boundary", () => {
 	/**
 	 * A minimal conformant Agent Plugin: a skill with an executable script, a
 	 * second vendor's extension directory, and a vendored dependency. None of it
-	 * is a Cline plugin module.
+	 * is a Rimeforge plugin module.
 	 */
 	function writeAgentPlugin(pluginRoot: string): void {
 		writeFile(
@@ -520,7 +520,7 @@ describe("Cline plugin discovery boundary", () => {
 		}
 	});
 
-	it("claims nothing from an Agent Plugin dropped into a Cline plugin root", () => {
+	it("claims nothing from an Agent Plugin dropped into a Rimeforge plugin root", () => {
 		const root = createTempRoot();
 		writeAgentPlugin(join(root, "summarizer"));
 
@@ -559,7 +559,7 @@ describe("Cline plugin discovery boundary", () => {
 		expect(discoverPluginModulePaths(root)).toEqual([entryPath]);
 	});
 
-	it("still discovers bare Cline plugin modules", () => {
+	it("still discovers bare Rimeforge plugin modules", () => {
 		const root = createTempRoot();
 		const first = writeFile(join(root, "alpha.ts"), "export default {};");
 		const second = writeFile(
@@ -570,12 +570,12 @@ describe("Cline plugin discovery boundary", () => {
 		expect(discoverPluginModulePaths(root)).toEqual([first, second]);
 	});
 
-	it("still honors package.json-declared Cline plugin entries", () => {
+	it("still honors package.json-declared Rimeforge plugin entries", () => {
 		const root = createTempRoot();
 		const packageDir = join(root, "declared");
 		writeFile(
 			join(packageDir, "package.json"),
-			JSON.stringify({ cline: { plugins: [{ paths: ["entry.ts"] }] } }),
+			JSON.stringify({ rimeforge: { plugins: [{ paths: ["entry.ts"] }] } }),
 		);
 		const entryPath = writeFile(
 			join(packageDir, "entry.ts"),
@@ -589,7 +589,7 @@ describe("Cline plugin discovery boundary", () => {
 	it("resolves no module entries for an Agent Plugin directory", () => {
 		const root = createTempRoot();
 		writeAgentPlugin(root);
-		// An index.ts at the root would otherwise be claimed as the Cline plugin
+		// An index.ts at the root would otherwise be claimed as the Rimeforge plugin
 		// entry point, so this asserts the manifest wins over the index fallback.
 		writeFile(join(root, "index.ts"), "export default {};");
 

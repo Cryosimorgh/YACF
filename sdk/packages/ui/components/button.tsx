@@ -19,24 +19,24 @@ import { ButtonControl, type ButtonControlProps } from "./button-control.js";
 // Defaults live in the component CSS layer so host utilities can override them.
 const VARIANTS = {
 	variant: {
-		primary: "cline-ui-button-primary",
-		secondary: "cline-ui-button-secondary",
-		ghost: "cline-ui-button-ghost",
+		primary: "rimeforge-ui-button-primary",
+		secondary: "rimeforge-ui-button-secondary",
+		ghost: "rimeforge-ui-button-ghost",
 		/** @deprecated Use primary. */
-		fill: "cline-ui-button-primary",
+		fill: "rimeforge-ui-button-primary",
 		/** @deprecated Use secondary. */
-		surface: "cline-ui-button-secondary",
+		surface: "rimeforge-ui-button-secondary",
 	},
 	tone: {
-		accent: "cline-ui-button-accent",
-		neutral: "cline-ui-button-neutral",
-		destructive: "cline-ui-button-destructive",
+		accent: "rimeforge-ui-button-accent",
+		neutral: "rimeforge-ui-button-neutral",
+		destructive: "rimeforge-ui-button-destructive",
 	},
 	size: {
-		xs: "cline-ui-button-xs",
-		sm: "cline-ui-button-sm",
-		md: "cline-ui-button-md",
-		lg: "cline-ui-button-lg",
+		xs: "rimeforge-ui-button-xs",
+		sm: "rimeforge-ui-button-sm",
+		md: "rimeforge-ui-button-md",
+		lg: "rimeforge-ui-button-lg",
 	},
 };
 
@@ -58,20 +58,20 @@ const ICON_BUTTON_CONFIG = {
 	},
 } as const;
 
-const buttonClasses = cva("cline-ui-button", BUTTON_CONFIG);
+const buttonClasses = cva("rimeforge-ui-button", BUTTON_CONFIG);
 const iconButtonClasses = cva(
-	"cline-ui-button cline-ui-icon-button",
+	"rimeforge-ui-button rimeforge-ui-icon-button",
 	ICON_BUTTON_CONFIG,
 );
 
 // Consumers of the helpers supply their own content, so retain the legacy SVG
 // defaults. React components opt into managed icons without sizing unrelated SVGs.
 export const buttonVariants = cva(
-	"cline-ui-button cline-ui-button-legacy-icons",
+	"rimeforge-ui-button rimeforge-ui-button-legacy-icons",
 	BUTTON_CONFIG,
 );
 export const iconButtonVariants = cva(
-	"cline-ui-button cline-ui-icon-button cline-ui-button-legacy-icons",
+	"rimeforge-ui-button rimeforge-ui-icon-button rimeforge-ui-button-legacy-icons",
 	ICON_BUTTON_CONFIG,
 );
 
@@ -111,7 +111,7 @@ function renderIcon(
 	return Icon ? (
 		<Icon
 			aria-hidden="true"
-			className={`cline-ui-button__icon${loading ? " cline-ui-button__icon--loading" : ""}`}
+			className={`rimeforge-ui-button__icon${loading ? " rimeforge-ui-button__icon--loading" : ""}`}
 			data-icon={position}
 			focusable="false"
 		/>
@@ -261,7 +261,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					className: [
 						!activeLeadingIcon &&
 							!trailingIcon &&
-							"cline-ui-button-legacy-icons",
+							"rimeforge-ui-button-legacy-icons",
 						className,
 					],
 					size,
@@ -323,7 +323,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 				aria-busy={loading || props["aria-busy"]}
 				asChild={asChild}
 				className={iconButtonClasses({
-					className: [!activeIcon && "cline-ui-button-legacy-icons", className],
+					className: [!activeIcon && "rimeforge-ui-button-legacy-icons", className],
 					size,
 					tone,
 					variant,

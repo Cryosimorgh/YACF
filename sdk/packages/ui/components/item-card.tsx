@@ -75,19 +75,19 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 		const content = (
 			<>
 				{hasIcon ? (
-					<div className="cline-ui-item-card__icon" aria-hidden="true">
+					<div className="rimeforge-ui-item-card__icon" aria-hidden="true">
 						{icon}
 					</div>
 				) : null}
-				<div className="cline-ui-item-card__text">
-					<div className="cline-ui-item-card__title-row">
-						<div className="cline-ui-item-card__label">
-							<div className="cline-ui-item-card__title" id={titleId}>
+				<div className="rimeforge-ui-item-card__text">
+					<div className="rimeforge-ui-item-card__title-row">
+						<div className="rimeforge-ui-item-card__label">
+							<div className="rimeforge-ui-item-card__title" id={titleId}>
 								{title}
 							</div>
 							{count !== undefined ? (
 								<span
-									className="cline-ui-item-card__count"
+									className="rimeforge-ui-item-card__count"
 									data-slot="item-card-count"
 								>
 									{count}
@@ -95,11 +95,11 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 							) : null}
 						</div>
 						{hasContent(badges) ? (
-							<div className="cline-ui-item-card__badges">{badges}</div>
+							<div className="rimeforge-ui-item-card__badges">{badges}</div>
 						) : null}
 					</div>
 					{hasDescription ? (
-						<div className="cline-ui-item-card__description" id={descriptionId}>
+						<div className="rimeforge-ui-item-card__description" id={descriptionId}>
 							{description}
 						</div>
 					) : null}
@@ -110,7 +110,7 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 			<div
 				{...props}
 				ref={ref}
-				className={clsx("cline-ui-item-card", className)}
+				className={clsx("rimeforge-ui-item-card", className)}
 				data-slot="item-card"
 				data-selected={selected ? "true" : undefined}
 				data-has-icon={hasIcon ? "true" : undefined}
@@ -119,7 +119,7 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 				{primaryAction ? (
 					<ButtonControl
 						ref={primaryAction.ref}
-						className="cline-ui-item-card__primary"
+						className="rimeforge-ui-item-card__primary"
 						data-slot="item-card-primary"
 						onClick={primaryAction.onClick}
 						disabled={primaryAction.disabled}
@@ -128,11 +128,11 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 						aria-describedby={hasDescription ? descriptionId : undefined}
 					/>
 				) : null}
-				<div className="cline-ui-item-card__layout">
-					<div className="cline-ui-item-card__main">{content}</div>
+				<div className="rimeforge-ui-item-card__layout">
+					<div className="rimeforge-ui-item-card__main">{content}</div>
 					{hasActions ? (
 						<div
-							className="cline-ui-item-card__actions"
+							className="rimeforge-ui-item-card__actions"
 							data-slot="item-card-actions"
 						>
 							{actions}
@@ -140,7 +140,7 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 					) : null}
 					{hasContent(footer) ? (
 						<div
-							className="cline-ui-item-card__footer"
+							className="rimeforge-ui-item-card__footer"
 							data-slot="item-card-footer"
 						>
 							{footer}
@@ -148,7 +148,7 @@ export const ItemCard = forwardRef<HTMLDivElement, ItemCardProps>(
 					) : null}
 					{hasContent(children) ? (
 						<div
-							className="cline-ui-item-card__content"
+							className="rimeforge-ui-item-card__content"
 							data-slot="item-card-content"
 						>
 							{children}

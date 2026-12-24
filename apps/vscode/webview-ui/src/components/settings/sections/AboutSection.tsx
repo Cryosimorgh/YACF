@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { EmptyRequest } from "@shared/proto/cline/common"
+import { EmptyRequest } from "@shared/proto/rimeforge/common"
 import { VSCodeLink } from "@vscode/webview-ui-toolkit/react"
 import { PLATFORM_CONFIG } from "@/config/platform.config"
 import { FileServiceClient } from "@/services/grpc-client"

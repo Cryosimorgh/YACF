@@ -174,7 +174,7 @@ describe("AgentComposer", () => {
 			true,
 		);
 		expect(actions?.classList.contains("self-end")).toBe(false);
-		expect(stop.classList.contains("rounded-cline-ui-md")).toBe(true);
+		expect(stop.classList.contains("rounded-rimeforge-ui-md")).toBe(true);
 		expect(send.classList.contains("rounded-full")).toBe(true);
 	});
 

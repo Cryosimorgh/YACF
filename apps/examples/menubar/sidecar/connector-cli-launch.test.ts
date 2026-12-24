@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
-	CLINE_CONNECTOR_CLI_LAUNCH_ENV,
+	RIMEFORGE_CONNECTOR_CLI_LAUNCH_ENV,
 	readConnectorCliLaunchSpec,
 } from "@rimeforge/shared";
 import { describe, expect, it } from "vitest";
@@ -31,11 +31,11 @@ describe("menubar connector CLI launch", () => {
 	it("honors an explicit installed CLI path", () => {
 		expect(
 			resolveMenubarConnectorCliLaunchSpec("/workspace", {
-				env: { CLINE_CLI_PATH: "/Applications/Cline/bin/cline" },
+				env: { RIMEFORGE_CLI_PATH: "/Applications/Rimeforge/bin/rimeforge" },
 				exists: () => false,
 			}),
 		).toEqual({
-			launcher: "/Applications/Cline/bin/cline",
+			launcher: "/Applications/Rimeforge/bin/rimeforge",
 			connectArgsPrefix: ["connect"],
 			cwd: "/workspace",
 		});
@@ -49,9 +49,9 @@ describe("menubar connector CLI launch", () => {
 			env,
 		);
 
-		expect(env[CLINE_CONNECTOR_CLI_LAUNCH_ENV]).toBeDefined();
+		expect(env[RIMEFORGE_CONNECTOR_CLI_LAUNCH_ENV]).toBeDefined();
 		expect(readConnectorCliLaunchSpec(env)).toEqual({
-			launcher: "cline",
+			launcher: "rimeforge",
 			connectArgsPrefix: ["connect"],
 			cwd: "/workspace",
 		});

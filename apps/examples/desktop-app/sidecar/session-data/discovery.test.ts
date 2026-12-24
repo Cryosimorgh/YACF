@@ -11,7 +11,7 @@ vi.mock("@rimeforge/core", async (importOriginal) => ({
 	},
 }));
 vi.mock("../paths", () => ({
-	sharedSessionDataDir: () => "/nonexistent-cline-discovery-test",
+	sharedSessionDataDir: () => "/nonexistent-rimeforge-discovery-test",
 	readSessionManifest: () => undefined,
 }));
 vi.mock("./messages", () => ({ readPersistedChatMessages: () => [] }));

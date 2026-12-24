@@ -88,7 +88,7 @@ describe("CronRunner", () => {
 	let materializer: CronMaterializer;
 
 	beforeEach(() => {
-		dir = mkdtempSync(join(tmpdir(), "cline-runner-"));
+		dir = mkdtempSync(join(tmpdir(), "rimeforge-runner-"));
 		workspaceRoot = join(dir, "ws");
 		cronDir = join(dir, "cron-specs");
 		mkdirSync(workspaceRoot, { recursive: true });

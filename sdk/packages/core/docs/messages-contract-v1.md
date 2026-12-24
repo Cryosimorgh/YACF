@@ -4,7 +4,7 @@ This document describes the persisted session messages artifact written by
 `@rimeforge/core` at:
 
 ```
-~/.cline/data/sessions/<sessionId>/<sessionId>.messages.json
+~/.rimeforge/data/sessions/<sessionId>/<sessionId>.messages.json
 ```
 
 It is the canonical replay/export artifact. Downstream consumers (for example,

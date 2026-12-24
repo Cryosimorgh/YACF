@@ -1,5 +1,5 @@
-import { EmptyRequest } from "@shared/proto/cline/common"
-import { State } from "@shared/proto/cline/state"
+import { EmptyRequest } from "@shared/proto/rimeforge/common"
+import { State } from "@shared/proto/rimeforge/state"
 import { Controller } from "../index"
 
 /**

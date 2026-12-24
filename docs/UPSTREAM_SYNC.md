@@ -1,10 +1,10 @@
 # Upstream synchronization ledger
 
-This is the durable source of truth for Cline → RimeForge synchronization. Consult it before every upstream merge, cherry-pick, or manual port. Never replace the fork with a clean upstream checkout, reset its main branch to upstream, or replay a recorded upstream commit merely because its implementation was adapted.
+This is the durable source of truth for Rimeforge → RimeForge synchronization. Consult it before every upstream merge, cherry-pick, or manual port. Never replace the fork with a clean upstream checkout, reset its main branch to upstream, or replay a recorded upstream commit merely because its implementation was adapted.
 
 ## Sync 2026-12-11
 
-- Upstream: `cline/cline`, `main`.
+- Upstream: `rimeforge/rimeforge`, `main`.
 - Previous common ancestor: `fa6a3452b84b64cf6b04c59aebdb42f1386c540a`.
 - Fork tip before integration: `1f1cd7666620be75f7d48d156d1063d7f9c3469f`.
 - Upstream target / last synchronized upstream SHA: `271201e0432e841a32e04ed4b00ee95d75cf7624`.

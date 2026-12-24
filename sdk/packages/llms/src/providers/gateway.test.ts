@@ -252,31 +252,18 @@ async function captureReasoningOptions({
 	options,
 	defaults,
 }: {
-	providerId: "cline" | "openrouter";
+	providerId: "openrouter";
 	options: Record<string, unknown>;
 	defaults?: GatewayModelHandleOptions;
 }): Promise<unknown> {
 	mockSuccessfulStream();
-	const isCline = providerId === "cline";
-	const modelId = isCline ? "anthropic/claude-sonnet-4.6" : "openai/gpt-5.4";
+	const modelId = "openai/gpt-5.4";
 	const gateway = createGateway({
 		providerConfigs: [
-			isCline
-				? {
-						providerId: "cline",
-						apiKey: "cline-key",
-						models: [
-							{
-								id: modelId,
-								name: "Claude Sonnet 4.6",
-								metadata: { family: "claude-sonnet" },
-							},
-						],
-					}
-				: {
-						providerId: "openrouter",
-						apiKey: "openrouter-key",
-					},
+			{
+				providerId: "openrouter",
+				apiKey: "openrouter-key",
+			},
 		],
 	});
 	const model = gateway.createAgentModel({ providerId, modelId }, defaults);
@@ -645,14 +632,14 @@ describe("sdk-gateway", () => {
 					type: "tool-call",
 					toolCallId: "search_1",
 					toolName: "web_search",
-					input: { query: "Cline" },
+					input: { query: "RimeForge" },
 					providerExecuted: true,
 				},
 				{
 					type: "tool-result",
 					toolCallId: "search_1",
 					toolName: "web_search",
-					input: { query: "Cline" },
+					input: { query: "RimeForge" },
 					output: { results: [] },
 					providerExecuted: true,
 				},
@@ -672,7 +659,7 @@ describe("sdk-gateway", () => {
 					{
 						name: "web_search",
 						maxUses: 3,
-						allowedDomains: ["cline.bot"],
+						allowedDomains: ["example.com"],
 					},
 				],
 			}),
@@ -697,7 +684,7 @@ describe("sdk-gateway", () => {
 		expect(nativeWebSearchSpy).toHaveBeenCalledWith(
 			expect.objectContaining({
 				maxUses: 3,
-				allowedDomains: ["cline.bot"],
+				allowedDomains: ["example.com"],
 			}),
 		);
 		expect(streamTextSpy).toHaveBeenCalledWith(
@@ -1021,8 +1008,6 @@ describe("sdk-gateway", () => {
 		expect(strategyProviders).toEqual([
 			"aihubmix",
 			"anthropic",
-			"cline",
-			"cline-pass",
 			"minimax",
 			"oca",
 			"openrouter",
@@ -1309,7 +1294,7 @@ describe("sdk-gateway", () => {
 					type: "error",
 					error: new APICallError({
 						message: "Unauthorized",
-						url: "https://api.cline.bot/api/v1/chat/completions",
+						url: "https://openrouter.ai/api/v1/chat/completions",
 						requestBodyValues: {},
 						statusCode: 401,
 						responseHeaders: { "X-Request-ID": "req_abc123" },
@@ -1826,19 +1811,19 @@ describe("sdk-gateway", () => {
 		expect(events[0]).toEqual(generatedImageEvent("image/png", "aGVsbG8="));
 	});
 
-	it("uses the OpenRouter image transport for dedicated Cline image models", async () => {
+	it("uses the OpenRouter image transport for dedicated OpenRouter image models", async () => {
 		generateImageSpy.mockResolvedValue({
 			images: [{ mediaType: "image/png", base64: "aGVsbG8=" }],
 		});
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
+					providerId: "openrouter",
 					apiKey: "test",
 					models: [
 						{
 							id: "openai/gpt-image-test",
-							name: "Cline Image Test",
+							name: "OpenRouter Image Test",
 							operation: "image-generation",
 							modalities: { input: ["text"], output: ["image"] },
 						},
@@ -1849,7 +1834,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "openai/gpt-image-test",
 				messages: baseMessages,
 			}),
@@ -1858,7 +1843,8 @@ describe("sdk-gateway", () => {
 		expect(openRouterFactorySpy).toHaveBeenCalledWith(
 			expect.objectContaining({
 				apiKey: "test",
-				compatibility: "compatible",
+				baseURL: "https://openrouter.ai/api/v1",
+				compatibility: "strict",
 			}),
 		);
 		expect(openRouterImageSpy).toHaveBeenCalledWith("openai/gpt-image-test");
@@ -1876,7 +1862,7 @@ describe("sdk-gateway", () => {
 		]);
 	});
 
-	it("uses the OpenRouter image transport for mixed Cline image models", async () => {
+	it("uses the OpenRouter image transport for mixed OpenRouter image models", async () => {
 		streamTextSpy.mockReturnValue({
 			fullStream: makeStreamParts([
 				{
@@ -1889,12 +1875,12 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
+					providerId: "openrouter",
 					apiKey: "test",
 					models: [
 						{
 							id: "google/gemini-image-test",
-							name: "Cline Gemini Image Test",
+							name: "OpenRouter Gemini Image Test",
 							modalities: {
 								input: ["text", "image"],
 								output: ["text", "image"],
@@ -1907,7 +1893,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "google/gemini-image-test",
 				messages: baseMessages,
 				reasoning: { enabled: true, effort: "low" },
@@ -2901,7 +2887,7 @@ describe("sdk-gateway", () => {
 		for (let i = 0; i < 20; i++) {
 			const rawError = new APICallError({
 				message: "Unauthorized",
-				url: "https://api.cline.bot/api/v1/chat/completions",
+				url: "https://openrouter.ai/api/v1/chat/completions",
 				requestBodyValues: {},
 				statusCode: 401,
 				responseHeaders: { "x-request-id": `req_${"abcdefghijklmnopqrst"[i]}` },
@@ -3708,8 +3694,8 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
+					providerId: "openrouter",
+					apiKey: "openrouter-key",
 					models: [
 						{
 							id: "openai/gpt-5.4",
@@ -3725,7 +3711,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "openai/gpt-5.4",
 				messages: baseMessages,
 			}),
@@ -3743,10 +3729,7 @@ describe("sdk-gateway", () => {
 		});
 	});
 
-	it.each([
-		"cline-pass",
-		"cline",
-	])("emits zero cost for included models on %s", async (providerId) => {
+	it("prefers the upstream cost over the market cost on openrouter", async () => {
 		streamTextSpy.mockReturnValue({
 			fullStream: makeStreamParts([
 				{
@@ -3763,7 +3746,7 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId,
+					providerId: "openrouter",
 					apiKey: "test-key",
 					models: [
 						{
@@ -3779,7 +3762,7 @@ describe("sdk-gateway", () => {
 		});
 		const events = await collect(
 			await gateway.stream({
-				providerId,
+				providerId: "openrouter",
 				modelId: "included-model",
 				messages: baseMessages,
 			}),
@@ -3791,7 +3774,7 @@ describe("sdk-gateway", () => {
 				outputTokens: 200,
 				cacheReadTokens: 0,
 				cacheWriteTokens: 0,
-				totalCost: 0,
+				totalCost: 0.5,
 			},
 		});
 	});
@@ -3910,7 +3893,7 @@ describe("sdk-gateway", () => {
 		expect(usageEvent?.usage.totalCost).toBeCloseTo(0.003475, 12);
 	});
 
-	it("reads nested raw market cost for cline before falling back to pricing", async () => {
+	it("reads nested raw market cost for openrouter before falling back to pricing", async () => {
 		streamTextSpy.mockReturnValue({
 			fullStream: makeStreamParts([
 				{
@@ -3930,8 +3913,8 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
+					providerId: "openrouter",
+					apiKey: "openrouter-key",
 					models: [
 						{
 							id: "openai/gpt-5.4",
@@ -3947,7 +3930,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "openai/gpt-5.4",
 				messages: baseMessages,
 			}),
@@ -4198,8 +4181,8 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
+					providerId: "openrouter",
+					apiKey: "openrouter-key",
 					models: [{ id: "openai/gpt-5.3-codex", name: "GPT-5.3 Codex" }],
 				},
 			],
@@ -4207,7 +4190,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "openai/gpt-5.3-codex",
 				messages: baseMessages,
 			}),
@@ -4247,8 +4230,8 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
+					providerId: "openrouter",
+					apiKey: "openrouter-key",
 					models: [
 						{
 							id: "anthropic/claude-opus-4.6",
@@ -4261,7 +4244,7 @@ describe("sdk-gateway", () => {
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "anthropic/claude-opus-4.6",
 				messages: baseMessages,
 			}),
@@ -5963,9 +5946,9 @@ describe("sdk-gateway", () => {
 
 	it.each([
 		{
-			providerId: "cline",
+			providerId: "openrouter",
 			modelId: "qwen/qwen3.6-plus",
-			providerOptionsKey: "cline",
+			providerOptionsKey: "openrouter",
 			aliasKey: undefined,
 		},
 		{
@@ -6146,8 +6129,8 @@ describe("sdk-gateway", () => {
 		const gateway = createGateway({
 			providerConfigs: [
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
+					providerId: "openrouter",
+					apiKey: "openrouter-key",
 					models: [
 						{
 							id: "openai/gpt-5.4",
@@ -6163,7 +6146,7 @@ describe("sdk-gateway", () => {
 
 		await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "openai/gpt-5.4",
 				messages: baseMessages,
 				reasoning: {
@@ -6185,7 +6168,7 @@ describe("sdk-gateway", () => {
 		expect(call?.providerOptions?.openaiCompatible).not.toHaveProperty(
 			"reasoningSummary",
 		);
-		expect(call?.providerOptions?.cline).not.toHaveProperty("reasoningSummary");
+		expect(call?.providerOptions?.openrouter).not.toHaveProperty("reasoningSummary");
 	});
 
 	it("passes native Z.AI thinking enabled and disabled provider options for GLM", async () => {
@@ -6307,10 +6290,6 @@ describe("sdk-gateway", () => {
 					apiKey: "openrouter-key",
 				},
 				{
-					providerId: "cline",
-					apiKey: "cline-key",
-				},
-				{
 					providerId: "vercel-ai-gateway",
 					apiKey: "vercel-key",
 				},
@@ -6339,31 +6318,11 @@ describe("sdk-gateway", () => {
 		);
 		await collect(
 			await gateway.stream({
-				providerId: "cline",
-				modelId: "z-ai/glm-4.7",
-				messages: baseMessages,
-				reasoning: {
-					enabled: false,
-				},
-			}),
-		);
-		await collect(
-			await gateway.stream({
 				providerId: "vercel-ai-gateway",
 				modelId: "z-ai/glm-4.7",
 				messages: baseMessages,
 				reasoning: {
 					enabled: false,
-				},
-			}),
-		);
-		await collect(
-			await gateway.stream({
-				providerId: "cline",
-				modelId: "z-ai/glm-4.7",
-				messages: baseMessages,
-				reasoning: {
-					enabled: true,
 				},
 			}),
 		);
@@ -6409,19 +6368,6 @@ describe("sdk-gateway", () => {
 					openaiCompatible: expect.objectContaining({
 						reasoning: { exclude: true },
 					}),
-					cline: expect.objectContaining({
-						reasoning: { exclude: true },
-					}),
-				}),
-			}),
-		);
-		expect(streamTextSpy).toHaveBeenNthCalledWith(
-			4,
-			expect.objectContaining({
-				providerOptions: expect.objectContaining({
-					openaiCompatible: expect.objectContaining({
-						reasoning: { exclude: true },
-					}),
 					vercelAiGateway: expect.objectContaining({
 						reasoning: { exclude: true },
 					}),
@@ -6429,28 +6375,9 @@ describe("sdk-gateway", () => {
 			}),
 		);
 		expect(
-			(streamTextSpy.mock.calls[3]?.[0] as { providerOptions?: object })
+			(streamTextSpy.mock.calls[2]?.[0] as { providerOptions?: object })
 				.providerOptions,
 		).not.toHaveProperty("vercel-ai-gateway");
-		// Unlisted GLM ids route explicit enablement through the portable
-		// top-level reasoning option instead of the routed include shape.
-		expect(streamTextSpy).toHaveBeenNthCalledWith(
-			5,
-			expect.objectContaining({
-				reasoning: "medium",
-			}),
-		);
-		{
-			const call = streamTextSpy.mock.calls[4]?.[0] as {
-				providerOptions?: Record<string, Record<string, unknown> | undefined>;
-			};
-			expect(call.providerOptions?.cline).not.toEqual(
-				expect.objectContaining({ reasoning: expect.anything() }),
-			);
-			expect(call.providerOptions?.openaiCompatible).not.toEqual(
-				expect.objectContaining({ reasoning: expect.anything() }),
-			);
-		}
 	});
 
 	it("maps legacy model thinking options into gateway reasoning", async () => {
@@ -6585,11 +6512,11 @@ describe("sdk-gateway", () => {
 	])("$name", async ({ options, defaults }) => {
 		expect(
 			await captureReasoningOptions({
-				providerId: "cline",
+				providerId: "openrouter",
 				options,
 				defaults,
 			}),
-		).toEqual({ enabled: false });
+		).toEqual({ effort: "none" });
 	});
 
 	it("adapts Anthropic and Gemini providers", async () => {
@@ -6818,18 +6745,18 @@ describe("sdk-gateway", () => {
 	it("allows unregistered model ids on known providers", async () => {
 		streamTextSpy.mockReturnValue({
 			fullStream: makeStreamParts([
-				{ type: "text-delta", textDelta: "Cline custom model" },
+				{ type: "text-delta", textDelta: "Custom model" },
 				{ type: "finish", usage: { inputTokens: 4, outputTokens: 2 } },
 			]),
 		});
 
 		const gateway = createGateway({
-			providerConfigs: [{ providerId: "cline", apiKey: "test-key" }],
+			providerConfigs: [{ providerId: "openrouter", apiKey: "test-key" }],
 		});
 
 		const events = await collect(
 			await gateway.stream({
-				providerId: "cline",
+				providerId: "openrouter",
 				modelId: "google/gemma-4-31b-it",
 				messages: baseMessages,
 			}),
@@ -6838,7 +6765,7 @@ describe("sdk-gateway", () => {
 		expect(openaiCompatibleSpy).toHaveBeenCalledWith("google/gemma-4-31b-it");
 		expect(events[0]).toEqual({
 			type: "text-delta",
-			text: "Cline custom model",
+			text: "Custom model",
 		});
 	});
 

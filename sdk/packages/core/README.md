@@ -1,6 +1,6 @@
 # [experimental] @rimeforge/core
 
-`@rimeforge/core` is the stateful orchestration layer of the Cline SDK. It
+`@rimeforge/core` is the stateful orchestration layer of the Rimeforge SDK. It
 connects the agent runtime, provider settings, storage, default tools, and
 session lifecycle into a host-ready runtime.
 
@@ -27,11 +27,11 @@ npm install @rimeforge/core
 Most host apps should start with `@rimeforge/core`.
 
 ```ts
-import { ClineCore } from "@rimeforge/core";
+import { RimeforgeCore } from "@rimeforge/core";
 
-const cline = await ClineCore.create({});
+const rimeforge = await RimeforgeCore.create({});
 
-const result = await cline.start({
+const result = await rimeforge.start({
 	config: {
 		providerId: "anthropic",
 		modelId: "claude-sonnet-4-6",
@@ -48,13 +48,13 @@ const result = await cline.start({
 });
 
 console.log(result.result?.text);
-await cline.dispose();
+await rimeforge.dispose();
 ```
 
 When both `cwd` and `workspaceRoot` are omitted, the execution host places
 the session in the shared chat workspace at
-`<cline-data-dir>/workspaces/chat` (by default
-`~/.cline/data/workspaces/chat`), seeded with an `AGENTS.md` rules file that
+`<rimeforge-data-dir>/workspaces/chat` (by default
+`~/.rimeforge/data/workspaces/chat`), seeded with an `AGENTS.md` rules file that
 tells the agent to treat the session as a chat and only create a named
 project folder when the user asks for one.
 Read the resolved paths from `result.manifest.cwd` and
@@ -62,7 +62,7 @@ Read the resolved paths from `result.manifest.cwd` and
 
 ## Session Bootstrap
 
-`ClineCore.create(...)` also accepts `prepare(input)`.
+`RimeforgeCore.create(...)` also accepts `prepare(input)`.
 
 Use it when a host needs to prepare workspace-scoped runtime state before each
 session starts, then apply watcher/extensions/telemetry inputs through
@@ -78,17 +78,17 @@ pathless starts expose neither `cwd` nor `workspaceRoot` to `prepare(input)`.
 
 Use `@rimeforge/core` for host-facing runtime assembly:
 
-- `ClineCore.create(...)`
+- `RimeforgeCore.create(...)`
 - `createRuntimeHost(...)`
 - `LocalRuntimeHost`
 - `HubRuntimeHost` and `RemoteRuntimeHost`
 - `DefaultRuntimeBuilder`
 
-`ClineCore` is the app-facing session API. The lower-level `RuntimeHost`
+`RimeforgeCore` is the app-facing session API. The lower-level `RuntimeHost`
 boundary uses runtime-primitive names such as `startSession` and `runTurn` so
 transport adapters stay distinct from product methods like `start` and `send`.
 Service-style operations such as pending prompt edits, accumulated usage lookup,
-and active-session model switching are exposed through `ClineCore` when the
+and active-session model switching are exposed through `RimeforgeCore` when the
 selected transport supports them rather than being part of the minimal host
 primitive vocabulary.
 
@@ -117,6 +117,6 @@ The package also exports storage and settings helpers such as:
 
 ## More Examples
 
-- Repo examples: [examples](https://github.com/cline/sdk/tree/main/examples), [apps/examples](https://github.com/cline/sdk/tree/main/apps/examples)
-- Workspace overview: [README.md](https://github.com/cline/cline/blob/main/README.md)
-- API and architecture references: [DOC.md](https://github.com/cline/cline/blob/main/DOC.md), [ARCHITECTURE.md](https://github.com/cline/cline/blob/main/ARCHITECTURE.md)
+- Repo examples: [examples](https://github.com/rimeforge/sdk/tree/main/examples), [apps/examples](https://github.com/rimeforge/sdk/tree/main/apps/examples)
+- Workspace overview: [README.md](https://github.com/rimeforge/rimeforge/blob/main/README.md)
+- API and architecture references: [DOC.md](https://github.com/rimeforge/rimeforge/blob/main/DOC.md), [ARCHITECTURE.md](https://github.com/rimeforge/rimeforge/blob/main/ARCHITECTURE.md)

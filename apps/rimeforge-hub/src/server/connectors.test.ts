@@ -1,19 +1,19 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
-	CLINE_CONNECTOR_CLI_LAUNCH_ENV,
+	RIMEFORGE_CONNECTOR_CLI_LAUNCH_ENV,
 	readConnectorCliLaunchSpec,
 } from "@rimeforge/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import { __test__, configureConnectorCliLaunch } from "./connectors";
 
 describe("connector launch command", () => {
-	const originalLaunchSpec = process.env[CLINE_CONNECTOR_CLI_LAUNCH_ENV];
+	const originalLaunchSpec = process.env[RIMEFORGE_CONNECTOR_CLI_LAUNCH_ENV];
 
 	afterEach(() => {
 		if (originalLaunchSpec === undefined) {
-			delete process.env[CLINE_CONNECTOR_CLI_LAUNCH_ENV];
+			delete process.env[RIMEFORGE_CONNECTOR_CLI_LAUNCH_ENV];
 		} else {
-			process.env[CLINE_CONNECTOR_CLI_LAUNCH_ENV] = originalLaunchSpec;
+			process.env[RIMEFORGE_CONNECTOR_CLI_LAUNCH_ENV] = originalLaunchSpec;
 		}
 	});
 
@@ -52,12 +52,12 @@ describe("connector launch command", () => {
 	it("uses compiled CLI subcommands without Bun flags", () => {
 		expect(
 			__test__.buildCliConnectCommand(["telegram", "--bot-token", "token"], {
-				execPath: "/Applications/Cline/bin/cline",
+				execPath: "/Applications/Rimeforge/bin/rimeforge",
 				cliPath: "/repo/apps/cli/src/index.ts",
 				exists: () => true,
 			}),
 		).toEqual({
-			launcher: "/Applications/Cline/bin/cline",
+			launcher: "/Applications/Rimeforge/bin/rimeforge",
 			childArgs: ["connect", "telegram", "--bot-token", "token"],
 		});
 	});

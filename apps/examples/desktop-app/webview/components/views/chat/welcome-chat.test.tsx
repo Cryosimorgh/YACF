@@ -1,9 +1,9 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 // @vitest-environment jsdom
 
-import type { ClineAccountOrganization } from "@rimeforge/core";
+import type { RimeforgeAccountOrganization } from "@rimeforge/core";
 import type { AgendaTaskRecord } from "@rimeforge/shared";
-import { getClineEnvironmentConfig } from "@rimeforge/shared/browser";
+import { getRimeforgeEnvironmentConfig } from "@rimeforge/shared/browser";
 import { act, type ComponentProps, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,7 +26,7 @@ const { invokeMock, subscribeMock, accountRef, openExternalUrlMock } =
 		),
 		accountRef: {
 			user: null as { id: string } | null,
-			activeOrganization: null as ClineAccountOrganization | null,
+			activeOrganization: null as RimeforgeAccountOrganization | null,
 		},
 	}));
 
@@ -189,7 +189,7 @@ describe("WelcomeScreen", () => {
 		);
 		expect(cancelling?.disabled).toBe(true);
 		expect(invokeMock).toHaveBeenCalledWith("cancel_provider_oauth_login", {
-			provider: "cline",
+			provider: "rimeforge",
 		});
 		await act(async () => {
 			if (first === "login") rejectLogin(new Error("Sign-in cancelled"));
@@ -221,7 +221,7 @@ describe("WelcomeScreen", () => {
 	])("remembers the Cloud repository and branch (failure recovery: %s)", async (recovery) => {
 		accountRef.user = { id: "user-1" };
 		const scope = JSON.stringify([
-			getClineEnvironmentConfig().appBaseUrl,
+			getRimeforgeEnvironmentConfig().appBaseUrl,
 			"user-1",
 			null,
 		]);
@@ -311,7 +311,7 @@ describe("WelcomeScreen", () => {
 					branch: "main",
 				});
 				expect(container.textContent).not.toContain(
-					"Could not reach Cline Cloud",
+					"Could not reach Rimeforge Cloud",
 				);
 				return;
 			}
@@ -343,7 +343,7 @@ describe("WelcomeScreen", () => {
 	])("does not restore over a changed %s context", async (scenario) => {
 		accountRef.user = { id: "user-1" };
 		const scope = JSON.stringify([
-			getClineEnvironmentConfig().appBaseUrl,
+			getRimeforgeEnvironmentConfig().appBaseUrl,
 			"user-1",
 			null,
 		]);
@@ -429,8 +429,8 @@ describe("WelcomeScreen", () => {
 					repositories: [],
 				};
 			}
-			if (command === "cline_integrations") {
-				return { url: "https://github.com/apps/cline/installations/new" };
+			if (command === "rimeforge_integrations") {
+				return { url: "https://github.com/apps/rimeforge/installations/new" };
 			}
 			return {};
 		});
@@ -443,11 +443,11 @@ describe("WelcomeScreen", () => {
 		});
 		await clickButton("Connect GitHub");
 
-		expect(invokeMock).toHaveBeenCalledWith("cline_integrations", {
+		expect(invokeMock).toHaveBeenCalledWith("rimeforge_integrations", {
 			operation: "githubInstallUrl",
 		});
 		expect(openExternalUrlMock).toHaveBeenCalledWith(
-			"https://github.com/apps/cline/installations/new",
+			"https://github.com/apps/rimeforge/installations/new",
 		);
 		accountRef.user = null;
 	});

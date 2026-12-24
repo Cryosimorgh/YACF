@@ -60,7 +60,7 @@ const ready = true;
 		// Streamdown's literal "mermaid" label or a plain code-block.
 		expect(html).toContain('data-streamdown="mermaid-block"');
 		expect(html).toContain("flowchart-text-svg.mmd");
-		expect(html).toContain("cline-mermaid__skeleton");
+		expect(html).toContain("rimeforge-mermaid__skeleton");
 		expect(html).not.toContain('data-streamdown="code-block"');
 		expect(html).not.toContain("flowchart LR");
 	});
@@ -154,7 +154,7 @@ const ready = true;
 
 	test("routes deceptive URL-text links through confirmation controls", () => {
 		const html = renderToStaticMarkup(
-			<MemoizedMarkdown content="[github.com/cline](https://evil.example/payload)" />,
+			<MemoizedMarkdown content="[github.com/rimeforge](https://evil.example/payload)" />,
 		);
 
 		expect(html).toContain('data-streamdown="link"');
@@ -171,9 +171,9 @@ const ready = true;
 		expect(deceptiveHtml).not.toContain('href="https://evil.example/payload"');
 
 		const honestHtml = renderToStaticMarkup(
-			<MemoizedMarkdown content="[github.com.](https://github.com/cline)" />,
+			<MemoizedMarkdown content="[github.com.](https://github.com/rimeforge)" />,
 		);
-		expect(honestHtml).toContain('href="https://github.com/cline"');
+		expect(honestHtml).toContain('href="https://github.com/rimeforge"');
 		expect(honestHtml).not.toContain('aria-haspopup="dialog"');
 	});
 
@@ -185,15 +185,15 @@ const ready = true;
 		expect(deceptiveHtml).not.toContain('href="https://evil.example/payload"');
 
 		const honestHtml = renderToStaticMarkup(
-			<MemoizedMarkdown content="[//github.com](https://github.com/cline)" />,
+			<MemoizedMarkdown content="[//github.com](https://github.com/rimeforge)" />,
 		);
-		expect(honestHtml).toContain('href="https://github.com/cline"');
+		expect(honestHtml).toContain('href="https://github.com/rimeforge"');
 		expect(honestHtml).not.toContain('aria-haspopup="dialog"');
 	});
 
 	test("sees through inline formatting inside deceptive URL text", () => {
 		const html = renderToStaticMarkup(
-			<MemoizedMarkdown content="[**github.com**/cline](https://evil.example/payload)" />,
+			<MemoizedMarkdown content="[**github.com**/rimeforge](https://evil.example/payload)" />,
 		);
 
 		expect(html).toContain('href="#confirm-external-link"');

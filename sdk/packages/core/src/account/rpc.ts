@@ -1,51 +1,51 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type {
-	ClineAccountActionRequest,
+	RimeforgeAccountActionRequest,
 	ProviderActionRequest,
 } from "@rimeforge/shared";
 import type {
-	ClineAccountBalance,
-	ClineAccountOrganization,
-	ClineAccountOrganizationBalance,
-	ClineAccountOrganizationUsageTransaction,
-	ClineAccountPaymentTransaction,
-	ClineAccountUsageTransaction,
-	ClineAccountUser,
+	RimeforgeAccountBalance,
+	RimeforgeAccountOrganization,
+	RimeforgeAccountOrganizationBalance,
+	RimeforgeAccountOrganizationUsageTransaction,
+	RimeforgeAccountPaymentTransaction,
+	RimeforgeAccountUsageTransaction,
+	RimeforgeAccountUser,
 	FeaturebaseTokenResponse,
 	UserCurrentPlan,
 } from "./types";
 
-export interface ClineAccountOperations {
-	fetchMe(): Promise<ClineAccountUser>;
-	fetchBalance(userId?: string): Promise<ClineAccountBalance>;
+export interface RimeforgeAccountOperations {
+	fetchMe(): Promise<RimeforgeAccountUser>;
+	fetchBalance(userId?: string): Promise<RimeforgeAccountBalance>;
 	fetchUsageTransactions(
 		userId?: string,
-	): Promise<ClineAccountUsageTransaction[]>;
+	): Promise<RimeforgeAccountUsageTransaction[]>;
 	fetchPaymentTransactions(
 		userId?: string,
-	): Promise<ClineAccountPaymentTransaction[]>;
-	fetchUserOrganizations(): Promise<ClineAccountOrganization[]>;
+	): Promise<RimeforgeAccountPaymentTransaction[]>;
+	fetchUserOrganizations(): Promise<RimeforgeAccountOrganization[]>;
 	fetchOrganizationBalance(
 		organizationId: string,
-	): Promise<ClineAccountOrganizationBalance>;
+	): Promise<RimeforgeAccountOrganizationBalance>;
 	fetchOrganizationUsageTransactions(input: {
 		organizationId: string;
 		memberId?: string;
-	}): Promise<ClineAccountOrganizationUsageTransaction[]>;
+	}): Promise<RimeforgeAccountOrganizationUsageTransaction[]>;
 	switchAccount(organizationId?: string | null): Promise<void>;
 	fetchFeaturebaseToken?(): Promise<FeaturebaseTokenResponse | undefined>;
 	fetchCurrentUserPlan?(): Promise<UserCurrentPlan | undefined>;
 }
 
-export function isClineAccountActionRequest(
+export function isRimeforgeAccountActionRequest(
 	request: ProviderActionRequest,
-): request is ClineAccountActionRequest {
-	return request.action === "clineAccount";
+): request is RimeforgeAccountActionRequest {
+	return request.action === "rimeforgeAccount";
 }
 
-export async function executeClineAccountAction(
-	request: ClineAccountActionRequest,
-	service: ClineAccountOperations,
+export async function executeRimeforgeAccountAction(
+	request: RimeforgeAccountActionRequest,
+	service: RimeforgeAccountOperations,
 ): Promise<unknown> {
 	switch (request.operation) {
 		case "fetchMe":
@@ -75,7 +75,7 @@ export async function executeClineAccountAction(
 		default: {
 			const exhaustive: never = request;
 			throw new Error(
-				`Unsupported Cline account operation: ${String(exhaustive)}`,
+				`Unsupported Rimeforge account operation: ${String(exhaustive)}`,
 			);
 		}
 	}
@@ -87,23 +87,23 @@ export interface ProviderActionExecutor {
 	}>;
 }
 
-export class RpcClineAccountService implements ClineAccountOperations {
+export class RpcRimeforgeAccountService implements RimeforgeAccountOperations {
 	private readonly executor: ProviderActionExecutor;
 
 	constructor(executor: ProviderActionExecutor) {
 		this.executor = executor;
 	}
 
-	public async fetchMe(): Promise<ClineAccountUser> {
-		return this.request<ClineAccountUser>({
-			action: "clineAccount",
+	public async fetchMe(): Promise<RimeforgeAccountUser> {
+		return this.request<RimeforgeAccountUser>({
+			action: "rimeforgeAccount",
 			operation: "fetchMe",
 		});
 	}
 
-	public async fetchBalance(userId?: string): Promise<ClineAccountBalance> {
-		return this.request<ClineAccountBalance>({
-			action: "clineAccount",
+	public async fetchBalance(userId?: string): Promise<RimeforgeAccountBalance> {
+		return this.request<RimeforgeAccountBalance>({
+			action: "rimeforgeAccount",
 			operation: "fetchBalance",
 			...(userId?.trim() ? { userId: userId.trim() } : {}),
 		});
@@ -111,9 +111,9 @@ export class RpcClineAccountService implements ClineAccountOperations {
 
 	public async fetchUsageTransactions(
 		userId?: string,
-	): Promise<ClineAccountUsageTransaction[]> {
-		return this.request<ClineAccountUsageTransaction[]>({
-			action: "clineAccount",
+	): Promise<RimeforgeAccountUsageTransaction[]> {
+		return this.request<RimeforgeAccountUsageTransaction[]>({
+			action: "rimeforgeAccount",
 			operation: "fetchUsageTransactions",
 			...(userId?.trim() ? { userId: userId.trim() } : {}),
 		});
@@ -121,30 +121,30 @@ export class RpcClineAccountService implements ClineAccountOperations {
 
 	public async fetchPaymentTransactions(
 		userId?: string,
-	): Promise<ClineAccountPaymentTransaction[]> {
-		return this.request<ClineAccountPaymentTransaction[]>({
-			action: "clineAccount",
+	): Promise<RimeforgeAccountPaymentTransaction[]> {
+		return this.request<RimeforgeAccountPaymentTransaction[]>({
+			action: "rimeforgeAccount",
 			operation: "fetchPaymentTransactions",
 			...(userId?.trim() ? { userId: userId.trim() } : {}),
 		});
 	}
 
-	public async fetchUserOrganizations(): Promise<ClineAccountOrganization[]> {
-		return this.request<ClineAccountOrganization[]>({
-			action: "clineAccount",
+	public async fetchUserOrganizations(): Promise<RimeforgeAccountOrganization[]> {
+		return this.request<RimeforgeAccountOrganization[]>({
+			action: "rimeforgeAccount",
 			operation: "fetchUserOrganizations",
 		});
 	}
 
 	public async fetchOrganizationBalance(
 		organizationId: string,
-	): Promise<ClineAccountOrganizationBalance> {
+	): Promise<RimeforgeAccountOrganizationBalance> {
 		const orgId = organizationId.trim();
 		if (!orgId) {
 			throw new Error("organizationId is required");
 		}
-		return this.request<ClineAccountOrganizationBalance>({
-			action: "clineAccount",
+		return this.request<RimeforgeAccountOrganizationBalance>({
+			action: "rimeforgeAccount",
 			operation: "fetchOrganizationBalance",
 			organizationId: orgId,
 		});
@@ -153,13 +153,13 @@ export class RpcClineAccountService implements ClineAccountOperations {
 	public async fetchOrganizationUsageTransactions(input: {
 		organizationId: string;
 		memberId?: string;
-	}): Promise<ClineAccountOrganizationUsageTransaction[]> {
+	}): Promise<RimeforgeAccountOrganizationUsageTransaction[]> {
 		const orgId = input.organizationId.trim();
 		if (!orgId) {
 			throw new Error("organizationId is required");
 		}
-		return this.request<ClineAccountOrganizationUsageTransaction[]>({
-			action: "clineAccount",
+		return this.request<RimeforgeAccountOrganizationUsageTransaction[]>({
+			action: "rimeforgeAccount",
 			operation: "fetchOrganizationUsageTransactions",
 			organizationId: orgId,
 			...(input.memberId?.trim() ? { memberId: input.memberId.trim() } : {}),
@@ -168,7 +168,7 @@ export class RpcClineAccountService implements ClineAccountOperations {
 
 	public async switchAccount(organizationId?: string | null): Promise<void> {
 		await this.request<{ updated: boolean }>({
-			action: "clineAccount",
+			action: "rimeforgeAccount",
 			operation: "switchAccount",
 			organizationId: organizationId?.trim() || null,
 		});
@@ -178,19 +178,19 @@ export class RpcClineAccountService implements ClineAccountOperations {
 		FeaturebaseTokenResponse | undefined
 	> {
 		return this.request<FeaturebaseTokenResponse | undefined>({
-			action: "clineAccount",
+			action: "rimeforgeAccount",
 			operation: "fetchFeaturebaseToken",
 		});
 	}
 
 	public async fetchCurrentUserPlan(): Promise<UserCurrentPlan | undefined> {
 		return this.request<UserCurrentPlan | undefined>({
-			action: "clineAccount",
+			action: "rimeforgeAccount",
 			operation: "fetchCurrentUserPlan",
 		});
 	}
 
-	private async request<T>(request: ClineAccountActionRequest): Promise<T> {
+	private async request<T>(request: RimeforgeAccountActionRequest): Promise<T> {
 		const response = await this.executor.runProviderAction(request);
 		return response.result as T;
 	}

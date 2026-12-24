@@ -30,10 +30,10 @@ import {
 } from "./global-settings";
 
 describe("global-settings", () => {
-	const previousGlobalSettingsPath = process.env.CLINE_GLOBAL_SETTINGS_PATH;
+	const previousGlobalSettingsPath = process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH;
 
 	afterEach(() => {
-		process.env.CLINE_GLOBAL_SETTINGS_PATH = previousGlobalSettingsPath;
+		process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = previousGlobalSettingsPath;
 	});
 
 	it("defines the global settings file schema", () => {
@@ -96,7 +96,7 @@ describe("global-settings", () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
 			const settingsPath = join(root, "global-settings.json");
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 
 			writeGlobalSettings({
 				disabledTools: [" editor ", "read_files", "editor"],
@@ -149,7 +149,7 @@ describe("global-settings", () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
 			const settingsPath = join(root, "global-settings.json");
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 
 			setDisabledPlugin("/plugins/example.js", true);
 			setDisabledAgentPlugin("portable-review", true);
@@ -182,7 +182,7 @@ describe("global-settings", () => {
 	it("stores provider-executed tool preferences in the scalable tools map", async () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = join(
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = join(
 				root,
 				"global-settings.json",
 			);
@@ -207,11 +207,11 @@ describe("global-settings", () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
 			const malformedSettingsPath = join(root, "malformed.json");
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = malformedSettingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = malformedSettingsPath;
 			await writeFile(malformedSettingsPath, "{not json");
 			expect(isModelToolEnabledGlobally("web_search")).toBe(false);
 
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = root;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = root;
 			expect(isModelToolEnabledGlobally("web_search")).toBe(false);
 		} finally {
 			await rm(root, { recursive: true, force: true });
@@ -221,7 +221,7 @@ describe("global-settings", () => {
 	it("treats DO_NOT_TRACK as a telemetry opt-out without changing the saved setting", async () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = join(
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = join(
 				root,
 				"global-settings.json",
 			);
@@ -232,7 +232,7 @@ describe("global-settings", () => {
 			expect(readGlobalSettings().telemetryOptOut).toBe(false);
 
 			vi.stubEnv("DO_NOT_TRACK", "0");
-			vi.stubEnv("CLINE_TELEMETRY_DISABLED", "true");
+			vi.stubEnv("RIMEFORGE_TELEMETRY_DISABLED", "true");
 			expect(isTelemetryOptedOutGlobally()).toBe(true);
 		} finally {
 			vi.unstubAllEnvs();
@@ -244,7 +244,7 @@ describe("global-settings", () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
 			const settingsPath = join(root, "global-settings.json");
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 
 			writeGlobalSettings({
 				disabledTools: ["editor"],
@@ -266,7 +266,7 @@ describe("global-settings", () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
 			const settingsPath = join(root, "global-settings.json");
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 
 			expect(readCompactionStrategyGlobally()).toBe("agentic");
 			setCompactionStrategyGlobally("agentic");
@@ -307,7 +307,7 @@ describe("global-settings", () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
 			const settingsPath = join(root, "global-settings.json");
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 
 			expect(readPlanActModeGlobally()).toBeUndefined();
 			setPlanActModeGlobally("plan");
@@ -328,7 +328,7 @@ describe("global-settings", () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
 			const settingsPath = join(root, "global-settings.json");
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 
 			expect(readToolAutoApproveGlobally()).toBeUndefined();
 			setToolAutoApproveGlobally(false);
@@ -344,7 +344,7 @@ describe("global-settings", () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
 			const settingsPath = join(root, "global-settings.json");
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 
 			expect(readTuiThemeGlobally()).toBeUndefined();
 			setTuiThemeGlobally("tokyo-night");
@@ -367,11 +367,11 @@ describe("global-settings", () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
 			const settingsPath = join(root, "global-settings.json");
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 
 			expect(readCloudModelIdGlobally()).toBeUndefined();
-			setCloudModelIdGlobally("cline-pass/kimi-k3.1-pro");
-			expect(readCloudModelIdGlobally()).toBe("cline-pass/kimi-k3.1-pro");
+			setCloudModelIdGlobally("rimeforge-pass/kimi-k3.1-pro");
+			expect(readCloudModelIdGlobally()).toBe("rimeforge-pass/kimi-k3.1-pro");
 			writeGlobalSettings({ cloudModelId: "  " });
 			expect(readCloudModelIdGlobally()).toBeUndefined();
 		} finally {
@@ -383,7 +383,7 @@ describe("global-settings", () => {
 		const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 		try {
 			const settingsPath = join(root, "global-settings.json");
-			process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+			process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 
 			expect(readCompactionModeGlobally()).toBeUndefined();
 
@@ -419,7 +419,7 @@ describe("global-settings", () => {
 			const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 			try {
 				const settingsPath = join(root, "global-settings.json");
-				process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+				process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 				writeGlobalSettings({ disabledTools: ["editor"] });
 				readGlobalSettings();
 
@@ -439,7 +439,7 @@ describe("global-settings", () => {
 			const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 			try {
 				const settingsPath = join(root, "global-settings.json");
-				process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+				process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 				writeGlobalSettings({ disabledTools: ["editor"] });
 				readGlobalSettings();
 
@@ -465,7 +465,7 @@ describe("global-settings", () => {
 				const pathA = join(rootA, "global-settings.json");
 				const pathB = join(rootB, "global-settings.json");
 
-				process.env.CLINE_GLOBAL_SETTINGS_PATH = pathA;
+				process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = pathA;
 				writeGlobalSettings({ disabledTools: ["editor"] });
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
@@ -473,7 +473,7 @@ describe("global-settings", () => {
 					telemetryOptOut: false,
 				});
 
-				process.env.CLINE_GLOBAL_SETTINGS_PATH = pathB;
+				process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = pathB;
 				writeGlobalSettings({ disabledTools: ["read_files"] });
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
@@ -481,7 +481,7 @@ describe("global-settings", () => {
 					telemetryOptOut: false,
 				});
 
-				process.env.CLINE_GLOBAL_SETTINGS_PATH = pathA;
+				process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = pathA;
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
 					disabledTools: ["editor"],
@@ -497,7 +497,7 @@ describe("global-settings", () => {
 			const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 			try {
 				const settingsPath = join(root, "missing-global-settings.json");
-				process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+				process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,
@@ -516,7 +516,7 @@ describe("global-settings", () => {
 			const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 			try {
 				const settingsPath = join(root, "global-settings.json");
-				process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+				process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 				writeGlobalSettings({
 					disabledAgentPlugins: ["portable-review"],
 					disabledTools: ["editor"],
@@ -545,7 +545,7 @@ describe("global-settings", () => {
 			const root = await mkdtemp(join(tmpdir(), "core-global-settings-"));
 			try {
 				const settingsPath = join(root, "global-settings.json");
-				process.env.CLINE_GLOBAL_SETTINGS_PATH = settingsPath;
+				process.env.RIMEFORGE_GLOBAL_SETTINGS_PATH = settingsPath;
 
 				expect(readGlobalSettings()).toEqual({
 					autoUpdateEnabled: true,

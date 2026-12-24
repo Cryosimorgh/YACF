@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { QueuedPrompt } from "@shared/ExtensionMessage"
-import { StringRequest } from "@shared/proto/cline/common"
+import { StringRequest } from "@shared/proto/rimeforge/common"
 import { useState } from "react"
 import { TaskServiceClient } from "@/services/grpc-client"
 
@@ -21,7 +21,11 @@ function queueSummary(items: QueuedPrompt[]): string {
 	const steerCount = items.filter((item) => item.delivery === "steer" && !item.interruptCurrentRequest).length
 	const queueCount = items.length - steerCount - shoveCount
 	if (shoveCount > 0) {
-		return [`${shoveCount} shove`, ...(steerCount ? [`${steerCount} steering`] : []), ...(queueCount ? [`${queueCount} queued`] : [])].join(", ")
+		return [
+			`${shoveCount} shove`,
+			...(steerCount ? [`${steerCount} steering`] : []),
+			...(queueCount ? [`${queueCount} queued`] : []),
+		].join(", ")
 	}
 	if (steerCount === 0) {
 		return items.length === 1 ? "Queued message" : `${items.length} queued messages`

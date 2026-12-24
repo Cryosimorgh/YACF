@@ -1,4 +1,4 @@
-export const TERMINAL_PANEL_STORAGE_KEY = "cline.code.terminal-panel.v1";
+export const TERMINAL_PANEL_STORAGE_KEY = "rimeforge.code.terminal-panel.v1";
 
 export const TERMINAL_PANEL_MIN_HEIGHT = 120;
 export const TERMINAL_PANEL_DEFAULT_HEIGHT = 280;

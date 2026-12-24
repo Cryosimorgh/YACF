@@ -1,5 +1,5 @@
-import { Empty } from "@shared/proto/cline/common"
-import { AutoApprovalSettingsRequest } from "@shared/proto/cline/state"
+import { Empty } from "@shared/proto/rimeforge/common"
+import { AutoApprovalSettingsRequest } from "@shared/proto/rimeforge/state"
 import { syncReference } from "@/sdk/task-reference"
 import { Controller } from ".."
 
@@ -36,7 +36,7 @@ export async function updateAutoApprovalSettings(controller: Controller, request
 				syncReference(
 					controller.task.taskId,
 					!!settings.actions.taskReference,
-					controller.task.messageStateHandler.getClineMessages(),
+					controller.task.messageStateHandler.getRimeforgeMessages(),
 				)
 			}
 		}

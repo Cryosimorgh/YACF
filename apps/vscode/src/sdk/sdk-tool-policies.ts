@@ -2,7 +2,7 @@ import type { AutoApprovalSettings } from "@shared/AutoApprovalSettings"
 import type { McpHub } from "@/services/mcp/McpHub"
 
 /**
- * Build SDK `toolPolicies` for tools governed by Cline's auto-approval UI.
+ * Build SDK `toolPolicies` for tools governed by Rimeforge's auto-approval UI.
  *
  * The SDK defaults unlisted tools to auto-approved. For tools controlled by
  * the AutoApproveBar toggles (including all MCP tools), force the SDK to call
@@ -22,7 +22,17 @@ export function buildToolPolicies(
 		}
 	}
 
-	set(["read_files", "read_file", "list_files", "list_code_definition_names", "search_codebase", "search_files", "lsp", "glob", "code_diagnostics"])
+	set([
+		"read_files",
+		"read_file",
+		"list_files",
+		"list_code_definition_names",
+		"search_codebase",
+		"search_files",
+		"lsp",
+		"glob",
+		"code_diagnostics",
+	])
 	set(["editor", "replace_in_file", "write_to_file", "apply_patch", "delete_file"])
 	set(["run_commands", "execute_command"])
 	// Goal mutations and presenting deliverables are explicit user-approved actions.
@@ -70,9 +80,17 @@ export function isToolAutoApproved(toolName: string, settings: AutoApprovalSetti
 }
 
 function isReadTool(toolName: string): boolean {
-	return ["read_files", "read_file", "list_files", "list_code_definition_names", "search_codebase", "search_files", "lsp", "glob", "code_diagnostics"].includes(
-		toolName,
-	)
+	return [
+		"read_files",
+		"read_file",
+		"list_files",
+		"list_code_definition_names",
+		"search_codebase",
+		"search_files",
+		"lsp",
+		"glob",
+		"code_diagnostics",
+	].includes(toolName)
 }
 
 export function isEditTool(toolName: string): boolean {

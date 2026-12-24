@@ -1,14 +1,14 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { createHash, randomBytes } from "node:crypto"
 import { family, randomStream, shuffledArms } from "@shared/ClarifyBenchmark"
-import { String as ProtoString } from "@shared/proto/cline/common"
-import type { ClarifyBenchmarkRequest } from "@shared/proto/cline/models"
-import { fetch } from "@/shared/net"
-import { validateDiscoveryEndpoint, type YacfStoredProfile } from "@/sdk/yacf-profile-policy"
-import { ARMS, FIXTURES, runTrial, summarize, type ModelCall, type Report } from "@/sdk/clarify-benchmark"
+import { String as ProtoString } from "@shared/proto/rimeforge/common"
+import type { ClarifyBenchmarkRequest } from "@shared/proto/rimeforge/models"
+import { ARMS, FIXTURES, type ModelCall, type Report, runTrial, summarize } from "@/sdk/clarify-benchmark"
 import { queries } from "@/sdk/prompt-preparation"
-import { bounded } from "./preparePrompt"
+import { validateDiscoveryEndpoint, type YacfStoredProfile } from "@/sdk/yacf-profile-policy"
+import { fetch } from "@/shared/net"
 import type { Controller } from ".."
+import { bounded } from "./preparePrompt"
 
 type Job = { abort: AbortController; report: Report }
 const jobs = new WeakMap<Controller, Job>()

@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { CLINE_ENVIRONMENTS } from "@rimeforge/shared/browser";
+import { RIMEFORGE_ENVIRONMENTS } from "@rimeforge/shared/browser";
 
 const CLOUD_SESSION_ERROR_PREFIX = "CLOUD_SESSION_ERROR:";
 
@@ -23,7 +23,7 @@ function trustedConnectUrl(value: unknown): string | undefined {
 	const trimmed = value.trim();
 	try {
 		const origin = new URL(trimmed).origin;
-		return Object.values(CLINE_ENVIRONMENTS).some(
+		return Object.values(RIMEFORGE_ENVIRONMENTS).some(
 			(environment) => new URL(environment.appBaseUrl).origin === origin,
 		)
 			? trimmed

@@ -111,7 +111,7 @@ function LabeledExample({
 }) {
 	return (
 		<figure className="min-w-0 space-y-2">
-			<figcaption className="text-cline-ui-muted-foreground text-cline-ui-xs">
+			<figcaption className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 				{label}
 			</figcaption>
 			{children}
@@ -203,7 +203,7 @@ export const Compositions: Story = {
 			</LabeledExample>
 			<LabeledExample label="Icon + switch + additional content">
 				<ItemCardExample {...args} leadingItem="icon" trailingItem="switch">
-					<p className="text-cline-ui-muted-foreground text-cline-ui-xs">
+					<p className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 						Only enabled for this workspace.
 					</p>
 				</ItemCardExample>
@@ -216,7 +216,7 @@ export const Compositions: Story = {
 					count={18}
 					trailingItem="icon-button"
 					badges={<Badge variant="ghost">Global</Badge>}
-					footer="Published by the Cline team"
+					footer="Published by the Rimeforge team"
 				/>
 			</LabeledExample>
 		</div>
@@ -294,7 +294,7 @@ export const Interaction: Story = {
 						/>
 					}
 				/>
-				<output className="text-cline-ui-muted-foreground text-cline-ui-xs">
+				<output className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs">
 					Card activations: {activations} · Item:{" "}
 					{enabled ? "enabled" : "disabled"}
 				</output>
@@ -321,7 +321,7 @@ export const Responsive: Story = {
 			<div className="grid grid-cols-1 gap-4">
 				<div className="grid gap-2">
 					<label
-						className="text-cline-ui-muted-foreground text-cline-ui-xs"
+						className="text-rimeforge-ui-muted-foreground text-rimeforge-ui-xs"
 						htmlFor={sliderId}
 					>
 						Card width: {width}px (limited to available space)
@@ -345,7 +345,7 @@ export const Responsive: Story = {
 						leadingItem="icon"
 						trailingItem="switch"
 						badges={<Badge variant="ghost">Global</Badge>}
-						footer="Published by the Cline team"
+						footer="Published by the Rimeforge team"
 					/>
 				</div>
 			</div>

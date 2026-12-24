@@ -45,7 +45,7 @@ it("keeps file actions separate from disclosure and forwards panel focus/close",
 		expect(container.textContent).toContain("Files: 1+");
 		expect(container.textContent).toContain("One omitted edit");
 		const toggle = container.querySelector<HTMLButtonElement>(
-			".cline-ui-agent-changes__toggle",
+			".rimeforge-ui-agent-changes__toggle",
 		);
 		expect(toggle).not.toBeNull();
 		expect(toggle?.getAttribute("aria-expanded")).toBe("true");

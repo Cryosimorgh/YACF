@@ -15,7 +15,7 @@ maxParallel: 2
 mode: act
 enabled: true
 modelSelection:
-  providerId: cline
+  providerId: rimeforge
   modelId: anthropic/claude-opus-4.7
 timeoutSeconds: 1800
 maxIterations: 20

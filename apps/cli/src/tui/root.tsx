@@ -18,8 +18,8 @@ import {
 } from "@opentui-ui/dialog/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-	CLINE_PASS_NOTICE_ID,
-	shouldSuppressClineCliMigrationNoticeForActiveProvider,
+	RIMEFORGE_PASS_NOTICE_ID,
+	shouldSuppressRimeforgeCliMigrationNoticeForActiveProvider,
 } from "../kanban-migration/notice";
 import { MigrationNoticeContent } from "../kanban-migration/notice-dialog";
 import {
@@ -117,7 +117,7 @@ function App(props: TuiProps) {
 		string | null
 	>(null);
 	const [appView, setAppView] = useState<AppView>(() => {
-		if (process.env.CLINE_FORCE_ONBOARDING === "1") return "onboarding";
+		if (process.env.RIMEFORGE_FORCE_ONBOARDING === "1") return "onboarding";
 		if (!isProviderConfigured(props.config)) return "onboarding";
 		return isChatBackedStartupTarget(props.startupTarget) ||
 			session.entries.length > 0
@@ -346,8 +346,8 @@ function App(props: TuiProps) {
 	const openAccount = useAccountDialog({
 		dialog,
 		termHeight,
-		loadAccount: props.loadClineAccount,
-		switchAccount: props.switchClineAccount,
+		loadAccount: props.loadRimeforgeAccount,
+		switchAccount: props.switchRimeforgeAccount,
 		onAccountChange: props.onAccountChange,
 		openModelSelector,
 		refocusTextarea: () => refocusTextareaRef.current(),
@@ -365,7 +365,7 @@ function App(props: TuiProps) {
 		onEnterCloud: () => {
 			if (session.uiMode === "plan") toggleMode();
 		},
-		loadClineAccount: props.loadClineAccount,
+		loadRimeforgeAccount: props.loadRimeforgeAccount,
 		onAccountChange: props.onAccountChange,
 		replaceEntries: session.replaceEntries,
 		setIsRunning: session.setIsRunning,
@@ -519,7 +519,7 @@ function App(props: TuiProps) {
 		}
 	}, [dialog, props, session, showToast, termHeight]);
 
-	const exitCline = useCallback(() => {
+	const exitRimeforge = useCallback(() => {
 		session.requestExit();
 	}, [session]);
 
@@ -635,8 +635,8 @@ function App(props: TuiProps) {
 		if (initialNoticeShownRef.current) return;
 		if (appView !== "home") return;
 		if (
-			notice.id === CLINE_PASS_NOTICE_ID &&
-			shouldSuppressClineCliMigrationNoticeForActiveProvider(currentProviderId)
+			notice.id === RIMEFORGE_PASS_NOTICE_ID &&
+			shouldSuppressRimeforgeCliMigrationNoticeForActiveProvider(currentProviderId)
 		) {
 			initialNoticeShownRef.current = true;
 			return;
@@ -696,17 +696,17 @@ function App(props: TuiProps) {
 					if (!update) {
 						// choice() resolves undefined on Esc; it does not reject.
 						showToast(
-							"The running Cline Hub stays on the older version. Run 'cline hub upgrade' once its sessions finish.",
+							"The running Rimeforge Hub stays on the older version. Run 'rimeforge hub upgrade' once its sessions finish.",
 							"info",
 						);
 						refocusTextareaRef.current();
 						return;
 					}
-					showToast("Updating the Cline Hub…", "info");
+					showToast("Updating the Rimeforge Hub…", "info");
 					try {
 						const result = await upgradeManagedHub({
 							force: true,
-							reason: "cline TUI hub update",
+							reason: "rimeforge TUI hub update",
 						});
 						if (result.outcome === "still_busy") {
 							showToast(
@@ -716,8 +716,8 @@ function App(props: TuiProps) {
 						} else {
 							showToast(
 								result.outcome === "replaced" || result.outcome === "started"
-									? "Cline Hub updated."
-									: "Cline Hub is already up to date.",
+									? "Rimeforge Hub updated."
+									: "Rimeforge Hub is already up to date.",
 								"success",
 							);
 						}
@@ -725,7 +725,7 @@ function App(props: TuiProps) {
 						showToast(
 							error instanceof Error && error.message
 								? error.message
-								: "Updating the Cline Hub failed. Run 'cline doctor fix' and try again.",
+								: "Updating the Rimeforge Hub failed. Run 'rimeforge doctor fix' and try again.",
 							"error",
 						);
 					}
@@ -743,9 +743,9 @@ function App(props: TuiProps) {
 			// observed Hub build, the watcher dedupes) says what changed and
 			// how to catch up without stealing focus.
 			showToast(
-				`The shared Cline Hub was updated${
+				`The shared Rimeforge Hub was updated${
 					hubCoreVersion ? ` (core ${hubCoreVersion})` : ""
-				}. Run 'cline update' and restart when convenient.`,
+				}. Run 'rimeforge update' and restart when convenient.`,
 				"info",
 			);
 			return;
@@ -761,11 +761,11 @@ function App(props: TuiProps) {
 			})
 			.then((update) => {
 				if (update) {
-					(onHubUpdateRestart ?? exitCline)();
+					(onHubUpdateRestart ?? exitRimeforge)();
 					return;
 				}
 				showToast(
-					"Hub still differs from this CLI. Run 'cline update' and restart when convenient.",
+					"Hub still differs from this CLI. Run 'rimeforge update' and restart when convenient.",
 					"info",
 				);
 				refocusTextareaRef.current();
@@ -773,7 +773,7 @@ function App(props: TuiProps) {
 			.catch(() => {
 				refocusTextareaRef.current();
 			});
-	}, [dialog, exitCline, hubBuildMismatch, onHubUpdateRestart, showToast]);
+	}, [dialog, exitRimeforge, hubBuildMismatch, onHubUpdateRestart, showToast]);
 
 	const {
 		appendEntry: appendSessionEntry,
@@ -857,14 +857,14 @@ function App(props: TuiProps) {
 			onCompact: props.onCompact,
 			onFork: props.onFork,
 			onUndo: openCheckpointRestore,
-			onExit: exitCline,
+			onExit: exitRimeforge,
 		});
 	const handleSlashCommand = useCallback<typeof handleLocalSlashCommand>(
 		(command, invocation) => {
 			const name = resolveSlashCommand(slashCommandRegistry, command)?.name;
 			// These act on the local session, not the cloud conversation on screen.
 			if (cloudActive && (name === "compact" || name === "fork")) {
-				showToast(`/${name} isn't available in Cline Cloud yet.`);
+				showToast(`/${name} isn't available in Rimeforge Cloud yet.`);
 				return true;
 			}
 			return handleLocalSlashCommand(command, invocation);
@@ -1090,7 +1090,7 @@ function App(props: TuiProps) {
 		setInputKey: promptInput.setInputKey,
 		setInputValue: promptInput.setInputValue,
 		onAbort: cloud.hasSession ? cloud.abort : props.onAbort,
-		onExit: exitCline,
+		onExit: exitRimeforge,
 		onToggleMode: toggleMode,
 		isCloudTarget: cloud.active,
 		onToggleCloudTarget: cloud.toggleTarget,
@@ -1174,7 +1174,7 @@ function App(props: TuiProps) {
 					handleModelChange().then(() => setAppView("home"));
 				}}
 				onExit={() => {
-					exitCline();
+					exitRimeforge();
 				}}
 			/>
 		);

@@ -1,12 +1,12 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { resolveClineDataDir } from "@rimeforge/shared/storage";
+import { resolveRimeforgeDataDir } from "@rimeforge/shared/storage";
 
 const MAX_HISTORY = 20;
 
 function resolveHistoryPath(): string {
-	return join(resolveClineDataDir(), "cache", "user_input_history.jsonl");
+	return join(resolveRimeforgeDataDir(), "cache", "user_input_history.jsonl");
 }
 
 function readEntries(path: string): string[] {

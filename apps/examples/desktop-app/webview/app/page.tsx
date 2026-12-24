@@ -82,7 +82,7 @@ import { toast } from "@/hooks/use-toast";
 import { applyAppZoomAction, syncAppFontSize } from "@/lib/app-font-size";
 import { syncAppIcon } from "@/lib/app-icon";
 import type { ChatSessionConfig } from "@/lib/chat-schema";
-import { openPersonalGitHubInstallUrl } from "@/lib/cline-integrations";
+import { openPersonalGitHubInstallUrl } from "@/lib/rimeforge-integrations";
 import {
 	HANDOFF_PROGRESS_LABELS,
 	isExpectedHandoffSourceActive,
@@ -368,7 +368,7 @@ function CloudProvisioningPane({ phase }: { phase: string }) {
 				className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"
 			>
 				<LoaderCircle className="h-4 w-4 animate-spin" />
-				<span className="cline-chat-streaming-title">{phase}</span>
+				<span className="rimeforge-chat-streaming-title">{phase}</span>
 			</div>
 		</div>
 	);
@@ -2824,7 +2824,7 @@ function ChatThreadPane({
 			hydratedSessionRef.current = null;
 			manualTitleSessionRef.current = null;
 			window.dispatchEvent(
-				new CustomEvent("cline:session-deleted", {
+				new CustomEvent("rimeforge:session-deleted", {
 					detail: {
 						sessionId: activeSessionToDelete,
 						environmentId,
@@ -2878,9 +2878,9 @@ function ChatThreadPane({
 					return {
 						...prev,
 						executionTarget: "cloud",
-						provider: "cline",
+						provider: "rimeforge",
 						model: getInitialCloudModel(prev.provider, prev.model),
-						apiKey: providerCredentials.cline?.apiKey ?? "",
+						apiKey: providerCredentials.rimeforge?.apiKey ?? "",
 						workspaceRoot: "",
 						cwd: "",
 					};
@@ -2912,7 +2912,7 @@ function ChatThreadPane({
 		},
 		[
 			environmentId,
-			providerCredentials.cline?.apiKey,
+			providerCredentials.rimeforge?.apiKey,
 			setConfig,
 			cloudAgentsEnabled,
 			setPendingAttachments,
@@ -3163,7 +3163,7 @@ function ChatThreadPane({
 					title: normalizedTitle || undefined,
 				});
 				window.dispatchEvent(
-					new CustomEvent("cline:session-title-updated", {
+					new CustomEvent("rimeforge:session-title-updated", {
 						detail: {
 							sessionId: activeSessionForTitle,
 							environmentId,
@@ -3290,7 +3290,7 @@ function ChatThreadPane({
 	if (workspaceTrust.status === "untrusted") {
 		return (
 			<WorkspaceTrustGate
-				onDecline={
+				onDerimeforge={
 					sessionId || historySession ? undefined : () => void selectChat()
 				}
 				onTrust={workspaceTrust.trust}
@@ -3393,7 +3393,7 @@ function ChatThreadPane({
 			>
 				{!isWelcomeState ? (
 					<WindowTitleBarContent>
-						<div className="cline-view-enter z-20 border-b border-border/70 bg-background/85 backdrop-blur-sm">
+						<div className="rimeforge-view-enter z-20 border-b border-border/70 bg-background/85 backdrop-blur-sm">
 							<AgentHeader
 								agentActivity={isCloudSession ? undefined : agentActivity}
 								agents={isCloudSession ? undefined : agents}

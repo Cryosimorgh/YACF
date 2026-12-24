@@ -201,13 +201,13 @@ describe("mapHistoryToWebviewMessages", () => {
 						type: "tool-call",
 						toolCallId: "call_1",
 						toolName: "search",
-						input: { query: "cline" },
+						input: { query: "rimeforge" },
 					},
 					{
 						type: "tool-result",
 						toolCallId: "call_1",
 						toolName: "search",
-						output: [{ query: "cline", result: "found", success: true }],
+						output: [{ query: "rimeforge", result: "found", success: true }],
 					},
 				],
 			},
@@ -219,8 +219,8 @@ describe("mapHistoryToWebviewMessages", () => {
 				toolCallId: "call_1",
 				name: "search",
 				state: "output-available",
-				input: { query: "cline" },
-				output: [{ query: "cline", result: "found", success: true }],
+				input: { query: "rimeforge" },
+				output: [{ query: "rimeforge", result: "found", success: true }],
 			}),
 		]);
 		expect(messages[0].blocks).toHaveLength(1);

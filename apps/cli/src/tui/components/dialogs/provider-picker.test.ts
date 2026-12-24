@@ -9,7 +9,7 @@ import {
 	isProviderConfigured,
 } from "../../../utils/provider-auth";
 import {
-	buildClinePassSubscriptionPageUrl,
+	buildRimeforgePassSubscriptionPageUrl,
 	resolveOAuthWaitKeyAction,
 	saveManualProviderApiKey,
 } from "./provider-picker-helpers";
@@ -48,21 +48,21 @@ describe("resolveOAuthWaitKeyAction", () => {
 	});
 });
 
-describe("buildClinePassSubscriptionPageUrl", () => {
+describe("buildRimeforgePassSubscriptionPageUrl", () => {
 	it("opens the personal subscription page on production by default", () => {
 		expect(
-			buildClinePassSubscriptionPageUrl(undefined).startsWith(
-				"https://app.cline.bot/dashboard/subscription?personal=true",
+			buildRimeforgePassSubscriptionPageUrl(undefined).startsWith(
+				"https://app.rimeforge.bot/dashboard/subscription?personal=true",
 			),
 		).toBe(true);
 	});
 
 	it("keeps the configured app base URL", () => {
 		expect(
-			buildClinePassSubscriptionPageUrl(
-				"https://staging-app.cline.bot",
+			buildRimeforgePassSubscriptionPageUrl(
+				"https://staging-app.rimeforge.bot",
 			).startsWith(
-				"https://staging-app.cline.bot/dashboard/subscription?personal=true",
+				"https://staging-app.rimeforge.bot/dashboard/subscription?personal=true",
 			),
 		).toBe(true);
 	});
@@ -78,7 +78,7 @@ describe("saveManualProviderApiKey", () => {
 	});
 
 	function createManager(): ProviderSettingsManager {
-		const dir = mkdtempSync(join(tmpdir(), "cline-cli-provider-picker-"));
+		const dir = mkdtempSync(join(tmpdir(), "rimeforge-cli-provider-picker-"));
 		tempDirs.push(dir);
 		return new ProviderSettingsManager({
 			filePath: join(dir, "providers.json"),
@@ -88,7 +88,7 @@ describe("saveManualProviderApiKey", () => {
 	it("clears stored OAuth tokens so the manual key takes effect", async () => {
 		const manager = createManager();
 		manager.saveProviderSettings({
-			provider: "cline",
+			provider: "rimeforge",
 			auth: {
 				accessToken: "stale-access-token",
 				refreshToken: "stale-refresh-token",
@@ -96,57 +96,57 @@ describe("saveManualProviderApiKey", () => {
 			},
 		});
 
-		await saveManualProviderApiKey(manager, "cline", "manual-api-key");
+		await saveManualProviderApiKey(manager, "rimeforge", "manual-api-key");
 
-		const settings = manager.getProviderSettings("cline");
+		const settings = manager.getProviderSettings("rimeforge");
 		expect(settings?.apiKey).toBe("manual-api-key");
 		expect(settings?.auth?.accessToken).toBeUndefined();
 		expect(settings?.auth?.refreshToken).toBeUndefined();
 		expect(settings?.auth?.accountId).toBe("acct_123");
-		expect(getPersistedProviderApiKey("cline", settings)).toBe(
+		expect(getPersistedProviderApiKey("rimeforge", settings)).toBe(
 			"manual-api-key",
 		);
-		expect(isProviderConfigured("cline", settings)).toBe(true);
+		expect(isProviderConfigured("rimeforge", settings)).toBe(true);
 	});
 
-	it("saves cline-pass keys to the shared cline auth storage entry", async () => {
+	it("saves rimeforge-pass keys to the shared rimeforge auth storage entry", async () => {
 		const manager = createManager();
 		manager.saveProviderSettings({
-			provider: "cline",
+			provider: "rimeforge",
 			auth: {
 				accessToken: "stale-access-token",
 				refreshToken: "stale-refresh-token",
 			},
 		});
 
-		await saveManualProviderApiKey(manager, "cline-pass", "manual-api-key");
+		await saveManualProviderApiKey(manager, "rimeforge-pass", "manual-api-key");
 
-		// cline-pass inherits auth storage from the "cline" entry, so the key
+		// rimeforge-pass inherits auth storage from the "rimeforge" entry, so the key
 		// must land there and the stale tokens must be gone for both providers.
-		const clineSettings = manager.getProviderSettings("cline");
-		expect(clineSettings?.apiKey).toBe("manual-api-key");
-		expect(clineSettings?.auth?.accessToken).toBeUndefined();
+		const rimeforgeSettings = manager.getProviderSettings("rimeforge");
+		expect(rimeforgeSettings?.apiKey).toBe("manual-api-key");
+		expect(rimeforgeSettings?.auth?.accessToken).toBeUndefined();
 
-		const clinePassSettings = manager.getProviderSettings("cline-pass");
-		expect(getPersistedProviderApiKey("cline-pass", clinePassSettings)).toBe(
+		const rimeforgePassSettings = manager.getProviderSettings("rimeforge-pass");
+		expect(getPersistedProviderApiKey("rimeforge-pass", rimeforgePassSettings)).toBe(
 			"manual-api-key",
 		);
-		expect(isProviderConfigured("cline-pass", clinePassSettings)).toBe(true);
+		expect(isProviderConfigured("rimeforge-pass", rimeforgePassSettings)).toBe(true);
 	});
 
-	it("clears stale credentials copied into a direct cline-pass entry", async () => {
+	it("clears stale credentials copied into a direct rimeforge-pass entry", async () => {
 		const manager = createManager();
 		manager.saveProviderSettings({
-			provider: "cline",
+			provider: "rimeforge",
 			auth: {
 				accessToken: "stale-access-token",
 				refreshToken: "stale-refresh-token",
 			},
 		});
 		// Provider switching copies the merged settings (including auth) into
-		// a direct cline-pass entry, which shadows the shared "cline" entry.
+		// a direct rimeforge-pass entry, which shadows the shared "rimeforge" entry.
 		manager.saveProviderSettings({
-			provider: "cline-pass",
+			provider: "rimeforge-pass",
 			apiKey: "stale-copied-key",
 			auth: {
 				accessToken: "stale-access-token",
@@ -154,11 +154,11 @@ describe("saveManualProviderApiKey", () => {
 			},
 		});
 
-		await saveManualProviderApiKey(manager, "cline-pass", "manual-api-key");
+		await saveManualProviderApiKey(manager, "rimeforge-pass", "manual-api-key");
 
-		const clinePassSettings = manager.getProviderSettings("cline-pass");
-		expect(clinePassSettings?.auth?.accessToken).toBeUndefined();
-		expect(getPersistedProviderApiKey("cline-pass", clinePassSettings)).toBe(
+		const rimeforgePassSettings = manager.getProviderSettings("rimeforge-pass");
+		expect(rimeforgePassSettings?.auth?.accessToken).toBeUndefined();
+		expect(getPersistedProviderApiKey("rimeforge-pass", rimeforgePassSettings)).toBe(
 			"manual-api-key",
 		);
 	});

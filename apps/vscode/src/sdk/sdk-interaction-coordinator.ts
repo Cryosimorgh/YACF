@@ -1,8 +1,13 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import type { AskQuestionExecutor } from "@rimeforge/core"
-import type { ConsecutiveMistakeLimitContext, ConsecutiveMistakeLimitDecision, ImageContent, TextContent } from "@rimeforge/shared"
-import type { ClineAskQuestion, ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
-import type { ClineAskResponse } from "@shared/WebviewMessage"
+import type {
+	ConsecutiveMistakeLimitContext,
+	ConsecutiveMistakeLimitDecision,
+	ImageContent,
+	TextContent,
+} from "@rimeforge/shared"
+import type { RimeforgeAskQuestion, RimeforgeMessage, TurnPhase } from "@shared/ExtensionMessage"
+import type { RimeforgeAskResponse } from "@shared/WebviewMessage"
 import { processFilesIntoText } from "@/integrations/misc/extract-text"
 import { Logger } from "@/shared/services/Logger"
 import { MessageIdMinter } from "./message-id-minter"
@@ -105,7 +110,7 @@ export class SdkInteractionCoordinator {
 	): Promise<ConsecutiveMistakeLimitDecision> {
 		const detail = context.details?.trim()
 		const latest = detail ? `${context.reason}: ${detail}` : `${context.reason} at iteration ${context.iteration}`
-		const errorMessage: ClineMessage = {
+		const errorMessage: RimeforgeMessage = {
 			ts: this.nextMessageTs(),
 			type: "say",
 			say: "error",
@@ -137,7 +142,7 @@ export class SdkInteractionCoordinator {
 			Logger.warn(`[SdkController] onToolApprovalAsk failed; showing plain approval ask: ${error}`)
 		}
 
-		const toolAskMessage: ClineMessage = buildToolApprovalAskMessage(
+		const toolAskMessage: RimeforgeMessage = buildToolApprovalAskMessage(
 			request.toolName,
 			request.input,
 			this.nextMessageTs(),
@@ -182,11 +187,11 @@ export class SdkInteractionCoordinator {
 	}
 
 	async handleAskQuestion(question: string, options: string[], _context: unknown): Promise<AskQuestionAnswer> {
-		const askData: ClineAskQuestion = {
+		const askData: RimeforgeAskQuestion = {
 			question,
 			options: options?.length ? options : undefined,
 		}
-		const askMessage: ClineMessage = {
+		const askMessage: RimeforgeMessage = {
 			ts: this.nextMessageTs(),
 			type: "ask",
 			ask: "followup",
@@ -228,7 +233,7 @@ export class SdkInteractionCoordinator {
 
 	resolvePendingToolApproval(
 		prompt: string | undefined,
-		responseType: ClineAskResponse | undefined,
+		responseType: RimeforgeAskResponse | undefined,
 		images?: string[],
 		files?: string[],
 	): boolean {
@@ -262,7 +267,7 @@ export class SdkInteractionCoordinator {
 		// unchanged) — raw feedback alone reads like iteration on an applied change.
 		const denialReason = buildToolApprovalDenialReason(pendingMessage?.toolName, prompt)
 		if (!approved && (prompt?.trim() || images?.length || files?.length)) {
-			const userMessage: ClineMessage = {
+			const userMessage: RimeforgeMessage = {
 				ts: this.nextMessageTs(),
 				type: "say",
 				say: "user_feedback",
@@ -298,7 +303,7 @@ export class SdkInteractionCoordinator {
 		Logger.log(`[SdkController] Resolving pending ask_question with: "${responseText.substring(0, 80)}"`)
 
 		if (responseText || hasAttachments) {
-			const userMessage: ClineMessage = {
+			const userMessage: RimeforgeMessage = {
 				ts: this.nextMessageTs(),
 				type: "say",
 				say: "user_feedback",

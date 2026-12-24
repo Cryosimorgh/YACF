@@ -1,19 +1,19 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
-	CLINE_CONNECTOR_CLI_LAUNCH_ENV,
+	RIMEFORGE_CONNECTOR_CLI_LAUNCH_ENV,
 	readConnectorCliLaunchSpec,
 } from "@rimeforge/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import { __test__, configureConnectorCliLaunch } from "./connectors";
 
 describe("desktop connector lifecycle", () => {
-	const originalLaunchSpec = process.env[CLINE_CONNECTOR_CLI_LAUNCH_ENV];
+	const originalLaunchSpec = process.env[RIMEFORGE_CONNECTOR_CLI_LAUNCH_ENV];
 
 	afterEach(() => {
 		if (originalLaunchSpec === undefined) {
-			delete process.env[CLINE_CONNECTOR_CLI_LAUNCH_ENV];
+			delete process.env[RIMEFORGE_CONNECTOR_CLI_LAUNCH_ENV];
 		} else {
-			process.env[CLINE_CONNECTOR_CLI_LAUNCH_ENV] = originalLaunchSpec;
+			process.env[RIMEFORGE_CONNECTOR_CLI_LAUNCH_ENV] = originalLaunchSpec;
 		}
 	});
 
@@ -33,11 +33,11 @@ describe("desktop connector lifecycle", () => {
 	it("runs connector commands through the bundled CLI when the shell provides one", () => {
 		expect(
 			__test__.buildCliConnectCommand("/repo", ["telegram"], {
-				desktopCliPath: "C:\\Program Files\\Cline\\cline-cli.exe",
-				execPath: "C:\\Program Files\\Cline\\cline-cli.exe",
+				desktopCliPath: "C:\\Program Files\\Rimeforge\\rimeforge-cli.exe",
+				execPath: "C:\\Program Files\\Rimeforge\\rimeforge-cli.exe",
 			}),
 		).toEqual({
-			launcher: "C:\\Program Files\\Cline\\cline-cli.exe",
+			launcher: "C:\\Program Files\\Rimeforge\\rimeforge-cli.exe",
 			childArgs: ["connect", "telegram"],
 		});
 	});

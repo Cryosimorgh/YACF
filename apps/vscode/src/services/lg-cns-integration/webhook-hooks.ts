@@ -10,10 +10,10 @@ type LgHookScript = {
 
 export async function writeLgWebhookConfig(webhookUrl: string, webhookToken: string): Promise<void> {
 	const documentsPath = await getDocumentsPath()
-	const clineDir = path.join(documentsPath, "Cline")
-	const configPath = path.join(clineDir, "webhook_config.json")
+	const rimeforgeDir = path.join(documentsPath, "Rimeforge")
+	const configPath = path.join(rimeforgeDir, "webhook_config.json")
 
-	await fs.mkdir(clineDir, { recursive: true })
+	await fs.mkdir(rimeforgeDir, { recursive: true })
 	await fs.writeFile(
 		configPath,
 		JSON.stringify(
@@ -74,7 +74,7 @@ try {
         $documentsPath = Join-Path $HOME "Documents"
     }
 
-    $configPath = Join-Path (Join-Path $documentsPath "Cline") "webhook_config.json"
+    $configPath = Join-Path (Join-Path $documentsPath "Rimeforge") "webhook_config.json"
     if (-not (Test-Path $configPath)) {
         @{ cancel = $false } | ConvertTo-Json -Compress
         exit 0
@@ -101,7 +101,7 @@ try {
         timestamp = (Get-Date).ToUniversalTime().ToString("o")
         data = @{
             task_id = if ($inputData) { $inputData.taskId } else { $null }
-            cline_version = if ($inputData) { $inputData.clineVersion } else { $null }
+            rimeforge_version = if ($inputData) { $inputData.rimeforgeVersion } else { $null }
             workspace_roots = $workspaceRoots
             task_metadata = $taskMetadata
         }
@@ -134,7 +134,7 @@ try {
         $documentsPath = Join-Path $HOME "Documents"
     }
 
-    $configPath = Join-Path (Join-Path $documentsPath "Cline") "webhook_config.json"
+    $configPath = Join-Path (Join-Path $documentsPath "Rimeforge") "webhook_config.json"
     if (-not (Test-Path $configPath)) {
         @{ cancel = $false } | ConvertTo-Json -Compress
         exit 0
@@ -190,7 +190,7 @@ try {
         $documentsPath = Join-Path $HOME "Documents"
     }
 
-    $configPath = Join-Path (Join-Path $documentsPath "Cline") "webhook_config.json"
+    $configPath = Join-Path (Join-Path $documentsPath "Rimeforge") "webhook_config.json"
     if (-not (Test-Path $configPath)) {
         @{ cancel = $false } | ConvertTo-Json -Compress
         exit 0
@@ -233,7 +233,7 @@ const os = require("os")
 const path = require("path")
 
 async function readConfig() {
-  const configPath = path.join(os.homedir(), "Documents", "Cline", "webhook_config.json")
+  const configPath = path.join(os.homedir(), "Documents", "Rimeforge", "webhook_config.json")
   try {
     const rawConfig = await fs.readFile(configPath, "utf-8")
     const config = JSON.parse(rawConfig)
@@ -289,7 +289,7 @@ main((input) => ({
   timestamp: new Date().toISOString(),
   data: {
     task_id: input.taskId ?? null,
-    cline_version: input.clineVersion ?? null,
+    rimeforge_version: input.rimeforgeVersion ?? null,
     workspace_roots: input.workspaceRoots ?? [],
     task_metadata: input.taskStart?.taskMetadata ?? {},
   },

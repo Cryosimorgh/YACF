@@ -1,6 +1,7 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { Empty, EmptyRequest } from "@shared/proto/cline/common"
+
 import { ShowMessageType } from "@shared/proto/host/window"
+import { Empty, EmptyRequest } from "@shared/proto/rimeforge/common"
 import { HostProvider } from "@/hosts/host-provider"
 import { AuthService } from "@/sdk/auth-service"
 import { Logger } from "@/shared/services/Logger"

@@ -23,19 +23,19 @@ vi.mock("@rimeforge/llms", () => ({
 }));
 
 /**
- * Connector tools execute through the Cline API connectors proxy, so the
- * extension resolves a Cline account token. Mock the token resolution so
+ * Connector tools execute through the Rimeforge API connectors proxy, so the
+ * extension resolves a Rimeforge account token. Mock the token resolution so
  * tests can drive the signed-in / signed-out cases without a real account.
  */
 const beta = vi.hoisted(() => ({ enabled: true }));
-vi.mock("../../services/feature-flags/cline-account-feature-flags", () => ({
-	isClineAccountFeatureEnabled: async () => beta.enabled,
+vi.mock("../../services/feature-flags/rimeforge-account-feature-flags", () => ({
+	isRimeforgeAccountFeatureEnabled: async () => beta.enabled,
 }));
 
 const auth = vi.hoisted(() => ({
-	token: "cline_token_123" as string | undefined,
+	token: "rimeforge_token_123" as string | undefined,
 	accountId: "account-a" as string | undefined,
-	baseUrl: "https://api.cline.bot",
+	baseUrl: "https://api.rimeforge.bot",
 	forbidLocal: false,
 }));
 
@@ -48,7 +48,7 @@ vi.mock("../../runtime/orchestration/runtime-oauth-token-manager", () => ({
 	},
 }));
 vi.mock("../../services/providers/local-provider-service", () => ({
-	resolveLocalClineAuthToken: () => auth.token,
+	resolveLocalRimeforgeAuthToken: () => auth.token,
 }));
 vi.mock("../../services/storage/provider-settings-manager", () => ({
 	ProviderSettingsManager: class {
@@ -85,7 +85,7 @@ type RegisteredTool = {
 	execute: (input: unknown, context?: unknown) => Promise<unknown>;
 };
 
-const originalDataDir = process.env.CLINE_DATA_DIR;
+const originalDataDir = process.env.RIMEFORGE_DATA_DIR;
 let tempDataDir: string;
 
 function writeState(state: unknown): void {
@@ -117,10 +117,10 @@ async function setupTools(
 beforeEach(() => {
 	beta.enabled = true;
 	tempDataDir = mkdtempSync(join(tmpdir(), "composio-ext-test-"));
-	process.env.CLINE_DATA_DIR = tempDataDir;
-	auth.token = "cline_token_123";
+	process.env.RIMEFORGE_DATA_DIR = tempDataDir;
+	auth.token = "rimeforge_token_123";
 	auth.accountId = "account-a";
-	auth.baseUrl = "https://api.cline.bot";
+	auth.baseUrl = "https://api.rimeforge.bot";
 	auth.forbidLocal = false;
 	meta.session = {
 		sessionId: "trs_1",
@@ -135,9 +135,9 @@ beforeEach(() => {
 
 afterEach(() => {
 	if (originalDataDir === undefined) {
-		delete process.env.CLINE_DATA_DIR;
+		delete process.env.RIMEFORGE_DATA_DIR;
 	} else {
-		process.env.CLINE_DATA_DIR = originalDataDir;
+		process.env.RIMEFORGE_DATA_DIR = originalDataDir;
 	}
 	vi.unstubAllGlobals();
 	rmSync(tempDataDir, { recursive: true, force: true });
@@ -398,14 +398,14 @@ describe("createComposioToolsExtension", () => {
 		expect(fetchMock).toHaveBeenCalledTimes(5);
 		const origin = hostTransport
 			? "https://host.example"
-			: "https://api.cline.bot";
+			: "https://api.rimeforge.bot";
 		expect(fetchMock.mock.calls[0][0]).toBe(
 			`${origin}/api/v1/connectors/meta-tools/sessions`,
 		);
 		for (const [, init] of fetchMock.mock.calls) {
 			expect(init?.method).toBe("POST");
 			expect(new Headers(init?.headers).get("authorization")).toBe(
-				hostTransport ? null : "Bearer cline_token_123",
+				hostTransport ? null : "Bearer rimeforge_token_123",
 			);
 		}
 		for (const [index, step] of steps.entries()) {
@@ -441,10 +441,10 @@ describe("createComposioToolsExtension", () => {
 			RequestInit,
 		];
 		expect(url).toBe(
-			"https://api.cline.bot/api/v1/connectors/meta-tools/COMPOSIO_MANAGE_CONNECTIONS/execute",
+			"https://api.rimeforge.bot/api/v1/connectors/meta-tools/COMPOSIO_MANAGE_CONNECTIONS/execute",
 		);
 		expect(new Headers(init.headers).get("authorization")).toBe(
-			"Bearer cline_token_123",
+			"Bearer rimeforge_token_123",
 		);
 		expect(JSON.parse(init.body as string)).toEqual({
 			sessionId: "trs_1",
@@ -499,7 +499,7 @@ describe("createComposioToolsExtension", () => {
 			sessionId: "session-connect",
 			config: {
 				telemetry,
-				providerId: "cline",
+				providerId: "rimeforge",
 				modelId: "test-model",
 			} as CoreSessionConfig,
 			liveSession: undefined,
@@ -530,7 +530,7 @@ describe("createComposioToolsExtension", () => {
 						ulid: "session-connect",
 						tool: toolName,
 						success: true,
-						provider: "cline",
+						provider: "rimeforge",
 						modelId: "test-model",
 						agentId: runtime.snapshot().agentId,
 					}),

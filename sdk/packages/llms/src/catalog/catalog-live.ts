@@ -9,10 +9,6 @@ import {
 	resolveGeneratedProviderIdForModelsDevKey,
 } from "../providers/provider-keys";
 import {
-	fetchClineRecommendedModelsPayload,
-	normalizeClineRecommendedProviderModels,
-} from "./catalog-cline-recommended";
-import {
 	resolveCatalogModelOperation,
 	resolveCatalogModelOperationModes,
 } from "./model-operation";
@@ -378,40 +374,6 @@ function isDeprecatedModel(model: ModelsDevModel): boolean {
 	return model.status === "deprecated";
 }
 
-// Cline routing facts models.dev cannot express. Without `interleaved`,
-// history that lost reasoning (compaction, a model switch) is sent without
-// `reasoning_content` and Beam rejects the whole request. Upstream data wins.
-const INTERLEAVED_REASONING_OVERLAYS: Record<
-	string,
-	Record<string, "reasoning_content">
-> = {
-	// The Cline API routes both Beam ids through Vercel, including the
-	// OpenRouter-style id its catalog borrows from OpenRouter.
-	cline: {
-		"reflection/beam-free": "reasoning_content",
-		"reflection/beam-1.0-501b-a23b": "reasoning_content",
-	},
-	"cline-pass": {
-		"reflection/beam-free": "reasoning_content",
-		"reflection/beam-1.0-501b-a23b": "reasoning_content",
-	},
-};
-
-export function withInterleavedReasoningOverlay(
-	providerId: string,
-	modelId: string,
-	model: ModelInfo,
-): ModelInfo {
-	const field = INTERLEAVED_REASONING_OVERLAYS[providerId]?.[modelId];
-	if (!field || model.metadata?.interleavedReasoningField) {
-		return model;
-	}
-	return {
-		...model,
-		metadata: { ...model.metadata, interleavedReasoningField: field },
-	};
-}
-
 export function normalizeModelsDevProviderModels(
 	payload: ModelsDevPayload,
 ): Record<string, Record<string, ModelInfo>> {
@@ -465,11 +427,7 @@ export function normalizeModelsDevProviderModels(
 			) {
 				continue;
 			}
-			models[modelId] = withInterleavedReasoningOverlay(
-				targetProviderId,
-				modelId,
-				info,
-			);
+			models[modelId] = info;
 		}
 
 		if (Object.keys(models).length > 0) {
@@ -589,40 +547,18 @@ export async function fetchModelsDevCatalog(
 	};
 }
 
+/**
+ * Live provider catalog from the models.dev payload. The `options` argument is
+ * accepted so callers threading `ModelCatalogConfig` (which carries
+ * `includeCloudModels`) keep compiling; the cloud-only catalog source was
+ * removed, so the live payload no longer varies with the flag.
+ */
 export async function fetchLiveProviderModels(
 	modelsDevUrl: string,
 	fetcher: typeof fetch = fetch,
-	options: { includeClineCloudModels?: boolean } = {},
+	_options: { includeCloudModels?: boolean } = {},
 ): Promise<Record<string, Record<string, ModelInfo>>> {
-	const emptyProviderModels: Record<string, Record<string, ModelInfo>> = {};
-	const [providerModels, clineRecommendedPayload] = await Promise.all([
-		fetchModelsDevProviderModels(modelsDevUrl, fetcher).catch(
-			() => emptyProviderModels,
-		),
-		fetchClineRecommendedModelsPayload(fetcher).catch(() => undefined),
-	]);
-	const clineRecommended = Object.fromEntries(
-		Object.entries(
-			clineRecommendedPayload
-				? normalizeClineRecommendedProviderModels(
-						clineRecommendedPayload,
-						providerModels,
-						options,
-					)
-				: {},
-		).map(([providerId, models]) => [
-			providerId,
-			Object.fromEntries(
-				Object.entries(models).map(([modelId, model]) => [
-					modelId,
-					withInterleavedReasoningOverlay(providerId, modelId, model),
-				]),
-			),
-		]),
+	return fetchModelsDevProviderModels(modelsDevUrl, fetcher).catch(
+		() => ({}),
 	);
-
-	return {
-		...providerModels,
-		...clineRecommended,
-	};
 }

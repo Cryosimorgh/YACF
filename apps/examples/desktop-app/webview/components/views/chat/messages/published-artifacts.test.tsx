@@ -249,7 +249,7 @@ it("keeps published images outside collapsed work after completion and remountin
 	function expectPublishedImagesVisible() {
 		expect(
 			container
-				.querySelector("button.cline-chat-work-trigger")
+				.querySelector("button.rimeforge-chat-work-trigger")
 				?.getAttribute("aria-expanded"),
 		).toBe("false");
 		expect(

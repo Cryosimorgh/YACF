@@ -243,21 +243,21 @@ describe("handleEvent text formatting", () => {
 		expect(output).toContain("── aborted (2 iterations) ──");
 	});
 
-	it("formats ClinePass limit agent errors before writing to stderr", () => {
+	it("formats RimeforgePass limit agent errors before writing to stderr", () => {
 		handleEvent(
 			{
 				type: "error",
 				error: new Error(
-					"Error: You have reached your 5-hour Clinepass limit. The limit resets in 5h, please try again later.",
+					"Error: You have reached your 5-hour Rimeforgepass limit. The limit resets in 5h, please try again later.",
 				),
 				recoverable: false,
 			} as unknown as AgentEvent,
 			{} as Config,
 		);
 
-		expect(errorOutput).toContain("ClinePass limit reached");
-		expect(errorOutput).toContain("Switch to Cline usage-based billing");
-		expect(errorOutput).toContain("--provider cline");
+		expect(errorOutput).toContain("RimeforgePass limit reached");
+		expect(errorOutput).toContain("Switch to Rimeforge usage-based billing");
+		expect(errorOutput).toContain("--provider rimeforge");
 	});
 
 	it("formats daily free model limit agent errors before writing to stderr", () => {
@@ -284,7 +284,7 @@ describe("handleEvent text formatting", () => {
 				error: new Error("Error 404: model not found"),
 				recoverable: false,
 			} as unknown as AgentEvent,
-			{ modelId: "cline-free/retired-model" } as Config,
+			{ modelId: "rimeforge-free/retired-model" } as Config,
 		);
 
 		expect(errorOutput).toContain("Free model promotion ended");

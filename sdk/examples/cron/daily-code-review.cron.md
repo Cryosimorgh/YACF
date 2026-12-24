@@ -7,7 +7,7 @@ tools: run_commands,read_files
 mode: act
 enabled: true
 modelSelection:
-  providerId: cline
+  providerId: rimeforge
   modelId: anthropic/claude-opus-4.7
 timeoutSeconds: 1800
 systemPrompt: You are a precise automation agent that reports only actionable review findings.

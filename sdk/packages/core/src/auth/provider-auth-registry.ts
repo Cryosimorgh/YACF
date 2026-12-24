@@ -1,16 +1,16 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import {
 	decodeJwtPayload,
-	getClineEnvironmentConfig,
+	getRimeforgeEnvironmentConfig,
 	type ITelemetryService,
 } from "@rimeforge/shared";
 import type { ProviderSettingsManager } from "../services/storage/provider-settings-manager";
 import type { ProviderSettings } from "../types/provider-settings";
 import {
-	type ClineOAuthCredentials,
-	getValidClineCredentials,
-	loginClineOAuth,
-} from "./cline";
+	type RimeforgeOAuthCredentials,
+	getValidRimeforgeCredentials,
+	loginRimeforgeOAuth,
+} from "./rimeforge";
 import { getValidOpenAICodexCredentials, loginOpenAICodex } from "./codex";
 import { getValidOcaCredentials, loginOcaOAuth } from "./oca";
 import type { OAuthCredentials, OAuthLoginCallbacks } from "./types";
@@ -53,14 +53,14 @@ export interface ProviderAuthHandler {
 	normalizeStoredAccessToken?(accessToken: string): string;
 }
 
-function formatClineApiKey(accessToken: string): string {
+function formatRimeforgeApiKey(accessToken: string): string {
 	const token = accessToken.trim();
 	return token.toLowerCase().startsWith(WORKOS_TOKEN_PREFIX)
 		? token
 		: `${WORKOS_TOKEN_PREFIX}${token}`;
 }
 
-function stripClineApiKeyPrefix(accessToken: string): string {
+function stripRimeforgeApiKeyPrefix(accessToken: string): string {
 	const token = accessToken.trim();
 	return token.toLowerCase().startsWith(WORKOS_TOKEN_PREFIX)
 		? token.slice(WORKOS_TOKEN_PREFIX.length)
@@ -211,29 +211,29 @@ function createOAuthHandler(input: {
 	};
 }
 
-function createClineAuthHandler(input: {
+function createRimeforgeAuthHandler(input: {
 	providerId: string;
 	storageProviderId?: string;
 }): ProviderAuthHandler {
 	return createOAuthHandler({
 		providerId: input.providerId,
 		storageProviderId: input.storageProviderId,
-		formatAccessToken: formatClineApiKey,
-		normalizeStoredAccessToken: stripClineApiKeyPrefix,
+		formatAccessToken: formatRimeforgeApiKey,
+		normalizeStoredAccessToken: stripRimeforgeApiKeyPrefix,
 		login: ({ settings, callbacks, telemetry }) =>
-			loginClineOAuth({
+			loginRimeforgeOAuth({
 				apiBaseUrl:
-					settings?.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+					settings?.baseUrl?.trim() || getRimeforgeEnvironmentConfig().apiBaseUrl,
 				useWorkOSDeviceAuth: true,
 				callbacks,
 				telemetry,
 			}),
 		refresh: ({ settings, credentials, forceRefresh, telemetry }) =>
-			getValidClineCredentials(
-				credentials as ClineOAuthCredentials,
+			getValidRimeforgeCredentials(
+				credentials as RimeforgeOAuthCredentials,
 				{
 					apiBaseUrl:
-						settings.baseUrl?.trim() || getClineEnvironmentConfig().apiBaseUrl,
+						settings.baseUrl?.trim() || getRimeforgeEnvironmentConfig().apiBaseUrl,
 					telemetry,
 				},
 				{ forceRefresh },
@@ -242,10 +242,10 @@ function createClineAuthHandler(input: {
 }
 
 const providerAuthHandlers = [
-	createClineAuthHandler({ providerId: "cline" }),
-	createClineAuthHandler({
-		providerId: "cline-pass",
-		storageProviderId: "cline",
+	createRimeforgeAuthHandler({ providerId: "rimeforge" }),
+	createRimeforgeAuthHandler({
+		providerId: "rimeforge-pass",
+		storageProviderId: "rimeforge",
 	}),
 	createOAuthHandler({
 		providerId: "oca",

@@ -260,7 +260,7 @@ class GoogleChatConnector extends ConnectorBase<
 				.option(
 					"--rpc-address <host:port>",
 					"RPC address",
-					process.env.CLINE_RPC_ADDRESS?.trim() ||
+					process.env.RIMEFORGE_RPC_ADDRESS?.trim() ||
 						resolveDefaultCliRpcAddress(),
 				)
 				.option("--host <host>", "Webhook listen host")
@@ -317,7 +317,7 @@ class GoogleChatConnector extends ConnectorBase<
 			userName:
 				opts.userName?.trim() ||
 				process.env.GOOGLE_CHAT_BOT_USERNAME?.trim() ||
-				"cline-gchat",
+				"rimeforge-gchat",
 			cwd: opts.cwd || process.cwd(),
 			model: opts.model,
 			provider: opts.provider,
@@ -328,11 +328,11 @@ class GoogleChatConnector extends ConnectorBase<
 			enableTools: opts.tools !== false,
 			rpcAddress:
 				opts.rpcAddress?.trim() ||
-				process.env.CLINE_RPC_ADDRESS?.trim() ||
+				process.env.RIMEFORGE_RPC_ADDRESS?.trim() ||
 				resolveDefaultCliRpcAddress(),
 			hookCommand:
 				opts.hookCommand?.trim() ||
-				process.env.CLINE_CONNECT_HOOK_COMMAND?.trim(),
+				process.env.RIMEFORGE_CONNECT_HOOK_COMMAND?.trim(),
 			port,
 			host: opts.host?.trim() || process.env.HOST?.trim() || "0.0.0.0",
 			baseUrl:
@@ -499,7 +499,7 @@ class GoogleChatConnector extends ConnectorBase<
 			rawArgs,
 			io,
 			interactive: options.interactive,
-			childEnvVar: "CLINE_GCHAT_CONNECT_CHILD",
+			childEnvVar: "RIMEFORGE_GCHAT_CONNECT_CHILD",
 			statePath,
 			readState: (path) => this.readConnectorState(path),
 			isRunning: (state) => isProcessRunning(state.pid),
@@ -508,7 +508,7 @@ class GoogleChatConnector extends ConnectorBase<
 			formatBackgroundStartMessage: (pid) =>
 				`[gchat] starting background connector pid=${pid} user=${options.userName}`,
 			foregroundHint:
-				"[gchat] use `cline connect gchat -i ...` to run in the foreground",
+				"[gchat] use `rimeforge connect gchat -i ...` to run in the foreground",
 			launchFailureMessage:
 				"failed to launch Google Chat connector in background",
 		});

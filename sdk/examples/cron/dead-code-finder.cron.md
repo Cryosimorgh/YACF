@@ -7,7 +7,7 @@ tools: run_commands,read_files,search_codebase
 mode: plan
 enabled: false
 modelSelection:
-  providerId: cline
+  providerId: rimeforge
   modelId: anthropic/claude-opus-4.7
 timeoutSeconds: 2400
 maxIterations: 30

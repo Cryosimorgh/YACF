@@ -104,7 +104,7 @@ export const DetailListItem = forwardRef<HTMLDivElement, DetailListItemProps>(
 				{title}
 				{count !== undefined ? (
 					<span
-						className="cline-ui-detail-list-item__count"
+						className="rimeforge-ui-detail-list-item__count"
 						data-slot="detail-list-item-count"
 					>
 						{count}
@@ -116,10 +116,10 @@ export const DetailListItem = forwardRef<HTMLDivElement, DetailListItemProps>(
 			<>
 				<LeadingIcon
 					aria-hidden="true"
-					className="cline-ui-detail-list-item__icon"
+					className="rimeforge-ui-detail-list-item__icon"
 					focusable="false"
 				/>
-				<span className="cline-ui-detail-list-item__title-content">
+				<span className="rimeforge-ui-detail-list-item__title-content">
 					{titleContent}
 				</span>
 			</>
@@ -130,7 +130,7 @@ export const DetailListItem = forwardRef<HTMLDivElement, DetailListItemProps>(
 			<div
 				{...props}
 				ref={ref}
-				className={clsx("cline-ui-detail-list-item", className)}
+				className={clsx("rimeforge-ui-detail-list-item", className)}
 				data-slot="detail-list-item"
 				data-has-leading-icon={LeadingIcon ? "true" : undefined}
 				data-has-description={hasDescription ? "true" : undefined}
@@ -142,17 +142,17 @@ export const DetailListItem = forwardRef<HTMLDivElement, DetailListItemProps>(
 				style={
 					hasColumns
 						? ({
-								"--cline-ui-detail-list-item-row-span":
+								"--rimeforge-ui-detail-list-item-row-span":
 									1 + Number(hasDescription) + Number(hasTrailingText),
 								...style,
 							} as CSSProperties)
 						: style
 				}
 			>
-				<dt className="cline-ui-detail-list-item__title">
+				<dt className="rimeforge-ui-detail-list-item__title">
 					{primaryAction ? (
 						<ButtonControl
-							className="cline-ui-detail-list-item__primary"
+							className="rimeforge-ui-detail-list-item__primary"
 							pressScale={false}
 							data-slot="detail-list-item-primary"
 							onClick={primaryAction.onClick}
@@ -166,7 +166,7 @@ export const DetailListItem = forwardRef<HTMLDivElement, DetailListItemProps>(
 					)}
 				</dt>
 				{hasDescription ? (
-					<dd className="cline-ui-detail-list-item__description">
+					<dd className="rimeforge-ui-detail-list-item__description">
 						{description}
 					</dd>
 				) : null}
@@ -174,25 +174,25 @@ export const DetailListItem = forwardRef<HTMLDivElement, DetailListItemProps>(
 					<>
 						{hasTrailingText ? (
 							<dd
-								className="cline-ui-detail-list-item__supplement"
+								className="rimeforge-ui-detail-list-item__supplement"
 								data-slot="detail-list-item-trailing-text"
 								style={{ gridRow: hasDescription ? 3 : 2 }}
 							>
 								{trailingText}
 							</dd>
 						) : null}
-						<dd className="cline-ui-detail-list-item__values">
-							<dl className="cline-ui-detail-list-item__fields">
+						<dd className="rimeforge-ui-detail-list-item__values">
+							<dl className="rimeforge-ui-detail-list-item__fields">
 								{columns.map((column) => (
 									<div
 										key={column.key}
 										data-slot="detail-list-item-value"
 										data-column={column.key}
 									>
-										<dt className="cline-ui-detail-list-item__value-label">
+										<dt className="rimeforge-ui-detail-list-item__value-label">
 											{column.label}
 										</dt>
-										<dd className="cline-ui-detail-list-item__value-content">
+										<dd className="rimeforge-ui-detail-list-item__value-content">
 											{hasContent(values?.[column.key])
 												? values?.[column.key]
 												: "—"}
@@ -201,9 +201,9 @@ export const DetailListItem = forwardRef<HTMLDivElement, DetailListItemProps>(
 								))}
 							</dl>
 						</dd>
-						<dd className="cline-ui-detail-list-item__column-actions">
+						<dd className="rimeforge-ui-detail-list-item__column-actions">
 							{hasActions ? (
-								<div className="cline-ui-detail-list-item__actions">
+								<div className="rimeforge-ui-detail-list-item__actions">
 									{actions}
 								</div>
 							) : null}
@@ -212,15 +212,15 @@ export const DetailListItem = forwardRef<HTMLDivElement, DetailListItemProps>(
 				) : hasTrailingText || hasActions || !hasDescription ? (
 					<dd
 						ref={setTrailingElement}
-						className="cline-ui-detail-list-item__trailing"
+						className="rimeforge-ui-detail-list-item__trailing"
 					>
 						{hasTrailingText ? (
-							<div className="cline-ui-detail-list-item__trailing-text">
+							<div className="rimeforge-ui-detail-list-item__trailing-text">
 								{trailingText}
 							</div>
 						) : null}
 						{hasActions ? (
-							<div className="cline-ui-detail-list-item__actions">
+							<div className="rimeforge-ui-detail-list-item__actions">
 								{actions}
 							</div>
 						) : null}

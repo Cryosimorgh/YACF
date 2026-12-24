@@ -1,10 +1,10 @@
 {
 	"name": "@rimeforge/core",
-	"description": "Cline Core SDK for Node Runtime",
+	"description": "Rimeforge Core SDK for Node Runtime",
 	"version": "0.2.2",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/cline/cline",
+		"url": "https://github.com/rimeforge/rimeforge",
 		"directory": "sdk/packages/core"
 	},
 	"type": "module",

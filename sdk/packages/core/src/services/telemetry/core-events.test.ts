@@ -79,7 +79,7 @@ describe("recordCompactionCancelled", () => {
 			strategy: "agentic",
 		});
 		expect(CORE_TELEMETRY_EVENTS.TASK.COMPACTION_CANCELLED_TOTAL).toBe(
-			"cline.compaction.cancelled.total",
+			"rimeforge.compaction.cancelled.total",
 		);
 		expect(recordCounter).toHaveBeenCalledExactlyOnceWith(
 			CORE_TELEMETRY_EVENTS.TASK.COMPACTION_CANCELLED_TOTAL,
@@ -933,7 +933,7 @@ describe("identifyAccount", () => {
 		identifyAccount(stub.telemetry, {
 			id: "usr-123",
 			email: "test@example.com",
-			provider: "cline",
+			provider: "rimeforge",
 		});
 		expect(vi.mocked(stub.telemetry.setDistinctId)).toHaveBeenCalledWith(
 			"usr-123",
@@ -945,7 +945,7 @@ describe("identifyAccount", () => {
 				user_id: "usr-123",
 				account_id: "usr-123",
 				account_email: "test@example.com",
-				provider: "cline",
+				provider: "rimeforge",
 			}),
 		);
 	});
@@ -955,7 +955,7 @@ describe("identifyAccount", () => {
 		identifyAccount(stub.telemetry, {
 			id: "usr-456",
 			email: "alice@example.com",
-			provider: "cline",
+			provider: "rimeforge",
 			organizationId: "org-1",
 			organizationName: "Acme",
 			memberId: "member-9",
@@ -975,7 +975,7 @@ describe("identifyAccount", () => {
 
 	test("user_id and account_id are set to the same value", () => {
 		const stub = createTelemetryStub();
-		identifyAccount(stub.telemetry, { id: "usr-789", provider: "cline" });
+		identifyAccount(stub.telemetry, { id: "usr-789", provider: "rimeforge" });
 		const call = vi.mocked(stub.telemetry.updateCommonProperties).mock
 			.calls[0]?.[0] as Record<string, unknown> | undefined;
 		expect(call?.user_id).toBe("usr-789");
@@ -987,7 +987,7 @@ describe("identifyAccount", () => {
 		const stub = createTelemetryStub();
 		identifyAccount(stub.telemetry, {
 			email: "anon@example.com",
-			provider: "cline",
+			provider: "rimeforge",
 		});
 		expect(stub.telemetry.setDistinctId).not.toHaveBeenCalled();
 	});
@@ -1008,7 +1008,7 @@ describe("identifyAccount", () => {
 
 	test("no-ops when telemetry is undefined", () => {
 		expect(() =>
-			identifyAccount(undefined, { id: "usr-123", provider: "cline" }),
+			identifyAccount(undefined, { id: "usr-123", provider: "rimeforge" }),
 		).not.toThrow();
 	});
 });

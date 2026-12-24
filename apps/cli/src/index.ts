@@ -7,7 +7,7 @@ import {
 	buildTelemetrySelfcheckReport,
 	claimHubDaemonProcess,
 	claimSupervisedConnectorProcess,
-	createClineTelemetryServiceConfig,
+	createRimeforgeTelemetryServiceConfig,
 	disableCurrentDirectoryExecutableSearch,
 	disposeAll,
 	ensureLoopbackProxyBypass,
@@ -20,13 +20,13 @@ import {
 	cleanupActiveRuntime,
 	isAbortInProgress,
 } from "./runtime/active-runtime";
-import { registerClineClientIdentity } from "./utils/cline-client-identity";
+import { registerRimeforgeClientIdentity } from "./utils/rimeforge-client-identity";
 import { resolveCliLaunchSpec } from "./utils/internal-launch";
 import { writeErr } from "./utils/output";
 
 // Initialize VCR before any HTTP requests are made.
-// Set CLINE_VCR=record|playback and CLINE_VCR_CASSETTE=<path> to enable.
-initVcr(process.env.CLINE_VCR);
+// Set RIMEFORGE_VCR=record|playback and RIMEFORGE_VCR_CASSETTE=<path> to enable.
+initVcr(process.env.RIMEFORGE_VCR);
 
 // Before any personality below can spawn a child with the workspace as cwd.
 disableCurrentDirectoryExecutableSearch();
@@ -52,14 +52,14 @@ if (!isMainThread) {
 	// Inspect the config embedded in this executable without starting a hub,
 	// loading user settings, or initializing telemetry exporters.
 	process.stdout.write(
-		`${JSON.stringify(buildTelemetrySelfcheckReport(createClineTelemetryServiceConfig()))}\n`,
+		`${JSON.stringify(buildTelemetrySelfcheckReport(createRimeforgeTelemetryServiceConfig()))}\n`,
 	);
 } else if (claimHubDaemonProcess()) {
 	// Claim rather than read: the sentinel is consumed here so the processes a
 	// daemon-hosted session spawns do not inherit it and try to become daemons.
 	// The hub daemon owns its process-level abort handling. Installing the CLI's
 	// fatal rejection handler first would make expected abort rejections exit it.
-	registerClineClientIdentity("cline-cli");
+	registerRimeforgeClientIdentity("rimeforge-cli");
 	void import("@rimeforge/core/hub/daemon-entry");
 } else {
 	// Same reasoning as the daemon sentinel above: consume the supervised-connector

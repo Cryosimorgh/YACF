@@ -1,6 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { StringArray } from "@shared/proto/cline/common"
-import { OpenAiModelsRequest } from "@shared/proto/cline/models"
+import { StringArray } from "@shared/proto/rimeforge/common"
+import { OpenAiModelsRequest } from "@shared/proto/rimeforge/models"
 import type { AxiosRequestConfig } from "axios"
 import axios from "axios"
 import { parseProviderId } from "@/sdk/model-catalog/provider-id"

@@ -1,5 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
-import { EmptyRequest } from "@shared/proto/cline/common"
+import { EmptyRequest } from "@shared/proto/rimeforge/common"
 import { GitCompareIcon } from "lucide-react"
 import { memo, useEffect, useState } from "react"
 import { CheckpointsServiceClient } from "@/services/grpc-client"
@@ -29,71 +29,72 @@ interface CompletionOutputRowProps {
  * header, since the response might be a question or an interim summary
  * rather than a definitive task completion.
  */
-export const CompletionOutputRow = memo(
-	({ text, showViewChanges }: CompletionOutputRowProps) => {
-		const [viewChangesPending, setViewChangesPending] = useState(false)
-		// undefined = still checking; the button stays hidden until the host
-		// confirms the latest run actually changed files. A count of 0 also
-		// covers "no checkpoint to compare against" (non-git workspace, no
-		// commits yet, or a comparison failure) — in all of those cases there
-		// is nothing to view, so no button is rendered.
-		const [hasChanges, setHasChanges] = useState<boolean | undefined>(undefined)
+export const CompletionOutputRow = memo(({ text, showViewChanges }: CompletionOutputRowProps) => {
+	const [viewChangesPending, setViewChangesPending] = useState(false)
+	// undefined = still checking; the button stays hidden until the host
+	// confirms the latest run actually changed files. A count of 0 also
+	// covers "no checkpoint to compare against" (non-git workspace, no
+	// commits yet, or a comparison failure) — in all of those cases there
+	// is nothing to view, so no button is rendered.
+	const [hasChanges, setHasChanges] = useState<boolean | undefined>(undefined)
 
-		useEffect(() => {
-			// Reset on every re-check so a stale positive answer from a previous
-			// evaluation can't flash the button before the host confirms the new
-			// comparison.
-			setHasChanges(undefined)
-			if (!showViewChanges) {
-				return
-			}
-			let cancelled = false
-			CheckpointsServiceClient.checkpointLatestChangesCount(EmptyRequest.create({}))
-				.then((count) => {
-					if (!cancelled) {
-						setHasChanges((count.value ?? 0) > 0)
-					}
-				})
-				.catch((err) => {
-					console.error("Failed to check for latest changes:", err)
-					if (!cancelled) {
-						setHasChanges(false)
-					}
-				})
-			return () => {
-				cancelled = true
-			}
-		}, [showViewChanges])
+	useEffect(() => {
+		// Reset on every re-check so a stale positive answer from a previous
+		// evaluation can't flash the button before the host confirms the new
+		// comparison.
+		setHasChanges(undefined)
+		if (!showViewChanges) {
+			return
+		}
+		let cancelled = false
+		CheckpointsServiceClient.checkpointLatestChangesCount(EmptyRequest.create({}))
+			.then((count) => {
+				if (!cancelled) {
+					setHasChanges((count.value ?? 0) > 0)
+				}
+			})
+			.catch((err) => {
+				console.error("Failed to check for latest changes:", err)
+				if (!cancelled) {
+					setHasChanges(false)
+				}
+			})
+		return () => {
+			cancelled = true
+		}
+	}, [showViewChanges])
 
-		return (
-			<div className="rounded-sm border border-success/20 overflow-visible bg-success/10">
-				<div className="flex items-center justify-between gap-2 pl-2 pr-1 pt-1 -mb-1.5">
-					<span className="text-xs font-medium uppercase tracking-wider text-success/70">Completed</span>
-					<div className="flex items-center gap-1"><SpeechControls text={text} /><CopyButton ariaLabel="Copy response" className="text-success/70" textToCopy={text} /></div>
+	return (
+		<div className="rounded-sm border border-success/20 overflow-visible bg-success/10">
+			<div className="flex items-center justify-between gap-2 pl-2 pr-1 pt-1 -mb-1.5">
+				<span className="text-xs font-medium uppercase tracking-wider text-success/70">Completed</span>
+				<div className="flex items-center gap-1">
+					<SpeechControls text={text} />
+					<CopyButton ariaLabel="Copy response" className="text-success/70" textToCopy={text} />
 				</div>
-				<div className="completion-output-content relative p-2 w-full [&_hr]:opacity-20 [&_p:last-child]:mb-0 rounded-sm">
-					<MarkdownRow markdown={text} />
-				</div>
-				{showViewChanges && hasChanges === true && (
-					<div className="px-2 pb-2">
-						<SuccessButton
-							className="w-full"
-							disabled={viewChangesPending}
-							onClick={() => {
-								setViewChangesPending(true)
-								CheckpointsServiceClient.checkpointViewLatestChanges(EmptyRequest.create({}))
-									.catch((err) => console.error("Failed to view latest changes:", err))
-									.finally(() => setViewChangesPending(false))
-							}}
-							style={{ cursor: viewChangesPending ? "wait" : "pointer" }}>
-							<GitCompareIcon className="size-3 mr-1.5" />
-							View Changes
-						</SuccessButton>
-					</div>
-				)}
 			</div>
-		)
-	},
-)
+			<div className="completion-output-content relative p-2 w-full [&_hr]:opacity-20 [&_p:last-child]:mb-0 rounded-sm">
+				<MarkdownRow markdown={text} />
+			</div>
+			{showViewChanges && hasChanges === true && (
+				<div className="px-2 pb-2">
+					<SuccessButton
+						className="w-full"
+						disabled={viewChangesPending}
+						onClick={() => {
+							setViewChangesPending(true)
+							CheckpointsServiceClient.checkpointViewLatestChanges(EmptyRequest.create({}))
+								.catch((err) => console.error("Failed to view latest changes:", err))
+								.finally(() => setViewChangesPending(false))
+						}}
+						style={{ cursor: viewChangesPending ? "wait" : "pointer" }}>
+						<GitCompareIcon className="size-3 mr-1.5" />
+						View Changes
+					</SuccessButton>
+				</div>
+			)}
+		</div>
+	)
+})
 
 CompletionOutputRow.displayName = "CompletionOutputRow"

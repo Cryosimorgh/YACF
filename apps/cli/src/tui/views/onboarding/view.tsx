@@ -8,8 +8,8 @@ import { LocalModelsView } from "../local-models/view";
 import { useOnboardingController } from "./controller";
 import { getOAuthProviderLabel, type OnboardingResult } from "./model";
 import {
-	OnboardingClineModelScreen,
-	OnboardingClinePassSubscriptionScreen,
+	OnboardingRimeforgeModelScreen,
+	OnboardingRimeforgePassSubscriptionScreen,
 	OnboardingCustomModelIdScreen,
 	OnboardingDeviceCodeScreen,
 	OnboardingDoneScreen,
@@ -134,11 +134,11 @@ export function OnboardingView(props: OnboardingViewProps) {
 		);
 	}
 
-	if (state.step === "cline_model") {
+	if (state.step === "rimeforge_model") {
 		return (
-			<OnboardingClineModelScreen
-				clineEntries={state.clineEntries}
-				clineModelSelected={state.clineModelSelected}
+			<OnboardingRimeforgeModelScreen
+				rimeforgeEntries={state.rimeforgeEntries}
+				rimeforgeModelSelected={state.rimeforgeModelSelected}
 				compact={compact}
 				contentWidth={contentWidth}
 				mouse={mouse}
@@ -147,20 +147,20 @@ export function OnboardingView(props: OnboardingViewProps) {
 		);
 	}
 
-	if (state.step === "cline_pass_subscription") {
+	if (state.step === "rimeforge_pass_subscription") {
 		return (
-			<OnboardingClinePassSubscriptionScreen
+			<OnboardingRimeforgePassSubscriptionScreen
 				compact={compact}
 				contentWidth={contentWidth}
-				currentPlanName={state.clinePassCurrentPlanName}
-				error={state.clinePassSubscriptionError}
+				currentPlanName={state.rimeforgePassCurrentPlanName}
+				error={state.rimeforgePassSubscriptionError}
 				mouse={mouse}
-				openStatus={state.clinePassSubscriptionOpenStatus}
-				options={state.clinePassSubscriptionOptions}
-				planFeatures={state.clinePassPlanFeatures}
-				selected={state.clinePassSubscriptionSelected}
-				status={state.clinePassSubscriptionStatus}
-				subscriptionUrl={state.clinePassSubscriptionUrl}
+				openStatus={state.rimeforgePassSubscriptionOpenStatus}
+				options={state.rimeforgePassSubscriptionOptions}
+				planFeatures={state.rimeforgePassPlanFeatures}
+				selected={state.rimeforgePassSubscriptionSelected}
+				status={state.rimeforgePassSubscriptionStatus}
+				subscriptionUrl={state.rimeforgePassSubscriptionUrl}
 			/>
 		);
 	}

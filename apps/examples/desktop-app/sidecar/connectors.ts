@@ -9,7 +9,7 @@ import {
 	CONNECTOR_PLATFORMS,
 	listConnectorCatalog,
 	setConnectorCliLaunchSpec,
-	withResolvedClineBuildEnv,
+	withResolvedRimeforgeBuildEnv,
 } from "@rimeforge/shared";
 import { resolveDesktopCliPath } from "./cli-runtime";
 import type { JsonRecord } from "./types";
@@ -200,7 +200,7 @@ async function runCliConnectCommand(
 	const { launcher, childArgs } = buildCliConnectCommand(workspaceRoot, args);
 	const child = spawn(launcher, childArgs, {
 		cwd: workspaceRoot,
-		env: withResolvedClineBuildEnv(process.env),
+		env: withResolvedRimeforgeBuildEnv(process.env),
 		stdio: ["ignore", "pipe", "pipe"],
 		windowsHide: true,
 	});

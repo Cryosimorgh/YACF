@@ -16,9 +16,9 @@ mock.module("os", osMock)
 mock.module("node:os", osMock)
 
 import os from "os"
-import { ClineConfigurationError, ClineEndpoint, ClineEnv, Environment } from "../config"
+import { Environment, RimeforgeConfigurationError, RimeforgeEndpoint, RimeforgeEnv } from "../config"
 
-describe("ClineEndpoint configuration", () => {
+describe("RimeforgeEndpoint configuration", () => {
 	let sandbox: sinon.SinonSandbox
 	let tempDir: string
 	let originalHomedir: typeof os.homedir
@@ -28,8 +28,8 @@ describe("ClineEndpoint configuration", () => {
 		tempDir = path.join(os.tmpdir(), `config-test-${Date.now()}-${Math.random().toString(36).slice(2)}`)
 		await fs.mkdir(tempDir, { recursive: true })
 
-		// Create .cline directory
-		await fs.mkdir(path.join(tempDir, ".cline"), { recursive: true })
+		// Create .rimeforge directory
+		await fs.mkdir(path.join(tempDir, ".rimeforge"), { recursive: true })
 
 		// Stub os.homedir to return our temp directory (via mock.module homedirStub)
 		originalHomedir = os.homedir
@@ -37,16 +37,16 @@ describe("ClineEndpoint configuration", () => {
 		homedirStub.returns(tempDir)
 
 		// Reset the singleton state using internal method
-		;(ClineEndpoint as any)._instance = null
-		;(ClineEndpoint as any)._initialized = false
-		;(ClineEndpoint as any)._extensionFsPath = undefined
+		;(RimeforgeEndpoint as any)._instance = null
+		;(RimeforgeEndpoint as any)._initialized = false
+		;(RimeforgeEndpoint as any)._extensionFsPath = undefined
 	})
 
 	afterEach(async () => {
 		sandbox.restore()
 		// Reset singleton state
-		;(ClineEndpoint as any)._instance = null
-		;(ClineEndpoint as any)._initialized = false
+		;(RimeforgeEndpoint as any)._instance = null
+		;(RimeforgeEndpoint as any)._initialized = false
 		try {
 			await fs.rm(tempDir, { recursive: true, force: true })
 		} catch {
@@ -62,11 +62,11 @@ describe("ClineEndpoint configuration", () => {
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(validConfig), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(validConfig), "utf8")
 
-			await ClineEndpoint.initialize(tempDir)
+			await RimeforgeEndpoint.initialize(tempDir)
 
-			const config = ClineEndpoint.config
+			const config = RimeforgeEndpoint.config
 			config.appBaseUrl.should.equal("https://app.enterprise.com")
 			config.apiBaseUrl.should.equal("https://api.enterprise.com")
 			config.mcpBaseUrl.should.equal("https://mcp.enterprise.com")
@@ -76,13 +76,13 @@ describe("ClineEndpoint configuration", () => {
 		it("should work without endpoints.json (standard mode)", async () => {
 			// No endpoints.json file exists
 
-			await ClineEndpoint.initialize(tempDir)
+			await RimeforgeEndpoint.initialize(tempDir)
 
-			const config = ClineEndpoint.config
+			const config = RimeforgeEndpoint.config
 			config.environment.should.not.equal(Environment.selfHosted)
 			// Should use production defaults
-			config.appBaseUrl.should.equal("https://app.cline.bot")
-			config.apiBaseUrl.should.equal("https://api.cline.bot")
+			config.appBaseUrl.should.equal("https://app.rimeforge.bot")
+			config.apiBaseUrl.should.equal("https://api.rimeforge.bot")
 		})
 
 		it("should accept URLs with ports", async () => {
@@ -92,11 +92,11 @@ describe("ClineEndpoint configuration", () => {
 				mcpBaseUrl: "http://localhost:8080/mcp",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(validConfig), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(validConfig), "utf8")
 
-			await ClineEndpoint.initialize(tempDir)
+			await RimeforgeEndpoint.initialize(tempDir)
 
-			const config = ClineEndpoint.config
+			const config = RimeforgeEndpoint.config
 			config.appBaseUrl.should.equal("http://localhost:3000")
 			config.apiBaseUrl.should.equal("http://localhost:7777")
 			config.mcpBaseUrl.should.equal("http://localhost:8080/mcp")
@@ -104,282 +104,282 @@ describe("ClineEndpoint configuration", () => {
 
 		it("should accept URLs with paths", async () => {
 			const validConfig = {
-				appBaseUrl: "https://proxy.enterprise.com/cline/app",
-				apiBaseUrl: "https://proxy.enterprise.com/cline/api",
-				mcpBaseUrl: "https://proxy.enterprise.com/cline/mcp",
+				appBaseUrl: "https://proxy.enterprise.com/rimeforge/app",
+				apiBaseUrl: "https://proxy.enterprise.com/rimeforge/api",
+				mcpBaseUrl: "https://proxy.enterprise.com/rimeforge/mcp",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(validConfig), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(validConfig), "utf8")
 
-			await ClineEndpoint.initialize(tempDir)
+			await RimeforgeEndpoint.initialize(tempDir)
 
-			const config = ClineEndpoint.config
-			config.appBaseUrl.should.equal("https://proxy.enterprise.com/cline/app")
+			const config = RimeforgeEndpoint.config
+			config.appBaseUrl.should.equal("https://proxy.enterprise.com/rimeforge/app")
 		})
 	})
 
 	describe("invalid JSON handling", () => {
-		it("should throw ClineConfigurationError for invalid JSON syntax", async () => {
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), "{ invalid json }", "utf8")
+		it("should throw RimeforgeConfigurationError for invalid JSON syntax", async () => {
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), "{ invalid json }", "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("Invalid JSON")
 			}
 		})
 
-		it("should throw ClineConfigurationError for truncated JSON", async () => {
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), '{"appBaseUrl": "https://test.com"', "utf8")
+		it("should throw RimeforgeConfigurationError for truncated JSON", async () => {
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), '{"appBaseUrl": "https://test.com"', "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("Invalid JSON")
 			}
 		})
 
-		it("should throw ClineConfigurationError for empty file", async () => {
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), "", "utf8")
+		it("should throw RimeforgeConfigurationError for empty file", async () => {
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), "", "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 			}
 		})
 
-		it("should throw ClineConfigurationError for non-object JSON", async () => {
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), '"just a string"', "utf8")
+		it("should throw RimeforgeConfigurationError for non-object JSON", async () => {
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), '"just a string"', "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("must contain a JSON object")
 			}
 		})
 
-		it("should throw ClineConfigurationError for array JSON", async () => {
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), "[]", "utf8")
+		it("should throw RimeforgeConfigurationError for array JSON", async () => {
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), "[]", "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				// Arrays pass the object check but fail on required fields
 				error.message.should.containEql("Missing required field")
 			}
 		})
 
-		it("should throw ClineConfigurationError for null JSON", async () => {
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), "null", "utf8")
+		it("should throw RimeforgeConfigurationError for null JSON", async () => {
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), "null", "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("must contain a JSON object")
 			}
 		})
 	})
 
 	describe("missing required fields", () => {
-		it("should throw ClineConfigurationError when appBaseUrl is missing", async () => {
+		it("should throw RimeforgeConfigurationError when appBaseUrl is missing", async () => {
 			const config = {
 				apiBaseUrl: "https://api.enterprise.com",
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql('Missing required field "appBaseUrl"')
 			}
 		})
 
-		it("should throw ClineConfigurationError when apiBaseUrl is missing", async () => {
+		it("should throw RimeforgeConfigurationError when apiBaseUrl is missing", async () => {
 			const config = {
 				appBaseUrl: "https://app.enterprise.com",
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql('Missing required field "apiBaseUrl"')
 			}
 		})
 
-		it("should throw ClineConfigurationError when mcpBaseUrl is missing", async () => {
+		it("should throw RimeforgeConfigurationError when mcpBaseUrl is missing", async () => {
 			const config = {
 				appBaseUrl: "https://app.enterprise.com",
 				apiBaseUrl: "https://api.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql('Missing required field "mcpBaseUrl"')
 			}
 		})
 
-		it("should throw ClineConfigurationError when all fields are missing", async () => {
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), "{}", "utf8")
+		it("should throw RimeforgeConfigurationError when all fields are missing", async () => {
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), "{}", "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("Missing required field")
 			}
 		})
 
-		it("should throw ClineConfigurationError when field is null", async () => {
+		it("should throw RimeforgeConfigurationError when field is null", async () => {
 			const config = {
 				appBaseUrl: null,
 				apiBaseUrl: "https://api.enterprise.com",
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql('Missing required field "appBaseUrl"')
 			}
 		})
 
-		it("should throw ClineConfigurationError when field is empty string", async () => {
+		it("should throw RimeforgeConfigurationError when field is empty string", async () => {
 			const config = {
 				appBaseUrl: "",
 				apiBaseUrl: "https://api.enterprise.com",
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("cannot be empty")
 			}
 		})
 
-		it("should throw ClineConfigurationError when field is whitespace only", async () => {
+		it("should throw RimeforgeConfigurationError when field is whitespace only", async () => {
 			const config = {
 				appBaseUrl: "   ",
 				apiBaseUrl: "https://api.enterprise.com",
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("cannot be empty")
 			}
 		})
 
-		it("should throw ClineConfigurationError when field is non-string", async () => {
+		it("should throw RimeforgeConfigurationError when field is non-string", async () => {
 			const config = {
 				appBaseUrl: 12345,
 				apiBaseUrl: "https://api.enterprise.com",
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("must be a string")
 			}
 		})
 	})
 
 	describe("invalid URL detection", () => {
-		it("should throw ClineConfigurationError for invalid URL format", async () => {
+		it("should throw RimeforgeConfigurationError for invalid URL format", async () => {
 			const config = {
 				appBaseUrl: "not-a-valid-url",
 				apiBaseUrl: "https://api.enterprise.com",
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("must be a valid URL")
 			}
 		})
 
-		it("should throw ClineConfigurationError for URL without protocol", async () => {
+		it("should throw RimeforgeConfigurationError for URL without protocol", async () => {
 			const config = {
 				appBaseUrl: "app.enterprise.com",
 				apiBaseUrl: "https://api.enterprise.com",
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("must be a valid URL")
 			}
 		})
 
-		it("should throw ClineConfigurationError for malformed URL", async () => {
+		it("should throw RimeforgeConfigurationError for malformed URL", async () => {
 			const config = {
 				appBaseUrl: "https://",
 				apiBaseUrl: "https://api.enterprise.com",
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("must be a valid URL")
 			}
 		})
@@ -392,13 +392,13 @@ describe("ClineEndpoint configuration", () => {
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(tempDir)
+				await RimeforgeEndpoint.initialize(tempDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql(invalidUrl)
 			}
 		})
@@ -412,16 +412,16 @@ describe("ClineEndpoint configuration", () => {
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
-			await ClineEndpoint.initialize(tempDir)
+			await RimeforgeEndpoint.initialize(tempDir)
 
 			// Verify we're in self-hosted mode
-			ClineEndpoint.config.environment.should.equal(Environment.selfHosted)
+			RimeforgeEndpoint.config.environment.should.equal(Environment.selfHosted)
 
 			// Try to change environment - should throw
 			try {
-				ClineEnv.setEnvironment("staging")
+				RimeforgeEnv.setEnvironment("staging")
 				throw new Error("Should have thrown")
 			} catch (error: any) {
 				error.message.should.containEql("Cannot change environment in on-premise mode")
@@ -435,14 +435,14 @@ describe("ClineEndpoint configuration", () => {
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
-			await ClineEndpoint.initialize(tempDir)
+			await RimeforgeEndpoint.initialize(tempDir)
 
 			const environments = ["staging", "local", "production", "anything"]
 			for (const env of environments) {
 				try {
-					ClineEnv.setEnvironment(env)
+					RimeforgeEnv.setEnvironment(env)
 					throw new Error(`Should have thrown for environment: ${env}`)
 				} catch (error: any) {
 					error.message.should.containEql("Cannot change environment in on-premise mode")
@@ -453,20 +453,20 @@ describe("ClineEndpoint configuration", () => {
 		it("should allow environment switching in standard mode", async () => {
 			// No endpoints.json file - standard mode
 
-			await ClineEndpoint.initialize(tempDir)
+			await RimeforgeEndpoint.initialize(tempDir)
 
 			// Verify we're NOT in self-hosted mode
-			ClineEndpoint.config.environment.should.not.equal(Environment.selfHosted)
+			RimeforgeEndpoint.config.environment.should.not.equal(Environment.selfHosted)
 
 			// Should be able to change environment
-			ClineEnv.setEnvironment("staging")
-			ClineEnv.getEnvironment().environment.should.equal("staging")
+			RimeforgeEnv.setEnvironment("staging")
+			RimeforgeEnv.getEnvironment().environment.should.equal("staging")
 
-			ClineEnv.setEnvironment("local")
-			ClineEnv.getEnvironment().environment.should.equal("local")
+			RimeforgeEnv.setEnvironment("local")
+			RimeforgeEnv.getEnvironment().environment.should.equal("local")
 
-			ClineEnv.setEnvironment("production")
-			ClineEnv.getEnvironment().environment.should.equal("production")
+			RimeforgeEnv.setEnvironment("production")
+			RimeforgeEnv.getEnvironment().environment.should.equal("production")
 		})
 	})
 
@@ -478,11 +478,11 @@ describe("ClineEndpoint configuration", () => {
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
 
-			await ClineEndpoint.initialize(tempDir)
+			await RimeforgeEndpoint.initialize(tempDir)
 
-			const envConfig = ClineEndpoint.config
+			const envConfig = RimeforgeEndpoint.config
 			envConfig.environment.should.equal(Environment.selfHosted)
 		})
 
@@ -493,11 +493,11 @@ describe("ClineEndpoint configuration", () => {
 				mcpBaseUrl: "https://custom-mcp.internal/v1",
 			}
 
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(customConfig), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(customConfig), "utf8")
 
-			await ClineEndpoint.initialize(tempDir)
+			await RimeforgeEndpoint.initialize(tempDir)
 
-			const config = ClineEndpoint.config
+			const config = RimeforgeEndpoint.config
 			config.appBaseUrl.should.equal("https://custom-app.internal")
 			config.apiBaseUrl.should.equal("https://custom-api.internal")
 			config.mcpBaseUrl.should.equal("https://custom-mcp.internal/v1")
@@ -506,18 +506,18 @@ describe("ClineEndpoint configuration", () => {
 
 	describe("initialization behavior", () => {
 		it("should only initialize once", async () => {
-			await ClineEndpoint.initialize(tempDir)
-			ClineEndpoint.isInitialized().should.be.true()
+			await RimeforgeEndpoint.initialize(tempDir)
+			RimeforgeEndpoint.isInitialized().should.be.true()
 
 			// Second initialize should be a no-op
-			await ClineEndpoint.initialize(tempDir)
-			ClineEndpoint.isInitialized().should.be.true()
+			await RimeforgeEndpoint.initialize(tempDir)
+			RimeforgeEndpoint.isInitialized().should.be.true()
 		})
 
 		it("should throw error when accessing config before initialization", async () => {
 			// Already reset in beforeEach, so accessing should throw
 			try {
-				const _ = ClineEndpoint.config
+				const _ = RimeforgeEndpoint.config
 				throw new Error("Should have thrown")
 			} catch (error: any) {
 				error.message.should.containEql("not initialized")
@@ -528,8 +528,8 @@ describe("ClineEndpoint configuration", () => {
 	describe("isSelfHosted() method", () => {
 		it("should return true when not initialized (safety fallback)", async () => {
 			// Reset singleton state - already done in beforeEach, not initialized
-			ClineEndpoint.isInitialized().should.be.false()
-			ClineEndpoint.isSelfHosted().should.be.true()
+			RimeforgeEndpoint.isInitialized().should.be.false()
+			RimeforgeEndpoint.isSelfHosted().should.be.true()
 		})
 
 		it("should return true when in self-hosted mode", async () => {
@@ -538,17 +538,17 @@ describe("ClineEndpoint configuration", () => {
 				apiBaseUrl: "https://api.enterprise.com",
 				mcpBaseUrl: "https://mcp.enterprise.com",
 			}
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(config), "utf8")
-			await ClineEndpoint.initialize(tempDir)
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(config), "utf8")
+			await RimeforgeEndpoint.initialize(tempDir)
 
-			ClineEndpoint.isSelfHosted().should.be.true()
+			RimeforgeEndpoint.isSelfHosted().should.be.true()
 		})
 
 		it("should return false when in normal mode (no endpoints.json)", async () => {
 			// No endpoints.json file exists
-			await ClineEndpoint.initialize(tempDir)
+			await RimeforgeEndpoint.initialize(tempDir)
 
-			ClineEndpoint.isSelfHosted().should.be.false()
+			RimeforgeEndpoint.isSelfHosted().should.be.false()
 		})
 	})
 
@@ -584,9 +584,9 @@ describe("ClineEndpoint configuration", () => {
 			// Set up bundled config
 			await fs.writeFile(path.join(bundledDir, "endpoints.json"), JSON.stringify(bundledConfig), "utf8")
 
-			await ClineEndpoint.initialize(bundledDir)
+			await RimeforgeEndpoint.initialize(bundledDir)
 
-			const config = ClineEndpoint.config
+			const config = RimeforgeEndpoint.config
 			config.appBaseUrl.should.equal("https://bundled.enterprise.com")
 			config.apiBaseUrl.should.equal("https://bundled-api.enterprise.com")
 			config.mcpBaseUrl.should.equal("https://bundled-mcp.enterprise.com")
@@ -608,12 +608,12 @@ describe("ClineEndpoint configuration", () => {
 
 			// Set up both configs
 			await fs.writeFile(path.join(bundledDir, "endpoints.json"), JSON.stringify(bundledConfig), "utf8")
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(userConfig), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(userConfig), "utf8")
 
-			await ClineEndpoint.initialize(bundledDir)
+			await RimeforgeEndpoint.initialize(bundledDir)
 
 			// Should use bundled config, not user config
-			const config = ClineEndpoint.config
+			const config = RimeforgeEndpoint.config
 			config.appBaseUrl.should.equal("https://bundled.enterprise.com")
 			config.apiBaseUrl.should.equal("https://bundled-api.enterprise.com")
 			config.mcpBaseUrl.should.equal("https://bundled-mcp.enterprise.com")
@@ -627,12 +627,12 @@ describe("ClineEndpoint configuration", () => {
 			}
 
 			// Only create user config, no bundled config
-			await fs.writeFile(path.join(tempDir, ".cline", "endpoints.json"), JSON.stringify(userConfig), "utf8")
+			await fs.writeFile(path.join(tempDir, ".rimeforge", "endpoints.json"), JSON.stringify(userConfig), "utf8")
 
-			await ClineEndpoint.initialize(bundledDir)
+			await RimeforgeEndpoint.initialize(bundledDir)
 
 			// Should use user config
-			const config = ClineEndpoint.config
+			const config = RimeforgeEndpoint.config
 			config.appBaseUrl.should.equal("https://user.enterprise.com")
 			config.apiBaseUrl.should.equal("https://user-api.enterprise.com")
 			config.mcpBaseUrl.should.equal("https://user-mcp.enterprise.com")
@@ -641,16 +641,16 @@ describe("ClineEndpoint configuration", () => {
 		it("should use standard mode when neither bundled nor user file exists", async () => {
 			// No config files at all
 
-			await ClineEndpoint.initialize(bundledDir)
+			await RimeforgeEndpoint.initialize(bundledDir)
 
 			// Should use production defaults
-			const config = ClineEndpoint.config
+			const config = RimeforgeEndpoint.config
 			config.environment.should.not.equal(Environment.selfHosted)
-			config.appBaseUrl.should.equal("https://app.cline.bot")
-			config.apiBaseUrl.should.equal("https://api.cline.bot")
+			config.appBaseUrl.should.equal("https://app.rimeforge.bot")
+			config.apiBaseUrl.should.equal("https://api.rimeforge.bot")
 		})
 
-		it("should throw ClineConfigurationError for invalid bundled file", async () => {
+		it("should throw RimeforgeConfigurationError for invalid bundled file", async () => {
 			const invalidConfig = {
 				appBaseUrl: "not-a-url",
 				apiBaseUrl: "https://api.enterprise.com",
@@ -661,24 +661,24 @@ describe("ClineEndpoint configuration", () => {
 			await fs.writeFile(path.join(bundledDir, "endpoints.json"), JSON.stringify(invalidConfig), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(bundledDir)
+				await RimeforgeEndpoint.initialize(bundledDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("must be a valid URL")
 				error.message.should.containEql("bundled")
 			}
 		})
 
-		it("should throw ClineConfigurationError for invalid JSON in bundled file", async () => {
+		it("should throw RimeforgeConfigurationError for invalid JSON in bundled file", async () => {
 			// Set up invalid JSON in bundled file
 			await fs.writeFile(path.join(bundledDir, "endpoints.json"), "{ invalid json }", "utf8")
 
 			try {
-				await ClineEndpoint.initialize(bundledDir)
+				await RimeforgeEndpoint.initialize(bundledDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("Invalid JSON")
 				error.message.should.containEql("bundled")
 			}
@@ -693,10 +693,10 @@ describe("ClineEndpoint configuration", () => {
 			await fs.writeFile(path.join(bundledDir, "endpoints.json"), JSON.stringify(incompleteConfig), "utf8")
 
 			try {
-				await ClineEndpoint.initialize(bundledDir)
+				await RimeforgeEndpoint.initialize(bundledDir)
 				throw new Error("Should have thrown")
 			} catch (error: any) {
-				error.should.be.instanceof(ClineConfigurationError)
+				error.should.be.instanceof(RimeforgeConfigurationError)
 				error.message.should.containEql("Missing required field")
 				error.message.should.containEql(path.join(bundledDir, "endpoints.json"))
 			}

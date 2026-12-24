@@ -28,8 +28,8 @@ The same pattern applies for enterprise use cases: you can build plugins that wr
 ## Use it with the CLI
 
 ```bash
-cline plugin install https://github.com/cline/cline/blob/main/sdk/examples/plugins/typescript-lsp/index.ts
-cline -i "Find where createTool is defined"
+rimeforge plugin install https://github.com/rimeforge/rimeforge/blob/main/sdk/examples/plugins/typescript-lsp/index.ts
+rimeforge -i "Find where createTool is defined"
 ```
 
 The plugin resolves `typescript` from the target project's own `node_modules` at runtime, so it uses the same TS version the project compiles with. No extra dependencies needed.
@@ -89,7 +89,7 @@ Under the hood:
 Then pass it to the SDK:
 
 ```ts
-const host = await ClineCore.create({ backendMode: "local" });
+const host = await RimeforgeCore.create({ backendMode: "local" });
 await host.start({
   config: {
     providerId: "anthropic",

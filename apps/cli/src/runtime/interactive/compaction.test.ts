@@ -58,7 +58,7 @@ function createConfig(): Config {
 const providerSettingsTempDirs: string[] = [];
 
 function createProviderSettingsManager(): ProviderSettingsManager {
-	const tempDir = mkdtempSync(join(tmpdir(), "cline-cli-compact-"));
+	const tempDir = mkdtempSync(join(tmpdir(), "rimeforge-cli-compact-"));
 	providerSettingsTempDirs.push(tempDir);
 	return new ProviderSettingsManager({
 		filePath: join(tempDir, "providers.json"),

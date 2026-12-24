@@ -5,7 +5,7 @@ import { resolveAgentSchedulesDir } from "@rimeforge/shared/storage";
 /**
  * Ensure the home workspace for agent-created schedules exists and return its
  * path. Agent-created schedules are user-level routines: they anchor (and
- * their unattended sessions run) in `~/.cline/schedules/` instead of
+ * their unattended sessions run) in `~/.rimeforge/schedules/` instead of
  * inheriting whichever chat workspace happened to create them, so they
  * survive chat cleanup and stay in one predictable scope.
  */

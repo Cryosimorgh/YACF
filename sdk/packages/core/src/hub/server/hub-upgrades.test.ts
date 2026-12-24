@@ -24,7 +24,7 @@ import type { HubTransportContext } from "./handlers/context";
 import { HubServerTransport } from "./hub-server-transport";
 
 function createStartedTransportOptions() {
-	const root = mkdtempSync(join(tmpdir(), "cline-hub-upgrades-"));
+	const root = mkdtempSync(join(tmpdir(), "rimeforge-hub-upgrades-"));
 	const sessions = new Map<string, Record<string, unknown>>();
 	const capturedStarts: StartSessionInput[] = [];
 	const startSession = vi.fn(
@@ -333,7 +333,7 @@ describe("Hub app-server upgrades", () => {
 
 	it("recovers queued runs and interrupts orphaned running runs across a restart", async () => {
 		const { options } = createStartedTransportOptions();
-		const root = mkdtempSync(join(tmpdir(), "cline-hub-recovery-"));
+		const root = mkdtempSync(join(tmpdir(), "rimeforge-hub-recovery-"));
 		const runsDb = join(root, "hub-runs.db");
 		// First hub generation: admit one run and crash before executing it.
 		const { HubRunQueue } = await import("./hub-run-queue");

@@ -1,20 +1,20 @@
 import { CLOUD_CREATION_UNCONFIRMED_ERROR_CODE } from "@shared/cloud/cloud-sessions"
-import type { ClineMessage, TurnState } from "@shared/ExtensionMessage"
-import { GetTaskHistoryRequest } from "@shared/proto/cline/task"
+import type { RimeforgeMessage, TurnState } from "@shared/ExtensionMessage"
+import { GetTaskHistoryRequest } from "@shared/proto/rimeforge/task"
 import { describe, expect, it, vi } from "vitest"
-import { ClineError } from "@/services/error/ClineError"
+import { RimeforgeError } from "@/services/error/RimeforgeError"
 import { telemetryService } from "@/services/telemetry"
-import { isClineManagedProvider } from "@/shared/utils/cline"
+import { isRimeforgeManagedProvider } from "@/shared/utils/rimeforge"
 import { Controller as SdkController } from "./SdkController"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
 import { resolveWorkspaceManagerPaths, resolveWorkspaceRootPath } from "./workspace-root"
 
-describe("isClineManagedProvider", () => {
-	it("treats both Cline account providers as Cline providers", () => {
-		expect(isClineManagedProvider("cline")).toBe(true)
-		expect(isClineManagedProvider("cline-pass")).toBe(true)
-		expect(isClineManagedProvider("anthropic")).toBe(false)
-		expect(isClineManagedProvider(undefined)).toBe(false)
+describe("isRimeforgeManagedProvider", () => {
+	it("treats both Rimeforge account providers as Rimeforge providers", () => {
+		expect(isRimeforgeManagedProvider("rimeforge")).toBe(true)
+		expect(isRimeforgeManagedProvider("rimeforge-pass")).toBe(true)
+		expect(isRimeforgeManagedProvider("anthropic")).toBe(false)
+		expect(isRimeforgeManagedProvider(undefined)).toBe(false)
 	})
 })
 
@@ -116,7 +116,7 @@ describe("SDK remote-config coordination", () => {
 				getCurrentTaskInfo: () => undefined,
 				getCloudModelId: () => "cloud-model",
 				nextCloudModelId: () => "cloud-model",
-				clinePassSubscribed: () => undefined,
+				rimeforgePassSubscribed: () => undefined,
 			},
 			turnStateTracker: { get: () => undefined },
 			messageTranslatorState: { getMinter: () => minter },
@@ -171,7 +171,7 @@ describe("SDK remote-config coordination", () => {
 			postStateToWebview: vi.fn(async () => events.push("post")),
 		}
 
-		await SdkController.prototype.handleAuthCallback.call(controller as never, "token", "cline")
+		await SdkController.prototype.handleAuthCallback.call(controller as never, "token", "rimeforge")
 
 		expect(events).toEqual(["auth", "refresh", "post"])
 	})
@@ -341,7 +341,7 @@ describe("SDK remote-config coordination", () => {
 		expect(trustWorkspaceMock).toHaveBeenCalledWith("/second")
 	})
 
-	describe("after a Cline sign-in error offers to retry a prompt", () => {
+	describe("after a Rimeforge sign-in error offers to retry a prompt", () => {
 		function controllerShowingSignInError(options: { existingTask?: boolean } = {}) {
 			const controller = {
 				task: undefined as TaskProxy | undefined,
@@ -365,7 +365,7 @@ describe("SDK remote-config coordination", () => {
 			if (options.existingTask) {
 				openTask("existing-task")
 			}
-			SdkController.prototype["emitClineAuthError"].call(controller as never, "original prompt")
+			SdkController.prototype["emitRimeforgeAuthError"].call(controller as never, "original prompt")
 			const errorTask = controller.task
 			if (!errorTask) {
 				throw new Error("The sign-in error did not leave a task to answer")
@@ -448,10 +448,10 @@ describe("SDK remote-config coordination", () => {
 	})
 
 	describe("after a cloud start fails before it has a session", () => {
-		const input = { prompt: "cloud prompt", images: ["img"], repoUrl: "https://github.com/cline/fixture", branch: "main" }
+		const input = { prompt: "cloud prompt", images: ["img"], repoUrl: "https://github.com/rimeforge/fixture", branch: "main" }
 		const cloudTarget = { repoUrl: input.repoUrl, branch: input.branch }
 
-		function controllerShowingCloudStartError(unconfirmedAsk?: ClineMessage) {
+		function controllerShowingCloudStartError(unconfirmedAsk?: RimeforgeMessage) {
 			const controller = {
 				task: undefined as TaskProxy | undefined,
 				turnStateTracker: {
@@ -479,11 +479,11 @@ describe("SDK remote-config coordination", () => {
 
 		it("keeps unconfirmed-create guidance and its anchor when a stale Retry reaches the controller", async () => {
 			const message = "Cloud session creation could not be confirmed. Check History or the cloud dashboard."
-			const ask: ClineMessage = {
+			const ask: RimeforgeMessage = {
 				ts: Date.now() + 1_000,
 				type: "ask",
 				ask: "api_req_failed",
-				text: new ClineError({ message, code: CLOUD_CREATION_UNCONFIRMED_ERROR_CODE }).serialize(),
+				text: new RimeforgeError({ message, code: CLOUD_CREATION_UNCONFIRMED_ERROR_CODE }).serialize(),
 			}
 			const { controller, errorTask } = controllerShowingCloudStartError(ask)
 			await errorTask.handleWebviewAskResponse("yesButtonClicked")
@@ -586,7 +586,7 @@ describe("hasWorkspaceCheckpointForMessage", () => {
 		const readLiveMessages = vi.fn().mockResolvedValue(sdkMessages)
 		const readMessages = vi.fn().mockResolvedValue([])
 		const controller = {
-			task: { taskId: "task-a", messageStateHandler: { getClineMessages: () => messages } },
+			task: { taskId: "task-a", messageStateHandler: { getRimeforgeMessages: () => messages } },
 			sessions: {
 				getActiveSession: () => ({
 					sessionId: "task-a",
@@ -615,7 +615,7 @@ describe("hasWorkspaceCheckpointForMessage", () => {
 		const restore = vi.fn().mockRejectedValue(new Error("stop at restore"))
 		// The prototype supplies the private implementation the public method delegates to.
 		const controller = Object.assign(Object.create(SdkController.prototype), {
-			task: { taskId: "task-a", messageStateHandler: { getClineMessages: () => messages } },
+			task: { taskId: "task-a", messageStateHandler: { getRimeforgeMessages: () => messages } },
 			sessions: {
 				trackSessionStart: (operation: () => Promise<unknown>) => operation(),
 				getActiveSession: () => ({
@@ -665,7 +665,7 @@ describe("hasWorkspaceCheckpointForMessage", () => {
 			return {}
 		})
 		const controller = Object.assign(Object.create(SdkController.prototype), {
-			task: { taskId: "task-a", messageStateHandler: { getClineMessages: () => messages } },
+			task: { taskId: "task-a", messageStateHandler: { getRimeforgeMessages: () => messages } },
 			sessions: {
 				trackSessionStart: async (operation: () => Promise<unknown>) => {
 					tracking = true
@@ -722,7 +722,7 @@ describe("hasWorkspaceCheckpointForMessage", () => {
 			dispose: vi.fn().mockRejectedValue(new Error("cleanup failed")),
 		}
 		const controller = {
-			task: { taskId: "task-a", messageStateHandler: { getClineMessages: () => messages } },
+			task: { taskId: "task-a", messageStateHandler: { getRimeforgeMessages: () => messages } },
 			sessions: { getActiveSession: () => undefined },
 			createRemoteConfigAwareSessionHost: vi.fn().mockResolvedValue(tempHost),
 		}
@@ -734,7 +734,7 @@ describe("hasWorkspaceCheckpointForMessage", () => {
 
 	it("reports no checkpoint when the host cannot be read", async () => {
 		const controller = {
-			task: { taskId: "task-a", messageStateHandler: { getClineMessages: () => messages } },
+			task: { taskId: "task-a", messageStateHandler: { getRimeforgeMessages: () => messages } },
 			sessions: { getActiveSession: () => undefined },
 			createRemoteConfigAwareSessionHost: vi.fn().mockRejectedValue(new Error("host unavailable")),
 		}
@@ -750,7 +750,7 @@ describe("hasWorkspaceCheckpointForMessage", () => {
 		]
 		const createRemoteConfigAwareSessionHost = vi.fn()
 		const controller = {
-			task: { taskId: "task-a", messageStateHandler: { getClineMessages: () => answerMessages } },
+			task: { taskId: "task-a", messageStateHandler: { getRimeforgeMessages: () => answerMessages } },
 			sessions: { getActiveSession: () => undefined },
 			createRemoteConfigAwareSessionHost,
 		}
@@ -797,7 +797,7 @@ describe("starting a cloud task", () => {
 		}
 
 		await SdkController.prototype.initTask.call(controller as never, "prompt", undefined, undefined, undefined, undefined, {
-			repoUrl: "https://github.com/cline/fixture",
+			repoUrl: "https://github.com/rimeforge/fixture",
 		})
 
 		expect(controller.cloud.beginCloudTask.mock.invocationCallOrder[0]).toBeLessThan(
@@ -916,7 +916,7 @@ describe("cloud tasks stay in the cloud", () => {
 		const startNewSession = vi.fn()
 		// The prototype supplies the private implementation the public method delegates to.
 		const controller = Object.assign(Object.create(SdkController.prototype), {
-			task: { taskId: "ses-cloud", messageStateHandler: { getClineMessages: () => [] } },
+			task: { taskId: "ses-cloud", messageStateHandler: { getRimeforgeMessages: () => [] } },
 			sessions: {
 				getActiveSession: () => undefined,
 				startNewSession,

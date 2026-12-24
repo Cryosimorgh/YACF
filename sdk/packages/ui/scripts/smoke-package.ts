@@ -140,16 +140,16 @@ if (
 	throw new Error("markdown subpath did not export Mermaid opt-in controls");
 }
 // A substring check for the original href would also match the preserved
-// data-cline-diagram-href attribute, so assert on attribute boundaries instead.
+// data-rimeforge-diagram-href attribute, so assert on attribute boundaries instead.
 const neutralizedDiagram =
 	typeof neutralizeDiagramLinks === "function"
 		? neutralizeDiagramLinks('<svg><a href="https://example.com/">x</a></svg>')
 		: "";
 if (
-	DIAGRAM_LINK_HREF_ATTRIBUTE !== "data-cline-diagram-href" ||
+	DIAGRAM_LINK_HREF_ATTRIBUTE !== "data-rimeforge-diagram-href" ||
 	neutralizedDiagram.includes(" href=") ||
 	neutralizedDiagram.includes(" xlink:href=") ||
-	!neutralizedDiagram.includes('data-cline-diagram-href="https://example.com/"')
+	!neutralizedDiagram.includes('data-rimeforge-diagram-href="https://example.com/"')
 ) {
 	throw new Error("markdown subpath did not export diagram link neutralization");
 }
@@ -233,7 +233,7 @@ function createConsumer(
 	mkdirSync(root, { recursive: true });
 	writeFileSync(
 		join(root, "package.json"),
-		`${JSON.stringify({ name: "cline-ui-smoke", private: true, type: "module", overrides }, null, 2)}\n`,
+		`${JSON.stringify({ name: "rimeforge-ui-smoke", private: true, type: "module", overrides }, null, 2)}\n`,
 	);
 }
 
@@ -342,10 +342,10 @@ async function verifyTailwindContract(
 		runner,
 	);
 	for (const candidate of [
-		"bg-cline-ui-background/95",
-		"border-cline-ui-border/60",
-		"text-cline-ui-muted-foreground",
-		"bg-cline-ui-primary/10",
+		"bg-rimeforge-ui-background/95",
+		"border-rimeforge-ui-border/60",
+		"text-rimeforge-ui-muted-foreground",
+		"bg-rimeforge-ui-primary/10",
 		"max-h-64",
 		"leading-none",
 		"max-h-44",
@@ -356,7 +356,7 @@ async function verifyTailwindContract(
 		"backdrop-blur-sm",
 		"border-dashed",
 		"pointer-events-none",
-		"group-hover/row:bg-cline-ui-surface-hover",
+		"group-hover/row:bg-rimeforge-ui-surface-hover",
 	]) {
 		expectCandidate(css, candidate);
 	}
@@ -393,28 +393,28 @@ async function verifyTailwindContract(
 	expectInlineHeroMasks(noPreflightCss, "no-Preflight Tailwind contract");
 	for (const output of [css, noPreflightCss]) {
 		for (const candidate of [
-			"font-cline-ui-mono",
-			"text-cline-ui-xs",
+			"font-rimeforge-ui-mono",
+			"text-rimeforge-ui-xs",
 			"cursor-zoom-out",
-			"rounded-cline-ui-lg",
+			"rounded-rimeforge-ui-lg",
 		]) {
 			expectCandidate(output, candidate);
 		}
-		expectFragment(output, ".cline-ui-switch__track", "packed switch CSS");
+		expectFragment(output, ".rimeforge-ui-switch__track", "packed switch CSS");
 		expectFragment(
 			output,
-			"--cline-ui-control-height:",
+			"--rimeforge-ui-control-height:",
 			"packed control sizing tokens",
 		);
 		expectFragment(
 			output,
-			".cline-ui-switch__input:checked",
+			".rimeforge-ui-switch__input:checked",
 			"packed switch states",
 		);
 	}
 }
 
-const temporaryRoot = mkdtempSync(join(tmpdir(), "cline-ui-package-"));
+const temporaryRoot = mkdtempSync(join(tmpdir(), "rimeforge-ui-package-"));
 
 try {
 	const archive = process.argv[2]

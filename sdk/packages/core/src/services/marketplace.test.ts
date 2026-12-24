@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setClineDir, setHomeDir } from "@rimeforge/shared/storage";
+import { setRimeforgeDir, setHomeDir } from "@rimeforge/shared/storage";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { uninstallMarketplaceEntry } from "./marketplace";
 import { SKILLS_CLI_PACKAGE } from "./skills-cli";
@@ -12,17 +12,17 @@ describe("marketplace service", () => {
 	let root = "";
 	let home = "";
 	let originalHome: string | undefined;
-	let originalClineDir: string | undefined;
+	let originalRimeforgeDir: string | undefined;
 
 	beforeEach(() => {
 		root = mkdtempSync(join(tmpdir(), "core-marketplace-"));
 		home = join(root, "home");
 		originalHome = process.env.HOME;
-		originalClineDir = process.env.CLINE_DIR;
+		originalRimeforgeDir = process.env.RIMEFORGE_DIR;
 		process.env.HOME = home;
-		process.env.CLINE_DIR = join(home, ".cline");
+		process.env.RIMEFORGE_DIR = join(home, ".rimeforge");
 		setHomeDir(home);
-		setClineDir(process.env.CLINE_DIR);
+		setRimeforgeDir(process.env.RIMEFORGE_DIR);
 	});
 
 	afterEach(() => {
@@ -31,16 +31,16 @@ describe("marketplace service", () => {
 		} else {
 			process.env.HOME = originalHome;
 		}
-		if (originalClineDir === undefined) {
-			delete process.env.CLINE_DIR;
+		if (originalRimeforgeDir === undefined) {
+			delete process.env.RIMEFORGE_DIR;
 		} else {
-			process.env.CLINE_DIR = originalClineDir;
+			process.env.RIMEFORGE_DIR = originalRimeforgeDir;
 		}
 		rmSync(root, { recursive: true, force: true });
 	});
 
 	it("uninstalls marketplace MCP servers from settings by default", async () => {
-		const settingsPath = join(root, "cline_mcp_settings.json");
+		const settingsPath = join(root, "rimeforge_mcp_settings.json");
 		await writeFile(
 			settingsPath,
 			JSON.stringify(
@@ -95,7 +95,7 @@ describe("marketplace service", () => {
 				type: "skill",
 				name: "Review Team",
 				install: {
-					args: ["github.com/cline/skills@review-team"],
+					args: ["github.com/rimeforge/skills@review-team"],
 				},
 			},
 			{
@@ -123,20 +123,20 @@ describe("marketplace service", () => {
 	});
 
 	it("cleans up remaining marketplace skill directories after skills CLI remove succeeds", async () => {
-		const clineSkillDir = join(
-			process.env.CLINE_DIR ?? "",
+		const rimeforgeSkillDir = join(
+			process.env.RIMEFORGE_DIR ?? "",
 			"skills",
 			"review-team",
 		);
-		await mkdir(clineSkillDir, { recursive: true });
-		await writeFile(join(clineSkillDir, "SKILL.md"), "# Review Team", "utf8");
+		await mkdir(rimeforgeSkillDir, { recursive: true });
+		await writeFile(join(rimeforgeSkillDir, "SKILL.md"), "# Review Team", "utf8");
 
 		const result = await uninstallMarketplaceEntry(
 			{
 				id: "review-team",
 				type: "skill",
 				name: "Review Team",
-				install: { args: ["github.com/cline/skills@review-team"] },
+				install: { args: ["github.com/rimeforge/skills@review-team"] },
 			},
 			{
 				spawnCommand: async () => ({
@@ -148,14 +148,14 @@ describe("marketplace service", () => {
 		);
 
 		expect(result.status).toBe("uninstalled");
-		expect(result.output).toContain(`Removed: ${clineSkillDir}`);
-		expect(existsSync(clineSkillDir)).toBe(false);
+		expect(result.output).toContain(`Removed: ${rimeforgeSkillDir}`);
+		expect(existsSync(rimeforgeSkillDir)).toBe(false);
 	});
 
 	it("uninstalls official marketplace plugins by marketplace slug", async () => {
 		const installPath = join(
 			home,
-			".cline",
+			".rimeforge",
 			"plugins",
 			"_installed",
 			"official",

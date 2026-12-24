@@ -150,7 +150,7 @@ describe("hydrateSessionMessages", () => {
 		]);
 	});
 
-	// Regression test for https://github.com/cline/cline/issues/13036:
+	// Regression test for https://github.com/rimeforge/rimeforge/issues/13036:
 	// persisted sessions with malformed tool inputs must stay resumable.
 	it("hydrates tool calls with malformed inputs without throwing", () => {
 		const messages = [

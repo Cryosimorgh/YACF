@@ -39,7 +39,7 @@ describe("createWorkspaceFileReadExecutor", () => {
 		const getWorkspaceRoot = vi.fn(async () => workspaceRoot)
 		const reader = createWorkspaceFileReadExecutor(getWorkspaceRoot)
 		await expect(
-			reader({ path: "cline://cache/session/missing.result.txt", start_line: 2, end_line: 3 }, context),
+			reader({ path: "rimeforge://cache/session/missing.result.txt", start_line: 2, end_line: 3 }, context),
 		).rejects.toThrow("Cache not found")
 		expect(getWorkspaceRoot).not.toHaveBeenCalled()
 	})

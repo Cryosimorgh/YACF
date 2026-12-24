@@ -216,7 +216,7 @@ export function createFileReadExecutor(
 
 	return async (request: ReadFileRequest, context: AgentToolContext) => {
 		const { path: filePath, start_line, end_line } = request;
-		if (filePath.startsWith("cline://")) {
+		if (filePath.startsWith("rimeforge://")) {
 			context.signal?.throwIfAborted();
 			const cache = context.metadata?.toolResultCache;
 			if (!(cache instanceof ToolResultCache))

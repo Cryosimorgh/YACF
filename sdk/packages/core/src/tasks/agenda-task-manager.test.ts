@@ -35,7 +35,7 @@ function createHarness(
 		automationEnabled?: boolean;
 	} = {},
 ) {
-	const root = mkdtempSync(join(tmpdir(), "cline-agenda-manager-"));
+	const root = mkdtempSync(join(tmpdir(), "rimeforge-agenda-manager-"));
 	const events: string[] = [];
 	let interactiveClientAvailable = options.interactiveClientAvailable ?? true;
 	const runtime: AgendaTaskRuntime = {
@@ -301,7 +301,7 @@ describe("AgendaTaskManager", () => {
 	});
 
 	it("rehydrates known workspaces and watches their task specs after restart", async () => {
-		const root = mkdtempSync(join(tmpdir(), "cline-agenda-workspace-"));
+		const root = mkdtempSync(join(tmpdir(), "rimeforge-agenda-workspace-"));
 		const workspaceRoot = join(root, "workspace");
 		const dbPath = join(root, "tasks.db");
 		const globalSpecsDir = join(root, "global-specs");
@@ -392,7 +392,7 @@ describe("AgendaTaskManager", () => {
 	});
 
 	it("does not recreate a missing historical workspace during startup", async () => {
-		const root = mkdtempSync(join(tmpdir(), "cline-agenda-missing-root-"));
+		const root = mkdtempSync(join(tmpdir(), "rimeforge-agenda-missing-root-"));
 		const workspaceRoot = join(root, "workspace");
 		const movedWorkspaceRoot = join(root, "workspace-moved");
 		const dbPath = join(root, "tasks.db");
@@ -442,7 +442,7 @@ describe("AgendaTaskManager", () => {
 		"isolates an unsafe task source while starting other Hub task scopes",
 		async () => {
 			const root = mkdtempSync(
-				join(tmpdir(), "cline-agenda-source-isolation-"),
+				join(tmpdir(), "rimeforge-agenda-source-isolation-"),
 			);
 			const badWorkspace = join(root, "bad-workspace");
 			const goodWorkspace = join(root, "good-workspace");
@@ -504,8 +504,8 @@ describe("AgendaTaskManager", () => {
 					expectedContentHash: goodSource.contentHash,
 				},
 			);
-			const badSpecsDir = join(badWorkspace, ".cline", "tasks");
-			const badSpecsBackup = join(badWorkspace, ".cline", "tasks-real");
+			const badSpecsDir = join(badWorkspace, ".rimeforge", "tasks");
+			const badSpecsBackup = join(badWorkspace, ".rimeforge", "tasks-real");
 			renameSync(badSpecsDir, badSpecsBackup);
 			symlinkSync(badSpecsBackup, badSpecsDir, "dir");
 
@@ -941,7 +941,7 @@ describe("AgendaTaskManager", () => {
 	});
 
 	it("recovers a crash during session startup back to approved", async () => {
-		const root = mkdtempSync(join(tmpdir(), "cline-agenda-recovery-"));
+		const root = mkdtempSync(join(tmpdir(), "rimeforge-agenda-recovery-"));
 		const store = new SqliteAgendaTaskStore({ dbPath: join(root, "tasks.db") });
 		const files = new AgendaTaskSpecFileStore({
 			scope: "global",

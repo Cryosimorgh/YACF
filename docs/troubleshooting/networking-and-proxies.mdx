@@ -1,23 +1,23 @@
 ---
 title: "Networking and Proxies"
 sidebarTitle: "Networking & Proxies"
-description: "Configure Cline to work behind firewalls and proxies"
+description: "Configure Rimeforge to work behind firewalls and proxies"
 ---
 
 If you're working behind a corporate proxy or firewall, you'll need to configure
-proxy settings for Cline to connect to AI providers. The configuration varies
-depending on which version of Cline you're using.
+proxy settings for Rimeforge to connect to AI providers. The configuration varies
+depending on which version of Rimeforge you're using.
 
 ## VSCode Extension
 
 The VSCode extension automatically uses VSCode's built-in proxy settings. See
 [Network Connections in Visual Studio Code, Proxy server support](https://code.visualstudio.com/docs/setup/network#_proxy-server-support)
 for instructions on how to set up proxies in VSCode. No additional configuration
-is needed for Cline itself.
+is needed for Rimeforge itself.
 
 ## CLI
 
-The Cline CLI uses standard HTTP proxy environment variables. Configure these before running `cline` commands.
+The Rimeforge CLI uses standard HTTP proxy environment variables. Configure these before running `rimeforge` commands.
 
 ### Basic Configuration
 
@@ -25,21 +25,21 @@ The Cline CLI uses standard HTTP proxy environment variables. Configure these be
 ```cmd
 set https_proxy=http://proxy.company.com:8080
 set http_proxy=http://proxy.company.com:8080
-cline
+rimeforge
 ```
 
 **Windows (PowerShell)**
 ```powershell
 $env:https_proxy="http://proxy.company.com:8080"
 $env:http_proxy="http://proxy.company.com:8080"
-cline
+rimeforge
 ```
 
 **macOS/Linux**
 ```bash
 export https_proxy=http://proxy.company.com:8080
 export http_proxy=http://proxy.company.com:8080
-cline
+rimeforge
 ```
 
 ### Proxy with Authentication
@@ -76,13 +76,13 @@ If your proxy uses a custom CA certificate:
 **Windows**
 ```cmd
 set NODE_EXTRA_CA_CERTS=C:\path\to\ca-certificate.crt
-cline
+rimeforge
 ```
 
 **macOS/Linux**
 ```bash
 export NODE_EXTRA_CA_CERTS=/path/to/ca-certificate.pem
-cline
+rimeforge
 ```
 
 ### Permanent Configuration
@@ -105,7 +105,7 @@ export NODE_EXTRA_CA_CERTS=/path/to/ca-certificate.pem
 
 ### Known Limitations
 
-Cline CLI only supports HTTP proxies. It does not support SOCKS proxies,
+Rimeforge CLI only supports HTTP proxies. It does not support SOCKS proxies,
 proxy autoconfiguration (PAC) scripts, or HTTP proxies which require
 authentication beyond a basic username and password.
 
@@ -142,9 +142,9 @@ The JetBrains plugin uses the IDE's HTTP proxy settings.
 
 ### Test Connection
 
-After configuring the proxy, test that Cline can connect to your AI provider:
+After configuring the proxy, test that Rimeforge can connect to your AI provider:
 
-1. Open the Cline panel
+1. Open the Rimeforge panel
 2. Try sending a simple message
 3. If connection fails, check the IDE's Event Log for error messages
 
@@ -159,12 +159,12 @@ If your proxy uses a custom CA:
 
 ### Known Limitations
 
-Cline in JetBrains only supports HTTP proxies. It does not support SOCKS
+Rimeforge in JetBrains only supports HTTP proxies. It does not support SOCKS
 proxies, proxy autoconfiguration (PAC) scripts, or HTTP proxies which require
 authentication beyond a basic username and password.
 
-Cline does not pick up changed proxy settings dynamically. After changing proxy
-settings, restart the IDE for Cline to use the new settings.
+Rimeforge does not pick up changed proxy settings dynamically. After changing proxy
+settings, restart the IDE for Rimeforge to use the new settings.
 
 ## Troubleshooting
 
@@ -182,12 +182,12 @@ If you see certificate-related errors:
 
 1. Check that `NODE_EXTRA_CA_CERTS` points to the correct certificate file
 2. Ensure the certificate file is in PEM format
-3. Use curl to verify the certificate works, for example, `curl -x proxy.corp.example:8080 --cacert /path/to/ca-cert.pem -o - -vv https://api.cline.bot/`
+3. Use curl to verify the certificate works, for example, `curl -x proxy.corp.example:8080 --cacert /path/to/ca-cert.pem -o - -vv https://api.rimeforge.bot/`
 4. Consider disabling `http.proxyStrictSSL` in VSCode (not recommended for production)
 
 ### Testing Proxy Configuration
 
-If you encounter problems with Cline networking, first verify your proxy
+If you encounter problems with Rimeforge networking, first verify your proxy
 configuration works using curl:
 
 ```bash
@@ -205,10 +205,10 @@ Use `--cacert $NODE_EXTRA_CA_CERTS` to specify a certificate if necessary.
 Next, check the logs for messages confirming your proxy configuration and any
 network-related errors:
 
-- **CLI**: `~/.cline/data/logs/cline.log`, or the file `CLINE_LOG_PATH` names.
-  `cline doctor log` opens it. If the hub is involved, also check
-  `~/.cline/data/logs/hub-daemon.log`.
-- **JetBrains IDEs**: `~/.cline/cline-core-service.log`. Cline's process for
+- **CLI**: `~/.rimeforge/data/logs/rimeforge.log`, or the file `RIMEFORGE_LOG_PATH` names.
+  `rimeforge doctor log` opens it. If the hub is involved, also check
+  `~/.rimeforge/data/logs/hub-daemon.log`.
+- **JetBrains IDEs**: `~/.rimeforge/rimeforge-core-service.log`. Rimeforge's process for
   every open project writes to this one file.
 
 ## Common Proxy Patterns
