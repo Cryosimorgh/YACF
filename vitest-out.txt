@@ -1,0 +1,87 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mc:/Manavi/YACF/sdk/packages/llms[39m
+
+ [32m✓[39m src/providers/vendors/minimax-thinking.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/providers/error-classification.test.ts [2m([22m[2m45 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/providers/routing/reasoning-options.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+(node:30444) Warning: AI SDK Warning System: To turn off warning logging, set the AI_SDK_LOG_WARNINGS global to false.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30444) Warning: AI SDK Warning (dify.chat / dify-app): The feature "specificationVersion" is used in a compatibility mode. Using v2 specification compatibility mode. Some features may not be available.
+ [32m✓[39m src/providers/vendors/dify/wire.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 58[2mms[22m[39m
+[90mstderr[2m | src/providers/vendors/dify/dify-chat-language-model.test.ts[2m > [22m[2mDifyChatLanguageModel[2m > [22m[2mshould skip malformed event without throwing
+[22m[39m[dify-ai-provider] Dify stream parse error {
+  error: [32m'AI_JSONParseError: JSON parsing failed: Text: not-json.\n'[39m +
+    [32m`Error message: SyntaxError: Unexpected token 'o', "not-json" is not valid JSON`[39m
+}
+
+[90mstderr[2m | src/providers/vendors/dify/dify-chat-language-model.test.ts[2m > [22m[2mDifyChatLanguageModel[2m > [22m[2mshould throw on API error
+[22m[39m[dify-ai-provider] Dify API error {
+  code: [32m'400'[39m,
+  message: [32m'Bad Request: Invalid input parameters'[39m,
+  status: [33m400[39m
+}
+
+ [32m✓[39m src/providers/middleware/split-tool-images.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/dify/dify-chat-language-model.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/ollama.wire.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/providers/middleware/retry-empty-response.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 279[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/openai-compatible.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/community.process-hygiene.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 796[2mms[22m[39m
+     [33m[2m✓[22m[39m removes the SAP SDK's exit handlers and keeps host listeners registered mid-load [33m 794[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/community.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 800[2mms[22m[39m
+     [33m[2m✓[22m[39m uses SAP service-key credentials without mutating process env [33m 795[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/community.process-hygiene-failure.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 805[2mms[22m[39m
+     [33m[2m✓[22m[39m removes the SAP SDK's exit handlers even when the first construction rejects [33m 803[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/dify/stream-parser.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/providers/openai-codex-models.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/providers/routing/anthropic-compatible.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/google.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/vertex.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/ollama.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/dify/vendored.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/providers/model-operations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/openai.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/anthropic.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/providers/response-request-id.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/providers/routing/bedrock-cache-point.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/bedrock.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/providers/url.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/providers/ids.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/providers/request-headers.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/providers/routing/provider-options.test.ts [2m([22m[2m140 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+ [32m✓[39m src/providers/builtins.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/providers/ai-sdk.tool-calls.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 148[2mms[22m[39m
+ [32m✓[39m src/providers/compat.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 158[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/openai.wire.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m src/providers/model-capabilities.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+ [32m✓[39m src/providers/openrouter-image-transport.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 220[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/interleaved-reasoning.wire.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 220[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/google.wire.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 244[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/bedrock.wire.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 252[2mms[22m[39m
+ [32m✓[39m src/providers/format.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/openai-compatible.wire.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 292[2mms[22m[39m
+ [32m✓[39m src/providers/ai-sdk.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/providers/ai-sdk-reasoning.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/providers/model-tools.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/providers/model-registry.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/providers/billing.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/providers/gateway.test.ts [2m([22m[2m171 tests[22m[2m)[22m[33m 530[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/sapaicore.wire.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1016[2mms[22m[39m
+     [33m[2m✓[22m[39m sends max_completion_tokens and no reasoning_effort for 'gpt-5.4' with reasoning undefined [33m 914[2mms[22m[39m
+ [32m✓[39m src/providers/opencode-go.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 2334[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps a Go conversation header through Responses retries [33m 2046[2mms[22m[39m
+(node:20560) Warning: AI SDK Warning System: To turn off warning logging, set the AI_SDK_LOG_WARNINGS global to false.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20560) Warning: AI SDK Warning (anthropic / test-model): The feature "maxOutputTokens" is used in a compatibility mode. The model "test-model" is unknown. The max output tokens have been limited to 4096. Set maxOutputTokens explicitly to override this limit.
+(node:20560) Warning: AI SDK Warning (anthropic / test-model): The feature "maxOutputTokens" is used in a compatibility mode. The model "test-model" is unknown. The max output tokens have been limited to 4096. Set maxOutputTokens explicitly to override this limit.
+ [32m✓[39m src/providers/ai-sdk.retry-empty-response.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 4044[2mms[22m[39m
+     [33m[2m✓[22m[39m retries an empty turn and streams the successful attempt [33m 354[2mms[22m[39m
+     [33m[2m✓[22m[39m gives up after the default attempts and surfaces the empty turn [33m 520[2mms[22m[39m
+     [33m[2m✓[22m[39m retries a pre-content mid-stream network death and recovers without surfacing an error [33m 2013[2mms[22m[39m
+     [33m[2m✓[22m[39m aggregates discarded-attempt usage into the final usage event [33m 516[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m49 passed[39m[22m[90m (49)[39m
+[2m      Tests [22m [1m[32m952 passed[39m[22m[90m (952)[39m
+[2m   Start at [22m 14:07:31
+[2m   Duration [22m 6.83s[2m (transform 25.12s, setup 0ms, import 53.11s, tests 13.10s, environment 5ms)[22m
+

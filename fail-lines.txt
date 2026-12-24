@@ -1,0 +1,37 @@
+486:[41m[1m FAIL [22m[49m src/providers/compat.test.ts[2m [ src/providers/compat.test.ts ][22m
+492:[41m[1m FAIL [22m[49m src/providers/errors.test.ts[2m [ src/providers/errors.test.ts ][22m
+501:[41m[1m FAIL [22m[49m src/providers/ai-sdk-reasoning.test.ts[2m > [22mresolvePortableReasoning against an advertised effort ladder[2m > [22msnaps for the Rimeforge gateway adapter too
+511:[41m[1m FAIL [22m[49m src/providers/ai-sdk-reasoning.test.ts[2m > [22mresolvePortableReasoning against an advertised effort ladder[2m > [22msends a model without max its top advertised level for max
+521:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mkeeps Anthropic cache-control routing on the expected provider set
+543:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22muses the OpenRouter image transport for dedicated Rimeforge image models
+551:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22muses the OpenRouter image transport for mixed Rimeforge image models
+559:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22muses discounted billed cost instead of Vercel market cost
+567:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22memits zero cost for included models on rimeforge-pass
+575:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22memits zero cost for included models on rimeforge
+583:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mreads nested raw market cost for rimeforge before falling back to pricing
+591:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mdoes not emit duplicate usage when finish parts already carry totals
+599:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mreads cache write tokens from nested raw usage
+607:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mforwards Qwen prompt cache controls without Anthropic reasoning for 'rimeforge'
+615:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mpasses only canonical effort options for non-anthropic openai-compatible reasoning models
+623:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mpasses routed GLM reasoning include/exclude provider options
+631:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22m'does not inherit active reasoning thr…'
+632:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22m'lets a legacy disable override struct…'
+642:[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mallows unregistered model ids on known providers
+650:[41m[1m FAIL [22m[49m src/providers/model-tools.test.ts[2m > [22msupportsModelTool[2m > [22msupports native web search for rimeforge / undefined
+651:[41m[1m FAIL [22m[49m src/providers/model-tools.test.ts[2m > [22msupportsModelTool[2m > [22msupports native web search for rimeforge-pass / undefined
+664:[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes glm-5.3 with conversation headers, tools, and stream decoding
+665:[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes kimi-k2.6 with conversation headers, tools, and stream decoding
+675:[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes muse-spark-1.3-contributor with conversation headers, tools, and stream decoding
+676:[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes muse-spark-1.2-contributor with conversation headers, tools, and stream decoding
+686:[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes minimax-m3 with conversation headers, tools, and stream decoding
+687:[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes qwen3.7-plus with conversation headers, tools, and stream decoding
+697:[41m[1m FAIL [22m[49m src/providers/openrouter-image-transport.test.ts[2m > [22mOpenRouter image transport[2m > [22mdecodes generated image responses into gateway image events
+705:[41m[1m FAIL [22m[49m src/providers/openrouter-image-transport.test.ts[2m > [22mOpenRouter image transport[2m > [22mdoes not buffer mixed-image chat streams while unwrapping image responses
+713:[41m[1m FAIL [22m[49m src/providers/routing/provider-options.test.ts[2m > [22mRouted Anthropic provider failover[2m > [22menables provider failover in the transport bucket for rimeforge
+731:[41m[1m FAIL [22m[49m src/providers/routing/provider-options.test.ts[2m > [22mRouted Anthropic provider failover[2m > [22menables provider failover in the transport bucket for rimeforge-pass
+748:[41m[1m FAIL [22m[49m src/providers/routing/provider-options.test.ts[2m > [22mcomposeAiSdkProviderOptions: Anthropic thinking precedence[2m > [22m'RimeforgePass-routed Sonnet 4.5 budget ->…'
+766:[41m[1m FAIL [22m[49m src/providers/routing/provider-options.test.ts[2m > [22mcomposeAiSdkProviderOptions: family/provider thinking patches[2m > [22m'rimeforge Kimi K2.6 family reasoning.enab…'
+786:[41m[1m FAIL [22m[49m src/providers/routing/provider-options.test.ts[2m > [22mcomposeAiSdkProviderOptions: RimeforgePass bucket normalization[2m > [22mkeys RimeforgePass options to the shared rimeforge bucket only
+804:[41m[1m FAIL [22m[49m src/providers/routing/reasoning-options.test.ts[2m > [22mnormalizeReasoningRequest[2m > [22mignores Rimeforge Fable's advertised off control because backend reasoning is mandatory
+819:[41m[1m FAIL [22m[49m src/providers/vendors/interleaved-reasoning.wire.test.ts[2m > [22minterleaved reasoning history[2m > [22mfills for reflection/beam-free on the built-in Rimeforge provider
+820:[41m[1m FAIL [22m[49m src/providers/vendors/interleaved-reasoning.wire.test.ts[2m > [22minterleaved reasoning history[2m > [22mfills for reflection/beam-1.0-501b-a23b on the built-in Rimeforge provider

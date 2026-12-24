@@ -1,0 +1,834 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mc:/Manavi/YACF/sdk/packages/llms[39m
+
+(node:26244) Warning: AI SDK Warning System: To turn off warning logging, set the AI_SDK_LOG_WARNINGS global to false.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26244) Warning: AI SDK Warning (dify.chat / dify-app): The feature "specificationVersion" is used in a compatibility mode. Using v2 specification compatibility mode. Some features may not be available.
+ [32m✓[39m src/providers/vendors/dify/wire.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 53[2mms[22m[39m
+ [31m❯[39m src/providers/routing/reasoning-options.test.ts [2m([22m[2m15 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 9[2mms[22m[39m
+     [32m✓[39m omits controls for an explicitly empty models.dev option list[32m 1[2mms[22m[39m
+     [32m✓[39m maps effort to the nearest advertised value, preferring higher on ties[32m 1[2mms[22m[39m
+     [32m✓[39m emits only enabled state for toggle-only models[32m 0[2mms[22m[39m
+     [32m✓[39m preserves an enabled request for a provider-default effort control[32m 0[2mms[22m[39m
+     [32m✓[39m selects the nearest advertised effort when enabled is the only input[32m 0[2mms[22m[39m
+     [32m✓[39m derives and clamps a budget for budget-controlled models[32m 0[2mms[22m[39m
+     [32m✓[39m reserves output headroom only when the model matches an Anthropic reasoning route[32m 0[2mms[22m[39m
+     [32m✓[39m does not invent an off control when models.dev does not advertise one[32m 0[2mms[22m[39m
+[31m     [31m×[31m ignores Rimeforge Fable's advertised off control because backend reasoning is mandatory[39m[32m 4[2mms[22m[39m
+     [32m✓[39m uses conservative effort values for custom models without metadata[32m 0[2mms[22m[39m
+       [32m✓[39m leaves settings without a preference alone[32m 0[2mms[22m[39m
+       [32m✓[39m disables reasoning for a model that advertises an off option[32m 0[2mms[22m[39m
+       [32m✓[39m keeps the caller's settings for a model the catalog does not describe[32m 0[2mms[22m[39m
+       [32m✓[39m keeps the caller's settings for a model with no off option[32m 0[2mms[22m[39m
+       [32m✓[39m leaves an explicit disable as it is[32m 0[2mms[22m[39m
+ [32m✓[39m src/providers/middleware/split-tool-images.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/providers/middleware/retry-empty-response.test.ts [2m([22m[2m37 tests[22m[2m)[22m[33m 302[2mms[22m[39m
+[90mstderr[2m | src/providers/vendors/dify/dify-chat-language-model.test.ts[2m > [22m[2mDifyChatLanguageModel[2m > [22m[2mshould skip malformed event without throwing
+[22m[39m[dify-ai-provider] Dify stream parse error {
+  error: [32m'AI_JSONParseError: JSON parsing failed: Text: not-json.\n'[39m +
+    [32m`Error message: SyntaxError: Unexpected token 'o', "not-json" is not valid JSON`[39m
+}
+
+[90mstderr[2m | src/providers/vendors/dify/dify-chat-language-model.test.ts[2m > [22m[2mDifyChatLanguageModel[2m > [22m[2mshould throw on API error
+[22m[39m[dify-ai-provider] Dify API error {
+  code: [32m'400'[39m,
+  message: [32m'Bad Request: Invalid input parameters'[39m,
+  status: [33m400[39m
+}
+
+ [32m✓[39m src/providers/vendors/dify/dify-chat-language-model.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/ollama.wire.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/openai-compatible.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/community.process-hygiene.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 703[2mms[22m[39m
+     [33m[2m✓[22m[39m removes the SAP SDK's exit handlers and keeps host listeners registered mid-load [33m 702[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/community.process-hygiene-failure.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 703[2mms[22m[39m
+     [33m[2m✓[22m[39m removes the SAP SDK's exit handlers even when the first construction rejects [33m 702[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/community.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 708[2mms[22m[39m
+     [33m[2m✓[22m[39m uses SAP service-key credentials without mutating process env [33m 703[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/dify/stream-parser.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/minimax-thinking.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m src/providers/openai-codex-models.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/ollama.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m src/providers/routing/anthropic-compatible.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/dify/vendored.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/google.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/vertex.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [31m❯[39m src/providers/model-tools.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 14[2mms[22m[39m
+[31m     [31m×[31m supports native web search for rimeforge / undefined[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m supports native web search for rimeforge-pass / undefined[39m[32m 1[2mms[22m[39m
+     [32m✓[39m supports native web search for anthropic / undefined[32m 0[2mms[22m[39m
+     [32m✓[39m supports native web search for openai-native / undefined[32m 0[2mms[22m[39m
+     [32m✓[39m supports native web search for openai-codex / undefined[32m 0[2mms[22m[39m
+     [32m✓[39m supports native web search for vertex / gemini-3.1-pro-preview[32m 0[2mms[22m[39m
+     [32m✓[39m does not offer native web search on the Gemini API[32m 0[2mms[22m[39m
+     [32m✓[39m normalizes aliases before resolving support[32m 0[2mms[22m[39m
+     [32m✓[39m offers OpenAI image generation to language models, not dedicated image operations[32m 1[2mms[22m[39m
+     [32m✓[39m excludes known and unregistered Claude routes from Vertex[32m 0[2mms[22m[39m
+     [32m✓[39m resolves custom provider support from manifest metadata[32m 0[2mms[22m[39m
+     [32m✓[39m reports provider-level availability independent of model routes[32m 0[2mms[22m[39m
+     [32m✓[39m falls back to the manifest default model when no model id is given[32m 0[2mms[22m[39m
+ [32m✓[39m src/providers/error-classification.test.ts [2m([22m[2m45 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/bedrock.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [31m❯[39m src/providers/openrouter-image-transport.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 32[2mms[22m[39m
+[31m     [31m×[31m decodes generated image responses into gateway image events[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m does not buffer mixed-image chat streams while unwrapping image responses[39m[32m 22[2mms[22m[39m
+ [31m❯[39m src/providers/ai-sdk-reasoning.test.ts [2m([22m[2m35 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 17[2mms[22m[39m
+     [32m✓[39m maps { enabled: false } to none[32m 2[2mms[22m[39m
+     [32m✓[39m maps { effort: 'minimal' } to minimal[32m 0[2mms[22m[39m
+     [32m✓[39m maps { effort: 'low' } to low[32m 0[2mms[22m[39m
+     [32m✓[39m maps { effort: 'medium' } to medium[32m 0[2mms[22m[39m
+     [32m✓[39m maps { effort: 'high' } to high[32m 0[2mms[22m[39m
+     [32m✓[39m maps { effort: 'xhigh' } to xhigh[32m 0[2mms[22m[39m
+     [32m✓[39m maps { effort: 'max' } to max[32m 0[2mms[22m[39m
+     [32m✓[39m maps { enabled: true } to medium[32m 0[2mms[22m[39m
+     [32m✓[39m keeps the effort beside an exact budget for providers that cannot take one[32m 0[2mms[22m[39m
+     [32m✓[39m leaves an exact budget in the request for provider rules[32m 1[2mms[22m[39m
+     [32m✓[39m gives explicit disable precedence over an exact token budget[32m 0[2mms[22m[39m
+     [32m✓[39m removes conflicting controls from native disable requests[32m 0[2mms[22m[39m
+     [32m✓[39m disables reasoning on providers without a native toggle[32m 0[2mms[22m[39m
+     [32m✓[39m leaves a disable alone for providers that own reasoning natively[32m 0[2mms[22m[39m
+     [32m✓[39m skips the disable for a model known not to reason[32m 0[2mms[22m[39m
+     [32m✓[39m keeps a disable for native provider rules[32m 0[2mms[22m[39m
+     [32m✓[39m defers to a native provider control[32m 0[2mms[22m[39m
+     [32m✓[39m omits reasoning when the caller has no explicit intent[32m 0[2mms[22m[39m
+     [32m✓[39m adds portable reasoning to supported provider stream settings[32m 1[2mms[22m[39m
+     [32m✓[39m uses Ollama's top-level reasoning support[32m 1[2mms[22m[39m
+     [32m✓[39m snaps { effort: 'minimal' } to low for a verbatim adapter[32m 0[2mms[22m[39m
+     [32m✓[39m snaps { effort: 'medium' } to high for a verbatim adapter[32m 0[2mms[22m[39m
+     [32m✓[39m snaps { effort: 'high' } to high for a verbatim adapter[32m 0[2mms[22m[39m
+     [32m✓[39m snaps { enabled: true } to high for a verbatim adapter[32m 0[2mms[22m[39m
+     [32m✓[39m snaps { effort: 'xhigh' } to max for a verbatim adapter[32m 0[2mms[22m[39m
+     [32m✓[39m snaps { effort: 'max' } to max for a verbatim adapter[32m 0[2mms[22m[39m
+[31m     [31m×[31m snaps for the Rimeforge gateway adapter too[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m sends a model without max its top advertised level for max[39m[32m 1[2mms[22m[39m
+     [32m✓[39m leaves the level to adapters that map effort per model themselves[32m 0[2mms[22m[39m
+     [32m✓[39m sends native OpenAI models whose ladder stops at xhigh that level for max[32m 0[2mms[22m[39m
+     [32m✓[39m sends native OpenAI models that advertise max that level[32m 0[2mms[22m[39m
+     [32m✓[39m keeps the requested level for a model with no catalog facts[32m 0[2mms[22m[39m
+     [32m✓[39m keeps the requested level for a model with a toggle-only control[32m 0[2mms[22m[39m
+     [32m✓[39m keeps the requested level for a model with an explicitly empty control list[32m 0[2mms[22m[39m
+     [32m✓[39m sends no disable to a model whose catalog has no off option[32m 0[2mms[22m[39m
+ [31m❯[39m src/providers/routing/provider-options.test.ts [2m([22m[2m149 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[32m 80[2mms[22m[39m
+     [32m✓[39m enables default routing on direct Anthropic requests[32m 4[2mms[22m[39m
+     [32m✓[39m enables refusal fallbacks for the official endpoint https://api.anthropic.com/v1[32m 1[2mms[22m[39m
+     [32m✓[39m enables refusal fallbacks for the official endpoint https://api.anthropic.com/v1/[32m 0[2mms[22m[39m
+     [32m✓[39m omits official-only refusal fallbacks for custom endpoint https://example.services.ai.azure.com/anthropic/v1[32m 1[2mms[22m[39m
+     [32m✓[39m omits official-only refusal fallbacks for custom endpoint https://example.services.ai.azure.com/anthropic[32m 0[2mms[22m[39m
+     [32m✓[39m omits official-only refusal fallbacks for custom endpoint https://example.services.ai.azure.com[32m 0[2mms[22m[39m
+     [32m✓[39m omits official-only refusal fallbacks for custom endpoint https://api.anthropic.com.example.com/v1[32m 0[2mms[22m[39m
+     [32m✓[39m changes nothing but fallbacks for a custom endpoint[32m 2[2mms[22m[39m
+     [32m✓[39m does not send Anthropic fallback options to openrouter[32m 1[2mms[22m[39m
+     [32m✓[39m does not send Anthropic fallback options to rimeforge[32m 0[2mms[22m[39m
+     [32m✓[39m does not send Anthropic fallback options to rimeforge-pass[32m 0[2mms[22m[39m
+     [32m✓[39m does not send Anthropic fallback options to bedrock[32m 0[2mms[22m[39m
+     [32m✓[39m does not send Anthropic fallback options to vertex[32m 0[2mms[22m[39m
+     [32m✓[39m does not send Anthropic fallback options to minimax[32m 0[2mms[22m[39m
+     [32m✓[39m enables provider failover in the transport bucket for openrouter[32m 1[2mms[22m[39m
+[31m     [31m×[31m enables provider failover in the transport bucket for rimeforge[39m[32m 12[2mms[22m[39m
+[31m     [31m×[31m enables provider failover in the transport bucket for rimeforge-pass[39m[32m 1[2mms[22m[39m
+     [32m✓[39m omits provider failover for 'openrouter'/'openai/gpt-5'[32m 0[2mms[22m[39m
+     [32m✓[39m omits provider failover for 'rimeforge'/'google/gemini-3-pro'[32m 0[2mms[22m[39m
+     [32m✓[39m omits provider failover for 'rimeforge-pass'/'unknown-model'[32m 0[2mms[22m[39m
+     [32m✓[39m omits provider failover for 'openrouter'/'claude-alias'[32m 0[2mms[22m[39m
+     [32m✓[39m omits provider failover for 'anthropic'/'claude-fable-5'[32m 0[2mms[22m[39m
+     [32m✓[39m omits provider failover for 'bedrock'/'anthropic/claude-fable-5'[32m 0[2mms[22m[39m
+     [32m✓[39m omits provider failover for 'vertex'/'claude-fable-5'[32m 0[2mms[22m[39m
+     [32m✓[39m returns an empty object when no patches are supplied[32m 0[2mms[22m[39m
+     [32m✓[39m ignores undefined patches[32m 0[2mms[22m[39m
+     [32m✓[39m merges disjoint buckets[32m 0[2mms[22m[39m
+     [32m✓[39m later patches win on overlapping keys within the same bucket[32m 0[2mms[22m[39m
+     [32m✓[39m preserves keys from earlier patches that later patches do not override[32m 0[2mms[22m[39m
+     [32m✓[39m emits only the camelCase bucket for a hyphenated openai-compatible provider id[32m 1[2mms[22m[39m
+     [32m✓[39m never emits the deprecated `openai-compatible` bucket for the generic provider[32m 0[2mms[22m[39m
+     [32m✓[39m keeps the raw provider-id bucket and alias for non openai-compatible targets[32m 1[2mms[22m[39m
+     [32m✓[39m disables strict JSON schema for the OpenAI adapter bucket[32m 1[2mms[22m[39m
+     [32m✓[39m uses the OpenAI adapter bucket for OpenAI Responses compatible providers[32m 0[2mms[22m[39m
+     [32m✓[39m does not fan OpenAI-compatible strict schema defaults into native adapter buckets[32m 0[2mms[22m[39m
+     [32m✓[39m does not emit anthropic cache_control buckets for bedrock cache-point routing[32m 0[2mms[22m[39m
+     [32m✓[39m does not emit a separate alias bucket when the alias equals the provider id[32m 1[2mms[22m[39m
+     [32m✓[39m 'Sonnet 4.5 -> manual thinking (no ada…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'Opus 4.6 clamps unsupported xhigh eff…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'Fable 5 uses adaptive thinking and pr…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'Sonnet 5 emits the explicit disabled …'[32m 1[2mms[22m[39m
+     [32m✓[39m 'Sonnet 4.6 explicit budget still sele…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'budget-only models keep manual thinki…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'unknown future Claude aliases without…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'unlisted adaptive-era suffix variant …'[32m 0[2mms[22m[39m
+     [32m✓[39m 'pre-adaptive Claude ids without catal…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'manual thinking budget defaults when …'[32m 0[2mms[22m[39m
+     [32m✓[39m 'lower non-reasoning Sonnet 3.5 -> no …'[32m 0[2mms[22m[39m
+     [32m✓[39m 'lower non-reasoning Haiku 3 -> no thi…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'Rimeforge-routed Sonnet 4.5 -> gateway re…'[32m 0[2mms[22m[39m
+[31m     [31m×[31m 'RimeforgePass-routed Sonnet 4.5 budget ->…'[39m[32m 2[2mms[22m[39m
+     [32m✓[39m 'legacy custom Claude with promptCache…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'unrouted custom Claude -> Anthropic r…'[32m 1[2mms[22m[39m
+     [32m✓[39m clamps custom Anthropic explicit budgets to the provider cap[32m 0[2mms[22m[39m
+     [32m✓[39m clamps custom Anthropic explicit budgets to the output cap[32m 0[2mms[22m[39m
+     [32m✓[39m clamps custom Anthropic explicit budgets to the small output cap[32m 0[2mms[22m[39m
+     [32m✓[39m does not enable direct Anthropic thinking when disable conflicts with a budget[32m 0[2mms[22m[39m
+     [32m✓[39m drops conflicting Anthropic-compatible budgets after explicit disable[32m 0[2mms[22m[39m
+     [32m✓[39m 'openrouter reasoning budgetTokens -> …'[32m 1[2mms[22m[39m
+     [32m✓[39m 'openrouter preserves exact maximum re…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openrouter preserves supported Anthro…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'openrouter reasoning enabled-only -> …'[32m 0[2mms[22m[39m
+     [32m✓[39m 'models.dev default effort bypasses un…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'Anthropic default effort uses adaptiv…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openrouter reasoning enabled-only use…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openrouter reasoning enabled-only use…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openrouter reasoning effort sends onl…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'openrouter unset reasoning -> no reas…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openrouter Qwen family -> prompt cach…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'openrouter GLM thinking-enabled -> ro…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'openrouter GLM budgetTokens -> OpenRo…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openrouter GLM effort -> OpenRouter e…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'vercel-ai-gateway GLM thinking-enable…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'openrouter GLM thinking-disabled -> r…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'vercel-ai-gateway GLM thinking-disabl…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge GLM thinking-disabled -> routed…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'native zai thinking -> thinking.type=…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'native zai custom non-GLM -> no gener…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge Kimi K2.6 family reasoning.enab…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge Kimi K2.6 family reasoning.enab…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge generic reasoning.enabled=false…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge non-K2.6 Moonshot Kimi reasonin…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openrouter Kimi K2.6 family reasoning…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openai-compatible Kimi K2.6 family un…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openai-compatible Kimi K2.6 family re…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openai-compatible Kimi K2.6 family em…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'qwen prompt-cache-only route reasonin…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'qwen prompt-cache route without capab…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge qwen prompt-cache-only route re…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge unregistered qwen reasoning.ena…'[32m 0[2mms[22m[39m
+[31m     [31m×[31m 'rimeforge Kimi K2.6 family reasoning.enab…'[39m[32m 1[2mms[22m[39m
+     [32m✓[39m 'rimeforge Claude Fable omits an unadverti…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge Claude Fable ignores an adverti…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge StepFun 3.7 Flash reasoning.ena…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge StepFun 3.7 Flash variants reas…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openrouter non-K2.6 Moonshot Kimi rea…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'direct deepseek reasoning disable -> …'[32m 0[2mms[22m[39m
+     [32m✓[39m 'direct deepseek reasoning enable -> t…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openai-compatible deepseek family rea…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openai-compatible deepseek-thinking f…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openai-compatible deepseek-flash fami…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openai-compatible deepseek family rea…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openai-compatible deepseek family wit…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openrouter MiniMax M3 reasoning enabl…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'openrouter MiniMax M3 reasoning disab…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'vercel MiniMax M3 reasoning enabled -…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'vercel MiniMax M3 reasoning disabled …'[32m 0[2mms[22m[39m
+     [32m✓[39m 'vercel MiniMax M3 sibling without adv…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge MiniMax M3 reasoning enabled ->…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'rimeforge MiniMax M3 reasoning disabled -…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'direct MiniMax M3 reasoning disabled …'[32m 0[2mms[22m[39m
+     [32m✓[39m 'direct MiniMax M3 reasoning enabled -…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'direct MiniMax M2.5 without an advert…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'direct MiniMax M2.7 reasoning disable…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'ollama metadata reasoningDefaultOn di…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'ollama qwen3 fallback reasoning disab…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'ollama qwen3 fallback reasoning enabl…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'ollama qwen3 fallback with unset reas…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'ollama metadata reasoningDefaultOn wi…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'ollama metadata reasoningDefaultOn be…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'ollama explicit disable overrides met…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'ollama local model explicit reasoning…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'ollama unregistered deepseek-r1 expli…'[32m 0[2mms[22m[39m
+     [32m✓[39m 'ollama unregistered model with unset …'[32m 0[2mms[22m[39m
+     [32m✓[39m maps Moonshot toggle true to thinking.type=enabled[32m 0[2mms[22m[39m
+     [32m✓[39m maps Moonshot toggle false to thinking.type=disabled[32m 0[2mms[22m[39m
+     [32m✓[39m maps Fireworks effort to its supported wire shape[32m 0[2mms[22m[39m
+     [32m✓[39m maps Fireworks off to its supported wire shape[32m 0[2mms[22m[39m
+     [32m✓[39m maps Fireworks on to its supported wire shape[32m 0[2mms[22m[39m
+     [32m✓[39m maps Fireworks budget to its supported wire shape[32m 0[2mms[22m[39m
+     [32m✓[39m maps Together off to reasoning.enabled=false[32m 0[2mms[22m[39m
+     [32m✓[39m keeps Vercel Gemini budget metadata out of Anthropic headroom[32m 0[2mms[22m[39m
+     [32m✓[39m emits truncation for native OpenAI provider openai[32m 0[2mms[22m[39m
+     [32m✓[39m emits truncation for native OpenAI provider openai-native[32m 0[2mms[22m[39m
+     [32m✓[39m keeps portable OpenAI reasoning out of provider options[32m 0[2mms[22m[39m
+     [32m✓[39m keeps portable OpenAI disable out of provider options[32m 0[2mms[22m[39m
+     [32m✓[39m emits the openai-codex `openai` bucket alongside provider-id and alias buckets[32m 0[2mms[22m[39m
+     [32m✓[39m keeps portable OpenAI Codex effort out of every provider bucket[32m 0[2mms[22m[39m
+     [32m✓[39m keeps Gemini effort out of provider options[32m 0[2mms[22m[39m
+     [32m✓[39m keeps exact Gemini token budgets in provider options[32m 2[2mms[22m[39m
+     [32m✓[39m leaves Gemini level coercion to the AI SDK[32m 0[2mms[22m[39m
+     [32m✓[39m does not emit a Google reasoning bucket for portable effort[32m 0[2mms[22m[39m
+     [32m✓[39m does not emit Vertex thinkingConfig for portable effort[32m 0[2mms[22m[39m
+     [32m✓[39m uses portable reasoning for Vertex Claude[32m 0[2mms[22m[39m
+     [32m✓[39m omits disabled Vertex thinking when the model advertises no off control[32m 0[2mms[22m[39m
+     [32m✓[39m uses portable reasoning to disable Vertex Gemini Flash[32m 0[2mms[22m[39m
+     [32m✓[39m uses portable reasoning for Vertex Gemini Flash effort[32m 0[2mms[22m[39m
+     [32m✓[39m omits disabled Vertex Gemini 2.5 Pro without an advertised off control[32m 1[2mms[22m[39m
+[31m     [31m×[31m keys RimeforgePass options to the shared rimeforge bucket only[39m[32m 1[2mms[22m[39m
+ [32m✓[39m src/providers/builtins.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [31m❯[39m src/providers/compat.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [32m✓[39m src/providers/ai-sdk.tool-calls.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 152[2mms[22m[39m
+ [31m❯[39m src/providers/errors.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [32m✓[39m src/providers/url.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/openai.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [31m❯[39m src/providers/vendors/interleaved-reasoning.wire.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 287[2mms[22m[39m
+     [32m✓[39m fills a placeholder when the model needs reasoning_content[32m 261[2mms[22m[39m
+     [32m✓[39m keeps real reasoning as is[32m 9[2mms[22m[39m
+     [32m✓[39m leaves models without the fact unchanged[32m 6[2mms[22m[39m
+[31m     [31m×[31m fills for reflection/beam-free on the built-in Rimeforge provider[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m fills for reflection/beam-1.0-501b-a23b on the built-in Rimeforge provider[39m[32m 2[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/openai.wire.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 286[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/google.wire.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 306[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/bedrock.wire.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 314[2mms[22m[39m
+ [32m✓[39m src/providers/model-capabilities.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 143[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/openai-compatible.wire.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 343[2mms[22m[39m
+ [32m✓[39m src/providers/model-operations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/providers/request-headers.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/providers/routing/bedrock-cache-point.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/anthropic.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/providers/format.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/providers/response-request-id.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/providers/ids.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/providers/model-registry.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/providers/ai-sdk.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/providers/billing.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [31m❯[39m src/providers/gateway.test.ts [2m([22m[2m172 tests[22m[2m | [22m[31m15 failed[39m[2m)[22m[33m 781[2mms[22m[39m
+     [32m✓[39m preserves finish reason unknown as unknown[32m 132[2mms[22m[39m
+     [32m✓[39m preserves finish reason other as unknown[32m 2[2mms[22m[39m
+     [32m✓[39m preserves finish reason unexpected as unknown[32m 2[2mms[22m[39m
+     [32m✓[39m preserves finish reason aborted as unknown[32m 2[2mms[22m[39m
+     [32m✓[39m preserves finish reason undefined as unknown[32m 3[2mms[22m[39m
+     [32m✓[39m preserves finish reason stop as stop[32m 2[2mms[22m[39m
+     [32m✓[39m preserves finish reason length as max-tokens[32m 2[2mms[22m[39m
+     [32m✓[39m preserves finish reason tool-calls as tool-calls[32m 2[2mms[22m[39m
+     [32m✓[39m preserves finish reason content-filter as content-filter[32m 4[2mms[22m[39m
+     [32m✓[39m preserves finish reason error as error[32m 3[2mms[22m[39m
+     [32m✓[39m preserves stop as stop when a tool was streamed[32m 2[2mms[22m[39m
+     [32m✓[39m preserves unknown as unknown when a tool was streamed[32m 2[2mms[22m[39m
+     [32m✓[39m preserves length as max-tokens when a tool was streamed[32m 1[2mms[22m[39m
+     [32m✓[39m preserves content-filter as content-filter when a tool was streamed[32m 1[2mms[22m[39m
+     [32m✓[39m preserves error as error when a tool was streamed[32m 1[2mms[22m[39m
+     [32m✓[39m defaults to a fraction of the model's advertised output budget[32m 0[2mms[22m[39m
+     [32m✓[39m never lowers the default below the flat cap for a model with a small output budget[32m 0[2mms[22m[39m
+     [32m✓[39m falls back to the flat default when the model advertises no output budget[32m 0[2mms[22m[39m
+     [32m✓[39m honors an explicit caller default over the catalog fraction[32m 0[2mms[22m[39m
+     [32m✓[39m lifts the default output cap above an explicit reasoning budget[32m 0[2mms[22m[39m
+     [32m✓[39m resolves explicit request max tokens from model and context caps[32m 0[2mms[22m[39m
+     [32m✓[39m does not collapse to one output token when estimated input exceeds context[32m 1[2mms[22m[39m
+     [32m✓[39m keeps estimating when request tools cannot be JSON stringified[32m 0[2mms[22m[39m
+     [32m✓[39m defaults max tokens to a fraction of the model output budget[32m 1[2mms[22m[39m
+     [32m✓[39m disables AI SDK telemetry on streamText[32m 8[2mms[22m[39m
+     [32m✓[39m translates portable web_search intent into a native provider tool[32m 5[2mms[22m[39m
+     [32m✓[39m surfaces provider-executed tool activity as observational events[32m 4[2mms[22m[39m
+     [32m✓[39m matches flag-less results and errors to observational provider tool calls by ID[32m 4[2mms[22m[39m
+     [32m✓[39m rejects model tools not declared by the provider manifest[32m 2[2mms[22m[39m
+     [32m✓[39m fails loudly when a declared model tool has no adapter builder[32m 3[2mms[22m[39m
+     [32m✓[39m keeps custom provider loading lazy until first use[32m 1[2mms[22m[39m
+     [32m✓[39m exposes old-provider-style builtins with generated manifests[32m 8[2mms[22m[39m
+[31m     [31m×[31m keeps Anthropic cache-control routing on the expected provider set[39m[32m 19[2mms[22m[39m
+     [32m✓[39m routes Bedrock prompt caching through Converse cachePoint markers[32m 4[2mms[22m[39m
+     [32m✓[39m routes Qwen cache controls by model family instead of exact model ids[32m 4[2mms[22m[39m
+     [32m✓[39m deep-merges provider config routing metadata overrides[32m 6[2mms[22m[39m
+     [32m✓[39m adapts OpenAI Responses streams through the native AI SDK provider[32m 5[2mms[22m[39m
+     [32m✓[39m emits generated image files from multimodal language model streams[32m 3[2mms[22m[39m
+     [32m✓[39m emits validated non-image media on the same canonical stream path[32m 3[2mms[22m[39m
+     [32m✓[39m rejects invalid non-image media instead of persisting corrupt payloads[32m 2[2mms[22m[39m
+     [32m✓[39m includes the response x-request-id in stream error messages[32m 1[2mms[22m[39m
+     [32m✓[39m preserves valid mixed text when a generated image is rejected[32m 2[2mms[22m[39m
+     [32m✓[39m fails an image-only mixed turn when its only image is rejected[32m 4[2mms[22m[39m
+     [32m✓[39m uses generateImage for dedicated text-to-image models[32m 6[2mms[22m[39m
+     [32m✓[39m routes the GPT Image family through generateImage despite stale text-output metadata[32m 3[2mms[22m[39m
+     [32m✓[39m rejects generated images that cannot be preserved in bounded history[32m 4[2mms[22m[39m
+     [32m✓[39m enforces one aggregate media budget across a dedicated image turn[32m 28[2mms[22m[39m
+     [32m✓[39m passes the first generated image into a follow-up image edit[32m 3[2mms[22m[39m
+     [32m✓[39m uses an image-only latest turn instead of reusing an older text prompt[32m 3[2mms[22m[39m
+     [32m✓[39m does not reuse an older generated image across an intervening turn[32m 2[2mms[22m[39m
+     [32m✓[39m uses the versioned AI SDK endpoint for Vercel image generation[32m 3[2mms[22m[39m
+[31m     [31m×[31m uses the OpenRouter image transport for dedicated Rimeforge image models[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m uses the OpenRouter image transport for mixed Rimeforge image models[39m[32m 1[2mms[22m[39m
+     [32m✓[39m allows mixed image models to return text without an image[32m 2[2mms[22m[39m
+     [32m✓[39m merges the OpenAI image tool with runtime tools and emits its result[32m 2[2mms[22m[39m
+     [32m✓[39m keeps a same-named runtime image tool in control of composition and events[32m 1[2mms[22m[39m
+     [32m✓[39m does not classify a shadowed provider image tool as provider-owned[32m 2[2mms[22m[39m
+     [32m✓[39m does not reinterpret a provider-executed tool unless the provider registered the image tool[32m 1[2mms[22m[39m
+     [32m✓[39m fails clearly when an OpenAI image tool call has no ID[32m 1[2mms[22m[39m
+     [32m✓[39m surfaces malformed OpenAI image tool results as a controlled error[32m 1[2mms[22m[39m
+     [32m✓[39m requests Google text and image output without dropping thinking options[32m 24[2mms[22m[39m
+     [32m✓[39m requests Vertex text and image output without dropping provider options[32m 132[2mms[22m[39m
+     [32m✓[39m does not send tools to mixed image models that explicitly lack tool calling[32m 4[2mms[22m[39m
+     [32m✓[39m sends explicit maxOutputTokens through the OpenAI Responses provider[32m 3[2mms[22m[39m
+     [32m✓[39m surfaces nested AI SDK stream errors as human-readable finish messages[32m 3[2mms[22m[39m
+     [32m✓[39m reports a thrown socket reader error at the provider boundary[32m 5[2mms[22m[39m
+     [32m✓[39m classifies AbortError cancellation independently of provider failure[32m 4[2mms[22m[39m
+     [32m✓[39m classifies TimeoutError cancellation independently of provider failure[32m 1[2mms[22m[39m
+     [32m✓[39m uses three SDK stream retries without allowing another whole-turn retry[32m 1[2mms[22m[39m
+     [32m✓[39m records the extracted provider message for AI SDK stream errors[32m 2[2mms[22m[39m
+     [32m✓[39m marks the finish event as reported so the agent loop skips the same failure[32m 2[2mms[22m[39m
+     [32m✓[39m does not mark the finish event as reported when telemetry is unavailable[32m 2[2mms[22m[39m
+     [32m✓[39m rate-limits identical stream failures per process[32m 7[2mms[22m[39m
+     [32m✓[39m rate-limits stream failures that differ only by request ID[32m 7[2mms[22m[39m
+     [32m✓[39m records the extracted cause when provider creation fails through a generic wrapper[32m 3[2mms[22m[39m
+     [32m✓[39m does not wait for usage when an AI SDK stream emits an error part[32m 2[2mms[22m[39m
+     [32m✓[39m classifies context-window overflow errors on the finish event[32m 2[2mms[22m[39m
+     [32m✓[39m surfaces API detail fields from OpenAI-compatible error bodies[32m 2[2mms[22m[39m
+     [32m✓[39m passes user file blocks through as text content[32m 2[2mms[22m[39m
+     [32m✓[39m passes user image blocks through the openai-compatible ai-sdk path[32m 3[2mms[22m[39m
+     [32m✓[39m passes generated assistant images to the next vision request as user image input[32m 2[2mms[22m[39m
+     [32m✓[39m strips reasoning history before sending Cerebras follow-up requests[32m 2[2mms[22m[39m
+     [32m✓[39m omits Cerebras reasoning-only assistant history instead of sending empty assistant content[32m 1[2mms[22m[39m
+     [32m✓[39m strips reasoning history for Cerebras base URL aliases[32m 2[2mms[22m[39m
+       [32m✓[39m substitutes image content with placeholder text for models without image input[32m 2[2mms[22m[39m
+       [32m✓[39m keeps image content for models that advertise image input[32m 2[2mms[22m[39m
+       [32m✓[39m keeps image content for models with no capability data (fail open)[32m 1[2mms[22m[39m
+     [32m✓[39m reads Anthropic cache usage from provider metadata[32m 1[2mms[22m[39m
+     [32m✓[39m reads cache usage from nested prompt token details[32m 1[2mms[22m[39m
+[31m     [31m×[31m uses discounted billed cost instead of Vercel market cost[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m emits zero cost for included models on rimeforge-pass[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m emits zero cost for included models on rimeforge[39m[32m 1[2mms[22m[39m
+     [32m✓[39m preserves explicit zero cost instead of falling back to catalog pricing[32m 1[2mms[22m[39m
+     [32m✓[39m falls back to catalog pricing when upstream cost is missing[32m 2[2mms[22m[39m
+[31m     [31m×[31m reads nested raw market cost for rimeforge before falling back to pricing[39m[32m 1[2mms[22m[39m
+     [32m✓[39m uses nested raw upstream inference cost for vercel ai gateway[32m 1[2mms[22m[39m
+     [32m✓[39m adds OpenRouter BYOK account fee and upstream provider cost from nested raw usage[32m 1[2mms[22m[39m
+     [32m✓[39m does not double-count OpenRouter credit-billed upstream cost from nested raw usage[32m 1[2mms[22m[39m
+     [32m✓[39m applies provider-specific usage normalization to stream usage promises[32m 1[2mms[22m[39m
+[31m     [31m×[31m does not emit duplicate usage when finish parts already carry totals[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m reads cache write tokens from nested raw usage[39m[32m 3[2mms[22m[39m
+     [32m✓[39m reads compatible-provider cache usage from nested provider metadata[32m 2[2mms[22m[39m
+     [32m✓[39m prefers LanguageModelUsage inputTokenDetails cache reads[32m 2[2mms[22m[39m
+     [32m✓[39m formats assistant tool calls and tool results into valid AI SDK messages[32m 1[2mms[22m[39m
+     [32m✓[39m preserves Vertex thought signatures on tool calls and replays them[32m 2[2mms[22m[39m
+     [32m✓[39m preserves legacy Google snake_case thought signatures[32m 1[2mms[22m[39m
+     [32m✓[39m does not pass extra tools to providers that disable external tool execution[32m 34[2mms[22m[39m
+     [32m✓[39m does not pass extra tools to the Claude Code provider[32m 12[2mms[22m[39m
+     [32m✓[39m anchors the Claude Code session on workspace cwd, user settings, and auto-accepted edits[32m 9[2mms[22m[39m
+     [32m✓[39m preserves explicit Claude Code session settings over the gateway defaults[32m 16[2mms[22m[39m
+     [32m✓[39m drops a non-existent workspace cwd instead of failing Claude Code settings validation[32m 18[2mms[22m[39m
+     [32m✓[39m tags tool call events with provider metadata for providers that disable external tool execution[32m 4[2mms[22m[39m
+     [32m✓[39m keeps AI SDK tool-error parts recoverable[32m 4[2mms[22m[39m
+     [32m✓[39m does not send maxOutputTokens to ChatGPT OAuth when the request omits max tokens[32m 3[2mms[22m[39m
+     [32m✓[39m translates web search into the native OpenAI tool for ChatGPT OAuth[32m 2[2mms[22m[39m
+     [32m✓[39m does not send explicit maxOutputTokens to ChatGPT OAuth[32m 2[2mms[22m[39m
+     [32m✓[39m passes Codex instructions through provider options and removes the system message from messages[32m 2[2mms[22m[39m
+     [32m✓[39m passes object JSON schemas unchanged to the OpenAI Codex tool adapter[32m 2[2mms[22m[39m
+     [32m✓[39m passes reasoning effort through the AI SDK top-level option[32m 2[2mms[22m[39m
+     [32m✓[39m does not enable adaptive thinking for Anthropic when reasoning is not requested[32m 2[2mms[22m[39m
+     [32m✓[39m detects anthropic-compatible aliases by family and forwards reasoning plus prompt cache[32m 2[2mms[22m[39m
+     [32m✓[39m keeps OpenRouter Qwen prompt cache on a content part[32m 2[2mms[22m[39m
+     [32m✓[39m does not apply anthropic prompt-cache shaping for non-remapped providers[32m 3[2mms[22m[39m
+     [32m✓[39m applies anthropic prompt-cache shaping for direct anthropic provider[32m 1[2mms[22m[39m
+     [32m✓[39m does not apply anthropic prompt-cache shaping for remapped providers on non-claude families[32m 1[2mms[22m[39m
+     [32m✓[39m falls back to model-id detection for remapped providers when family metadata is absent[32m 1[2mms[22m[39m
+     [32m✓[39m falls back to bedrock-style anthropic model ids when family metadata is absent[32m 41[2mms[22m[39m
+     [32m✓[39m supports provider config metadata overrides for anthropic prompt-cache strategy[32m 1[2mms[22m[39m
+     [32m✓[39m preserves legacy promptCacheStrategy for custom Qwen provider configs[32m 1[2mms[22m[39m
+     [32m✓[39m forwards Anthropic-style prompt cache controls for Qwen on OpenRouter[32m 1[2mms[22m[39m
+[31m     [31m×[31m forwards Qwen prompt cache controls without Anthropic reasoning for 'rimeforge'[39m[32m 2[2mms[22m[39m
+     [32m✓[39m forwards Qwen prompt cache controls without Anthropic reasoning for 'vercel-ai-gateway'[32m 1[2mms[22m[39m
+     [32m✓[39m does not prompt-cache unregistered 'openrouter' Qwen ids without capability metadata[32m 1[2mms[22m[39m
+     [32m✓[39m does not prompt-cache unregistered 'vercel-ai-gateway' Qwen ids without capability metadata[32m 1[2mms[22m[39m
+     [32m✓[39m does not rewrite non-anthropic messages with prompt cache provider options[32m 1[2mms[22m[39m
+[31m     [31m×[31m passes only canonical effort options for non-anthropic openai-compatible reasoning models[39m[32m 1[2mms[22m[39m
+     [32m✓[39m passes native Z.AI thinking enabled and disabled provider options for GLM[32m 1[2mms[22m[39m
+     [32m✓[39m does not apply generic thinking to non-GLM native Z.AI custom models[32m 1[2mms[22m[39m
+[31m     [31m×[31m passes routed GLM reasoning include/exclude provider options[39m[32m 1[2mms[22m[39m
+     [32m✓[39m maps legacy model thinking options into gateway reasoning[32m 2[2mms[22m[39m
+     [32m✓[39m 'drops an unsupported legacy effort'[32m 1[2mms[22m[39m
+     [32m✓[39m 'drops an unsupported structured effort'[32m 1[2mms[22m[39m
+     [32m✓[39m 'falls back from an invalid structured…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'preserves structured enabled while fi…'[32m 1[2mms[22m[39m
+     [32m✓[39m 'drops a non-finite legacy budget'[32m 1[2mms[22m[39m
+     [32m✓[39m 'drops a fractional structured budget'[32m 1[2mms[22m[39m
+     [32m✓[39m 'drops a zero legacy budget'[32m 2[2mms[22m[39m
+     [32m✓[39m 'validates handle defaults before merg…'[32m 1[2mms[22m[39m
+[31m     [31m×[31m 'does not inherit active reasoning thr…'[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m 'lets a legacy disable override struct…'[39m[32m 1[2mms[22m[39m
+     [32m✓[39m adapts Anthropic and Gemini providers[32m 1[2mms[22m[39m
+     [32m✓[39m normalizes models.dev catalogs into ModelInfo[32m 1[2mms[22m[39m
+     [32m✓[39m uses provider apiKeyEnv fallback when no api key is configured[32m 1[2mms[22m[39m
+     [32m✓[39m routes zai to the china regional endpoint when options.apiLine is set[32m 1[2mms[22m[39m
+     [32m✓[39m routes zai to the international regional endpoint when options.apiLine is set[32m 1[2mms[22m[39m
+     [32m✓[39m routes moonshot to the china regional endpoint when options.apiLine is set[32m 1[2mms[22m[39m
+     [32m✓[39m routes moonshot to the international regional endpoint when options.apiLine is set[32m 1[2mms[22m[39m
+     [32m✓[39m routes qwen to the china regional endpoint when options.apiLine is set[32m 1[2mms[22m[39m
+     [32m✓[39m routes qwen to the international regional endpoint when options.apiLine is set[32m 1[2mms[22m[39m
+     [32m✓[39m lets an explicit base URL win over options.apiLine[32m 1[2mms[22m[39m
+     [32m✓[39m ignores unrecognized apiLine values and keeps the provider default[32m 1[2mms[22m[39m
+[31m     [31m×[31m allows unregistered model ids on known providers[39m[32m 1[2mms[22m[39m
+     [32m✓[39m forwards a per-provider fetch through to the provider config[32m 0[2mms[22m[39m
+     [32m✓[39m falls back to the top-level gateway fetch when no provider fetch is set[32m 0[2mms[22m[39m
+     [32m✓[39m adds OpenRouter session_id to JSON wire requests from request metadata[32m 10[2mms[22m[39m
+     [32m✓[39m preserves default model metadata when request metadata is present[32m 1[2mms[22m[39m
+     [32m✓[39m adds configured JSON-body sticky session fields for providers that opt in[32m 1[2mms[22m[39m
+     [32m✓[39m adds configured header sticky session fields for providers that opt in[32m 2[2mms[22m[39m
+     [32m✓[39m preserves explicit configured header sticky session values[32m 1[2mms[22m[39m
+     [32m✓[39m preserves explicit OpenRouter session_id in JSON wire requests[32m 1[2mms[22m[39m
+     [32m✓[39m does not inspect a Request body when init explicitly sets a null body[32m 1[2mms[22m[39m
+     [32m✓[39m does not fall back to conversationId for OpenRouter session_id[32m 1[2mms[22m[39m
+ [32m✓[39m src/providers/vendors/sapaicore.wire.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1172[2mms[22m[39m
+     [33m[2m✓[22m[39m sends max_completion_tokens and no reasoning_effort for 'gpt-5.4' with reasoning undefined [33m 1065[2mms[22m[39m
+ [31m❯[39m src/providers/opencode-go.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 2363[2mms[22m[39m
+     [32m✓[39m keeps chat routing without an opted-in known protocol (openai-compatible, {"apiProtocol":"openai-responses"})[32m 255[2mms[22m[39m
+     [32m✓[39m keeps chat routing without an opted-in known protocol (opencode-go, {})[32m 14[2mms[22m[39m
+     [32m✓[39m keeps chat routing without an opted-in known protocol (opencode-go, {"apiProtocol":"unknown"})[32m 9[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps a Go conversation header through Responses retries [33m 2035[2mms[22m[39m
+[31m     [31m×[31m routes glm-5.3 with conversation headers, tools, and stream decoding[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m routes kimi-k2.6 with conversation headers, tools, and stream decoding[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m routes muse-spark-1.3-contributor with conversation headers, tools, and stream decoding[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m routes muse-spark-1.2-contributor with conversation headers, tools, and stream decoding[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m routes minimax-m3 with conversation headers, tools, and stream decoding[39m[32m 21[2mms[22m[39m
+[31m     [31m×[31m routes qwen3.7-plus with conversation headers, tools, and stream decoding[39m[32m 4[2mms[22m[39m
+(node:15840) Warning: AI SDK Warning System: To turn off warning logging, set the AI_SDK_LOG_WARNINGS global to false.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15840) Warning: AI SDK Warning (anthropic / test-model): The feature "maxOutputTokens" is used in a compatibility mode. The model "test-model" is unknown. The max output tokens have been limited to 4096. Set maxOutputTokens explicitly to override this limit.
+(node:15840) Warning: AI SDK Warning (anthropic / test-model): The feature "maxOutputTokens" is used in a compatibility mode. The model "test-model" is unknown. The max output tokens have been limited to 4096. Set maxOutputTokens explicitly to override this limit.
+ [32m✓[39m src/providers/ai-sdk.retry-empty-response.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 4083[2mms[22m[39m
+     [33m[2m✓[22m[39m retries an empty turn and streams the successful attempt [33m 376[2mms[22m[39m
+     [33m[2m✓[22m[39m gives up after the default attempts and surfaces the empty turn [33m 516[2mms[22m[39m
+     [33m[2m✓[22m[39m retries a pre-content mid-stream network death and recovers without surfacing an error [33m 2019[2mms[22m[39m
+     [33m[2m✓[22m[39m aggregates discarded-attempt usage into the final usage event [33m 521[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/providers/compat.test.ts[2m [ src/providers/compat.test.ts ][22m
+[31m[1mError[22m: Cannot find module '/src/providers/errors' imported from c:/Manavi/YACF/sdk/packages/llms/src/providers/compat.test.ts[39m
+[90m [2m❯[22m src/providers/compat.test.ts:[2m8:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/errors.test.ts[2m [ src/providers/errors.test.ts ][22m
+[31m[1mError[22m: Cannot find module './errors' imported from c:/Manavi/YACF/sdk/packages/llms/src/providers/errors.test.ts[39m
+[90m [2m❯[22m src/providers/errors.test.ts:[2m3:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/37]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 35 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/providers/ai-sdk-reasoning.test.ts[2m > [22mresolvePortableReasoning against an advertised effort ladder[2m > [22msnaps for the Rimeforge gateway adapter too
+[31m[1mAssertionError[22m: expected 'minimal' to be 'low' // Object.is equality[39m
+
+Expected: [32m"low"[39m
+Received: [31m"minimal"[39m
+
+[90m [2m❯[22m src/providers/ai-sdk-reasoning.test.ts:[2m199:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/ai-sdk-reasoning.test.ts[2m > [22mresolvePortableReasoning against an advertised effort ladder[2m > [22msends a model without max its top advertised level for max
+[31m[1mAssertionError[22m: expected 'max' to be 'xhigh' // Object.is equality[39m
+
+Expected: [32m"xhigh"[39m
+Received: [31m"max"[39m
+
+[90m [2m❯[22m src/providers/ai-sdk-reasoning.test.ts:[2m208:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mkeeps Anthropic cache-control routing on the expected provider set
+[31m[1mAssertionError[22m: expected [ 'aihubmix', 'anthropic', …(8) ] to deeply equal [ 'aihubmix', 'anthropic', …(10) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,10 +1,8 @@[39m
+[2m  [[22m
+[2m    "aihubmix",[22m
+[2m    "anthropic",[22m
+[32m-   "rimeforge",[39m
+[32m-   "rimeforge-pass",[39m
+[2m    "minimax",[22m
+[2m    "oca",[22m
+[2m    "openrouter",[22m
+[2m    "qwen",[22m
+[2m    "qwen-code",[22m
+
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m1021:29[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22muses the OpenRouter image transport for dedicated Rimeforge image models
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m1851:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22muses the OpenRouter image transport for mixed Rimeforge image models
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m1909:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22muses discounted billed cost instead of Vercel market cost
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m3727:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22memits zero cost for included models on rimeforge-pass
+[31m[1mError[22m: Unknown or disabled provider "rimeforge-pass".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m3781:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22memits zero cost for included models on rimeforge
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m3781:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mreads nested raw market cost for rimeforge before falling back to pricing
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m3949:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mdoes not emit duplicate usage when finish parts already carry totals
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m4209:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mreads cache write tokens from nested raw usage
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m4263:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mforwards Qwen prompt cache controls without Anthropic reasoning for 'rimeforge'
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m6002:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mpasses only canonical effort options for non-anthropic openai-compatible reasoning models
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m6165:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mpasses routed GLM reasoning include/exclude provider options
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m6341:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22m'does not inherit active reasoning thr…'
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22m'lets a legacy disable override struct…'
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m GatewayModelAdapter.stream src/providers/gateway.ts:[2m167:23[22m[39m
+[90m [2m❯[22m captureReasoningOptions src/providers/gateway.test.ts:[2m285:15[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m6587:10[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m > [22msdk-gateway[2m > [22mallows unregistered model ids on known providers
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/gateway.test.ts:[2m6831:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/model-tools.test.ts[2m > [22msupportsModelTool[2m > [22msupports native web search for rimeforge / undefined
+[41m[1m FAIL [22m[49m src/providers/model-tools.test.ts[2m > [22msupportsModelTool[2m > [22msupports native web search for rimeforge-pass / undefined
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[90m [2m❯[22m src/providers/model-tools.test.ts:[2m20:68[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes glm-5.3 with conversation headers, tools, and stream decoding
+[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes kimi-k2.6 with conversation headers, tools, and stream decoding
+[31m[1mAssertionError[22m: expected 'RimeForge/SDK ai-sdk-openai-compatibl…' to contain 'Rimeforge/'[39m
+
+Expected: [32m"Rimeforge/"[39m
+Received: [31m"RimeForge/SDK ai-sdk-openai-compatible/3.0.67 ai-sdk-provider-utils/5.0.58 node.js/22"[39m
+
+[90m [2m❯[22m src/providers/opencode-go.test.ts:[2m252:38[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes muse-spark-1.3-contributor with conversation headers, tools, and stream decoding
+[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes muse-spark-1.2-contributor with conversation headers, tools, and stream decoding
+[31m[1mAssertionError[22m: expected 'RimeForge/SDK ai-sdk-openai/4.0.91 ai…' to contain 'Rimeforge/'[39m
+
+Expected: [32m"Rimeforge/"[39m
+Received: [31m"RimeForge/SDK ai-sdk-openai/4.0.91 ai-sdk-provider-utils/5.0.58 node.js/22"[39m
+
+[90m [2m❯[22m src/providers/opencode-go.test.ts:[2m252:38[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes minimax-m3 with conversation headers, tools, and stream decoding
+[41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m > [22mOpenCode Go HTTP integration[2m > [22mroutes qwen3.7-plus with conversation headers, tools, and stream decoding
+[31m[1mAssertionError[22m: expected 'RimeForge/SDK ai-sdk-anthropic/4.0.78…' to contain 'Rimeforge/'[39m
+
+Expected: [32m"Rimeforge/"[39m
+Received: [31m"RimeForge/SDK ai-sdk-anthropic/4.0.78 ai-sdk-provider-utils/5.0.58 node.js/22"[39m
+
+[90m [2m❯[22m src/providers/opencode-go.test.ts:[2m252:38[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/openrouter-image-transport.test.ts[2m > [22mOpenRouter image transport[2m > [22mdecodes generated image responses into gateway image events
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/openrouter-image-transport.test.ts:[2m78:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/openrouter-image-transport.test.ts[2m > [22mOpenRouter image transport[2m > [22mdoes not buffer mixed-image chat streams while unwrapping image responses
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m src/providers/openrouter-image-transport.test.ts:[2m163:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/routing/provider-options.test.ts[2m > [22mRouted Anthropic provider failover[2m > [22menables provider failover in the transport bucket for rimeforge
+[31m[1mAssertionError[22m: expected { strictJsonSchema: false } to match object { provider: { allow_fallbacks: true } }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "provider": {[39m
+[32m-     "allow_fallbacks": true,[39m
+[32m-   },[39m
+[31m+   "strictJsonSchema": false,[39m
+[2m  }[22m
+
+[90m [2m❯[22m src/providers/routing/provider-options.test.ts:[2m247:28[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/routing/provider-options.test.ts[2m > [22mRouted Anthropic provider failover[2m > [22menables provider failover in the transport bucket for rimeforge-pass
+[31m[1mAssertionError[22m: expected undefined to match object { provider: { allow_fallbacks: true } }[39m
+
+[32m- Expected:[39m
+{
+  "provider": {
+    "allow_fallbacks": true,
+  },
+}
+
+[31m+ Received:[39m
+undefined
+
+[90m [2m❯[22m src/providers/routing/provider-options.test.ts:[2m247:28[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/routing/provider-options.test.ts[2m > [22mcomposeAiSdkProviderOptions: Anthropic thinking precedence[2m > [22m'RimeforgePass-routed Sonnet 4.5 budget ->…'
+[31m[1mAssertionError[22m: expected undefined to deeply equal ObjectContaining{…}[39m
+
+[32m- Expected:[39m
+ObjectContaining {
+  "reasoning": {
+    "enabled": true,
+    "max_tokens": 2048,
+  },
+}
+
+[31m+ Received:[39m
+undefined
+
+[90m [2m❯[22m src/providers/routing/provider-options.test.ts:[2m355:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/routing/provider-options.test.ts[2m > [22mcomposeAiSdkProviderOptions: family/provider thinking patches[2m > [22m'rimeforge Kimi K2.6 family reasoning.enab…'
+[31m[1mAssertionError[22m: expected { strictJsonSchema: false, …(1) } to deeply equal ObjectContaining{…}[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- ObjectContaining {[39m
+[32m-   "reasoning": {[39m
+[32m-     "enabled": false,[39m
+[31m+ {[39m
+[31m+   "strictJsonSchema": false,[39m
+[31m+   "thinking": {[39m
+[31m+     "type": "disabled",[39m
+[2m    },[22m
+[2m  }[22m
+
+[90m [2m❯[22m src/providers/routing/provider-options.test.ts:[2m355:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/routing/provider-options.test.ts[2m > [22mcomposeAiSdkProviderOptions: RimeforgePass bucket normalization[2m > [22mkeys RimeforgePass options to the shared rimeforge bucket only
+[31m[1mAssertionError[22m: expected undefined to deeply equal ObjectContaining{…}[39m
+
+[32m- Expected:[39m
+ObjectContaining {
+  "reasoning": {
+    "enabled": true,
+    "max_tokens": 2048,
+  },
+}
+
+[31m+ Received:[39m
+undefined
+
+[90m [2m❯[22m src/providers/routing/provider-options.test.ts:[2m2685:24[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/routing/reasoning-options.test.ts[2m > [22mnormalizeReasoningRequest[2m > [22mignores Rimeforge Fable's advertised off control because backend reasoning is mandatory
+[31m[1mAssertionError[22m: expected undefined to deeply equal { enabled: false }[39m
+
+[32m- Expected:[39m
+{
+  "enabled": false,
+}
+
+[31m+ Received:[39m
+undefined
+
+[90m [2m❯[22m src/providers/routing/reasoning-options.test.ts:[2m195:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/37]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/providers/vendors/interleaved-reasoning.wire.test.ts[2m > [22minterleaved reasoning history[2m > [22mfills for reflection/beam-free on the built-in Rimeforge provider
+[41m[1m FAIL [22m[49m src/providers/vendors/interleaved-reasoning.wire.test.ts[2m > [22minterleaved reasoning history[2m > [22mfills for reflection/beam-1.0-501b-a23b on the built-in Rimeforge provider
+[31m[1mError[22m: Unknown or disabled provider "rimeforge".[39m
+[90m [2m❯[22m GatewayRegistry.resolveModel src/providers/registry.ts:[2m255:10[22m[39m
+[90m [2m❯[22m DefaultGateway.stream src/providers/gateway.ts:[2m338:34[22m[39m
+[90m [2m❯[22m assistantWire src/providers/vendors/interleaved-reasoning.wire.test.ts:[2m62:43[22m[39m
+[90m [2m❯[22m src/providers/vendors/interleaved-reasoning.wire.test.ts:[2m112:27[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/37]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m10 failed[39m[22m[2m | [22m[1m[32m40 passed[39m[22m[90m (50)[39m
+[2m      Tests [22m [1m[31m35 failed[39m[22m[2m | [22m[1m[32m910 passed[39m[22m[90m (945)[39m
+[2m   Start at [22m 13:32:05
+[2m   Duration [22m 6.77s[2m (transform 22.84s, setup 0ms, import 48.00s, tests 13.26s, environment 5ms)[22m
+

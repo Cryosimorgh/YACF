@@ -1,0 +1,10 @@
+$ bun --production -F './sdk/packages/*' build && bun sdk/packages/core/build-plugin-runtime.mts
+@rimeforge/shared build: Exited with code 0
+@rimeforge/ui build: $ bun scripts/generate-theme.ts --check
+@rimeforge/ui build: @rimeforge/ui generated theme files are current
+@rimeforge/ui build: @rimeforge/ui theme contract is valid
+@rimeforge/ui build: Exited with code 0
+@rimeforge/llms build: Exited with code 0
+@rimeforge/agents build: Exited with code 0
+@rimeforge/core build: Exited with code 0
+@rimeforge/sdk build: Exited with code 0

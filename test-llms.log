@@ -1,0 +1,574 @@
+@rimeforge/llms test: 
+@rimeforge/llms test: [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mC:/Manavi/YACF/sdk/packages/llms[39m
+@rimeforge/llms test: 
+@rimeforge/llms test:  [31m❯[39m src/providers/errors.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/gateway.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/opencode-go.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/sapaicore.wire.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/openai-compatible.wire.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/ai-sdk.retry-empty-response.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/openrouter-image-transport.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/interleaved-reasoning.wire.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/google.wire.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/bedrock.wire.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/openai.wire.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/rimeforge.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/middleware/split-tool-images.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/ai-sdk.tool-calls.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/compat.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/routing/provider-options.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/tests/provider-fallback-transport.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/transcription.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/transcription.integration.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/openai-compatible.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/ids.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test: [90mstderr[2m | src/providers/vendors/dify/dify-chat-language-model.test.ts[2m > [22m[2mDifyChatLanguageModel[2m > [22m[2mshould skip malformed event without throwing
+@rimeforge/llms test: [22m[39m[dify-ai-provider] Dify stream parse error {
+@rimeforge/llms test:   error: [32m'AI_JSONParseError: JSON parsing failed: Text: not-json.\n'[39m +
+@rimeforge/llms test:     [32m`Error message: SyntaxError: Unexpected token 'o', "not-json" is not valid JSON`[39m
+@rimeforge/llms test: }
+@rimeforge/llms test: 
+@rimeforge/llms test: [90mstderr[2m | src/providers/vendors/dify/dify-chat-language-model.test.ts[2m > [22m[2mDifyChatLanguageModel[2m > [22m[2mshould throw on API error
+@rimeforge/llms test: [22m[39m[dify-ai-provider] Dify API error {
+@rimeforge/llms test:   code: [32m'400'[39m,
+@rimeforge/llms test:   message: [32m'Bad Request: Invalid input parameters'[39m,
+@rimeforge/llms test:   status: [33m400[39m
+@rimeforge/llms test: }
+@rimeforge/llms test: 
+@rimeforge/llms test: (node:52632) Warning: AI SDK Warning System: To turn off warning logging, set the AI_SDK_LOG_WARNINGS global to false.
+@rimeforge/llms test: (Use `node --trace-warnings ...` to show where the warning was created)
+@rimeforge/llms test: (node:52632) Warning: AI SDK Warning (dify.chat / dify-app): The feature "specificationVersion" is used in a compatibility mode. Using v2 specification compatibility mode. Some features may not be available.
+@rimeforge/llms test:  [32m✓[39m src/providers/vendors/dify/wire.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 59[2mms[22m[39m
+@rimeforge/llms test:  [32m✓[39m src/providers/vendors/dify/dify-chat-language-model.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+@rimeforge/llms test:  [31m❯[39m src/providers/routing/anthropic-compatible.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/builtins.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [32m✓[39m src/providers/middleware/retry-empty-response.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 274[2mms[22m[39m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/bedrock.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/catalog/catalog-live.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [32m✓[39m src/providers/vendors/minimax-thinking.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/ollama.wire.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/ollama.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [32m✓[39m src/providers/vendors/google.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+@rimeforge/llms test:  [31m❯[39m src/catalog/vercel-transcription-models.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [32m✓[39m src/providers/vendors/dify/stream-parser.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+@rimeforge/llms test:  [31m❯[39m src/providers/vendors/vertex.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [32m✓[39m src/providers/openai-codex-models.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+@rimeforge/llms test:  [31m❯[39m src/providers/routing/reasoning-options.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/error-classification.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [32m✓[39m src/providers/vendors/dify/vendored.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+@rimeforge/llms test:  [31m❯[39m src/providers/model-operations.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/routing/bedrock-cache-point.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [32m✓[39m src/providers/url.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+@rimeforge/llms test:  [32m✓[39m src/tests/provider-live-config.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+@rimeforge/llms test:  [31m❯[39m src/providers/ai-sdk-reasoning.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/ai-sdk.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/request-headers.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [32m✓[39m src/catalog/model-id-aliases.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+@rimeforge/llms test:  [32m✓[39m src/providers/vendors/openai.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+@rimeforge/llms test:  [31m❯[39m src/providers/model-tools.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/billing.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/format.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/model-registry.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [32m✓[39m src/providers/vendors/anthropic.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+@rimeforge/llms test:  [31m❯[39m src/tests/provider-live-minimax-routing.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/tests/provider-live-reasoning.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/tests/provider-live-tools.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/tests/provider-live.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [32m✓[39m src/providers/response-request-id.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+@rimeforge/llms test:  [32m✓[39m src/providers/vendors/community.process-hygiene.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 772[2mms[22m[39m
+@rimeforge/llms test:      [33m[2m✓[22m[39m removes the SAP SDK's exit handlers and keeps host listeners registered mid-load [33m 770[2mms[22m[39m
+@rimeforge/llms test:  [32m✓[39m src/providers/vendors/community.process-hygiene-failure.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 773[2mms[22m[39m
+@rimeforge/llms test:      [33m[2m✓[22m[39m removes the SAP SDK's exit handlers even when the first construction rejects [33m 772[2mms[22m[39m
+@rimeforge/llms test:  [32m✓[39m src/providers/vendors/community.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 775[2mms[22m[39m
+@rimeforge/llms test:      [33m[2m✓[22m[39m uses SAP service-key credentials without mutating process env [33m 770[2mms[22m[39m
+@rimeforge/llms test:  [31m❯[39m src/catalog/model-operation.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/rimeforge-client-headers.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/providers/model-capabilities.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test:  [31m❯[39m src/tests/provider-vcr.test.ts [2m([22m[2m0 test[22m[2m)[22m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 48 [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/transcription.integration.test.ts[2m [ src/transcription.integration.test.ts ][22m
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/transcription.test.ts[2m [ src/transcription.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/builtins.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/builtins.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m ﻿// Modified by RimeForge contributors. See repository MODIFIED_FILES.…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m  [33mANTHROPIC_DEFAULT_MODEL_ID[39m[33m,[39m
+@rimeforge/llms test:     [90m  4|[39m  [33mRIMEFORGE_DEFAULT_MODEL_ID[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/transcription.ts:[2m13:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/catalog/catalog-live.test.ts[2m [ src/catalog/catalog-live.test.ts ][22m
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/catalog/model-operation.test.ts[2m [ src/catalog/model-operation.test.ts ][22m
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/model-operations.test.ts[2m [ src/providers/model-operations.test.ts ][22m
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/bedrock.test.ts[2m [ src/providers/vendors/bedrock.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/model-facts.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/model-facts.ts:[2m11:1[22m[39m
+@rimeforge/llms test:     [90m  9|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 10|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 11|[39m [35mimport[39m { [33mREASONING_LEVELS[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 12|[39m
+@rimeforge/llms test:     [90m 13|[39m [35mconst[39m [33mACTIVE_REASONING_EFFORTS[39m [33m=[39m [33mREASONING_LEVELS[39m[33m.[39m[34mfilter[39m(
+@rimeforge/llms test: [90m [2m❯[22m src/providers/model-operations.ts:[2m12:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/catalog/vercel-transcription-models.test.ts[2m [ src/catalog/vercel-transcription-models.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/catalog/vercel-transcription-models.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/catalog/vercel-transcription-models.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m // Modified by RimeForge contributors. See repository MODIFIED_FILES.m…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m { isTranscriptionModel } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m [35mimport[39m { z } [35mfrom[39m [32m"zod"[39m[33m;[39m
+@rimeforge/llms test:     [90m  4|[39m [35mimport[39m type { [33mProviderConfig[39m } [35mfrom[39m [32m"../providers/config"[39m[33m;[39m
+@rimeforge/llms test: [90m [2m❯[22m src/catalog/vercel-transcription-models.test.ts:[2m2:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/ai-sdk-reasoning.test.ts[2m [ src/providers/ai-sdk-reasoning.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/ai-sdk.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/ai-sdk.ts:[2m19:1[22m[39m
+@rimeforge/llms test:     [90m 17|[39m  [33mProviderErrorClass[39m[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 19|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 20|[39m  type [33mAiSdkFormatterMessage[39m[33m,[39m
+@rimeforge/llms test:     [90m 21|[39m  type [33mAiSdkFormatterPart[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/ai-sdk-reasoning.test.ts:[2m8:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/ai-sdk.retry-empty-response.test.ts[2m [ src/providers/ai-sdk.retry-empty-response.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/ai-sdk.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/ai-sdk.ts:[2m19:1[22m[39m
+@rimeforge/llms test:     [90m 17|[39m  [33mProviderErrorClass[39m[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 19|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 20|[39m  type [33mAiSdkFormatterMessage[39m[33m,[39m
+@rimeforge/llms test:     [90m 21|[39m  type [33mAiSdkFormatterPart[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/ai-sdk.retry-empty-response.test.ts:[2m14:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/ai-sdk.test.ts[2m [ src/providers/ai-sdk.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/ai-sdk.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/ai-sdk.ts:[2m19:1[22m[39m
+@rimeforge/llms test:     [90m 17|[39m  [33mProviderErrorClass[39m[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 19|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 20|[39m  type [33mAiSdkFormatterMessage[39m[33m,[39m
+@rimeforge/llms test:     [90m 21|[39m  type [33mAiSdkFormatterPart[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/ai-sdk.test.ts:[2m3:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/ai-sdk.tool-calls.test.ts[2m [ src/providers/ai-sdk.tool-calls.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/ai-sdk.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/ai-sdk.ts:[2m19:1[22m[39m
+@rimeforge/llms test:     [90m 17|[39m  [33mProviderErrorClass[39m[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 19|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 20|[39m  type [33mAiSdkFormatterMessage[39m[33m,[39m
+@rimeforge/llms test:     [90m 21|[39m  type [33mAiSdkFormatterPart[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/ai-sdk.tool-calls.test.ts:[2m10:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/billing.test.ts[2m [ src/providers/billing.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/billing.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/billing.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m // Modified by RimeForge contributors. See repository MODIFIED_FILES.m…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m  type [33mGatewayUsageCostDisplay[39m[33m,[39m
+@rimeforge/llms test:     [90m  4|[39m  [33mUSAGE_COST_DISPLAYS[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/billing.test.ts:[2m2:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/builtins.test.ts[2m [ src/providers/builtins.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/builtins.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/builtins.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m ﻿// Modified by RimeForge contributors. See repository MODIFIED_FILES.…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m  [33mANTHROPIC_DEFAULT_MODEL_ID[39m[33m,[39m
+@rimeforge/llms test:     [90m  4|[39m  [33mRIMEFORGE_DEFAULT_MODEL_ID[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/builtins.test.ts:[2m4:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/compat.test.ts[2m [ src/providers/compat.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/ai-sdk.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/ai-sdk.ts:[2m19:1[22m[39m
+@rimeforge/llms test:     [90m 17|[39m  [33mProviderErrorClass[39m[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 19|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 20|[39m  type [33mAiSdkFormatterMessage[39m[33m,[39m
+@rimeforge/llms test:     [90m 21|[39m  type [33mAiSdkFormatterPart[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/compat.ts:[2m15:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/error-classification.test.ts[2m [ src/providers/error-classification.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/error-classification.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/error-classification.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m // Modified by RimeForge contributors. See repository MODIFIED_FILES.m…
+@rimeforge/llms test:     [90m  2|[39m import { type ProviderErrorClass, safeJsonParse } from "@rimeforge/sha…
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m import { AISDKError, APICallError, RetryError, TypeValidationError } f…
+@rimeforge/llms test:     [90m  4|[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/error-classification.test.ts:[2m8:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/errors.test.ts[2m [ src/providers/errors.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/index.browser.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/index.browser.ts:[2m3:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m // Modified by RimeForge contributors. See repository MODIFIED_FILES.m…
+@rimeforge/llms test:     [90m  2|[39m /** @deprecated Import from `@rimeforge/shared`; kept for compatibilit…
+@rimeforge/llms test:     [90m  3|[39m [35mexport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  4|[39m  [33mANTHROPIC_DEFAULT_MODEL_ID[39m[33m,[39m
+@rimeforge/llms test:     [90m  5|[39m  type [33mProviderLocalCli[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/errors.test.ts:[2m2:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/format.test.ts[2m [ src/providers/format.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/format.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/format.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m // Modified by RimeForge contributors. See repository MODIFIED_FILES.m…
+@rimeforge/llms test:     [90m  2|[39m import { safeJsonParse, safeJsonStringify } from "@rimeforge/shared/br…
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m
+@rimeforge/llms test:     [90m  4|[39m [35mexport[39m [35mfunction[39m [34mextractErrorMessage[39m(error[33m:[39m unknown)[33m:[39m string {
+@rimeforge/llms test: [90m [2m❯[22m src/providers/format.test.ts:[2m2:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/gateway.test.ts[2m [ src/providers/gateway.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/gateway.test.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/gateway.test.ts:[2m5:1[22m[39m
+@rimeforge/llms test:     [90m  3|[39m import { tmpdir } from "node:os";
+@rimeforge/llms test:     [90m  4|[39m import { join } from "node:path";
+@rimeforge/llms test:     [90m  5|[39m import {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  6|[39m  type AgentMessage,
+@rimeforge/llms test:     [90m  7|[39m  type AgentModelEvent,
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/ids.test.ts[2m [ src/providers/ids.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/ai-sdk.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/ai-sdk.ts:[2m19:1[22m[39m
+@rimeforge/llms test:     [90m 17|[39m  [33mProviderErrorClass[39m[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 19|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 20|[39m  type [33mAiSdkFormatterMessage[39m[33m,[39m
+@rimeforge/llms test:     [90m 21|[39m  type [33mAiSdkFormatterPart[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/ids.test.ts:[2m2:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/model-capabilities.test.ts[2m [ src/providers/model-capabilities.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/builtins.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/builtins.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m ﻿// Modified by RimeForge contributors. See repository MODIFIED_FILES.…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m  [33mANTHROPIC_DEFAULT_MODEL_ID[39m[33m,[39m
+@rimeforge/llms test:     [90m  4|[39m  [33mRIMEFORGE_DEFAULT_MODEL_ID[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/model-capabilities.test.ts:[2m29:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/model-registry.test.ts[2m [ src/providers/model-registry.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/model-registry.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/model-registry.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m // Modified by RimeForge contributors. See repository MODIFIED_FILES.m…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m { isChatCompatibleModel } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m [35mimport[39m type {
+@rimeforge/llms test:     [90m  4|[39m  [33mModelCollection[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/model-registry.test.ts:[2m2:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/model-tools.test.ts[2m [ src/providers/model-tools.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/builtins.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/builtins.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m ﻿// Modified by RimeForge contributors. See repository MODIFIED_FILES.…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m  [33mANTHROPIC_DEFAULT_MODEL_ID[39m[33m,[39m
+@rimeforge/llms test:     [90m  4|[39m  [33mRIMEFORGE_DEFAULT_MODEL_ID[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/model-tools.test.ts:[2m4:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/opencode-go.test.ts[2m [ src/providers/opencode-go.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/gateway.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/gateway.ts:[2m16:1[22m[39m
+@rimeforge/llms test:     [90m 14|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 15|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 16|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 17|[39m  estimateRequestInputTokens[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m  [33mReasoningEffortSchema[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/opencode-go.test.ts:[2m4:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/openrouter-image-transport.test.ts[2m [ src/providers/openrouter-image-transport.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/gateway.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/gateway.ts:[2m16:1[22m[39m
+@rimeforge/llms test:     [90m 14|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 15|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 16|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 17|[39m  estimateRequestInputTokens[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m  [33mReasoningEffortSchema[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/openrouter-image-transport.test.ts:[2m4:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/request-headers.test.ts[2m [ src/providers/request-headers.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/request-headers.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/request-headers.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m // Modified by RimeForge contributors. See repository MODIFIED_FILES.m…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m { decodeJwtPayload } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m
+@rimeforge/llms test:     [90m  4|[39m [35mexport[39m [35minterface[39m [33mProviderRequestHeaderClientContext[39m {
+@rimeforge/llms test: [90m [2m❯[22m src/providers/request-headers.test.ts:[2m2:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/rimeforge-client-headers.test.ts[2m [ src/providers/rimeforge-client-headers.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/rimeforge-client-headers.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/rimeforge-client-headers.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m // Modified by RimeForge contributors. See repository MODIFIED_FILES.m…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m  type [33mRimeforgeClientIdentity[39m[33m,[39m
+@rimeforge/llms test:     [90m  4|[39m  getRimeforgeClientIdentity[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/rimeforge-client-headers.test.ts:[2m4:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/tests/provider-fallback-transport.test.ts[2m [ src/tests/provider-fallback-transport.test.ts ][22m
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/tests/provider-live-minimax-routing.test.ts[2m [ src/tests/provider-live-minimax-routing.test.ts ][22m
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/tests/provider-live-reasoning.test.ts[2m [ src/tests/provider-live-reasoning.test.ts ][22m
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/tests/provider-live-tools.test.ts[2m [ src/tests/provider-live-tools.test.ts ][22m
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/tests/provider-live.test.ts[2m [ src/tests/provider-live.test.ts ][22m
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/tests/provider-vcr.test.ts[2m [ src/tests/provider-vcr.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/builtins.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/builtins.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m ﻿// Modified by RimeForge contributors. See repository MODIFIED_FILES.…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m  [33mANTHROPIC_DEFAULT_MODEL_ID[39m[33m,[39m
+@rimeforge/llms test:     [90m  4|[39m  [33mRIMEFORGE_DEFAULT_MODEL_ID[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers.ts:[2m1:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/middleware/split-tool-images.test.ts[2m [ src/providers/middleware/split-tool-images.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/middleware/split-tool-images.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/middleware/split-tool-images.ts:[2m56:1[22m[39m
+@rimeforge/llms test:     [90m 54|[39m  [33mLanguageModelV4ToolResultPart[39m[33m,[39m
+@rimeforge/llms test:     [90m 55|[39m } [35mfrom[39m [32m"@ai-sdk/provider"[39m[33m;[39m
+@rimeforge/llms test:     [90m 56|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 57|[39m  createMediaBudgetState[33m,[39m
+@rimeforge/llms test:     [90m 58|[39m  [33mDEFAULT_MAX_IMAGE_DECODED_BYTES[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/middleware/split-tool-images.test.ts:[2m6:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/routing/anthropic-compatible.test.ts[2m [ src/providers/routing/anthropic-compatible.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/model-facts.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/model-facts.ts:[2m11:1[22m[39m
+@rimeforge/llms test:     [90m  9|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 10|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 11|[39m [35mimport[39m { [33mREASONING_LEVELS[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 12|[39m
+@rimeforge/llms test:     [90m 13|[39m [35mconst[39m [33mACTIVE_REASONING_EFFORTS[39m [33m=[39m [33mREASONING_LEVELS[39m[33m.[39m[34mfilter[39m(
+@rimeforge/llms test: [90m [2m❯[22m src/providers/routing/anthropic-compatible.test.ts:[2m8:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/routing/bedrock-cache-point.test.ts[2m [ src/providers/routing/bedrock-cache-point.test.ts ][22m
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/routing/provider-options.test.ts[2m [ src/providers/routing/provider-options.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/model-facts.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/model-facts.ts:[2m11:1[22m[39m
+@rimeforge/llms test:     [90m  9|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 10|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 11|[39m [35mimport[39m { [33mREASONING_LEVELS[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 12|[39m
+@rimeforge/llms test:     [90m 13|[39m [35mconst[39m [33mACTIVE_REASONING_EFFORTS[39m [33m=[39m [33mREASONING_LEVELS[39m[33m.[39m[34mfilter[39m(
+@rimeforge/llms test: [90m [2m❯[22m src/providers/routing/bedrock-cache-point.ts:[2m8:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/routing/reasoning-options.test.ts[2m [ src/providers/routing/reasoning-options.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/routing/reasoning-options.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/routing/reasoning-options.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m // Modified by RimeForge contributors. See repository MODIFIED_FILES.m…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m  type [33mGatewayModelDefinition[39m[33m,[39m
+@rimeforge/llms test:     [90m  4|[39m  type [33mGatewayProviderContext[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/routing/reasoning-options.test.ts:[2m8:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/bedrock.wire.test.ts[2m [ src/providers/vendors/bedrock.wire.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/gateway.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/gateway.ts:[2m16:1[22m[39m
+@rimeforge/llms test:     [90m 14|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 15|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 16|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 17|[39m  estimateRequestInputTokens[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m  [33mReasoningEffortSchema[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/vendors/bedrock.wire.test.ts:[2m21:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/google.wire.test.ts[2m [ src/providers/vendors/google.wire.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/gateway.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/gateway.ts:[2m16:1[22m[39m
+@rimeforge/llms test:     [90m 14|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 15|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 16|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 17|[39m  estimateRequestInputTokens[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m  [33mReasoningEffortSchema[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/vendors/google.wire.test.ts:[2m17:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/interleaved-reasoning.wire.test.ts[2m [ src/providers/vendors/interleaved-reasoning.wire.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/gateway.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/gateway.ts:[2m16:1[22m[39m
+@rimeforge/llms test:     [90m 14|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 15|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 16|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 17|[39m  estimateRequestInputTokens[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m  [33mReasoningEffortSchema[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/vendors/interleaved-reasoning.wire.test.ts:[2m9:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/ollama.test.ts[2m [ src/providers/vendors/ollama.test.ts ][22m
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/ollama.wire.test.ts[2m [ src/providers/vendors/ollama.wire.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/middleware/split-tool-images.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/middleware/split-tool-images.ts:[2m56:1[22m[39m
+@rimeforge/llms test:     [90m 54|[39m  [33mLanguageModelV4ToolResultPart[39m[33m,[39m
+@rimeforge/llms test:     [90m 55|[39m } [35mfrom[39m [32m"@ai-sdk/provider"[39m[33m;[39m
+@rimeforge/llms test:     [90m 56|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 57|[39m  createMediaBudgetState[33m,[39m
+@rimeforge/llms test:     [90m 58|[39m  [33mDEFAULT_MAX_IMAGE_DECODED_BYTES[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/vendors/ollama.ts:[2m29:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/openai-compatible.test.ts[2m [ src/providers/vendors/openai-compatible.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/model-facts.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/model-facts.ts:[2m11:1[22m[39m
+@rimeforge/llms test:     [90m  9|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 10|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 11|[39m [35mimport[39m { [33mREASONING_LEVELS[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 12|[39m
+@rimeforge/llms test:     [90m 13|[39m [35mconst[39m [33mACTIVE_REASONING_EFFORTS[39m [33m=[39m [33mREASONING_LEVELS[39m[33m.[39m[34mfilter[39m(
+@rimeforge/llms test: [90m [2m❯[22m src/providers/vendors/openai-compatible.test.ts:[2m8:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/openai-compatible.wire.test.ts[2m [ src/providers/vendors/openai-compatible.wire.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/gateway.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/gateway.ts:[2m16:1[22m[39m
+@rimeforge/llms test:     [90m 14|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 15|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 16|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 17|[39m  estimateRequestInputTokens[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m  [33mReasoningEffortSchema[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/vendors/openai-compatible.wire.test.ts:[2m24:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/openai.wire.test.ts[2m [ src/providers/vendors/openai.wire.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/gateway.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/gateway.ts:[2m16:1[22m[39m
+@rimeforge/llms test:     [90m 14|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 15|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 16|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 17|[39m  estimateRequestInputTokens[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m  [33mReasoningEffortSchema[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/vendors/openai.wire.test.ts:[2m19:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/rimeforge.test.ts[2m [ src/providers/vendors/rimeforge.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/routing/anthropic-compatible.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/routing/anthropic-compatible.ts:[2m2:1[22m[39m
+@rimeforge/llms test:     [90m  1|[39m // Modified by RimeForge contributors. See repository MODIFIED_FILES.m…
+@rimeforge/llms test:     [90m  2|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m  3|[39m  type [33mGatewayModelRoute[39m[33m,[39m
+@rimeforge/llms test:     [90m  4|[39m  type [33mGatewayPromptCacheStrategy[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/routing/provider-options.ts:[2m6:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/sapaicore.wire.test.ts[2m [ src/providers/vendors/sapaicore.wire.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/gateway.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/gateway.ts:[2m16:1[22m[39m
+@rimeforge/llms test:     [90m 14|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 15|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 16|[39m [35mimport[39m {
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 17|[39m  estimateRequestInputTokens[33m,[39m
+@rimeforge/llms test:     [90m 18|[39m  [33mReasoningEffortSchema[39m[33m,[39m
+@rimeforge/llms test: [90m [2m❯[22m src/providers/vendors/sapaicore.wire.test.ts:[2m19:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [41m[1m FAIL [22m[49m src/providers/vendors/vertex.test.ts[2m [ src/providers/vendors/vertex.test.ts ][22m
+@rimeforge/llms test: [31m[1mError[22m: Cannot find package '@rimeforge/shared/browser' imported from C:/Manavi/YACF/sdk/packages/llms/src/providers/model-facts.ts[39m
+@rimeforge/llms test: [36m [2m❯[22m src/providers/model-facts.ts:[2m11:1[22m[39m
+@rimeforge/llms test:     [90m  9|[39m  [33mReasoningEffort[39m[33m,[39m
+@rimeforge/llms test:     [90m 10|[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m 11|[39m [35mimport[39m { [33mREASONING_LEVELS[39m } [35mfrom[39m [32m"@rimeforge/shared/browser"[39m[33m;[39m
+@rimeforge/llms test:     [90m   |[39m [31m^[39m
+@rimeforge/llms test:     [90m 12|[39m
+@rimeforge/llms test:     [90m 13|[39m [35mconst[39m [33mACTIVE_REASONING_EFFORTS[39m [33m=[39m [33mREASONING_LEVELS[39m[33m.[39m[34mfilter[39m(
+@rimeforge/llms test: [90m [2m❯[22m src/providers/vendors/vertex.ts:[2m9:1[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/48]⎯[22m[39m
+@rimeforge/llms test: 
+@rimeforge/llms test: 
+@rimeforge/llms test: [2m Test Files [22m [1m[31m48 failed[39m[22m[2m | [22m[1m[32m17 passed[39m[22m[90m (65)[39m
+@rimeforge/llms test: [2m      Tests [22m [1m[32m163 passed[39m[22m[90m (163)[39m
+@rimeforge/llms test: [2m   Start at [22m 19:42:26
+@rimeforge/llms test: [2m   Duration [22m 1.90s[2m (transform 10.34s, setup 0ms, import 4.86s, tests 2.81s, environment 9ms)[22m
+@rimeforge/llms test: 
+@rimeforge/llms test: Exited with code 1
