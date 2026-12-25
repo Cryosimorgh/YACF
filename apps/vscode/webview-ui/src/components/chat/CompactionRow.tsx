@@ -2,7 +2,7 @@ import type { RimeforgeCompactionInfo, RimeforgeMessage } from "@shared/Extensio
 import { FoldVerticalIcon, LoaderCircleIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-/** Mirrors the CLI's formatTokenCount (apps/cli/src/tui/utils/compaction-status.ts). */
+/** Mirrors the former CLI's formatTokenCount. */
 function formatTokenCount(count: number): string {
 	if (count < 1_000) {
 		return `${count}`

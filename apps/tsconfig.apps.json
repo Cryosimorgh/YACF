@@ -6,8 +6,7 @@
 				"../sdk/packages/agents/src/*",
 				"../sdk/packages/agents/src/*/index.ts"
 			],
-			"@rimeforge/hub": ["./rimeforge-hub/src/server.ts"],
-			"@rimeforge/core": ["../sdk/packages/core/src/index.ts"],
+"@rimeforge/core": ["../sdk/packages/core/src/index.ts"],
 			"@rimeforge/core/hub/daemon-entry": [
 				"../sdk/packages/core/src/hub/daemon/entry.ts"
 			],

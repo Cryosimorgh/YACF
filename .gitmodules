@@ -1,3 +1,0 @@
-[submodule "evals/rimeforge-bench"]
-	path = evals/rimeforge-bench
-	url = https://github.com/cline/cline-bench.git

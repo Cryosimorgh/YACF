@@ -1,0 +1,111 @@
+// Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+syntax = "proto3";
+
+package rimeforge;
+
+option go_package = "github.com/rimeforge/grpc-go/rimeforge";
+option java_multiple_files = true;
+option java_package = "bot.rimeforge.proto";
+
+// Service backing the standalone Git view (commit message section, commit
+// history, changed files). Each RPC delegates to the host bridge's
+// `WorkspaceService` git methods, so it works on any host that serves them.
+service GitViewService {
+  rpc getHistory(GitViewHistoryRequest) returns (GitViewHistoryResponse);
+  rpc getChangedFiles(GitViewChangesRequest) returns (GitViewChangesResponse);
+  rpc commit(GitViewCommitRequest) returns (GitViewCommitResponse);
+  rpc stash(GitViewStashRequest) returns (GitViewStashResponse);
+  rpc getCommitMessageInput(GitViewMessageInputRequest) returns (GitViewMessageInputResponse);
+  rpc getCommitDiff(GitViewDiffRequest) returns (GitViewDiffResponse);
+  rpc openCommitDiff(GitViewOpenDiffRequest) returns (GitViewOpenDiffResponse);
+}
+
+// --- Git history ---
+
+message GitViewHistoryRequest {
+  int32 limit = 1;
+}
+
+message GitViewCommit {
+  string hash = 1;
+  string short_hash = 2;
+  string subject = 3;
+  string author = 4;
+  string date = 5;
+}
+
+message GitViewHistoryResponse {
+  string branch = 1;
+  bool is_repo = 2;
+  repeated GitViewCommit entries = 3;
+}
+
+// --- Changed files / branch status ---
+
+message GitViewChangesRequest {}
+
+message GitViewChangedFile {
+  string path = 1;
+  string status = 2;
+  bool is_staged = 3;
+}
+
+message GitViewChangesResponse {
+  string branch = 1;
+  int32 ahead = 2;
+  int32 behind = 3;
+  repeated GitViewChangedFile files = 4;
+}
+
+// --- Commit ---
+
+message GitViewCommitRequest {
+  string message = 1;
+  bool all = 2;
+}
+
+message GitViewCommitResponse {
+  bool success = 1;
+  string message = 2;
+  string commit_hash = 3;
+}
+
+// --- Stash ---
+
+message GitViewStashRequest {
+  string message = 1;
+}
+
+message GitViewStashResponse {
+  bool success = 1;
+  string stash_ref = 2;
+  string message = 3;
+}
+
+// --- Commit message input + diff (for generation) ---
+
+message GitViewMessageInputRequest {
+  string prompt = 1;
+}
+
+message GitViewMessageInputResponse {
+  string message = 1;
+  bool cancelled = 2;
+}
+
+message GitViewDiffRequest {}
+
+message GitViewDiffResponse {
+  string diff = 1;
+  bool staged_only = 2;
+}
+
+// --- Open a commit diff ---
+
+message GitViewOpenDiffRequest {
+  string ref = 1;
+}
+
+message GitViewOpenDiffResponse {
+  bool success = 1;
+}

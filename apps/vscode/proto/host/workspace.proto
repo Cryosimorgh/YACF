@@ -43,6 +43,33 @@ service WorkspaceService {
   // (e.g. IntelliJ FilenameIndex). Hosts that lack a fast index should leave
   // this UNIMPLEMENTED so the caller can fall back to ripgrep.
   rpc searchWorkspaceItems(SearchWorkspaceItemsRequest) returns (SearchWorkspaceItemsResponse);
+
+  // --- Git / Source Control (host-agnostic, powers the standalone git view) ---
+
+  // Prompts the host user for the free-form "notes from the developer" input
+  // used to seed commit-message generation.
+  rpc getCommitMessageInput(GetCommitMessageInputRequest) returns (GetCommitMessageInputResponse);
+
+  // Returns the diff used to seed commit-message generation (staged if present,
+  // otherwise the full working-tree diff).
+  rpc getCommitDiff(GetCommitDiffRequest) returns (GetCommitDiffResponse);
+
+  // Lists recent commits on a branch for a host-agnostic git view.
+  rpc getCommitHistory(GetCommitHistoryRequest) returns (GetCommitHistoryResponse);
+
+  // Lists the changed files (staged/unstaged/untracked) with status + branch
+  // ahead/behind so a host-agnostic Source Control panel can be rendered.
+  rpc getChangedFiles(GetChangedFilesRequest) returns (GetChangedFilesResponse);
+
+  // Creates a git commit with the given message (optionally after `--all`),
+  // returning the new commit hash.
+  rpc createCommit(CreateCommitRequest) returns (CreateCommitResponse);
+
+  // Stashes the current working-tree changes with an optional message.
+  rpc stashChanges(StashChangesRequest) returns (StashChangesResponse);
+
+  // Opens a read-only diff view of a commit (or the working tree).
+  rpc openCommitDiff(OpenCommitDiffRequest) returns (OpenCommitDiffResponse);
 }
 
 message GetWorkspacePathsRequest {
@@ -128,5 +155,92 @@ message OpenFolderRequest {
 }
 
 message OpenFolderResponse {
+  bool success = 1;
+}
+
+// --- Git / Source Control messages ---
+
+message GetCommitMessageInputRequest {
+  // Placeholder for the host's input-box prompt.
+  string prompt = 1;
+}
+
+message GetCommitMessageInputResponse {
+  string message = 1;
+  // True when the user dismissed the input without confirming.
+  bool cancelled = 2;
+}
+
+message GetCommitDiffRequest {}
+
+message GetCommitDiffResponse {
+  string diff = 1;
+  // True when staged changes were present and the returned diff is staged-only.
+  bool staged_only = 2;
+}
+
+message GetCommitHistoryRequest {
+  string branch = 1;
+  optional int32 limit = 2;
+}
+
+message CommitHistoryEntry {
+  string hash = 1;
+  string short_hash = 2;
+  string subject = 3;
+  string author = 4;
+  string date = 5;
+}
+
+message GetCommitHistoryResponse {
+  string branch = 1;
+  bool is_repo = 2;
+  repeated CommitHistoryEntry entries = 3;
+}
+
+message GetChangedFilesRequest {}
+
+message ChangedFile {
+  string path = 1;
+  // Porcelain status letter, or "untracked".
+  string status = 2;
+  bool is_staged = 3;
+}
+
+message GetChangedFilesResponse {
+  string branch = 1;
+  int32 ahead = 2;
+  int32 behind = 3;
+  repeated ChangedFile files = 4;
+}
+
+message CreateCommitRequest {
+  string message = 1;
+  // Stage all changes (`git commit --all`) before committing.
+  bool all = 2;
+}
+
+message CreateCommitResponse {
+  bool success = 1;
+  string message = 2;
+  string commit_hash = 3;
+}
+
+message StashChangesRequest {
+  string message = 1;
+}
+
+message StashChangesResponse {
+  bool success = 1;
+  string stash_ref = 2;
+  string message = 3;
+}
+
+message OpenCommitDiffRequest {
+  // A commit ref; empty opens the working-tree diff.
+  string ref = 1;
+}
+
+message OpenCommitDiffResponse {
   bool success = 1;
 }

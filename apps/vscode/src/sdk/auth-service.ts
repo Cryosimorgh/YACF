@@ -7,7 +7,7 @@
 //
 // User profile info (email, displayName, organizations) is NOT stored on
 // disk — it's fetched from the Rimeforge API on startup and cached in memory.
-// This matches the CLI's pattern (see apps/cli/src/runtime/interactive-welcome.ts).
+// This matches the former CLI's welcome pattern.
 
 import type { ITelemetryService, OAuthCredentials, ProviderSettings } from "@rimeforge/core"
 import {

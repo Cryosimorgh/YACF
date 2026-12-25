@@ -18,6 +18,27 @@ export interface GitCommit {
 	date: string
 }
 
+/**
+ * Run a git command (no shell, args as argv entries) in `cwd` and return its stdout.
+ * Used by the git host-bridge handlers so command arguments (paths, refs, commit
+ * messages) are never re-parsed by a shell.
+ */
+export async function runGit(cwd: string, args: string[]): Promise<string> {
+	const { stdout } = await execFileAsync("git", args, { cwd, timeout: GIT_TIMEOUT_MS })
+	return stdout
+}
+
+export const GIT_TIMEOUT_MS = 60_000
+
+/** The currently checked-out branch name, or "" when not in a repository. */
+export async function getCurrentBranch(cwd: string): Promise<string> {
+	try {
+		return (await runGit(cwd, ["rev-parse", "--abbrev-ref", "HEAD"])).trim()
+	} catch {
+		return ""
+	}
+}
+
 async function checkGitRepo(cwd: string): Promise<boolean> {
 	try {
 		await execAsync("git rev-parse --git-dir", { cwd })
@@ -111,6 +132,99 @@ export async function searchCommits(query: string, cwd: string): Promise<GitComm
 		Logger.error("Error searching commits:", error)
 		return []
 	}
+}
+
+export interface ChangedGitFile {
+	path: string
+	// The porcelain status letter (e.g. "M", "A", "D", "?") or "untracked".
+	status: string
+	isStaged: boolean
+}
+
+export interface WorkingTreeStatus {
+	branch: string
+	ahead: number
+	behind: number
+	files: ChangedGitFile[]
+}
+
+/**
+ * Lists recent commits on the current branch (newest first). Used by the git
+ * host-bridge history handler. Returns an empty list when not a repository.
+ */
+export async function listCommits(cwd: string, limit = 25): Promise<GitCommit[]> {
+	try {
+		const { stdout } = await execFileAsync(
+			"git",
+			["log", "--pretty=format:%H%x1f%h%x1f%s%x1f%an%x1f%ad", "--date=short", "-n", String(limit)],
+			{ cwd },
+		)
+		const commits: GitCommit[] = []
+		for (const line of stdout.split("\n")) {
+			const trimmed = line.trim()
+			if (!trimmed) {
+				continue
+			}
+			// Fields are unit-separated (\x1f) so a subject containing spaces or
+			// even the delimiter's neighbours is parsed without ambiguity.
+			const [hash, shortHash, subject, author, date] = trimmed.split("\x1f")
+			commits.push({ hash, shortHash, subject: subject ?? "", author: author ?? "", date: date ?? "" })
+		}
+		return commits
+	} catch (error) {
+		Logger.error("Error listing commits:", error)
+		return []
+	}
+}
+
+/**
+ * Parses `git status --porcelain` into changed files plus the branch and the
+ * ahead/behind counts against the upstream. Returns an empty file list (with the
+ * current branch, and zeros) when not a repository.
+ */
+export async function listChangedFiles(cwd: string): Promise<WorkingTreeStatus> {
+	const branch = await getCurrentBranch(cwd)
+
+	let ahead = 0
+	let behind = 0
+	try {
+		const { stdout } = await execFileAsync("git", ["rev-list", "--left-right", "--count", "HEAD...@{u}"], { cwd })
+		const [a, b] = stdout
+			.trim()
+			.split("\t")
+			.map((n) => Number.parseInt(n, 10) || 0)
+		ahead = a
+		behind = b
+	} catch {
+		// No upstream tracking branch — ahead/behind stay 0.
+	}
+
+	const files: ChangedGitFile[] = []
+	try {
+		const { stdout } = await execFileAsync("git", ["status", "--porcelain"], { cwd })
+		for (const line of stdout.split("\n")) {
+			if (line.length < 4) {
+				continue
+			}
+			const x = line[0] // index (staged) status
+			const y = line[1] // worktree (unstaged) status
+			const path = line.slice(3)
+			if (x === "?" && y === "?") {
+				files.push({ path, status: "untracked", isStaged: false })
+				continue
+			}
+			if (x !== " " && x !== "?") {
+				files.push({ path, status: x, isStaged: true })
+			}
+			if (y !== " " && y !== "?") {
+				files.push({ path, status: y, isStaged: false })
+			}
+		}
+	} catch (error) {
+		Logger.error("Error listing changed files:", error)
+	}
+
+	return { branch, ahead, behind, files }
 }
 
 export async function getCommitInfo(hash: string, cwd: string): Promise<string> {
@@ -370,4 +484,124 @@ function truncateOutput(content: string): string {
  */
 async function isGitRepository(dirPath: string): Promise<boolean> {
 	return await checkGitRepo(dirPath)
+}
+
+/**
+ * Lists recent commits on a branch for a host-agnostic git view. Reuses the same
+ * record shape as {@link searchCommits} so the standalone git UI can render a
+ * history list with the same fields as the VS Code host's commit search.
+ */
+export async function getCommitHistory(cwd: string, ref: string, limit: number): Promise<GitCommit[]> {
+	try {
+		if (!(await checkGitRepo(cwd))) {
+			return []
+		}
+		if (!(await checkGitRepoHasCommits(cwd))) {
+			return []
+		}
+		const target = ref.trim() || "HEAD"
+		const { stdout } = await execFileAsync(
+			"git",
+			["--no-pager", "log", "-n", String(Math.max(1, limit)), "--format=%H%n%h%n%s%n%an%n%ad", "--date=short", target],
+			{ cwd },
+		)
+		const lines = stdout
+			.trim()
+			.split("\n")
+			.filter((line) => line !== "--")
+		const commits: GitCommit[] = []
+		for (let i = 0; i < lines.length; i += 5) {
+			commits.push({
+				hash: lines[i],
+				shortHash: lines[i + 1],
+				subject: lines[i + 2],
+				author: lines[i + 3],
+				date: lines[i + 4],
+			})
+		}
+		return commits
+	} catch (error) {
+		Logger.error("Error listing commit history:", error)
+		return []
+	}
+}
+
+export interface GitBranchInfo {
+	branch: string
+	ahead: number
+	behind: number
+}
+
+/**
+ * Reports the current branch and its ahead/behind counts against its upstream,
+ * for the standalone git view's branch indicator.
+ */
+export async function getBranchInfo(cwd: string): Promise<GitBranchInfo> {
+	const empty = { branch: "", ahead: 0, behind: 0 }
+	try {
+		if (!(await checkGitRepo(cwd))) {
+			return empty
+		}
+		const { stdout } = await execAsync(`git rev-parse --abbrev-ref HEAD`, { cwd })
+		const branch = stdout.trim() || ""
+		let ahead = 0
+		let behind = 0
+		try {
+			const { stdout: counts } = await execAsync(`git rev-list --left-right --count @{u}...HEAD`, { cwd })
+			const [behindRaw, aheadRaw] = counts.trim().split(/\s+/)
+			behind = Number.parseInt(behindRaw ?? "0", 10) || 0
+			ahead = Number.parseInt(aheadRaw ?? "0", 10) || 0
+		} catch {
+			// No upstream tracking branch — ahead/behind stay 0.
+		}
+		return { branch, ahead, behind }
+	} catch (error) {
+		Logger.error("Error reading branch info:", error)
+		return empty
+	}
+}
+
+export interface GitChangedFile {
+	path: string
+	status: string
+	isStaged: boolean
+}
+
+/**
+ * Returns the list of changed files (staged and unstaged) with their status letter
+ * for the standalone git view's changes list. Uses `git status --porcelain` so it
+ * is stable and machine-readable.
+ */
+export async function getChangedFiles(cwd: string): Promise<GitChangedFile[]> {
+	try {
+		if (!(await checkGitRepo(cwd))) {
+			return []
+		}
+		const { stdout } = await execAsync(`git status --porcelain`, { cwd })
+		const files: GitChangedFile[] = []
+		for (const line of stdout.split("\n")) {
+			if (!line.trim()) {
+				continue
+			}
+			const x = line[0]
+			const y = line[1]
+			const path = line.slice(3).trim()
+			// Untracked files report as `??`; staged changes use the first column,
+			// unstaged changes the second.
+			if (x === "?" && y === "?") {
+				files.push({ path, status: "untracked", isStaged: false })
+				continue
+			}
+			if (x !== " " && x !== "?") {
+				files.push({ path, status: x, isStaged: true })
+			}
+			if (y !== " " && y !== "?") {
+				files.push({ path, status: y, isStaged: false })
+			}
+		}
+		return files
+	} catch (error) {
+		Logger.error("Error listing changed files:", error)
+		return []
+	}
 }

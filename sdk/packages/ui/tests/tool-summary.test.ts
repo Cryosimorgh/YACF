@@ -101,8 +101,7 @@ describe("read_files summaries", () => {
 	});
 
 	it("shortens long paths in details but keeps basenames in labels", () => {
-		const longPath =
-			"apps/examples/desktop-app/webview/components/views/chat/chat-messages.tsx";
+		const longPath = "webview/components/views/chat-threads/chat-messages.tsx";
 		const summary = buildToolSummary({
 			toolName: "read_files",
 			input: { file_paths: [longPath] },

@@ -1249,8 +1249,7 @@ export function buildToolApprovalAskMessage(toolName: string, input: unknown, ts
  */
 /**
  * Extract a compaction divider payload from a status notice's metadata.
- * Mirrors the CLI's parseCompactionNoticeMetadata
- * (apps/cli/src/tui/utils/compaction-status.ts). Returns undefined for
+ * Mirrors the former CLI's parseCompactionNoticeMetadata. Returns undefined for
  * non-compaction status notices.
  */
 export function parseCompactionNoticeMetadata(

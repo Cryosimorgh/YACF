@@ -1,2 +1,0 @@
-RimeForge GUI ready: http://127.0.0.1:7890  (openai · Qwen/Qwen4-35B-A3B · C:\Manavi\YACF\rimeforge-go)
-Ctrl+C in this window stops the server; closing the browser tab keeps it running.

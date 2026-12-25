@@ -1,1 +1,0 @@
-../../.rimeforgerules/workflows/hotfix-release.md
