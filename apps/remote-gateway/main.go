@@ -33,6 +33,9 @@ import (
 )
 
 const desktopAddress = "127.0.0.1:8790"
+const projectOfflineAfter = int64(15_000)
+const projectRetention = int64(120_000)
+const maxProjects = 128
 var uuid = regexp.MustCompile("^[a-fA-F0-9-]{36}$")
 var now = func() int64 { return time.Now().UnixMilli() }
 
@@ -165,12 +168,40 @@ func (g *gateway) poll(w http.ResponseWriter,r *http.Request){
  if !validSnapshot(s){problem(w,400,"Invalid project snapshot");return}
  g.pollSnapshot(w,s)
 }
+// Called with g.mu held. Retire old window registrations, not saved desktop chats.
+// Keep command receipts so retrying a command ID can never replay an action.
+func (g *gateway) expireCommand(p *project,t int64) {
+ if c:=p.Command;c!=nil {
+  if c.Status=="queued"&&t-c.Created>30_000 {c.Status="expired";c.Error="Desktop did not claim command"}
+  if c.Status=="claimed"&&t-c.Created>60_000 {c.Status="unknown";c.Error="Outcome unknown; inspect desktop before repeating"}
+ }
+}
+func (g *gateway) pruneProjects(t int64) {
+ for id,p:=range g.projects {
+  if t-p.LastSeen>projectOfflineAfter {g.expireCommand(p,t)}
+  if t-p.LastSeen>projectRetention {delete(g.projects,id)}
+ }
+}
+// Under capacity pressure only reclaim a disconnected registration without
+// an outstanding command; never merge or evict two genuinely live windows.
+func (g *gateway) reclaimProject(t int64) bool {
+ var oldest *project
+ for _,p:=range g.projects {
+  if t-p.LastSeen<=projectOfflineAfter {continue}
+  if c:=p.Command;c!=nil&&(c.Status=="queued"||c.Status=="claimed"){continue}
+  if oldest==nil||p.LastSeen<oldest.LastSeen||(p.LastSeen==oldest.LastSeen&&p.ID<oldest.ID){oldest=p}
+ }
+ if oldest==nil{return false}
+ delete(g.projects,oldest.ID)
+ return true
+}
 func (g *gateway) pollSnapshot(w http.ResponseWriter,s snapshot){
  g.mu.Lock();defer g.mu.Unlock()
  t:=now()
+ g.pruneProjects(t)
  p:=g.projects[s.ID]
  if p==nil{
-  if len(g.projects)>=128{problem(w,429,"Too many desktop instances");return}
+  if len(g.projects)>=maxProjects&&!g.reclaimProject(t){problem(w,429,"Too many desktop instances");return}
   p=&project{LastActivity:t};g.projects[s.ID]=p
  }
  previousCompletion:=p.CompletionID
@@ -203,11 +234,11 @@ func (g *gateway) result(w http.ResponseWriter,r *http.Request){
 }
 func (g *gateway) list(w http.ResponseWriter,r *http.Request){
  g.mu.Lock();defer g.mu.Unlock()
- t:=now();out:=make([]project,0,len(g.projects))
+ t:=now();g.pruneProjects(t);out:=make([]project,0,len(g.projects))
  for _,p:=range g.projects {
   p.Alerts=[]alert{}
   p.State=p.Phase
-  if t-p.LastSeen>15_000 {
+  if t-p.LastSeen>projectOfflineAfter {
    p.State="disconnected"
    p.Alerts=append(p.Alerts,alert{p.ID+":offline:"+fmt.Sprint(p.LastSeen),"disconnected","Desktop heartbeat lost"})
   } else if p.PendingKind=="question" {p.Alerts=append(p.Alerts,alert{p.ID+":question:"+fmt.Sprint(p.PendingTs),"question","Model is waiting for your answer"})
@@ -222,11 +253,7 @@ func (g *gateway) list(w http.ResponseWriter,r *http.Request){
   if p.finishedAt>0&&!p.acknowledged&&(!p.Focused||t-p.finishedAt>=g.grace||p.Phase=="error"){
    p.Alerts=append(p.Alerts,alert{p.CompletionID,p.Phase,"Task "+strings.ReplaceAll(p.Phase,"_"," ")})
   }
-  if p.Command!=nil {
-   c:=p.Command
-   if c.Status=="queued"&&t-c.Created>30_000 {c.Status="expired";c.Error="Desktop did not claim command"}
-   if c.Status=="claimed"&&t-c.Created>60_000 {c.Status="unknown";c.Error="Outcome unknown; inspect desktop before repeating"}
-  }
+  g.expireCommand(p,t)
   copy:=*p
   if p.Command!=nil{summary:=*p.Command;summary.History=nil;copy.Command=&summary}
   out=append(out,copy)
@@ -245,7 +272,7 @@ func (g *gateway) enqueue(w http.ResponseWriter,r *http.Request){
   write(w,200,old);return
  }
  p:=g.projects[c.ProjectID]
- if p==nil||now()-p.LastSeen>15000{problem(w,409,"Desktop disconnected");return}
+ if p==nil||now()-p.LastSeen>projectOfflineAfter{problem(w,409,"Desktop disconnected");return}
  if c.Action!="inspect"&&c.Action!="open_project"&&c.Action!="create_project"&&p.TaskID!=c.TaskID {problem(w,409,"Chat changed; refresh first");return}
  if c.Action=="answer"&&(c.InteractionTs==0||c.InteractionTs!=p.PendingTs||c.InteractionKind!=p.PendingKind){problem(w,409,"Interaction no longer pending");return}
  if c.Action=="control"&&(c.ControlID==""||len(c.ControlID)>128||len(c.Value)>4096){problem(w,400,"Invalid capability request");return}

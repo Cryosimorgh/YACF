@@ -192,16 +192,25 @@ class MainActivity : Activity() {
         parent.addView(v);space(parent)
     }
     private fun renderProjects(){
-        val p=projects().filter{isBot(it)==botMode}
-        title.text=if(botMode)"OpenBot" else "Projects";val (online,total)=Live.counts();subtitle.text=if(total>0)"$online/$total connections online · ${p.size} "+(if(botMode)"assistants" else "projects") else Live.error
-        val key=p.joinToString("|"){it.optString("id")+it.optString("state")+it.optString("title")+it.optString("workstation")+it.optString("connectionName")+it.optString("chats").hashCode()}
+        val all=projects().filter{isBot(it)==botMode}
+        val p=all.filter{it.optString("state")!="disconnected"}
+        val offline=all.size-p.size
+        title.text=if(botMode)"OpenBot" else "Projects";val (online,total)=Live.counts()
+        subtitle.text=if(total>0)"$online/$total connections online · ${p.size} active" else Live.error
+        val key="$offline|"+p.joinToString("|"){it.optString("id")+it.optString("state")+it.optString("title")+it.optString("workstation")+it.optString("connectionName")+it.optString("chats").hashCode()}
         if(key==listKey&&list.childCount>0)return;listKey=key;list.removeAllViews()
-        if(p.isEmpty()){list.addView(text(if(botMode)"No OpenBot assistant registered. Update the workstation extension and relay, then open RimeForge on the paired PC." else "No projects registered. Pair the relay and open RimeForge on a workstation.",15f,muted));return}
-        for(item in p.sortedBy{it.optString("workstation")+it.optString("project")}){
-            val id=item.optString("id")
-            val summary=listOf(item.optString("connectionName"),item.optString("workstation")+" · "+item.optString("workstationId").take(8),item.optString("title"),"${item.optJSONArray("chats")?.length() ?: 0} saved chats").filter{it.isNotBlank()}.joinToString(" · ")
-            card(list,item.optString("project"),summary,item.optString("state")){projectId=id;showChats()}
+        if(p.isEmpty())list.addView(text(if(botMode)"No connected OpenBot assistants." else "No connected projects. Open RimeForge on a paired workstation.",15f,muted))
+        for((_,windows) in p.groupBy{it.optString("connectionId")+"/"+it.optString("workstationId").ifBlank{it.optString("workstation")}}.toSortedMap()){
+            val first=windows.first()
+            list.addView(text(first.optString("connectionName")+" · "+first.optString("workstation"),13f,muted,true));space(list,6)
+            for(item in windows.sortedWith(compareBy({it.optString("project").lowercase()},{it.optString("id")}))){
+                val id=item.optString("id")
+                val duplicateName=windows.count{it.optString("project")==item.optString("project")}>1
+                val summary=listOf(if(duplicateName)"Window "+id.substringAfter('/').take(8) else "",item.optString("title"),"${item.optJSONArray("chats")?.length() ?: 0} saved chats").filter{it.isNotBlank()}.joinToString(" · ")
+                card(list,item.optString("project"),summary,item.optString("state")){projectId=id;showChats()}
+            }
         }
+        if(offline>0){space(list,8);list.addView(text("$offline disconnected registrations hidden",12f,muted))}
     }
     private fun chatItems(p:JSONObject):List<JSONObject>{
         val saved=p.optJSONArray("chats") ?: JSONArray()
@@ -700,13 +709,17 @@ class MainActivity : Activity() {
             box.addView(header)
             box.addView(text(e.kind+" · "+e.pairing.address,12f,muted))
             box.addView(text(if(e.enabled)Live.status(e.id)else "Disabled",13f,accent,true))
-            val machines=projects().filter{it.optString("connectionId")==e.id}
+            val registrations=projects().filter{it.optString("connectionId")==e.id}
+            val machines=registrations.filter{it.optString("state")!="disconnected"}
                 .groupBy{it.optString("workstationId").ifBlank{it.optString("workstation")}}
-            for((id,windows) in machines){
+            for((id,windows) in machines.toSortedMap()){
                 space(box,7)
+                val assistants=windows.count{isBot(it)}
                 box.addView(text(windows.first().optString("workstation")+" · "+id.take(8),13f,fg,true))
-                for(w in windows)box.addView(text(w.optString("project")+" — "+statusName(w.optString("state")),12f,muted))
+                box.addView(text("${windows.size-assistants} active project windows · $assistants OpenBot",12f,muted))
             }
+            val offline=registrations.count{it.optString("state")=="disconnected"}
+            if(offline>0)box.addView(text("$offline disconnected registrations hidden",12f,muted))
             space(box,8)
             val actions=row()
             actions.addView(button("Rename"){
@@ -732,7 +745,10 @@ class MainActivity : Activity() {
         d.show()
     }
     private fun projectPicker(){
-        val machines=projects().filter{!isBot(it)&&it.optString("state")!="disconnected"}.distinctBy{it.optString("connectionId")+"/"+it.optString("workstationId").ifBlank{it.optString("workstation")}}
+        val machines=projects().filter{!isBot(it)&&it.optString("state")!="disconnected"}
+            .sortedWith(compareByDescending<JSONObject>{it.optJSONArray("catalog")?.length() ?: 0}.thenBy{it.optString("id")})
+            .distinctBy{it.optString("connectionId")+"/"+it.optString("workstationId").ifBlank{it.optString("workstation")}}
+            .sortedBy{it.optString("connectionName")+"/"+it.optString("workstation")}
         if(machines.isEmpty()){toast("No connected workstation");return}
         AlertDialog.Builder(this).setTitle("Choose workstation").setItems(machines.map{it.optString("connectionName")+" · "+it.optString("workstation")+" · "+it.optString("workstationId").take(8)}.toTypedArray()){_,i->
             val p=machines[i];val catalog=p.optJSONArray("catalog") ?: JSONArray()

@@ -59,7 +59,8 @@ internal object Live {
     }
     @Synchronized fun status(id:String):String{
         val s=snapshots[id]?:return "Disconnected"
-        return if(s.online)"Connected · "+s.list.length()+" projects" else s.error
+        val active=(0 until s.list.length()).count{s.list.optJSONObject(it)?.optString("state")!="disconnected"}
+        return if(s.online)"Connected · $active active windows" else s.error
     }
     @Synchronized fun counts():Pair<Int,Int> = snapshots.values.count{it.online} to snapshots.size
     @Synchronized fun publish(c:Context,e:ConnectionEntry,list:JSONArray?,failure:String):Boolean{
