@@ -78,7 +78,7 @@ export default function PromptPreparation({
 		return cancel
 	}, [draft])
 
-	const run = async (action: Action) => {
+	const run = async (action: Action, clarificationAnswers: { question: string; answer: string }[] = []) => {
 		if (active.current || !task.trim()) return
 		const requestId = crypto.randomUUID()
 		active.current = requestId
@@ -94,7 +94,8 @@ export default function PromptPreparation({
 				PromptPreparationRequest.create({
 					action,
 					requestId,
-					draft: action === "acceptance" ? taskWithoutAC : task,
+					draft: action === "acceptance" || action === "clarify" ? taskWithoutAC : task,
+					...(clarificationAnswers.length ? { clarificationAnswers } : {}),
 					...(action === "research" ? terms : {}),
 					...(action === "acceptance" ? { acceptanceLevel } : {}),
 				}),
@@ -121,12 +122,10 @@ export default function PromptPreparation({
 			}
 		}
 	}
-	const answered = questions.flatMap((q, i) => (answers[i]?.trim() ? [q + "\n" + answers[i].trim()] : []))
-	const addition = [preview?.text.trim(), answered.length ? "[User clarifications]\n" + answered.join("\n\n") : ""]
-		.filter(Boolean)
-		.join("\n\n")
+	const answered = questions.flatMap((question, i) => (answers[i]?.trim() ? [{ question, answer: answers[i].trim() }] : []))
+	const addition = preview?.text.trim() ?? ""
 	const apply = () => {
-		if (!preview || !addition) return
+		if (!preview || !addition || answered.length) return
 		const research = preview.action === "research"
 		const suffix = research ? "\n\n" + preview.text.trim() : notes
 		const acceptance = preview.action === "acceptance"
@@ -137,7 +136,13 @@ export default function PromptPreparation({
 				addition +
 				"\n\nVerification contract: implement and execute appropriate real tests or end-to-end checks for the criteria after the final change. Do not use a self-authored success message as evidence. Report every AC ID on its own line as AC-01: PASS, FAIL or UNVERIFIED — actual command/result, artifact or blocking reason. Never claim success for an untested or failed criterion. Fix and rerun failed checks where possible. Report any unmet requirements and remaining risks honestly.\n[End RimeForge AC]"
 			: addition
-		const after = (acceptance ? taskWithoutAC : task) + (research ? "" : "\n\n" + criteria) + suffix
+		// Clarify replaces only the user task. Generated acceptance contracts and research
+		// remain intact and Undo restores the complete original composer text.
+		const existingAC = task.match(/\[RimeForge AC v1: (?:basic|thorough|adversarial)\][\s\S]*?\[End RimeForge AC\]/g) ?? []
+		const after =
+			preview.action === "clarify"
+				? [addition, ...existingAC].join("\n\n") + suffix
+				: (acceptance ? taskWithoutAC : task) + (research ? "" : "\n\n" + criteria) + suffix
 		setChanges((history) => [...history.slice(-4), { before: draft, after, notes: suffix }])
 		onChange(after)
 		reset()
@@ -151,7 +156,7 @@ export default function PromptPreparation({
 				onOverflowAction?.()
 				void run("clarify")
 			}}
-			title="Clarify · highlight constraints and ask about important gaps"
+			title="Clarify · rewrite the prompt for model comprehension"
 			type="button">
 			<span aria-hidden="true" className="codicon codicon-wand" />
 			{overflowTarget !== undefined && <span>Clarify prompt</span>}
@@ -301,7 +306,7 @@ export default function PromptPreparation({
 									{questions.length > 0 && (
 										<>
 											<b>Optional questions</b>
-											<span>Answer any that matter. Blank answers are omitted.</span>
+											<span>Answer only what matters, then regenerate the rewrite.</span>
 											{questions.map((q, i) => (
 												<label key={q}>
 													{q}
@@ -313,6 +318,7 @@ export default function PromptPreparation({
 															setAnswers(copy)
 														}}
 														rows={2}
+														maxLength={4000}
 														value={answers[i] ?? ""}
 													/>
 												</label>
@@ -327,6 +333,13 @@ export default function PromptPreparation({
 												type="button">
 												Skip questions
 											</button>
+											<button
+												className={button}
+												disabled={!answered.length}
+												onClick={() => void run("clarify", answered)}
+												type="button">
+												Rewrite with answers
+											</button>
 										</>
 									)}
 									{(preview.action === "research" || preview.text || !questions.length) && (
@@ -335,7 +348,7 @@ export default function PromptPreparation({
 												? "Research findings"
 												: preview.action === "acceptance"
 													? "Acceptance criteria to apply"
-													: "Clarifications to append"}
+													: "Rewritten prompt"}
 											<textarea
 												className={field + " resize-y"}
 												onChange={(e) => setPreview({ ...preview, text: e.target.value })}
@@ -346,14 +359,14 @@ export default function PromptPreparation({
 									)}
 									<button
 										className="rounded border-0 py-1 cursor-pointer bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)]"
-										disabled={!addition}
+										disabled={!addition || !!answered.length}
 										onClick={apply}
 										type="button">
 										{preview.action === "research"
 											? "Add findings to prompt"
 											: preview.action === "acceptance"
 												? "Apply acceptance criteria"
-												: "Append clarifications"}
+												: "Apply rewrite"}
 									</button>
 								</div>
 							)}

@@ -217,7 +217,7 @@ describe("clarify benchmark regression (simulated transport)", () => {
 					? result(JSON.stringify({ files: fixture.files }))
 					: system.includes("Decide whether public research")
 						? result('{"needed":false,"reason":"Self-contained"}')
-						: result('{"highlights":[],"questions":[]}'),
+						: result('{"rewrite":"","questions":[]}'),
 			judge,
 			publicRead,
 			signal,
@@ -326,7 +326,12 @@ describe("clarify benchmark regression (simulated transport)", () => {
 						verification: "Check capacity",
 						sourceIds: [1],
 					})
-				else if (system.startsWith("Implement the task")) {
+				else if (system.includes("Semantically reconstruct")) {
+					const draft = JSON.parse(content).draft
+					text = JSON.stringify({ rewrite: draft[0].toUpperCase() + draft.slice(1), questions: [] })
+				} else if (system.includes("Audit the proposed")) {
+					text = '{"faithful":true,"necessaryQuestions":true}'
+				} else if (system.startsWith("Implement the task")) {
 					text = JSON.stringify({ files: JSON.parse(content).files })
 				} else text = JSON.parse(content).draft
 				return Response.json({
@@ -357,7 +362,8 @@ describe("clarify benchmark regression (simulated transport)", () => {
 				expect(publicUrls.filter((url) => url.includes("/search/advanced"))).toHaveLength(2)
 				expect(publicUrls.filter((url) => url.includes("/search/repositories"))).toHaveLength(1)
 				expect(publicUrls.filter((url) => url.endsWith("/readme"))).toHaveLength(1)
-				expect(modelCalls).toBe(FIXTURES.length * 2 * 19)
+				expect(modelCalls).toBe(FIXTURES.length * 2 * 21)
+				expect(report.settings.clarifyStrategy).toBe("semantic-rewrite-v1")
 			},
 		)
 	})
@@ -428,10 +434,17 @@ it("groups repeats, suppresses incomplete intervals and counts regressions", () 
 	expect(summarize(report)[3].interval).toEqual([-1, -1])
 })
 
-it("preserves the exact draft and records but never answers follow-ups", async () => {
+it("replaces the draft and records but never answers follow-ups", async () => {
 	const draft = "  Add a task scheduler. No retries. Keep the existing configuration format.  "
-	const call: ModelCall = async (_, data, phase) =>
-		phase === "prepare" ? result(JSON.stringify({ highlights: [2], questions: ["Which timezone?"] })) : result(String(data))
+	const rewrite = "Add a task scheduler without retries or changes to the existing configuration format."
+	const call: ModelCall = async (system, data, phase) =>
+		phase === "prepare"
+			? result(
+					system.includes("Audit the proposed")
+						? '{"faithful":true,"necessaryQuestions":true}'
+						: JSON.stringify({ rewrite, questions: ["Which timezone?"] }),
+				)
+			: result(String(data))
 	const row = await runTrial(
 		{ ...fixture, draft, tests: [], files: {}, id: "custom" },
 		"clarify",
@@ -442,6 +455,36 @@ it("preserves the exact draft and records but never answers follow-ups", async (
 		read,
 		signal,
 	)
-	expect(row.answer).toBe(draft + "\n\n[Clarify · original excerpts]\n- No retries.")
+	expect(row.answer).toBe(rewrite)
+	expect(row.finalPrompt).toBe(rewrite)
 	expect(row.questions).toEqual(["Which timezone?"])
+})
+
+it("pairs raw and rewritten prompts against the same execution oracle and counts preparation overhead", async () => {
+	const rewrite = "Repair the delivery module's duplicate and lost jobs on HTTP 429 and worker crashes. Make enqueue idempotent even after completion. Count queued and in-flight jobs toward capacity; never evict. Process due jobs FIFO without blocking on delayed retries. Retry only 429/502/503/504, at most twice after the initial attempt, with 100/200 ms backoff. Recover crashes by requeuing in-flight jobs without consuming an attempt. Persist all state including completed IDs via detached snapshots and restores. Preserve the public API and terminal result format; use explicit time, no timers or dependencies."
+	const patch = JSON.stringify({ files: fixture.files })
+	const calls: ModelCall = async (system, data, phase) => {
+		if (phase === "prepare") {
+			expect(data).toHaveProperty("project.files")
+			return result(
+				system.includes("Audit the proposed")
+					? '{"faithful":true,"necessaryQuestions":true}'
+					: JSON.stringify({ rewrite, questions: [] }),
+			)
+		}
+		return result(patch)
+	}
+	const raw = await runTrial(fixture, "raw", 1, "test", calls, judge, read, signal)
+	const rewritten = await runTrial(fixture, "clarify", 1, "test", calls, judge, read, signal)
+	expect(raw.finalPrompt).toBe(fixture.draft)
+	expect(rewritten.finalPrompt).toBe(rewrite)
+	expect(rewritten.checks).toEqual(raw.checks)
+	const summary = summarize({ models: ["test"], trials: [raw, rewritten] } as Report)
+	expect(summary[2]).toMatchObject({
+		pairs: 1,
+		pairedDelta: 0,
+		fidelity: 1,
+		tokens: { prepare: { input: 20, output: 10, calls: 2 } },
+	})
+	expect(summary[0].tokens.prepare.calls).toBe(0)
 })

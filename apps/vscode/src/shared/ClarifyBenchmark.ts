@@ -56,7 +56,13 @@ export type Report = {
 	judge: string
 	models: string[]
 	trials: Trial[]
-	settings: { temperature: number; outputLimit: number; research: string; scope: string }
+	settings: {
+		temperature: number
+		outputLimit: number
+		research: string
+		scope: string
+		clarifyStrategy?: "semantic-rewrite-v1"
+	}
 }
 export const rate = (checks: Check[]) => (checks.length ? checks.filter((x) => x.pass).length / checks.length : null)
 export function randomStream(seed: number) {

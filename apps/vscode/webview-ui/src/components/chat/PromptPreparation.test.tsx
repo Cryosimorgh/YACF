@@ -30,14 +30,29 @@ describe("prompt controls", () => {
 		expect(rpc.mock.calls[1][0].projectQuery).toBe("changed")
 		expect(draft()).toBe("Original\n\nFindings")
 		fireEvent.click(screen.getByRole("button", { name: "Clarify" }))
-		fireEvent.change(await screen.findByLabelText("Clarifications to append"), { target: { value: "Edited" } })
+		fireEvent.change(await screen.findByLabelText("Rewritten prompt"), { target: { value: "Edited" } })
 		expect(draft()).toBe("Original\n\nFindings")
-		fireEvent.click(screen.getByText("Append clarifications"))
-		expect(draft()).toBe("Original\n\nEdited\n\nFindings")
+		fireEvent.click(screen.getByText("Apply rewrite"))
+		expect(draft()).toBe("Edited\n\nFindings")
 		fireEvent.click(screen.getByText("Undo"))
 		fireEvent.click(screen.getByText("Undo"))
 		expect(draft()).toBe("Original")
 	})
+	it("does not rewrite or duplicate an existing acceptance contract", async () => {
+		rpc.mockResolvedValueOnce({ text: "AC-01: Existing criterion" }).mockResolvedValueOnce({ text: "Rewritten task." })
+		render(<Editor />)
+		fireEvent.click(screen.getByRole("button", { name: "Acceptance criteria" }))
+		fireEvent.click(screen.getByRole("button", { name: "Generate criteria" }))
+		fireEvent.click(await screen.findByText("Apply acceptance criteria"))
+		const original = draft()
+		fireEvent.click(screen.getByRole("button", { name: "Clarify" }))
+		fireEvent.click(await screen.findByText("Apply rewrite"))
+		expect(rpc.mock.calls[1][0].draft).toBe("Original")
+		expect(draft()).toBe("Rewritten task." + original.slice("Original".length))
+		fireEvent.click(screen.getByText("Undo"))
+		expect(draft()).toBe(original)
+	})
+
 	it("discards stale completions if the user edits the draft", async () => {
 		let finish!: (value: unknown) => void
 		rpc.mockReturnValueOnce(
@@ -50,17 +65,24 @@ describe("prompt controls", () => {
 		fireEvent.change(screen.getByLabelText("Draft"), { target: { value: "Change" } })
 		await act(async () => finish({ text: "Old" }))
 		expect(rpc.mock.calls[1][0].action).toBe("cancel")
-		expect(screen.queryByText("Append clarifications")).toBeNull()
+		expect(screen.queryByText("Apply rewrite")).toBeNull()
 		expect(draft()).toBe("Change")
 	})
-	it("appends only answered questions after explicit approval and supports undo", async () => {
-		rpc.mockResolvedValue({ text: "", questions: ["Which platform?", "Which timezone?"] })
+	it("integrates answered questions into a second rewrite after explicit approval and supports undo", async () => {
+		rpc.mockResolvedValueOnce({ text: "", questions: ["Which platform?", "Which timezone?"] }).mockResolvedValueOnce({
+			text: "Implement for Linux.",
+		})
 		render(<Editor />)
 		fireEvent.click(screen.getByRole("button", { name: "Clarify" }))
 		fireEvent.change(await screen.findByLabelText("Which platform?"), { target: { value: "Linux" } })
 		expect(draft()).toBe("Original")
-		fireEvent.click(screen.getByText("Append clarifications"))
-		expect(draft()).toBe("Original\n\n[User clarifications]\nWhich platform?\nLinux")
+		fireEvent.click(screen.getByText("Rewrite with answers"))
+		expect(rpc.mock.calls[1][0]).toMatchObject({
+			draft: "Original",
+			clarificationAnswers: [{ question: "Which platform?", answer: "Linux" }],
+		})
+		fireEvent.click(await screen.findByText("Apply rewrite"))
+		expect(draft()).toBe("Implement for Linux.")
 		fireEvent.click(screen.getByText("Undo"))
 		expect(draft()).toBe("Original")
 	})

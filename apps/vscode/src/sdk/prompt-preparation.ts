@@ -53,22 +53,28 @@ function parse<T>(schema: z.ZodType<T>, content: string): T {
 }
 const clarification = z
 	.object({
-		highlights: z.array(z.number().int().positive()).max(4),
+		rewrite: z.string().max(32000),
 		questions: z.array(z.string().trim().min(3).max(320)).max(3),
 	})
 	.strict()
 
-export async function clarify(draft: string, ask: Ask) {
-	const parts = draft
-		.split(/\r?\n|(?<=[.!?])\s+/u)
-		.map((s) => s.trim())
-		.filter(Boolean)
+export type ClarifyContext = {
+	project?: { project: string; files: AcceptanceProjectContext["files"] }
+	conversation?: { role: "user" | "assistant"; text: string }[]
+	answers?: { question: string; answer: string }[]
+}
+
+const fidelity = z.object({ faithful: z.boolean(), necessaryQuestions: z.boolean() }).strict()
+
+export async function clarify(draft: string, ask: Ask, context: ClarifyContext = {}) {
+	const retained = (notice: string) => ({ text: "", questions: [] as string[], notice })
+	const data = { draft, ...context }
 	const response = await ask(
 		instruction +
-			`Keep the original draft verbatim. Preserve negations. Identify only easily missed explicit constraints, dependencies or acceptance conditions whose omission would change the result. Select their complete numbered passages by ID. Do not highlight examples, data, code or snippets separated from their qualifications. Use no highlights for a clear task. Ask up to three concise non-leading questions in the user's language ONLY when missing information materially affects implementation, scope or correctness. Do not ask for information already given, trivia, secrets or optional preferences. Never supply assumptions. Return only JSON {"highlights":[],"questions":[]} with integer passage IDs and question strings. Empty arrays are preferred when no improvement is needed.`,
-		{ draft, passages: parts.map((text, i) => ({ id: i + 1, text })) },
+			" Semantically reconstruct the user's draft into a standalone prompt for a downstream LLM. Identify its objective, requirements, constraints, dependencies and deliverables. Resolve references using only relevant supplied project and conversation evidence; the latest draft takes precedence over older context. Rewrite for direct execution, using clear ordered instructions where useful. Preserve negations, exact identifiers, literals, code, requested output format and language. Remove filler, repetition and ambiguity; do not append an excerpts section, generic advice, acceptance criteria, new tasks, assumptions or scope. Do not answer the task. Prefer a concise rewrite; return an empty rewrite if the original is already clear or no reliable improvement is possible. Questions are optional: ask only when a missing decision materially blocks a faithful interpretation and cannot be resolved from context. Never ask for details already supplied or that the downstream agent can discover. If answers are supplied, integrate them into the rewrite, do not append a Q&A and do not ask further questions. Return only JSON with rewrite (the complete replacement, or empty) and questions (0–3 strings).",
+		data,
 		objectFormat("clarification", {
-			highlights: { type: "array", items: { type: "integer", minimum: 1, maximum: parts.length }, maxItems: 4 },
+			rewrite: { type: "string" },
 			questions: { type: "array", items: { type: "string" }, maxItems: 3 },
 		}),
 	)
@@ -76,19 +82,42 @@ export async function clarify(draft: string, ask: Ask) {
 	try {
 		plan = parse(clarification, response)
 	} catch {
-		return { text: "", questions: [], notice: "Invalid clarification response. Original retained." }
+		return retained("Invalid clarification response. Original retained.")
 	}
-	const questions = [...new Set(plan.questions)]
-	const selected = [...new Set(plan.highlights)].sort((a, b) => a - b).map((i) => parts[i - 1])
-	const body = selected.map((text) => "- " + text).join("\n")
-	const useful =
-		selected.length > 0 &&
-		selected.every(Boolean) &&
-		selected.length < parts.length &&
-		body.length <= Math.min(900, draft.length * 0.65) &&
-		!draft.includes("[Clarify · original excerpts]")
-	const text = useful ? "[Clarify · original excerpts]\n" + body : ""
-	return { text, questions, notice: text || questions.length ? "" : "No additional guidance needed. Original retained." }
+	const candidate = plan.rewrite.trim()
+	const text = candidate === draft.trim() ? "" : candidate
+	const questions = context.answers?.length ? [] : [...new Set(plan.questions)]
+	if (!text && !questions.length) return retained("No rewrite needed. Original retained.")
+	// Reject obvious excerpt augmentation, oversized output and model chatter before auditing semantics.
+	if (
+		text &&
+		(text.length > Math.min(32000, (draft.length + (context.answers ?? []).reduce((n, a) => n + a.answer.length, 0)) * 2 + 500) ||
+			text.includes("[Clarify · original excerpts]") ||
+			text.includes("[User clarifications]") ||
+			(text.startsWith(draft.trim()) && text.length > draft.trim().length))
+	)
+		return retained("Rewrite was not a concise replacement. Original retained.")
+
+	// A second model pass checks the actual candidate, not its self-reported intent.
+	// Model validation is advisory; the editor still requires explicit user approval.
+	const audit = await ask(
+		instruction +
+			" Audit the proposed replacement against the original draft and supplied context/answers. Set faithful false if any requirement, negation, literal, identifier, scope or output constraint is lost or changed, if it invents requirements, solves the task, repeats the draft as an appendix, or adds unnecessary filler. Empty rewrite means original retained. Explicit user answers may resolve ambiguity but do not authorize other changes. Set necessaryQuestions false if any question is redundant, answerable from available context or discoverable by the downstream agent, or not material to interpreting intent. Return only JSON with faithful and necessaryQuestions booleans.",
+		{ ...data, rewrite: text, questions },
+		objectFormat("clarification_fidelity", { faithful: { type: "boolean" }, necessaryQuestions: { type: "boolean" } }),
+	)
+	try {
+		const result = parse(fidelity, audit)
+		if (!result.faithful) return retained("Rewrite failed fidelity review. Original retained.")
+		const approvedQuestions = result.necessaryQuestions ? questions : []
+		return {
+			text,
+			questions: approvedQuestions,
+			notice: text || approvedQuestions.length ? "" : "No rewrite needed. Original retained.",
+		}
+	} catch {
+		return retained("Invalid fidelity review. Original retained.")
+	}
 }
 
 export const acceptanceLevels = {

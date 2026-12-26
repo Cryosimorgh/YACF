@@ -908,6 +908,12 @@ message PromptPreparationRequest {
   string project_query = 4;
   string solution_query = 5;
   string acceptance_level = 6;
+  repeated ClarificationAnswer clarification_answers = 7;
+}
+
+message ClarificationAnswer {
+  string question = 1;
+  string answer = 2;
 }
 
 message PromptPreparationResponse {

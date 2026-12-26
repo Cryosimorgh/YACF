@@ -2,7 +2,15 @@
 import { type PromptPreparationRequest, PromptPreparationResponse } from "@shared/proto/rimeforge/models"
 import { collectAcceptanceProjectContext } from "@/sdk/acceptance-project-context"
 import { parseProviderId } from "@/sdk/model-catalog/provider-id"
-import { type Ask, acceptanceCriteria, clarify, planResearch, type ReadPublic, research } from "@/sdk/prompt-preparation"
+import {
+	type Ask,
+	type ClarifyContext,
+	acceptanceCriteria,
+	clarify,
+	planResearch,
+	type ReadPublic,
+	research,
+} from "@/sdk/prompt-preparation"
 import { validateDiscoveryEndpoint } from "@/sdk/yacf-profile-policy"
 import { fetch } from "@/shared/net"
 import type { Controller } from ".."
@@ -114,7 +122,32 @@ export async function preparePrompt(
 			if (job.signal.aborted) throw Error("Prompt preparation cancelled.")
 			return PromptPreparationResponse.create(await acceptanceCriteria(draft, request.acceptanceLevel, ask, project))
 		}
-		if (action === "clarify") return PromptPreparationResponse.create(await clarify(draft, ask))
+		if (action === "clarify") {
+			const context: ClarifyContext = { conversation: controller.getClarifyConversationContext() }
+			// Use only the trusted open workspace, never a home-directory fallback.
+			try {
+				const root = await controller.getAcceptanceWorkspaceRoot()
+				if (root) {
+					const project = collectAcceptanceProjectContext(root, draft)
+					context.project = {
+						project: project.project,
+						files: [
+							...project.files.filter((f) => f.kind === "source").slice(0, 2),
+							...project.files.filter((f) => f.kind === "test").slice(0, 1),
+							...project.files.filter((f) => f.kind === "guidance").slice(0, 1),
+						].map((f) => ({ ...f, excerpt: f.excerpt.slice(0, 800) })),
+					}
+				}
+			} catch {
+				/* Clarify remains useful without workspace evidence. */
+			}
+			if (job.signal.aborted) throw Error("Prompt preparation cancelled.")
+			const answers = request.clarificationAnswers ?? []
+			if (answers.length > 3 || answers.some((a) => a.question.length > 320 || a.answer.length > 4000))
+				throw Error("Clarification answers are too long.")
+			context.answers = answers.filter((a) => a.question.trim() && a.answer.trim())
+			return PromptPreparationResponse.create(await clarify(draft, ask, context))
+		}
 		if (action === "plan") return PromptPreparationResponse.create(await planResearch(draft, ask))
 		if (action === "research") return PromptPreparationResponse.create({ text: await research(draft, request, ask, read) })
 		throw new Error("Unknown preparation action.")

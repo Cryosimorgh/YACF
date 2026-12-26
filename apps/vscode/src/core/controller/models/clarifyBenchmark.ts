@@ -145,6 +145,7 @@ export async function clarifyBenchmark(controller: Controller, request: ClarifyB
 		trials: [],
 		settings: {
 			temperature: 0.2,
+			clarifyStrategy: "semantic-rewrite-v1",
 			outputLimit,
 			research: "Live GitHub/Stack Overflow; public keywords only; successful identical URL responses cached per run.",
 			scope: custom

@@ -1720,6 +1720,28 @@ export class Controller {
 		return persisted.length > live.length ? persisted : live
 	}
 
+	/** Bounded, current-chat evidence only; never tool logs, reasoning or cross-chat memory. */
+	getClarifyConversationContext(): { role: "user" | "assistant"; text: string }[] {
+		const messages = this.task?.messageStateHandler.getRimeforgeMessages() ?? []
+		return messages
+			.filter(
+				(m) =>
+					m.type === "say" &&
+					!m.partial &&
+					!!m.text &&
+					["task", "user_feedback", "text", "completion_result", "plan_completion_result"].includes(m.say ?? ""),
+			)
+			.slice(-6)
+			.map((m) => ({
+				role: m.say === "task" || m.say === "user_feedback" ? "user" : "assistant",
+				text: m.text!
+					.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[redacted]")
+					.replace(/(?:api[_-]?key|password|access[_-]?token|client[_-]?secret)\s*[:=]\s*[^\n]+/gi, "[redacted credential]")
+					.replace(/\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9_]{20,})\b/g, "[redacted]")
+					.slice(0, 1200),
+			}))
+	}
+
 	/** Resolve the workspace for acceptance planning without falling back to the user's home directory. */
 	async getAcceptanceWorkspaceRoot(): Promise<string | undefined> {
 		const roots = await getWindowWorkspaceRoots()
