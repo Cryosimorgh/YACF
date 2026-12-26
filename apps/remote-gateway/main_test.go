@@ -10,7 +10,9 @@ func TestRoutingAndStall(t *testing.T){
  s:=`{"id":"`+id+`","project":"Demo","taskId":"task","phase":"streaming","running":true,"ready":true}`
  req(t,g.mobile(),"GET","/projects","desk","",401)
  req(t,g.desktop(),"POST","/desktop/poll","desk",s,200)
- clock+=121000;req(t,g.desktop(),"POST","/desktop/poll","desk",s,200)
+ // Maintain heartbeats while simulating a stalled task; a 121s gap expires the registration.
+ for i:=0;i<12;i++{clock+=10000;req(t,g.desktop(),"POST","/desktop/poll","desk",s,200)}
+ clock+=1000;req(t,g.desktop(),"POST","/desktop/poll","desk",s,200)
  w:=req(t,g.mobile(),"GET","/projects","phone","",200);if !strings.Contains(w.Body.String(),"possibly_stalled"){t.Fatal(w.Body.String())}
  cmd:=`{"id":"`+cid+`","projectId":"`+id+`","taskId":"task","action":"stop"}`
  req(t,g.mobile(),"POST","/commands","phone",cmd,202)

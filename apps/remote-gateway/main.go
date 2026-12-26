@@ -439,10 +439,20 @@ func main(){
  grace:=flag.Int("grace",90,"seconds before foreground completion alert")
  maxWorkstations:=flag.Int("max-workstations",128,"Maximum concurrently registered workstation identities")
  local:=flag.Bool("local",false,"Legacy direct single-PC mode (not needed for a shared relay)")
+ tunnelHost:=flag.String("tunnel-host","","Run an outbound inference host using this JSON config")
+ tunnelClient:=flag.String("tunnel-client","","Run a loopback inference client using this JSON config")
+ generateKey:=flag.Bool("generate-tunnel-key",false,"Generate an independent end-to-end tunnel key")
  flag.Parse()
+ if *generateKey {key,e:=randomSecret();if e!=nil{log.Fatal(e)};fmt.Println(key);return}
  home,err:=os.UserHomeDir();if err!=nil{log.Fatal(err)}
  dir:=filepath.Join(home,".rimeforge","remote");if err=os.MkdirAll(dir,0700);err!=nil{log.Fatal(err)}
+ if *tunnelHost!=""||*tunnelClient!="" {
+  if *tunnelHost!=""&&*tunnelClient!=""{log.Fatal("Select one tunnel endpoint role")}
+  file:=*tunnelHost;if file==""{file=*tunnelClient};c,e:=readEndpointConfig(file);if e!=nil{log.Fatal(e)}
+  if *tunnelHost!=""{e=runTunnelHost(c,dir)}else{e=runTunnelClient(c)};if e!=nil{log.Fatal(e)};return
+ }
  updater:=newGatewayUpdater(dir)
+ if len(os.Args)==1&&launchPlatformGUI(dir,updater){return}
  var ml,extensionListener net.Listener
  autoUpdate:=false
  lanOnly:=false
@@ -524,6 +534,9 @@ func main(){
   fmt.Println("No server-generated pairing token or user provisioning. Each workstation generates its own credentials.")
   fmt.Println("In RimeForge use Remote: Connect to Relay, then copy the PC's pairing code to Android.")
   relay:=newWorkstationRelay(*maxWorkstations,int64(*stall)*1000,int64(*grace)*1000)
+  registry,e:=newRegistry(registryPath(dir));if e!=nil{log.Fatal(e)}
+  relay.registry=registry;relay.tunnel=newTunnelHub(registry)
+  go func(){for range time.NewTicker(time.Second).C{relay.tunnel.enforce()}}()
   if extensionListener!=nil{
    mobileEndpoint:=relayMobileEndpoint(ml.Addr(),*advertised,*overlay||lanOnly)
    fmt.Printf("Fixed local extension endpoint: https://%s (same relay certificate)\n",extensionListener.Addr())

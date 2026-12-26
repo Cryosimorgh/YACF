@@ -36,10 +36,10 @@ jobs:
         run: |
           go test -race ./...
           mkdir -p ../../remote-dist
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-X main.gatewayVersion=remote-v$REMOTE_VERSION" -o ../../remote-dist/rimeforge-remote-gateway-windows-amd64.exe .
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H=windowsgui -X main.gatewayVersion=remote-v$REMOTE_VERSION" -o ../../remote-dist/rimeforge-remote-gateway-windows-amd64.exe .
           GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-X main.gatewayVersion=remote-v$REMOTE_VERSION" -o ../../remote-dist/rimeforge-remote-gateway-linux-amd64 .
           mkdir -p ../../remote-bridge
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-X main.gatewayVersion=remote-v1.0.$REMOTE_CODE" -o ../../remote-bridge/rimeforge-remote-gateway-windows-amd64.exe .
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H=windowsgui -X main.gatewayVersion=remote-v1.0.$REMOTE_CODE" -o ../../remote-bridge/rimeforge-remote-gateway-windows-amd64.exe .
           GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-X main.gatewayVersion=remote-v1.0.$REMOTE_CODE" -o ../../remote-bridge/rimeforge-remote-gateway-linux-amd64 .
       - uses: actions/setup-node@v4
         with:
