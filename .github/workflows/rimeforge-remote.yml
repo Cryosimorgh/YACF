@@ -6,6 +6,7 @@ on:
       - 'apps/remote-android/**'
       - 'apps/remote-gateway/**'
       - 'apps/vscode/src/hosts/vscode/rimeforge-relay-tls.ts'
+      - 'apps/vscode/src/sdk/relay-inference.ts'
       - '.github/workflows/rimeforge-remote.yml'
   workflow_dispatch:
 permissions:
@@ -47,6 +48,8 @@ jobs:
           node-version: '22.x'
       - name: Test desktop TLS transport against real relay with proxy interception
         run: node --experimental-strip-types apps/remote-gateway/test-desktop-transport.mjs
+      - name: Test VS Code inference provider against real relay
+        run: node --experimental-strip-types apps/remote-gateway/test-inference-provider.mjs remote-dist/rimeforge-remote-gateway-linux-amd64
       - uses: actions/upload-artifact@v4
         with:
           name: remote-gateway

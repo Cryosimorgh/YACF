@@ -1,6 +1,8 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { normalizeYacfReasoningStyle, type YacfReasoningStyle } from "./yacf-reasoning-style"
 
+import { isRelayInferenceUrl, normalizeRelayKey, relayOrigin } from "./relay-inference"
+
 export const YACF_REASONING_EFFORTS = ["default", "none", "low", "medium", "high", "xhigh"] as const
 export type YacfReasoningEffort = (typeof YACF_REASONING_EFFORTS)[number]
 
@@ -70,7 +72,7 @@ export function validateYacfProfile(
 		supportsVision: fields.supportsVision,
 		reasoningEffort: normalizeYacfReasoningEffort(fields.reasoningEffort),
 		reasoningStyle: normalizeYacfReasoningStyle(fields.reasoningStyle),
-		apiKey: key,
+		apiKey: normalizeRelayKey(baseUrl, key),
 	}
 }
 export function redactYacfProfile(profile: YacfStoredProfile) {
@@ -101,12 +103,13 @@ export function validateDiscoveryEndpoint(raw: string): string {
 	) {
 		throw new Error("Use an HTTP(S) API base URL without embedded credentials, query or fragment.")
 	}
+	if (isRelayInferenceUrl(baseUrl)) relayOrigin(baseUrl)
 	return baseUrl
 }
 export function discoveryCredentials(rawUrl: string, explicitKey?: string, saved?: YacfStoredProfile) {
 	const baseUrl = validateDiscoveryEndpoint(rawUrl)
 	const apiKey = explicitKey?.trim() || (saved?.baseUrl === baseUrl ? saved.apiKey : "")
-	return { baseUrl, apiKey }
+	return { baseUrl, apiKey: normalizeRelayKey(baseUrl, apiKey) }
 }
 export function parseDiscoveredModels(payload: unknown): string[] {
 	if (!payload || typeof payload !== "object" || !("data" in payload) || !Array.isArray(payload.data)) {

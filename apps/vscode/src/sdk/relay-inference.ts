@@ -1,0 +1,260 @@
+// Private inference transport: no local proxy, no direct model endpoint.
+import { createHash, timingSafeEqual } from "node:crypto"
+import { Agent, request as httpRequest } from "node:http"
+import { isIP } from "node:net"
+import { Readable } from "node:stream"
+import { connect, type TLSSocket } from "node:tls"
+import { createGzip } from "node:zlib"
+
+const marker = "https://rimeforge-relay.invalid/"
+const prefix = "rf-tunnel:"
+const hex64 = /^[a-f0-9]{64}$/i
+const limit = 64 * 1024 * 1024
+
+export function isRelayInferenceUrl(url?: string): boolean {
+	return !!url?.startsWith(marker)
+}
+
+export function relayOrigin(baseUrl: string): URL {
+	if (!isRelayInferenceUrl(baseUrl) || !baseUrl.endsWith("/v1")) throw new Error("Invalid relay profile URL.")
+	const url = new URL(decodeURIComponent(baseUrl.slice(marker.length, -3)).trim())
+	if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+		throw new Error("Relay must be an HTTPS origin.")
+	}
+	return url
+}
+
+interface Pairing {
+	Account: string
+	Token: string
+	RelayFingerprint: string
+	HostFingerprint: string
+	EndToEndKey: string
+}
+
+export function parseRelayPairing(baseUrl: string, key: string): Pairing {
+	const relay = relayOrigin(baseUrl)
+	let p: Pairing & { Relay?: string }
+	try {
+		p = JSON.parse(key.startsWith(prefix) ? key.slice(prefix.length) : key)
+	} catch {
+		throw new Error("Paste the model host's client pairing JSON.")
+	}
+	if (
+		!p ||
+		typeof p.Account !== "string" ||
+		!/^[a-f0-9]{16}$/i.test(p.Account) ||
+		![p.Token, p.RelayFingerprint, p.HostFingerprint, p.EndToEndKey].every((s) => typeof s === "string" && hex64.test(s)) ||
+		(p.Relay !== undefined && (typeof p.Relay !== "string" || p.Relay.replace(/\/$/, "") !== relay.origin))
+	) {
+		throw new Error("Invalid relay pairing credentials or relay address.")
+	}
+	return {
+		Account: p.Account,
+		Token: p.Token,
+		RelayFingerprint: p.RelayFingerprint,
+		HostFingerprint: p.HostFingerprint,
+		EndToEndKey: p.EndToEndKey,
+	}
+}
+
+export function normalizeRelayKey(baseUrl: string, key: string): string {
+	if (isRelayInferenceUrl(baseUrl)) return prefix + JSON.stringify(parseRelayPairing(baseUrl, key))
+	if (key.startsWith(prefix)) throw new Error("Relay credentials cannot be used with a direct API.")
+	if (key.startsWith("{")) {
+		let candidate: unknown
+		try {
+			candidate = JSON.parse(key)
+		} catch {
+			/* ordinary API key */
+		}
+		if (candidate && typeof candidate === "object" && "EndToEndKey" in candidate && "RelayFingerprint" in candidate) {
+			throw new Error("Relay credentials cannot be used with a direct API.")
+		}
+	}
+	return key
+}
+
+function verifyPin(socket: TLSSocket, pin: string) {
+	const cert = socket.getPeerCertificate()
+	const now = Date.now()
+	if (
+		!cert.raw ||
+		!(now >= Date.parse(cert.valid_from) && now <= Date.parse(cert.valid_to)) ||
+		!timingSafeEqual(createHash("sha256").update(cert.raw).digest(), Buffer.from(pin, "hex"))
+	) {
+		throw new Error("Relay or model host certificate fingerprint mismatch.")
+	}
+}
+
+function handshake(socket: TLSSocket, pin: string, signal: AbortSignal): Promise<TLSSocket> {
+	return new Promise((resolve, reject) => {
+		const abort = () => socket.destroy(new Error("Inference request cancelled."))
+		const timer = setTimeout(() => socket.destroy(new Error("Tunnel TLS handshake timed out.")), 10000)
+		const cleanup = () => {
+			clearTimeout(timer)
+			signal.removeEventListener("abort", abort)
+			socket.off("error", fail)
+			socket.off("close", closed)
+		}
+		const fail = (err: Error) => {
+			cleanup()
+			reject(err)
+		}
+		const closed = () => fail(new Error("Tunnel TLS connection closed."))
+		socket.once("error", fail)
+		socket.once("close", closed)
+		socket.once("secureConnect", () => {
+			try {
+				verifyPin(socket, pin)
+				cleanup()
+				resolve(socket)
+			} catch (err) {
+				cleanup()
+				socket.destroy()
+				reject(err)
+			}
+		})
+		signal.addEventListener("abort", abort, { once: true })
+		if (signal.aborted) abort()
+	})
+}
+
+async function openTunnel(relay: URL, p: Pairing, signal: AbortSignal): Promise<TLSSocket> {
+	const host = relay.hostname.replace(/^\[|\]$/g, "")
+	const outer = connect({
+		host,
+		port: Number(relay.port || 443),
+		servername: isIP(host) ? undefined : host,
+		rejectUnauthorized: false,
+		minVersion: "TLSv1.2",
+		ALPNProtocols: ["http/1.1"],
+	})
+	try {
+		await handshake(outer, p.RelayFingerprint, signal)
+		await new Promise<void>((resolve, reject) => {
+			let bytes = Buffer.alloc(0)
+			const timeout = setTimeout(() => outer.destroy(new Error("Relay connection timed out.")), 10000)
+			const abort = () => outer.destroy(new Error("Inference request cancelled."))
+			const cleanup = () => {
+				clearTimeout(timeout)
+				signal.removeEventListener("abort", abort)
+				outer.off("data", data)
+				outer.off("error", fail)
+				outer.off("end", end)
+			}
+			const fail = (e: Error) => {
+				cleanup()
+				reject(e)
+			}
+			const end = () => fail(new Error("Relay closed the connection."))
+			const data = (chunk: Buffer) => {
+				bytes = Buffer.concat([bytes, chunk])
+				const boundary = bytes.indexOf("\r\n\r\n")
+				if (boundary < 0 && bytes.length <= 16384) return
+				cleanup()
+				const code = /^HTTP\/1\.[01] (\d{3}) /.exec(bytes.toString("ascii", 0, boundary))
+				if (!code || code[1] !== "200") {
+					reject(
+						new Error(
+							code
+								? `Relay tunnel HTTP ${code[1]} (check account or model host availability).`
+								: "Invalid relay response.",
+						),
+					)
+					return
+				}
+				outer.pause()
+				if (bytes.length > boundary + 4) outer.unshift(bytes.subarray(boundary + 4))
+				resolve()
+			}
+			outer.on("data", data)
+			outer.once("error", fail)
+			outer.once("end", end)
+			signal.addEventListener("abort", abort, { once: true })
+			if (signal.aborted) {
+				abort()
+				return
+			}
+			outer.write(
+				`CONNECT /tunnel/client/${p.Account} HTTP/1.1\r\nHost: ${relay.host}\r\nAuthorization: Bearer ${p.Token}\r\n\r\n`,
+			)
+		})
+		const inner = connect({ socket: outer, rejectUnauthorized: false, minVersion: "TLSv1.2" })
+		outer.resume()
+		return await handshake(inner, p.HostFingerprint, signal)
+	} catch (error) {
+		outer.destroy()
+		throw error
+	}
+}
+
+/** A fresh slot for each request; never retry a possibly executed generation. */
+export function createRelayInferenceFetch(baseUrl: string, key: string): typeof fetch {
+	const relay = relayOrigin(baseUrl)
+	const pairing = parseRelayPairing(baseUrl, key)
+	return (async (input, init) => {
+		const request = new Request(input, init)
+		const route = request.url.slice(baseUrl.length)
+		if (
+			!request.url.startsWith(baseUrl + "/") ||
+			!(
+				(request.method === "GET" && route === "/models") ||
+				(request.method === "POST" && ["/chat/completions", "/responses", "/embeddings"].includes(route))
+			)
+		) {
+			throw new Error("Inference tunnel route not permitted.")
+		}
+		const signal = request.signal
+		const socket = await openTunnel(relay, pairing, signal)
+		const agent = Object.assign(new Agent({ keepAlive: false }), { createConnection: () => socket })
+		return new Promise<Response>((resolve, reject) => {
+			const req = httpRequest(
+				{
+					host: "private-model",
+					path: "/v1" + route,
+					method: request.method,
+					agent,
+					signal,
+					headers: {
+						Authorization: "Bearer " + pairing.EndToEndKey,
+						Accept: request.headers.get("accept") || "*/*",
+						...(request.method === "POST" ? { "Content-Type": "application/json", "Content-Encoding": "gzip" } : {}),
+					},
+				},
+				(res) => {
+					const headers = new Headers()
+					for (const [name, val] of Object.entries(res.headers))
+						if (val != null) headers.set(name, Array.isArray(val) ? val.join(", ") : val)
+					const body = [204, 205, 304].includes(res.statusCode || 502)
+						? null
+						: (Readable.toWeb(res) as unknown as ReadableStream<Uint8Array>)
+					if (!body) res.resume()
+					res.once("close", () => agent.destroy())
+					resolve(new Response(body, { status: res.statusCode || 502, headers }))
+				},
+			)
+			req.once("error", (e) => {
+				agent.destroy()
+				socket.destroy()
+				reject(e)
+			})
+			if (request.method === "POST" && request.body) {
+				let size = 0
+				const source = Readable.fromWeb(request.body as unknown as import("node:stream/web").ReadableStream)
+				const gzip = createGzip()
+				source.on("data", (chunk) => {
+					size += chunk.length
+					if (size > limit) source.destroy(new Error("Inference request exceeds 64 MiB."))
+				})
+				source.once("error", (e) => req.destroy(e))
+				gzip.once("error", (e) => req.destroy(e))
+				req.once("close", () => {
+					source.destroy()
+					gzip.destroy()
+				})
+				source.pipe(gzip).pipe(req)
+			} else req.end()
+		})
+	}) as typeof fetch
+}

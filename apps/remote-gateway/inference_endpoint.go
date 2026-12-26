@@ -25,7 +25,7 @@ type endpointConfig struct {
 	Relay, RelayFingerprint, Account, Token string
 	HostFingerprint, EndToEndKey            string
 	Target, Listen, LocalAPIKey             string
-	ModelAPIKey                             string
+	ModelAPIKey, ClientToken                string
 	Slots                                   int
 }
 
@@ -162,6 +162,24 @@ func runTunnelHost(c endpointConfig, dir string) error {
 	}
 	if e = os.WriteFile(filepath.Join(hostDir, "fingerprint.txt"), []byte(fp+"\n"), 0600); e != nil {
 		return e
+	}
+	// Client credentials are never registered with the relay by this host.
+	// The optional client token is used only to export a private pairing file.
+	if c.ClientToken != "" {
+		if !localSecretPattern.MatchString(c.ClientToken) || c.ClientToken == c.Token {
+			return errors.New("provide a distinct relay client token for pairing export")
+		}
+		pairing, err := json.MarshalIndent(struct {
+			Relay, RelayFingerprint, Account, Token, HostFingerprint, EndToEndKey string
+		}{c.Relay, c.RelayFingerprint, c.Account, c.ClientToken, fp, c.EndToEndKey}, "", "  ")
+		if err != nil {
+			return err
+		}
+		file := filepath.Join(hostDir, "client-pairing.json")
+		if err = os.WriteFile(file, pairing, 0600); err != nil {
+			return err
+		}
+		fmt.Println("Client pairing file:", file)
 	}
 	fmt.Println("Model host fingerprint:", fp)
 	fmt.Println("Host slots are outbound only. Keep the end-to-end key private.")

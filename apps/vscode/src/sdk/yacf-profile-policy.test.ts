@@ -81,3 +81,30 @@ describe("profile reasoning style", () => {
 		expect(() => validateYacfProfile({ ...fields, reasoningStyle: "raw-token-ids" }, "key")).toThrow()
 	})
 })
+
+describe("relay profiles", () => {
+	const relay = "https://relay.example:8789"
+	const baseUrl = "https://rimeforge-relay.invalid/" + encodeURIComponent(relay) + "/v1"
+	const bundle = JSON.stringify({
+		Relay: relay,
+		Account: "a".repeat(16),
+		Token: "b".repeat(64),
+		RelayFingerprint: "c".repeat(64),
+		HostFingerprint: "d".repeat(64),
+		EndToEndKey: "e".repeat(64),
+	})
+	it("stores pairing credentials and never exposes them in the profile response", () => {
+		const saved = validateYacfProfile({ ...fields, baseUrl }, bundle)
+		expect(saved.apiKey).toMatch(/^rf-tunnel:/)
+		expect(redactYacfProfile(saved)).not.toHaveProperty("apiKey")
+		expect(discoveryCredentials(baseUrl, undefined, saved).apiKey).toBe(saved.apiKey)
+		expect(() => discoveryCredentials(fields.baseUrl, saved.apiKey)).toThrow()
+		expect(() => discoveryCredentials(fields.baseUrl, bundle)).toThrow()
+	})
+	it("rejects incomplete pairing and changing the relay origin", () => {
+		expect(() => validateYacfProfile({ ...fields, baseUrl }, "{}")).toThrow()
+		expect(() =>
+			validateYacfProfile({ ...fields, baseUrl: baseUrl.replace("relay.example", "other.example") }, bundle),
+		).toThrow()
+	})
+})

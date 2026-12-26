@@ -4,6 +4,17 @@ import { VSCodeButton } from "@vscode/webview-ui-toolkit/react"
 import { useEffect, useRef, useState } from "react"
 import { ModelsServiceClient } from "@/services/grpc-client"
 
+const relayPrefix = "https://rimeforge-relay.invalid/"
+const isRelay = (url: string) => url.startsWith(relayPrefix)
+const relayAddress = (url: string) => {
+	if (!isRelay(url)) return url
+	try {
+		return decodeURIComponent(url.slice(relayPrefix.length, -3))
+	} catch {
+		return ""
+	}
+}
+const relayUrl = (origin: string) => relayPrefix + encodeURIComponent(origin) + "/v1"
 const blank = (): YacfApiProfile =>
 	YacfApiProfile.create({ name: "", baseUrl: "", modelId: "", contextWindow: 32768, maxTokens: 4096 })
 const reasoningOptions = [
@@ -69,6 +80,7 @@ export function YacfApiProfiles() {
 		setDiscoveryError("")
 		setDiscovery("idle")
 		if (draftId === undefined || !draftUrl?.trim()) return
+		if (isRelay(draftUrl) && (!relayAddress(draftUrl) || (!key && !draft?.hasApiKey))) return
 		try {
 			const url = new URL(draftUrl)
 			if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) return
@@ -154,7 +166,9 @@ export function YacfApiProfiles() {
 				{active && (
 					<div className="flex flex-col gap-1">
 						<span className="text-xs font-semibold break-all">{active.modelId}</span>
-						<span className={muted + " break-all"}>{active.baseUrl}</span>
+						<span className={muted + " break-all"}>
+							{isRelay(active.baseUrl) ? "Via relay: " + relayAddress(active.baseUrl) : active.baseUrl}
+						</span>
 						<span className={muted}>
 							{active.contextWindow.toLocaleString()} context · {active.maxTokens.toLocaleString()} output
 						</span>
@@ -196,7 +210,9 @@ export function YacfApiProfiles() {
 							key={p.id}>
 							<div className="min-w-0 flex-1">
 								<div className="font-medium break-all">{p.name}</div>
-								<div className={muted + " break-all"}>{p.baseUrl}</div>
+								<div className={muted + " break-all"}>
+									{isRelay(p.baseUrl) ? "Via relay: " + relayAddress(p.baseUrl) : p.baseUrl}
+								</div>
 							</div>
 							<div className="flex gap-2">
 								<VSCodeButton appearance="secondary" disabled={busy || !!draft} onClick={() => edit(p)}>
@@ -216,7 +232,28 @@ export function YacfApiProfiles() {
 				<section className={panel}>
 					<div className="font-semibold">{draft.id ? "Edit API profile" : "New API profile"}</div>
 					<label className="flex flex-col gap-1">
-						Base URL
+						Connection method
+						<select
+							className={fieldClass}
+							disabled={busy}
+							value={isRelay(draft.baseUrl) ? "relay" : "direct"}
+							onChange={(e) => {
+								++discoverySeq.current
+								setModels([])
+								setKey("")
+								setDraft({
+									...draft,
+									baseUrl: e.target.value === "relay" ? relayUrl("") : "",
+									modelId: "",
+									hasApiKey: false,
+								})
+							}}>
+							<option value="direct">Direct API</option>
+							<option value="relay">Through RimeForge relay</option>
+						</select>
+					</label>
+					<label className="flex flex-col gap-1">
+						{isRelay(draft.baseUrl) ? "Relay server URL" : "Base URL"}
 						<input
 							className={fieldClass}
 							disabled={busy}
@@ -228,22 +265,24 @@ export function YacfApiProfiles() {
 									d
 										? {
 												...d,
-												baseUrl: e.target.value,
+												baseUrl: isRelay(d.baseUrl) ? relayUrl(e.target.value) : e.target.value,
 												modelId: "",
 												hasApiKey:
 													d.hasApiKey &&
-													e.target.value.trim().replace(/\/+$/, "") ===
+													(isRelay(d.baseUrl)
+														? relayUrl(e.target.value)
+														: e.target.value.trim().replace(/\/+$/, "")) ===
 														data?.profiles.find((p) => p.id === d.id)?.baseUrl,
 											}
 										: d,
 								)
 							}}
-							placeholder="http://192.168.1.10:8000/v1"
-							value={draft.baseUrl}
+							placeholder={isRelay(draft.baseUrl) ? "https://relay.example:8789" : "http://192.168.1.10:8000/v1"}
+							value={relayAddress(draft.baseUrl)}
 						/>
 					</label>
 					<label className="flex flex-col gap-1">
-						API key
+						{isRelay(draft.baseUrl) ? "Client pairing credentials (JSON)" : "API key"}
 						<input
 							autoComplete="off"
 							className={fieldClass}
@@ -253,17 +292,28 @@ export function YacfApiProfiles() {
 								setModels([])
 								setKey(e.target.value)
 							}}
-							placeholder={draft.hasApiKey ? "Saved key (unchanged server only)" : "Key or local dummy key"}
+							placeholder={
+								draft.hasApiKey
+									? "Saved credentials (unchanged server only)"
+									: isRelay(draft.baseUrl)
+										? "Paste client pairing JSON"
+										: "Key or local dummy key"
+							}
 							type="password"
 							value={key}
 						/>
 					</label>
+					{isRelay(draft.baseUrl) && (
+						<p className={muted}>
+							Use the client pairing JSON generated on the model PC. No exposed model URL or local proxy is needed.
+						</p>
+					)}
 					<div className="flex flex-col gap-1">
 						<div className="flex items-center justify-between gap-2">
 							<label htmlFor="yacf-discovered-model">Model ID</label>
 							<VSCodeButton
 								appearance="secondary"
-								disabled={busy || discovery === "loading" || !draft.baseUrl.trim()}
+								disabled={busy || discovery === "loading" || !relayAddress(draft.baseUrl).trim()}
 								onClick={() => setReload((n) => n + 1)}>
 								Find models
 							</VSCodeButton>
@@ -396,7 +446,12 @@ export function YacfApiProfiles() {
 					<div className="flex gap-2 pt-2 border-t border-[var(--vscode-widget-border,#666)]">
 						<VSCodeButton
 							appearance="primary"
-							disabled={busy || !draft.modelId.trim() || !draft.baseUrl.trim()}
+							disabled={
+								busy ||
+								!draft.modelId.trim() ||
+								!relayAddress(draft.baseUrl).trim() ||
+								(isRelay(draft.baseUrl) && !key && !draft.hasApiKey)
+							}
 							onClick={() =>
 								void request(
 									"save",

@@ -1,3 +1,4 @@
+import { createRelayInferenceFetch, isRelayInferenceUrl, normalizeRelayKey } from "@/sdk/relay-inference"
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { StringArray } from "@shared/proto/rimeforge/common"
 import { OpenAiModelsRequest } from "@shared/proto/rimeforge/models"
@@ -33,6 +34,15 @@ export async function refreshOpenAiModels(controller: Controller, request: OpenA
 			return StringArray.create({ values: [] })
 		}
 
+		if (isRelayInferenceUrl(baseUrl)) {
+			const response = await createRelayInferenceFetch(baseUrl, apiKey ?? "")(`${baseUrl}/models`, {
+				signal: AbortSignal.timeout(15000),
+			})
+			if (!response.ok) return StringArray.create({ values: [] })
+			const payload = (await response.json()) as { data?: { id: string }[] }
+			return StringArray.create({ values: [...new Set(payload.data?.map((model) => model.id) ?? [])] })
+		}
+		if (apiKey) normalizeRelayKey(baseUrl, apiKey)
 		const config: AxiosRequestConfig = {
 			headers: {
 				...(providerConfig.headers ?? {}),

@@ -1,3 +1,4 @@
+import { createRelayInferenceFetch, isRelayInferenceUrl, normalizeRelayKey } from "./relay-inference"
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { applyYacfReasoningStyle, normalizeYacfReasoningStyle } from "./yacf-reasoning-style"
 // Replaces classic task creation from src/core/task/index.ts (see origin/main)
@@ -761,7 +762,13 @@ function isLocalNetworkUrl(baseUrl: string | undefined): boolean {
 	return !host.includes(".") || /\.(localhost|local|internal)$/.test(host)
 }
 
-export function resolveProviderFetch(sdkProviderId: string, baseUrl: string | undefined): typeof globalThis.fetch {
+export function resolveProviderFetch(
+	sdkProviderId: string,
+	baseUrl: string | undefined,
+	apiKey?: string,
+): typeof globalThis.fetch {
+	if (baseUrl && isRelayInferenceUrl(baseUrl)) return createRelayInferenceFetch(baseUrl, apiKey ?? "")
+	if (apiKey) normalizeRelayKey(baseUrl ?? "", apiKey)
 	return LOCAL_SERVER_PROVIDERS.has(sdkProviderId) && isLocalNetworkUrl(baseUrl) ? fetchWithoutIdleTimeouts : fetch
 }
 
@@ -1153,7 +1160,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		...(azureProviderConfig ?? {}),
 		providerId: sdkProviderId,
 		modelId,
-		...(apiKey ? { apiKey } : {}),
+		...(apiKey ? { apiKey: isRelayInferenceUrl(baseUrl) ? "rimeforge-relay" : apiKey } : {}),
 		...(baseUrl !== undefined ? { baseUrl } : {}),
 		...(apiLine !== undefined ? { apiLine } : {}),
 		...(knownModels && Object.keys(knownModels).length > 0 ? { knownModels } : {}),
@@ -1161,13 +1168,13 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		// straight from providerConfig — notably the compaction summarizer, which
 		// otherwise falls back to a small default output cap (RIMEFORGE-2911).
 		...(maxTokensPerTurn !== undefined ? { maxOutputTokens: maxTokensPerTurn } : {}),
-		fetch: resolveProviderFetch(sdkProviderId, baseUrl),
+		fetch: resolveProviderFetch(sdkProviderId, baseUrl, apiKey),
 	}
 
 	const config: CoreSessionConfig = {
 		providerId: sdkProviderId,
 		modelId,
-		apiKey,
+		apiKey: isRelayInferenceUrl(baseUrl) ? "rimeforge-relay" : apiKey,
 		baseUrl,
 		providerConfig,
 		// Also expose the catalog at the top level: manual compaction

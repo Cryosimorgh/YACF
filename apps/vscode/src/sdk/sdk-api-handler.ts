@@ -1,4 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { isRelayInferenceUrl } from "./relay-inference"
 // Replaces classic src/core/api buildApiHandler (see origin/main).
 //
 // Builds an SDK ApiHandler (from `@rimeforge/llms`) directly from the extension's
@@ -136,13 +137,13 @@ export function buildSdkProviderConfig(
 	const base: ProviderConfig = {
 		providerId: sdkProviderId,
 		modelId: modelId ?? "",
-		apiKey: apiKey ?? "",
+		apiKey: isRelayInferenceUrl(baseUrl) ? "rimeforge-relay" : (apiKey ?? ""),
 		baseUrl,
 		...(headers ? { headers } : {}),
 		...(vertexProviderConfig ?? {}),
 		// Proxy-aware fetch (see .rimeforgerules/network.md); local model servers get
 		// the variant without undici's idle timeouts.
-		fetch: resolveProviderFetch(sdkProviderId, baseUrl),
+		fetch: resolveProviderFetch(sdkProviderId, baseUrl, apiKey),
 		// Bedrock needs its region + structured AWS auth options forwarded to the
 		// SDK gateway. Without these, a pasted Bedrock API key / region is dropped.
 		...(providerId === "bedrock" ? buildBedrockProviderConfig(configuration, mode) : {}),

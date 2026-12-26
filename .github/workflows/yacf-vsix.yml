@@ -85,6 +85,12 @@ jobs:
       - name: Verify prompt preparation and benchmark regression
         working-directory: apps/vscode
         run: bun run test:vitest src/sdk/prompt-preparation.test.ts src/sdk/clarify-benchmark.test.ts
+      - name: Verify relay and direct profile configuration
+        working-directory: apps/vscode
+        run: bun run test:vitest src/sdk/yacf-profile-policy.test.ts src/core/controller/models/__tests__/refreshOpenAiModels.test.ts
+      - name: Verify relay profile settings UI
+        working-directory: apps/vscode/webview-ui
+        run: bun run test src/components/settings/YacfApiProfiles.test.tsx
       - name: Verify bounded reasoning transport and history recovery
         working-directory: apps/vscode
         run: bun run test:vitest src/sdk/reasoning-buffer.test.ts src/sdk/message-translator.test.ts
