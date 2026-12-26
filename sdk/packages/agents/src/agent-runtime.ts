@@ -1901,7 +1901,6 @@ export class AgentRuntime {
 		let finishReason: AgentModelFinishReason = "unknown";
 		let requestId: string | undefined;
 		let accumulatedText = "";
-		let accumulatedReasoning = "";
 
 		for await (const event of stream) {
 			if (steerController.signal.aborted) break;
@@ -1944,7 +1943,6 @@ export class AgentRuntime {
 					break;
 				}
 				case "reasoning-delta": {
-					accumulatedReasoning += event.text;
 					const last = sequence.at(-1);
 					if (last?.type === "part" && last.part.type === "reasoning") {
 						last.part.text += event.text;
@@ -1966,7 +1964,6 @@ export class AgentRuntime {
 						snapshot: this.snapshot(),
 						iteration: this.state.iteration,
 						text: event.text,
-						accumulatedText: accumulatedReasoning,
 						redacted: event.redacted,
 						metadata: event.metadata,
 					});

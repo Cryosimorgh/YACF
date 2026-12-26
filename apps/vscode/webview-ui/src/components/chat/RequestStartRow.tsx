@@ -16,6 +16,7 @@ interface RequestStartRowProps {
 	apiReqStreamingFailedMessage?: string
 	cost?: number
 	reasoningContent?: string
+	reasoningMessages?: RimeforgeMessage[]
 	responseStarted?: boolean
 	rimeforgeMessages: RimeforgeMessage[]
 	mode?: Mode
@@ -135,6 +136,7 @@ export const RequestStartRow: React.FC<RequestStartRowProps> = ({
 	apiReqStreamingFailedMessage,
 	cost,
 	reasoningContent,
+	reasoningMessages,
 	responseStarted,
 	rimeforgeMessages,
 	mode,
@@ -250,6 +252,7 @@ export const RequestStartRow: React.FC<RequestStartRowProps> = ({
 						isVisible={true}
 						onToggle={handleToggle}
 						reasoningContent={reasoningContent}
+								reasoningMessages={reasoningMessages}
 						showTitle={true}
 					/>
 				))}

@@ -1,3 +1,4 @@
+import { isReasoningArchive } from "@shared/reasoningArchive"
 /**
  * Utility functions for message filtering, grouping, and manipulation
  */
@@ -269,7 +270,7 @@ export function groupMessages(visibleMessages: RimeforgeMessage[]): (RimeforgeMe
 export function findReasoningForApiReq(
 	apiReqTs: number,
 	allMessages: RimeforgeMessage[],
-): { reasoning: string | undefined; responseStarted: boolean } {
+): { reasoning: string | undefined; responseStarted: boolean; reasoningMessages?: RimeforgeMessage[] } {
 	const apiReqIndex = allMessages.findIndex((m) => m.ts === apiReqTs && m.say === "api_req_started")
 	if (apiReqIndex === -1) {
 		return { reasoning: undefined, responseStarted: false }
@@ -277,6 +278,7 @@ export function findReasoningForApiReq(
 
 	// Collect reasoning and check if response content has started
 	const reasoningParts: string[] = []
+	const reasoningMessages: RimeforgeMessage[] = []
 	let responseStarted = false
 
 	for (let i = apiReqIndex + 1; i < allMessages.length; i++) {
@@ -288,6 +290,7 @@ export function findReasoningForApiReq(
 		// Collect reasoning content
 		if (msg.say === "reasoning" && msg.text) {
 			reasoningParts.push(msg.text)
+			reasoningMessages.push(msg)
 		}
 		// Check if non-reasoning response content has started (text, tool calls, etc.)
 		if (msg.say === "text" || msg.say === "tool" || msg.ask === "tool" || msg.ask === "command" || msg.say === "command") {
@@ -296,7 +299,8 @@ export function findReasoningForApiReq(
 	}
 
 	return {
-		reasoning: reasoningParts.length > 0 ? reasoningParts.join("\n\n") : undefined,
+		reasoning: reasoningMessages.some((m) => isReasoningArchive(m.reasoning)) ? "Archived reasoning" : reasoningParts.length > 0 ? reasoningParts.join("\n\n") : undefined,
+		...(reasoningMessages.some((m) => isReasoningArchive(m.reasoning)) ? { reasoningMessages } : {}),
 		responseStarted,
 	}
 }

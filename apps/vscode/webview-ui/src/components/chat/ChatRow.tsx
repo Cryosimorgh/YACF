@@ -1,3 +1,4 @@
+import { isReasoningArchive } from "@shared/reasoningArchive"
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { GeneratedMediaContent } from "@rimeforge/ui"
 import { COMMAND_OUTPUT_STRING } from "@shared/combineCommandSequences"
@@ -83,6 +84,7 @@ interface ChatRowProps {
 	onCancelCommand?: () => void
 	mode?: Mode
 	reasoningContent?: string
+	reasoningMessages?: RimeforgeMessage[]
 	responseStarted?: boolean
 	retryFailedRequest?: () => Promise<boolean>
 }
@@ -142,6 +144,7 @@ export const ChatRowContent = memo(
 		onLastRowContentChange,
 		mode,
 		reasoningContent,
+	reasoningMessages,
 		responseStarted,
 		retryFailedRequest,
 	}: ChatRowContentProps) => {
@@ -754,6 +757,7 @@ export const ChatRowContent = memo(
 								message={message}
 								mode={mode}
 								reasoningContent={reasoningContent}
+								reasoningMessages={reasoningMessages}
 								responseStarted={responseStarted}
 								retryFailedRequest={retryFailedRequest}
 								rimeforgeMessages={rimeforgeMessages}
@@ -815,6 +819,7 @@ export const ChatRowContent = memo(
 									isVisible={true}
 									onToggle={isReasoningStreaming ? undefined : handleToggle}
 									reasoningContent={message.text}
+									reasoningMessages={isReasoningArchive(message.reasoning) ? [message] : undefined}
 									showChevron={!isReasoningStreaming || hasReasoningText}
 									showTitle={true}
 									title={isReasoningStreaming ? "Thinking..." : "Thinking"}

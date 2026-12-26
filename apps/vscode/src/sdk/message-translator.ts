@@ -27,6 +27,7 @@
 // - SDK "agent_event" usage → RimeforgeMessage say="api_req_started" with RimeforgeApiReqInfo JSON
 // - SDK "ended" event → finalizes the session
 
+import { archiveReasoning, ReasoningBuffer } from "./reasoning-buffer"
 import type { CoreSessionEvent } from "@rimeforge/core"
 import {
 	PATCH_MARKERS,
@@ -135,8 +136,8 @@ export class MessageTranslatorState {
 	private streamingText = ""
 	/** Current streaming reasoning message timestamp */
 	private streamingReasoningTs: number | undefined
-	/** Accumulated streaming reasoning text (SDK reasoning events are deltas) */
-	private streamingReasoningText = ""
+	/** Compressed UI reasoning pages (SDK reasoning events are deltas) */
+	private streamingReasoning = new ReasoningBuffer()
 	/** Current streaming tool message timestamp */
 	private streamingToolTs: number | undefined
 	/** Stored tool input from content_start — used at content_end which doesn't carry input */
@@ -258,10 +259,22 @@ export class MessageTranslatorState {
 		return this.streamingReasoningTs
 	}
 
-	/** Append a reasoning delta and return the accumulated reasoning text */
+	/** Append a reasoning delta and return the current bounded preview */
 	appendStreamingReasoning(reasoningDelta: string): string {
-		this.streamingReasoningText += reasoningDelta
-		return this.streamingReasoningText
+		return this.streamingReasoning.append(reasoningDelta)
+	}
+
+	getStreamingReasoningUpdate(): { text: string; reasoning: string } | undefined {
+		return this.streamingReasoning.shouldPublish() ? this.streamingReasoning.partial() : undefined
+	}
+
+
+	/** Flush the last unreported delta on graceful cancellation or iteration change. */
+	takePendingReasoning(): RimeforgeMessage | undefined {
+		if (this.streamingReasoningTs === undefined) return undefined
+		const payload = this.streamingReasoning.finalize()
+		const ts = this.clearStreamingReasoning()
+		return { ts, type: "say", say: "reasoning", ...payload, partial: false }
 	}
 
 	/** Clear streaming reasoning (content ended) */
@@ -271,7 +284,7 @@ export class MessageTranslatorState {
 		// Empty the buffer so a follow-up request in the same iteration (auto
 		// continuation after an "unknown" end, no reset in between) starts its
 		// reasoning rows fresh instead of appending to the previous text.
-		this.streamingReasoningText = ""
+		this.streamingReasoning = new ReasoningBuffer()
 		return ts
 	}
 
@@ -550,7 +563,7 @@ export class MessageTranslatorState {
 		this.streamingTextTs = undefined
 		this.streamingText = ""
 		this.streamingReasoningTs = undefined
-		this.streamingReasoningText = ""
+		this.streamingReasoning = new ReasoningBuffer()
 		this.streamingToolTs = undefined
 		this.streamingToolInput = undefined
 		this.streamingToolName = undefined
@@ -1374,19 +1387,11 @@ function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): 
 					break
 				}
 				case "reasoning": {
-					// SDK reasoning content_start events are deltas. The webview renders
-					// reasoning from `text`, so keep `text` and `reasoning` populated with
-					// the accumulated content for smooth in-place streaming.
+					// Keep a bounded tail plus compressed sealed pages, and coalesce long streams.
 					const ts = state.getStreamingReasoningTs()
-					const reasoning = state.appendStreamingReasoning(event.reasoning ?? "")
-					messages.push({
-						ts,
-						type: "say",
-						say: "reasoning",
-						text: reasoning,
-						reasoning,
-						partial: true,
-					})
+					state.appendStreamingReasoning(event.reasoning ?? "")
+					const update = state.getStreamingReasoningUpdate()
+					if (update) messages.push({ ts, type: "say", say: "reasoning", ...update, partial: true })
 					break
 				}
 				case "tool": {
@@ -1609,13 +1614,12 @@ function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): 
 				}
 				case "reasoning": {
 					const ts = state.clearStreamingReasoning()
-					const reasoning = event.reasoning ?? ""
+					const reasoning = archiveReasoning(event.reasoning ?? "")
 					messages.push({
 						ts,
 						type: "say",
 						say: "reasoning",
-						text: reasoning,
-						reasoning,
+						...reasoning,
 						partial: false,
 					})
 					break
@@ -1893,6 +1897,8 @@ function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): 
 		}
 
 		case "iteration_start": {
+			const pending = state.takePendingReasoning()
+			if (pending) messages.push(pending)
 			// New iteration — reset streaming state for the new turn
 			state.reset()
 
@@ -1971,6 +1977,8 @@ function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): 
 		}
 
 		case "done": {
+			const pending = state.takePendingReasoning()
+			if (pending) messages.push(pending)
 			// Agent turn is complete. Footer/buttons come from the authoritative TurnState the
 			// session-event coordinator sets on turn end (completed when the completion tool was
 			// used this turn, otherwise awaiting_followup) — never from the message tail.
@@ -2143,6 +2151,8 @@ export function translateSessionEvent(event: CoreSessionEvent, state: MessageTra
 		}
 
 		case "ended": {
+			const pending = state.takePendingReasoning()
+			if (pending) result.messages.push(pending)
 			result.sessionEnded = true
 			result.turnComplete = true
 			state.reset()

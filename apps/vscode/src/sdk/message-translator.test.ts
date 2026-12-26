@@ -1,4 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import { gunzipSync } from "node:zlib"
+import { parseReasoningArchive } from "@shared/reasoningArchive"
 import type { CoreSessionEvent } from "@rimeforge/core"
 import { MAX_COMMAND_OUTPUT_CHARS } from "@rimeforge/core"
 import type { Message as SdkMessage } from "@rimeforge/llms"
@@ -2731,6 +2733,24 @@ describe("translateSessionEvent — accumulated text streaming (S6-21 fix)", () 
 		expect(end.messages[0].ts).toBe(streamingTs)
 		expect(end.messages[0].text).toBe("Thinking through it")
 		expect(end.messages[0].partial).toBe(false)
+	})
+
+	it("archives a long report and flushes unpublished text on interruption", () => {
+		const state = new MessageTranslatorState()
+		const first = "think carefully ".repeat(4000)
+		const start = (reasoning: string): CoreSessionEvent => ({
+			type: "agent_event",
+			payload: { sessionId: "s1", event: { type: "content_start", contentType: "reasoning", reasoning } as AgentEvent },
+		})
+		const partial = translateSessionEvent(start(first), state).messages[0]
+		expect(partial.text!.length).toBeLessThanOrEqual(16_384)
+		expect(parseReasoningArchive(partial.reasoning)?.tail).toBe(true)
+		translateSessionEvent(start("last delta"), state)
+		const completed = state.takePendingReasoning()!
+		expect(completed.ts).toBe(partial.ts)
+		expect(completed.partial).toBe(false)
+		expect(parseReasoningArchive(completed.reasoning)?.pages.map((p) => gunzipSync(Buffer.from(p, "base64")).toString("utf16le")).join("")).toBe(first + "last delta")
+		expect(state.takePendingReasoning()).toBeUndefined()
 	})
 
 	it("falls back to text when accumulated is not provided", () => {

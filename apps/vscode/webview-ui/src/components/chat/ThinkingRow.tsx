@@ -1,3 +1,5 @@
+import type { RimeforgeMessage } from "@shared/ExtensionMessage"
+import { ReasoningPages } from "./ReasoningPages"
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react"
 import { memo, useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -6,6 +8,7 @@ import { cn } from "@/lib/utils"
 interface ThinkingRowProps {
 	showTitle: boolean
 	reasoningContent?: string
+	reasoningMessages?: RimeforgeMessage[]
 	isVisible: boolean
 	isExpanded: boolean
 	onToggle?: () => void
@@ -18,6 +21,7 @@ export const ThinkingRow = memo(
 	({
 		showTitle = false,
 		reasoningContent,
+		reasoningMessages,
 		isVisible,
 		isExpanded,
 		onToggle,
@@ -68,13 +72,15 @@ export const ThinkingRow = memo(
 						)}
 						onClick={onToggle}
 						size="icon"
-						variant="icon">
+						variant="icon"
+					>
 						<span
 							className={cn("text-[13px] leading-[1.2]", {
 								"animate-shimmer bg-linear-90 from-foreground to-description bg-[length:200%_100%] bg-clip-text text-transparent":
 									isStreaming,
 								"select-none": isStreaming,
-							})}>
+							})}
+						>
 							{title}
 						</span>
 						{showChevron &&
@@ -86,38 +92,43 @@ export const ThinkingRow = memo(
 					</Button>
 				) : null}
 
-				{isExpanded && (
-					<Button
-						className={cn(
-							"flex gap-0 overflow-hidden w-full min-w-0 max-h-0 opacity-0 items-baseline justify-baseline text-left !p-0 !pl-0",
-							"disabled:cursor-text disabled:opacity-100",
-							{
-								"max-h-[200px] opacity-100": isVisible,
-								"transition-[max-height] duration-[250ms] ease-[cubic-bezier(0.4,0,0.2,1)] [transition:max-height_250ms_cubic-bezier(0.4,0,0.2,1),opacity_150ms_ease-out]":
-									isVisible,
-							},
-						)}
-						disabled={!showTitle}
-						onClick={onToggle}
-						variant="text">
-						<div className="relative flex-1">
-							<div
-								className={cn(
-									"flex max-h-[150px] overflow-y-auto text-description leading-normal truncated whitespace-pre-wrap break-words pl-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden [direction:ltr]",
+				{isExpanded &&
+					(reasoningMessages?.length ? (
+						<ReasoningPages messages={reasoningMessages} streaming={isStreaming} />
+					) : (
+						<Button
+							className={cn(
+								"flex gap-0 overflow-hidden w-full min-w-0 max-h-0 opacity-0 items-baseline justify-baseline text-left !p-0 !pl-0",
+								"disabled:cursor-text disabled:opacity-100",
+								{
+									"max-h-[200px] opacity-100": isVisible,
+									"transition-[max-height] duration-[250ms] ease-[cubic-bezier(0.4,0,0.2,1)] [transition:max-height_250ms_cubic-bezier(0.4,0,0.2,1),opacity_150ms_ease-out]":
+										isVisible,
+								},
+							)}
+							disabled={!showTitle}
+							onClick={onToggle}
+							variant="text"
+						>
+							<div className="relative flex-1">
+								<div
+									className={cn(
+										"flex max-h-[150px] overflow-y-auto text-description leading-normal truncated whitespace-pre-wrap break-words pl-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden [direction:ltr]",
+									)}
+									onScroll={checkScrollable}
+									ref={scrollRef}
+								>
+									<span className="pb-2 block text-sm">{reasoningContent}</span>
+								</div>
+								{canScrollUp && (
+									<div className="absolute top-0 left-0 right-0 h-6 pointer-events-none bg-gradient-to-b from-background to-transparent" />
 								)}
-								onScroll={checkScrollable}
-								ref={scrollRef}>
-								<span className="pb-2 block text-sm">{reasoningContent}</span>
+								{canScrollDown && (
+									<div className="absolute bottom-0 left-0 right-0 h-6 pointer-events-none bg-gradient-to-t from-background to-transparent" />
+								)}
 							</div>
-							{canScrollUp && (
-								<div className="absolute top-0 left-0 right-0 h-6 pointer-events-none bg-gradient-to-b from-background to-transparent" />
-							)}
-							{canScrollDown && (
-								<div className="absolute bottom-0 left-0 right-0 h-6 pointer-events-none bg-gradient-to-t from-background to-transparent" />
-							)}
-						</div>
-					</Button>
-				)}
+						</Button>
+					))}
 			</div>
 		)
 	},

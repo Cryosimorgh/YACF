@@ -1808,6 +1808,10 @@ export class Controller {
 	}
 
 	async cancelTask(): Promise<void> {
+		// Preserve throttled reasoning deltas before the cancellation fence suppresses
+		// straggler events. This is a UI archive, not a provider-context replacement.
+		const pendingReasoning = this.messageTranslatorState.takePendingReasoning()
+		if (pendingReasoning) this.messages.emitHookMessage(pendingReasoning)
 		// Fence first: mark resumable and invalidate provisioning before any abort await,
 		// so straggler work cannot restore the cancelled turn's streaming state.
 		this.turnStateTracker.set("resumable")

@@ -664,7 +664,8 @@ export type AgentRuntimeEvent =
 			snapshot: AgentRuntimeStateSnapshot;
 			iteration: number;
 			text: string;
-			accumulatedText: string;
+			/** @deprecated Reasoning events carry deltas; cumulative text is no longer emitted. */
+			accumulatedText?: string;
 			redacted?: boolean;
 			metadata?: unknown;
 	  }

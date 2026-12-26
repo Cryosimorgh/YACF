@@ -77,7 +77,7 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({
 			// Use the same message source-of-truth that `groupedMessages` is derived from.
 			return findReasoningForApiReq(messageOrGroup.ts, modifiedMessages)
 		}
-		return { reasoning: undefined, responseStarted: false }
+		return { reasoning: undefined, responseStarted: false, reasoningMessages: undefined }
 	}, [messageOrGroup, modifiedMessages])
 
 	// Tool group (low-stakes tools grouped together)
@@ -180,6 +180,7 @@ const MessageRenderer: React.FC<MessageRendererProps> = ({
 				onSetQuote={onSetQuote}
 				onToggleExpand={onToggleExpand}
 				reasoningContent={reasoningData.reasoning}
+				reasoningMessages={reasoningData.reasoningMessages}
 				responseStarted={reasoningData.responseStarted}
 				retryFailedRequest={messageHandlers.retryFailedRequest}
 				sendMessageFromChatRow={messageHandlers.handleSendMessage}
