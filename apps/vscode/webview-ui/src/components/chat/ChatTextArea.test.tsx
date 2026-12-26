@@ -397,7 +397,7 @@ describe("RimeForge compact composer", () => {
 		await waitFor(() => expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledTimes(1))
 		expect(ModelsServiceClient.preparePrompt).toHaveBeenCalledWith(expect.objectContaining({ action: "clarify" }))
 		expect(screen.getByRole("button", { name: "More composer tools" })).toHaveAttribute("aria-expanded", "false")
-		expect(await screen.findByLabelText("Clarifications to append")).toBeInTheDocument()
+		expect(await screen.findByLabelText("Rewritten prompt")).toBeInTheDocument()
 	})
 	it("opens labeled permissions and sends a real settings update", async () => {
 		renderTextArea()

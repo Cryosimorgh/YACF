@@ -171,14 +171,33 @@ export async function runTrial(
 		t.prompt = f.draft
 		if (arm === "generic") t.prompt = await ask(generic, { draft: f.draft })
 		if (arm === "clarify" || arm === "clarify+research") {
-			const plan = await clarify(f.draft, ask)
+			const plan = await clarify(
+				f.draft,
+				ask,
+				f.tests.length
+					? {
+							project: {
+								project: f.id,
+								files: Object.entries(f.files)
+									.slice(0, 4)
+									.map(([path, excerpt], i) => ({
+										id: "P" + (i + 1),
+										path,
+										kind: "source",
+										lines: "starter file excerpt",
+										excerpt: excerpt.slice(0, 800),
+									})),
+							},
+						}
+					: {},
+			)
 			t.questions = plan.questions
 			t.clarificationNotice = plan.notice
-			if (plan.text) t.prompt += "\n\n" + plan.text
+			if (plan.text) t.prompt = plan.text
 		}
 		if (arm === "clarify+research") {
 			try {
-				if (publicTerms || await shouldResearch(t.prompt, ask)) {
+				if (publicTerms || (await shouldResearch(t.prompt, ask))) {
 					const terms = publicTerms ?? (await planResearch(t.prompt, ask))
 					t.queries = terms
 					t.research = await research(t.prompt, terms, ask, read)

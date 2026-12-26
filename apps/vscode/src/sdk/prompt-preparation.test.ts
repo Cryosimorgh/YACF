@@ -14,6 +14,8 @@ import { mockFetchForTesting } from "@/shared/net"
 
 const controller = {
 	stateManager: { getGlobalSettingsKey: () => "plan" },
+	getClarifyConversationContext: () => [],
+	getAcceptanceWorkspaceRoot: async () => undefined,
 	getProviderConfigStore: () => ({
 		read: () => ({ baseUrl: "http://localhost:9000/v1", apiKey: "private-key" }),
 		readSelection: (_: unknown, mode: string) => ({ modelId: mode + "-model" }),
@@ -130,29 +132,72 @@ describe("prompt preparation", () => {
 		await mockFetchForTesting(
 			async (input, init) => {
 				expect(String(input)).toBe("http://localhost:9000/v1/chat/completions")
-				expect(String(init?.body)).toContain("negations")
+				expect(String(init?.body)).toContain("negation")
 				return Response.json({
 					choices: [
-						{ message: { content: '<think>private</think>{"highlights":[],"questions":["Which environment?"]}' } },
+						{
+							message: {
+								content: String(init?.body).includes("clarification_fidelity")
+									? '{"faithful":true,"necessaryQuestions":true}'
+									: '<think>private</think>{"rewrite":"","questions":["Which environment?"]}',
+							},
+						},
 					],
 				})
 			},
 			async () => expect((await preparePrompt(controller, request("clarify"))).questions).toEqual(["Which environment?"]),
 		)
 	})
-	it("extracts only exact passages, never model-invented requirements", async () => {
+	it("returns a complete semantic replacement and checks fidelity", async () => {
 		const draft = "Fix the delivery worker. No retries. Keep the original service interface."
-		const plan = await clarify(draft, async () => JSON.stringify({ highlights: [2], questions: [] }))
-		expect(plan.text).toBe("[Clarify · original excerpts]\n- No retries.")
+		const rewrite = "Repair the delivery worker without retrying failed deliveries or changing its public interface."
+		const ask = vi
+			.fn()
+			.mockResolvedValueOnce(JSON.stringify({ rewrite, questions: [] }))
+			.mockResolvedValueOnce('{"faithful":true,"necessaryQuestions":true}')
+		expect((await clarify(draft, ask)).text).toBe(rewrite)
+		expect(ask.mock.calls[1][1]).toMatchObject({ draft, rewrite })
+	})
+	it("retains original on unchanged, legacy, inflated, or unfaithful output", async () => {
+		const draft = "Fix the worker. No retries."
 		for (const output of [
 			"Rewrite with retries",
-			JSON.stringify({ highlights: [99], questions: [] }),
-			JSON.stringify({ highlights: [], questions: [] }),
-			JSON.stringify({ highlights: [1], questions: ["a?", "b?", "c?", "d?"] }),
+			JSON.stringify({ highlights: [2], questions: [] }),
+			JSON.stringify({ rewrite: draft, questions: [] }),
+			JSON.stringify({ rewrite: draft + "\n- No retries.", questions: [] }),
+			JSON.stringify({ rewrite: "Enable retries.", questions: [] }),
 		]) {
-			expect((await clarify(draft, async () => output)).text).toBe("")
+			const ask = vi
+				.fn()
+				.mockResolvedValueOnce(output)
+				.mockResolvedValueOnce('{"faithful":false,"necessaryQuestions":false}')
+			expect((await clarify(draft, ask)).text).toBe("")
 		}
 	})
+	it("does not audit a no-op and suppresses questions rejected by the fidelity review", async () => {
+		const clear = vi.fn().mockResolvedValue('{"rewrite":"","questions":[]}')
+		expect((await clarify("List three colors.", clear)).text).toBe("")
+		expect(clear).toHaveBeenCalledTimes(1)
+		const ask = vi.fn()
+			.mockResolvedValueOnce('{"rewrite":"","questions":["Which colors?"]}')
+			.mockResolvedValueOnce('{"faithful":true,"necessaryQuestions":false}')
+		expect((await clarify("List three colors.", ask)).questions).toEqual([])
+	})
+
+	it("uses context and answers without returning redundant questions", async () => {
+		const context = {
+			conversation: [{ role: "user" as const, text: "The worker is delivery.ts." }],
+			answers: [{ question: "Platform?", answer: "Linux" }],
+		}
+		const rewrite = "Fix delivery.ts on Linux."
+		const ask = vi
+			.fn()
+			.mockResolvedValueOnce(JSON.stringify({ rewrite, questions: ["Platform?"] }))
+			.mockResolvedValueOnce('{"faithful":true,"necessaryQuestions":false}')
+		expect(await clarify("Fix that worker.", ask, context)).toMatchObject({ text: rewrite, questions: [] })
+		expect(ask.mock.calls[0][1]).toMatchObject(context)
+	})
+
 	it("withholds incompatible or unhelpful research", async () => {
 		for (const flags of [{ useful: false }, { compatible: false }]) {
 			const ask = vi
