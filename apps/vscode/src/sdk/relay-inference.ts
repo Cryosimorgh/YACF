@@ -8,6 +8,8 @@ import { createGzip } from "node:zlib"
 
 const marker = "https://rimeforge-relay.invalid/"
 const prefix = "rf-tunnel:"
+const accessPrefix = "rf-access1."
+const hostPrefix = "rf-host1."
 const hex64 = /^[a-f0-9]{64}$/i
 const limit = 64 * 1024 * 1024
 
@@ -17,7 +19,8 @@ export function isRelayInferenceUrl(url?: string): boolean {
 
 export function relayOrigin(baseUrl: string): URL {
 	if (!isRelayInferenceUrl(baseUrl) || !baseUrl.endsWith("/v1")) throw new Error("Invalid relay profile URL.")
-	const url = new URL(decodeURIComponent(baseUrl.slice(marker.length, -3)).trim())
+	const raw = decodeURIComponent(baseUrl.slice(marker.length, -3)).trim()
+	const url = new URL(raw.includes("://") ? raw : "https://" + raw)
 	if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
 		throw new Error("Relay must be an HTTPS origin.")
 	}
@@ -36,16 +39,22 @@ export function parseRelayPairing(baseUrl: string, key: string): Pairing {
 	const relay = relayOrigin(baseUrl)
 	let p: Pairing & { Relay?: string }
 	try {
-		p = JSON.parse(key.startsWith(prefix) ? key.slice(prefix.length) : key)
+		key = key.trim()
+		if (key.startsWith(hostPrefix)) throw new Error("Use the client access key, not the model host invitation.")
+		if (key.startsWith(accessPrefix)) {
+			const encoded = key.slice(accessPrefix.length)
+			if (!/^[A-Za-z0-9_-]{1,4096}$/.test(encoded)) throw new Error("Invalid access key.")
+			p = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"))
+		} else p = JSON.parse(key.startsWith(prefix) ? key.slice(prefix.length) : key)
 	} catch {
-		throw new Error("Paste the model host's client pairing JSON.")
+		throw new Error("Paste the client access key from the model host window (not the relay host invitation).")
 	}
 	if (
 		!p ||
 		typeof p.Account !== "string" ||
 		!/^[a-f0-9]{16}$/i.test(p.Account) ||
 		![p.Token, p.RelayFingerprint, p.HostFingerprint, p.EndToEndKey].every((s) => typeof s === "string" && hex64.test(s)) ||
-		(p.Relay !== undefined && (typeof p.Relay !== "string" || p.Relay.replace(/\/$/, "") !== relay.origin))
+		(p.Relay !== undefined && (typeof p.Relay !== "string" || normalizePairingOrigin(p.Relay) !== relay.origin))
 	) {
 		throw new Error("Invalid relay pairing credentials or relay address.")
 	}
@@ -58,9 +67,20 @@ export function parseRelayPairing(baseUrl: string, key: string): Pairing {
 	}
 }
 
+function normalizePairingOrigin(raw: string): string {
+	try {
+		const url = new URL(raw)
+		if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) return ""
+		return url.origin
+	} catch {
+		return ""
+	}
+}
+
 export function normalizeRelayKey(baseUrl: string, key: string): string {
 	if (isRelayInferenceUrl(baseUrl)) return prefix + JSON.stringify(parseRelayPairing(baseUrl, key))
-	if (key.startsWith(prefix)) throw new Error("Relay credentials cannot be used with a direct API.")
+	if ([prefix, accessPrefix, hostPrefix].some((p) => key.trim().startsWith(p)))
+		throw new Error("Relay credentials cannot be used with a direct API.")
 	if (key.startsWith("{")) {
 		let candidate: unknown
 		try {

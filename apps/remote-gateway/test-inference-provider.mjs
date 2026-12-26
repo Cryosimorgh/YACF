@@ -80,12 +80,12 @@ try {
 	assert.throws(() => createConnection({ host: "127.0.0.1", port: model.address().port }), /Client isolation/)
 	const hostConfig = join(dir, "host.json")
 	await writeFile(hostConfig, JSON.stringify({ Relay: relay, RelayFingerprint: relayPin, Account: id, Token: hostToken,
-		EndToEndKey: e2e, Target: "http://127.0.0.1:" + model.address().port, ModelAPIKey: "model-only", Slots: 3 }))
+		EndToEndKey: e2e, Target: "http://127.0.0.1:" + model.address().port, ModelAPIKey: "model-only", ClientToken: clientToken, Slots: 3 }))
 	launch(hostHome, ["--tunnel-host", hostConfig])
 	const hostPin = await eventually(async () => (await readFile(join(hostDir, "fingerprint.txt"), "utf8")).trim())
 	const base = "https://rimeforge-relay.invalid/" + encodeURIComponent(relay) + "/v1"
 	const pairing = { Account: id, Token: clientToken, EndToEndKey: e2e, RelayFingerprint: relayPin, HostFingerprint: hostPin }
-	const key = normalizeRelayKey(base, JSON.stringify(pairing))
+	const key = normalizeRelayKey(base, await eventually(async () => (await readFile(join(hostDir, "client-access-key.txt"), "utf8")).trim()))
 	const client = createRelayInferenceFetch(base, key)
 	const models = await eventually(async () => {
 		const response = await client(base + "/models", { signal: AbortSignal.timeout(3000) })

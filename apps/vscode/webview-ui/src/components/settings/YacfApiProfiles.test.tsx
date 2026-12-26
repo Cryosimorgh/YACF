@@ -25,17 +25,17 @@ describe("API profile connection method", () => {
 		const endpoint = screen.getByLabelText("Relay server URL")
 		fireEvent.change(endpoint, { target: { value: "https://" } })
 		expect(endpoint).toHaveValue("https://")
-		fireEvent.change(endpoint, { target: { value: "https://relay.example:8789" } })
-		fireEvent.change(screen.getByLabelText("Client pairing credentials (JSON)"), {
-			target: { value: '{"Account":"fixture"}' },
+		fireEvent.change(endpoint, { target: { value: "relay.example:8789" } })
+		fireEvent.change(screen.getByLabelText("Relay access key"), {
+			target: { value: "rf-access1.fixture" },
 		})
 		await screen.findByText("1 model(s) found", {}, { timeout: 3000 })
 		expect(rpc).toHaveBeenCalledWith(
 			expect.objectContaining({
 				action: "discover",
-				apiKey: '{"Account":"fixture"}',
+				apiKey: "rf-access1.fixture",
 				profile: expect.objectContaining({
-					baseUrl: "https://rimeforge-relay.invalid/https%3A%2F%2Frelay.example%3A8789/v1",
+					baseUrl: "https://rimeforge-relay.invalid/relay.example%3A8789/v1",
 				}),
 			}),
 		)
@@ -56,7 +56,7 @@ describe("API profile connection method", () => {
 		const method = screen.getByLabelText("Connection method")
 		expect(method).toHaveValue("direct")
 		fireEvent.change(method, { target: { value: "relay" } })
-		fireEvent.change(screen.getByLabelText("Client pairing credentials (JSON)"), { target: { value: "private" } })
+		fireEvent.change(screen.getByLabelText("Relay access key"), { target: { value: "private" } })
 		fireEvent.change(method, { target: { value: "direct" } })
 		expect(screen.getByLabelText("API key")).toHaveValue("")
 		expect(screen.getByLabelText("Base URL")).toHaveValue("")

@@ -277,12 +277,12 @@ export function YacfApiProfiles() {
 										: d,
 								)
 							}}
-							placeholder={isRelay(draft.baseUrl) ? "https://relay.example:8789" : "http://192.168.1.10:8000/v1"}
+							placeholder={isRelay(draft.baseUrl) ? "relay.example:8789" : "http://192.168.1.10:8000/v1"}
 							value={relayAddress(draft.baseUrl)}
 						/>
 					</label>
 					<label className="flex flex-col gap-1">
-						{isRelay(draft.baseUrl) ? "Client pairing credentials (JSON)" : "API key"}
+						{isRelay(draft.baseUrl) ? "Relay access key" : "API key"}
 						<input
 							autoComplete="off"
 							className={fieldClass}
@@ -296,18 +296,14 @@ export function YacfApiProfiles() {
 								draft.hasApiKey
 									? "Saved credentials (unchanged server only)"
 									: isRelay(draft.baseUrl)
-										? "Paste client pairing JSON"
+										? "Paste access key from Model host"
 										: "Key or local dummy key"
 							}
 							type="password"
 							value={key}
 						/>
 					</label>
-					{isRelay(draft.baseUrl) && (
-						<p className={muted}>
-							Use the client pairing JSON generated on the model PC. No exposed model URL or local proxy is needed.
-						</p>
-					)}
+					{isRelay(draft.baseUrl) && <p className={muted}>Copy the access key from Model host on your LLM PC.</p>}
 					<div className="flex flex-col gap-1">
 						<div className="flex items-center justify-between gap-2">
 							<label htmlFor="yacf-discovered-model">Model ID</label>

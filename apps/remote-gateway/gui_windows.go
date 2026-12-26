@@ -4,6 +4,7 @@ package main
 
 import (
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -74,6 +75,7 @@ type relayGUI struct {
 	config                                                                                  gatewayConfig
 	listen, advertise, mode, port, report, account, ip, creds, status, approval, autoUpdate uintptr
 	last                                                                                    string
+	invite string
 }
 
 var activeGUI *relayGUI
@@ -89,6 +91,8 @@ const (
 	approvalID = 107
 	saveID     = 108
 	updateID   = 109
+	hostGUIID = 110
+	copyInviteID = 111
 )
 
 func (g *relayGUI) child(class, label string, style uintptr, x, y, w, h int, id int) uintptr {
@@ -135,10 +139,12 @@ func (g *relayGUI) build() {
 	g.ip = g.input("", 18, 555, 306)
 	g.button("Blacklist", 18, 589, 148, blockID)
 	g.button("Remove block", 176, 589, 148, unblockID)
-	g.button("Check for updates", 18, 633, 306, updateID)
+	g.button("Check updates", 18, 633, 148, updateID)
+	g.button("Model host…", 176, 633, 148, hostGUIID)
 	g.label("LIVE MONITOR  •  Accounts / workstations / inference sessions", 347, 15, 695)
 	g.report = g.child("EDIT", "", 0x00800000|0x00200000|0x1000|4|0x40, 347, 40, 690, 466, 0)
-	g.label("New tunnel credentials (shown once; copy securely)", 347, 520, 690)
+	g.label("Model host invitation (keep private)", 347, 520, 462)
+	g.button("Copy invitation", 875, 512, 162, copyInviteID)
 	g.creds = g.child("EDIT", "", 0x00800000|0x00200000|0x1000|4|0x40, 347, 544, 690, 119, 0)
 }
 func (g *relayGUI) settings() error {
@@ -195,12 +201,21 @@ func (g *relayGUI) command(id int) {
 	case disableID:
 		e = g.reg.setEnabled(strings.TrimSpace(textOf(g.account)), false)
 	case createID:
+		if g.rt == nil { e = fmt.Errorf("start the relay first"); break }
+		addr, err := net.ResolveTCPAddr("tcp", g.rt.address)
+		if err != nil { e = err; break }
+		endpoint := relayMobileEndpoint(addr,g.config.Advertised,g.config.Mode=="lan"||g.config.Mode=="overlay")
+		if endpoint=="" { e=fmt.Errorf("set the advertised public endpoint and restart the relay"); break }
 		var id, host, client string
-		id, host, client, e = g.reg.createTunnel(textOf(g.account))
+		id,host,client,e = g.reg.createTunnel(textOf(g.account))
 		if e == nil {
-			set(g.creds, fmt.Sprintf("Account: %s\r\nHost token: %s\r\nClient token: %s\r\nUse separate end-to-end key and host fingerprint.", id, host, client))
-			set(g.account, id)
+			g.invite,e=encodeSetupKey(hostInvitePrefix,hostInvitation{endpoint,g.rt.fingerprint,id,host,client})
+			if e==nil {set(g.creds,g.invite);set(g.account,id)}
 		}
+	case copyInviteID:
+		if g.invite=="" {e=fmt.Errorf("create a tunnel invitation first")} else {copyEdit(g.creds)}
+	case hostGUIID:
+		openModelHostGUI(g)
 	case approvalID:
 		v, _, _ := sendMessage.Call(g.approval, 0xF0, 0, 0)
 		e = g.reg.requireApproval(v == 1)
@@ -227,7 +242,7 @@ func guiProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 	if g != nil {
 		switch msg {
 		case 0x111:
-			if id := int(wp & 0xffff); id >= startID && id <= updateID {
+			if id := int(wp & 0xffff); id >= startID && id <= copyInviteID {
 				g.command(id)
 			}
 			return 0
@@ -235,6 +250,7 @@ func guiProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 			g.refresh()
 			return 0
 		case 0x2:
+			if activeModelHost != nil { user32.NewProc("DestroyWindow").Call(activeModelHost.hwnd) }
 			if g.rt != nil {
 				g.rt.stop()
 				g.rt = nil

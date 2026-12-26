@@ -180,6 +180,9 @@ func runTunnelHost(c endpointConfig, dir string) error {
 			return err
 		}
 		fmt.Println("Client pairing file:", file)
+		access, err := clientAccessKey(c.Relay, c.RelayFingerprint, c.Account, c.ClientToken, fp, c.EndToEndKey)
+		if err != nil { return err }
+		if err = os.WriteFile(filepath.Join(hostDir, "client-access-key.txt"), []byte(access+"\n"), 0600); err != nil { return err }
 	}
 	fmt.Println("Model host fingerprint:", fp)
 	fmt.Println("Host slots are outbound only. Keep the end-to-end key private.")

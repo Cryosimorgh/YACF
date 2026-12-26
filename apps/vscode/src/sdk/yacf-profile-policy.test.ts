@@ -108,3 +108,33 @@ describe("relay profiles", () => {
 		).toThrow()
 	})
 })
+
+describe("single relay access key", () => {
+	const relay = "https://relay.example:8789"
+	const baseUrl = "https://rimeforge-relay.invalid/" + encodeURIComponent("relay.example:8789") + "/v1"
+	const access =
+		"rf-access1." +
+		Buffer.from(
+			JSON.stringify({
+				Relay: relay,
+				Account: "a".repeat(16),
+				Token: "b".repeat(64),
+				RelayFingerprint: "c".repeat(64),
+				HostFingerprint: "d".repeat(64),
+				EndToEndKey: "e".repeat(64),
+			}),
+		).toString("base64url")
+	it("accepts address plus port and a single copied key", () => {
+		const saved = validateYacfProfile({ ...fields, baseUrl }, access)
+		expect(saved.apiKey).toMatch(/^rf-tunnel:/)
+		expect(discoveryCredentials(baseUrl, undefined, saved).apiKey).toBe(saved.apiKey)
+	})
+	it("rejects cross-relay keys, host invitations, and direct API leakage", () => {
+		expect(() =>
+			validateYacfProfile({ ...fields, baseUrl: baseUrl.replace("relay.example", "wrong.example") }, access),
+		).toThrow()
+		expect(() => validateYacfProfile({ ...fields, baseUrl }, "rf-host1.fixture")).toThrow()
+		expect(() => validateYacfProfile(fields, access)).toThrow()
+		expect(() => discoveryCredentials(fields.baseUrl, "rf-host1.fixture")).toThrow()
+	})
+})
