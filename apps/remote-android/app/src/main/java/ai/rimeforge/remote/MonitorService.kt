@@ -63,6 +63,8 @@ internal object Live {
         return if(s.online)"Connected · $active active windows" else s.error
     }
     @Synchronized fun counts():Pair<Int,Int> = snapshots.values.count{it.online} to snapshots.size
+    @Synchronized fun latest(e:ConnectionEntry):JSONArray? =
+        snapshots[e.id]?.takeIf{it.online&&it.entry.pairing==e.pairing}?.list
     @Synchronized fun publish(c:Context,e:ConnectionEntry,list:JSONArray?,failure:String):Boolean{
         val current=Settings.entries(c).firstOrNull{it.id==e.id&&it.enabled&&it.pairing==e.pairing}?:return false
         val old=snapshots[e.id]?:return false
@@ -186,7 +188,8 @@ class MonitorService:Service(){
                 if(e==null||e.pairing!=p.entry.pairing){p.future.cancel(true);pollers.remove(id)}
             }
             for(e in enabled)if(e.id !in pollers){
-                val future=executor.scheduleWithFixedDelay({poll(e)},0,5,TimeUnit.SECONDS)
+                val cache=MobilePollCache()
+                val future=executor.scheduleWithFixedDelay({poll(e,cache)},0,5,TimeUnit.SECONDS)
                 pollers[e.id]=Poller(e,future)
             }
             val (online,total)=Live.counts()
@@ -198,14 +201,26 @@ class MonitorService:Service(){
             pollers.clear();Live.registryFailure(e)
         }
     }
-    private fun poll(e:ConnectionEntry){
+    private fun poll(e:ConnectionEntry,cache:MobilePollCache){
         try{
-            val list=JSONArray(RemoteApi(e.pairing).call("/projects"))
+            val path=mobileProjectsPath(e.id,Live.selected,Live.visible)
+            val reply=RemoteApi(e.pairing).projects(path,cache.validator(path))
+            if(reply.unchanged){
+                synchronized(this){
+                    if(stopped)return
+                    val latest=Live.latest(e)
+                    if(latest==null)cache.clear() else alerts(e,latest)
+                }
+                return
+            }
+            val list=JSONArray(reply.body)
             synchronized(this){
-                if(stopped||!Live.publish(this,e,list,""))return
+                if(stopped||!Live.publish(this,e,list,"")){cache.clear();return}
+                cache.update(path,reply.etag)
                 alerts(e,list)
             }
         }catch(cause:Exception){
+            cache.clear()
             synchronized(this){if(!stopped)runCatching{Live.publish(this,e,null,cause.message?:"Gateway unreachable")}}
         }
     }

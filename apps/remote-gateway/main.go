@@ -26,6 +26,7 @@ import (
  "os/exec"
  "path/filepath"
  "regexp"
+ "sort"
  "strings"
  "strconv"
  "sync"
@@ -233,7 +234,11 @@ func (g *gateway) result(w http.ResponseWriter,r *http.Request){
  write(w,200,map[string]bool{"ok":true})
 }
 func (g *gateway) list(w http.ResponseWriter,r *http.Request){
- g.mu.Lock();defer g.mu.Unlock()
+ // Legacy clients get all messages; new clients request only their selected transcript.
+ transcript:=r.URL.Query().Get("transcript")
+ compact:=transcript!=""
+ if compact&&transcript!="none"&&!uuid.MatchString(transcript){problem(w,400,"Invalid transcript selection");return}
+ g.mu.Lock()
  t:=now();g.pruneProjects(t);out:=make([]project,0,len(g.projects))
  for _,p:=range g.projects {
   p.Alerts=[]alert{}
@@ -256,9 +261,17 @@ func (g *gateway) list(w http.ResponseWriter,r *http.Request){
   g.expireCommand(p,t)
   copy:=*p
   if p.Command!=nil{summary:=*p.Command;summary.History=nil;copy.Command=&summary}
+  if compact {
+   // Heartbeat timestamps change every poll, but state/alerts/lastActivity still
+   // represent liveness. Exclude heartbeats from the opt-in conditional representation.
+   copy.LastSeen=0
+   if p.ID!=transcript{copy.Messages=nil}
+  }
   out=append(out,copy)
  }
- write(w,200,out)
+ g.mu.Unlock()
+ sort.Slice(out,func(i,j int)bool{return out[i].ID<out[j].ID})
+ writeMobileJSON(w,r,out,compact)
 }
 func (g *gateway) enqueue(w http.ResponseWriter,r *http.Request){
  var c command
@@ -291,10 +304,12 @@ func (g *gateway) enqueue(w http.ResponseWriter,r *http.Request){
  write(w,202,&c)
 }
 func (g *gateway) commandResult(w http.ResponseWriter,r *http.Request){
- g.mu.Lock();defer g.mu.Unlock()
+ g.mu.Lock()
  c:=g.commands[r.URL.Query().Get("id")]
- if c==nil{problem(w,404,"Command not found");return}
- write(w,200,c)
+ if c==nil{g.mu.Unlock();problem(w,404,"Command not found");return}
+ result:=*c
+ g.mu.Unlock()
+ writeMobileJSON(w,r,result,false)
 }
 func (g *gateway) ack(w http.ResponseWriter,r *http.Request){
  var v struct{ProjectID string `json:"projectId"`;AlertID string `json:"alertId"`}

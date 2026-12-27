@@ -27,7 +27,7 @@ const AppContent = () => {
 		hideWorktrees,
 		hideAnnouncement,
 	} = useExtensionState()
-	if (!didHydrateState) return null
+	if (!didHydrateState) return <div role="status" className="p-3 text-sm">Connecting to RimeForge…</div>
 	if (showWelcome) return <WelcomeView />
 	if (untrustedWorkspacePath) return <WorkspaceTrustView path={untrustedWorkspacePath} />
 	return (

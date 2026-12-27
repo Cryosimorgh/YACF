@@ -66,6 +66,12 @@ jobs:
         run: |
           bun run protos
           bun run test:vitest src/sdk/sdk-session-event-coordinator.test.ts src/sdk/sdk-interaction-coordinator.test.ts src/hosts/vscode/rimeforge-desktop-notifications.test.ts
+      - name: Verify renderer-only refresh and transcript reconciliation
+        working-directory: apps/vscode
+        run: bun run test:vitest src/hosts/vscode/webview-document.test.ts src/hosts/vscode/VscodeWebviewProvider.refresh.test.ts
+      - name: Verify refreshed webview transcript
+        working-directory: apps/vscode/webview-ui
+        run: bun run test src/components/chat/chat-view/messageReducer.test.ts
       - name: Verify attachment import
         working-directory: apps/vscode
         run: bun run test:vitest src/core/controller/file/attachDroppedFile.test.ts

@@ -2990,6 +2990,9 @@ export class Controller {
 			const currentCloudTask = this.cloud.getCurrentTaskInfo()
 			return {
 				...state,
+				// Capture the live transcript at the same point as the version stamp,
+				// including tokens produced while a reloaded UI was disconnected.
+				rimeforgeMessages: [...(snapshotTask?.messageStateHandler?.getRimeforgeMessages() ?? [])],
 				untrustedWorkspacePath,
 				currentTaskItem: snapshotTask?.taskId
 					? processedTaskHistory.find((item) => item.id === snapshotTask.taskId)

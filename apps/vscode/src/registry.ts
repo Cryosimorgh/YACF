@@ -12,6 +12,7 @@ const prefix = name === "claude-dev" ? "rimeforge" : name
  */
 const RimeForgeCommands = {
 	PlusButton: prefix + ".plusButtonClicked",
+	RefreshView: prefix + ".refreshView",
 	McpButton: prefix + ".mcpButtonClicked",
 	MarketplaceButton: prefix + ".marketplaceButtonClicked",
 	SettingsButton: prefix + ".settingsButtonClicked",

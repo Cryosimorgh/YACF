@@ -149,7 +149,10 @@ internal class RemoteApi(private val p: Pairing) {
             }
         }), null)
     }
-    fun call(path: String, body: JSONObject? = null): String {
+    internal data class Reply(val body:String,val etag:String?,val unchanged:Boolean=false)
+    fun call(path: String, body: JSONObject? = null): String = request(path,body).body
+    fun projects(path:String,etag:String?):Reply = request(path,null,etag)
+    private fun request(path:String,body:JSONObject?,etag:String?=null):Reply {
         val conn = URL(p.address + path).openConnection() as HttpsURLConnection
         conn.sslSocketFactory = tls.socketFactory
         // The user explicitly pins the exact certificate, rather than a DNS name.
@@ -160,6 +163,9 @@ internal class RemoteApi(private val p: Pairing) {
         conn.connectTimeout = 5000
         conn.readTimeout = 8000
         conn.setRequestProperty("Authorization", "Bearer " + p.token)
+        // Explicit negotiation prevents platform-dependent transparent decompression.
+        conn.setRequestProperty("Accept-Encoding","gzip")
+        if(etag!=null)conn.setRequestProperty("If-None-Match",etag)
         try {
             if (body != null) {
                 conn.requestMethod = "POST"
@@ -168,9 +174,15 @@ internal class RemoteApi(private val p: Pairing) {
                 conn.outputStream.use { it.write(body.toString().toByteArray()) }
             }
             val code = conn.responseCode
-            val result = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+            if(code==304){
+                require(etag!=null){"Unexpected unchanged relay response"}
+                return Reply("",etag,true)
+            }
+            val result = (if (code in 200..299) conn.inputStream else conn.errorStream)?.use {
+                readRemoteBody(it,conn.contentEncoding)
+            } ?: ""
             if (code !in 200..299) throw IllegalStateException(runCatching { JSONObject(result).getString("error") }.getOrDefault("Gateway HTTP " + code))
-            return result
+            return Reply(result,conn.getHeaderField("ETag"))
         } finally { conn.disconnect() }
     }
 }

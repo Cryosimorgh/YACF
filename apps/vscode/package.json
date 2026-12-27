@@ -141,6 +141,12 @@
 				"category": "RimeForge"
 			},
 			{
+				"command": "rimeforge.refreshView",
+				"title": "Refresh Chat View (Keep Task Running)",
+				"category": "RimeForge",
+				"icon": "$(refresh)"
+			},
+			{
 				"command": "rimeforge.plusButtonClicked",
 				"title": "New Task",
 				"icon": "$(add)"
@@ -296,6 +302,11 @@
 				{
 					"command": "rimeforge.plusButtonClicked",
 					"group": "navigation@1",
+					"when": "view == rimeforge.SidebarProvider"
+				},
+				{
+					"command": "rimeforge.refreshView",
+					"group": "navigation@2",
 					"when": "view == rimeforge.SidebarProvider"
 				},
 				{

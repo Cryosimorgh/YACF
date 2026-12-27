@@ -183,6 +183,8 @@ export async function activate(context: vscode.ExtensionContext) {
 	// NOTE: Commands must be added to the internal registry before registering them with VSCode
 	const { commands } = ExtensionRegistryInfo
 
+	context.subscriptions.push(vscode.commands.registerCommand(commands.RefreshView, () => webview.refreshWebview()))
+
 	context.subscriptions.push(
 		vscode.commands.registerCommand(commands.AttachFiles, async (uri?: vscode.Uri, selection?: vscode.Uri[]) => {
 			const uris = (selection?.length ? selection : uri ? [uri] : []).filter(

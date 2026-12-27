@@ -1,7 +1,7 @@
 import { sendShowWebviewEvent } from "@core/controller/ui/subscribeToShowWebview"
 import { WebviewProvider } from "@core/webview"
 import * as vscode from "vscode"
-import { handleGrpcRequest, handleGrpcRequestCancel } from "@/core/controller/grpc-handler"
+import { getRequestRegistry, handleGrpcRequest, handleGrpcRequestCancel } from "@/core/controller/grpc-handler"
 import { HostProvider } from "@/hosts/host-provider"
 import { ExtensionRegistryInfo } from "@/registry"
 import { telemetryService } from "@/services/telemetry"
@@ -9,6 +9,7 @@ import type { ExtensionMessage } from "@/shared/ExtensionMessage"
 import { Logger } from "@/shared/services/Logger"
 import { WebviewMessage } from "@/shared/WebviewMessage"
 import { DesktopSpeech } from "./rimeforge-desktop-speech"
+import { WebviewDocument } from "./webview-document"
 
 /*
 https://github.com/microsoft/vscode-webview-ui-toolkit-samples/blob/main/default/weather-webview/src/providers/WeatherViewProvider.ts
@@ -23,6 +24,7 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 	private webview?: vscode.WebviewView
 	private readonly speech = new DesktopSpeech()
 	private disposables: vscode.Disposable[] = []
+	private document = new WebviewDocument((id) => getRequestRegistry().cancelRequest(id))
 
 	override getWebviewUrl(path: string) {
 		if (!this.webview) {
@@ -66,13 +68,7 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 			localResourceRoots: [vscode.Uri.file(HostProvider.get().extensionFsPath)],
 		}
 
-		webviewView.webview.html =
-			this.context.extensionMode === vscode.ExtensionMode.Development
-				? await this.getHMRHtmlContent()
-				: this.getHtmlContent()
-
-		// Sets up an event listener to listen for messages passed from the webview view context
-		// and executes code based on the message that is received
+		// Attach listeners before loading HTML: the new renderer immediately subscribes.
 		this.setWebviewMessageListener(webviewView.webview)
 		telemetryService.capturePanelOpened("sidebar_resolved")
 
@@ -116,6 +112,8 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 			this.disposables,
 		)
 
+		await this.refreshWebview()
+
 		// A sidebar is a view of the controller, not the owner of its agent.
 		// In particular a remote task may already be running before first resolution.
 		await this.controller.postStateToWebview()
@@ -123,6 +121,28 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 		Logger.log("[VscodeWebviewProvider] Webview view resolved")
 
 		// Title setting logic removed to allow VSCode to use the container title primarily.
+	}
+
+	/** Reload only the renderer. The Controller and its live agent remain untouched. */
+	public async refreshWebview(): Promise<void> {
+		const view = this.webview
+		if (!view) {
+			// Resolving a previously closed sidebar already creates a fresh document.
+			await vscode.commands.executeCommand(`${VscodeWebviewProvider.SIDEBAR_ID}.focus`)
+			return
+		}
+		const previous = this.document
+		const html =
+			this.context.extensionMode === vscode.ExtensionMode.Development
+				? await this.getHMRHtmlContent()
+				: this.getHtmlContent()
+		// Another refresh or a replacement view can win during asynchronous HMR.
+		if (this.webview !== view || this.document !== previous) return
+		previous.retire()
+		this.document = new WebviewDocument((id) => getRequestRegistry().cancelRequest(id))
+		this.speech.stop()
+		view.webview.html = html
+		// The new document subscribes to full live state, then partial messages.
 	}
 
 	/**
@@ -152,7 +172,7 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 	private setWebviewMessageListener(webview: vscode.Webview) {
 		webview.onDidReceiveMessage(
 			(message) => {
-				this.handleWebviewMessage(message)
+				if (this.webview?.webview === webview) void this.handleWebviewMessage(message)
 			},
 			null,
 			this.disposables,
@@ -166,7 +186,14 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 	 * @param webview A reference to the extension webview
 	 */
 	async handleWebviewMessage(message: WebviewMessage) {
-		const postMessageToWebview = (response: ExtensionMessage) => this.postMessageToWebview(response)
+		const document = this.document
+		const view = this.webview
+		if (!view || !document.active) return
+		const postMessageToWebview = async (response: ExtensionMessage): Promise<boolean | undefined> => {
+			// Never deliver an old document's RPC responses to a fresh renderer.
+			if (!document.active || this.webview !== view) return false
+			return view.webview.postMessage(response)
+		}
 
 		switch (message.type) {
 			case "rimeforge_speech": {
@@ -183,12 +210,19 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 			}
 			case "grpc_request": {
 				if (message.grpc_request) {
-					await handleGrpcRequest(this.controller, postMessageToWebview, message.grpc_request)
+					const request = message.grpc_request
+					const observer = document.observe(request)
+					try {
+						await handleGrpcRequest(this.controller, postMessageToWebview, request)
+					} finally {
+						if (observer) document.finishRegistration(request.request_id)
+					}
 				}
 				break
 			}
 			case "grpc_request_cancel": {
 				if (message.grpc_request_cancel) {
+					document.forget(message.grpc_request_cancel.request_id)
 					await handleGrpcRequestCancel(postMessageToWebview, message.grpc_request_cancel)
 				}
 				break
@@ -200,21 +234,12 @@ export class VscodeWebviewProvider extends WebviewProvider implements vscode.Web
 	}
 
 	/**
-	 * Sends a message from the extension to the webview.
-	 *
-	 * @param message - The message to send to the webview
-	 * @returns A thenable that resolves to a boolean indicating success, or undefined if the webview is not available
-	 */
-	private async postMessageToWebview(message: ExtensionMessage): Promise<boolean | undefined> {
-		return this.webview?.webview.postMessage(message)
-	}
-
-	/**
 	 * Releases resources tied to the current WebviewView without tearing down the
 	 * controller, so this provider can be re-resolved with a new WebviewView (e.g.
 	 * when the user moves the view to the other sidebar).
 	 */
 	private disposeView() {
+		this.document.retire()
 		this.speech.stop()
 		// WebviewView doesn't have a dispose method, it's managed by VSCode
 		// We just need to clean up our disposables

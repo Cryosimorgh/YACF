@@ -10,6 +10,8 @@ export default defineConfig({
 		include: [
 			"src/sdk/**/*.test.ts",
 			"src/hosts/vscode/VscodeEditPreview.test.ts",
+			"src/hosts/vscode/webview-document.test.ts",
+			"src/hosts/vscode/VscodeWebviewProvider.refresh.test.ts",
 			"src/hosts/vscode/rimeforge-desktop-notifications.test.ts",
 			"src/core/controller/file/attachDroppedFile.test.ts",
 			"src/shared/vsCodeSelectorUtils.test.ts",
