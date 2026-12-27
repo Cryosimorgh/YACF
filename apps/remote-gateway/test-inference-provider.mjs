@@ -4,12 +4,15 @@ import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
 import { createHash, randomBytes } from "node:crypto"
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises"
-import { createServer } from "node:http"
+import http, { createServer } from "node:http"
+import https from "node:https"
+import tls from "node:tls"
+import { syncBuiltinESMExports } from "node:module"
 import { Socket, createConnection } from "node:net"
-import { tmpdir } from "node:os"
+import { tmpdir, networkInterfaces } from "node:os"
 import { join, resolve } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
-import { createRelayInferenceFetch, normalizeRelayKey } from "../vscode/src/sdk/relay-inference.ts"
+
 
 const binary = resolve(process.argv[2])
 const dir = await mkdtemp(join(tmpdir(), "rimeforge-tunnel-"))
@@ -42,6 +45,9 @@ async function eventually(fn) {
 }
 let requests = 0
 const originalConnect = Socket.prototype.connect
+const originalHttpRequest = http.request
+const originalHttpsRequest = https.request
+const originalTlsConnect = tls.connect
 const model = createServer(async (req, res) => {
 	try {
 		assert.equal(req.headers.authorization, "Bearer model-only")
@@ -78,6 +84,18 @@ try {
 		return originalConnect.apply(this, args)
 	}
 	assert.throws(() => createConnection({ host: "127.0.0.1", port: model.address().port }), /Client isolation/)
+    // Simulate VS Code extension-host proxy interception. In the broken
+    // implementation http.request receives relay.host (IP:port) and a custom
+    // Agent that can be replaced by VS Code, causing DNS lookup of IP:port.
+    // Neither HTTP factory nor the implicit system CA loader may be invoked.
+    http.request = () => { throw Object.assign(new Error("VS Code HTTP proxy intercepted a pinned inference request"), { code: "ENOTFOUND" }) }
+    https.request = () => { throw new Error("VS Code HTTPS proxy intercepted a pinned inference request") }
+    tls.connect = (options, ...args) => {
+        assert.ok(Array.isArray(options.ca), "VS Code system CA loader would intercept TLS")
+        return originalTlsConnect(options, ...args)
+    }
+    syncBuiltinESMExports()
+    const { createRelayInferenceFetch, normalizeRelayKey } = await import("../vscode/src/sdk/relay-inference.ts")
 	const hostConfig = join(dir, "host.json")
 	await writeFile(hostConfig, JSON.stringify({ Relay: relay, RelayFingerprint: relayPin, Account: id, Token: hostToken,
 		EndToEndKey: e2e, Target: "http://127.0.0.1:" + model.address().port, ModelAPIKey: "model-only", ClientToken: clientToken, Slots: 3 }))
@@ -133,14 +151,19 @@ try {
         [directId]:{ID:directId,Name:"direct",Kind:"forward",Enabled:true,ClientHash:digest(directKey),
             Target:"http://127.0.0.1:"+model.address().port+"/v1",ModelAPIKey:"model-only"}
     }}))
-    const directLogs=launch(relayHome,["--listen",ready[1],"--discover-public-ip=false"])
+    const lanIP=Object.values(networkInterfaces()).flat().find(entry=>entry.family==="IPv4"&&!entry.internal)?.address
+    // Exercise a non-loopback IP and non-default port, where the extension
+    // host normally enables proxy interception. Keep the model loopback-only.
+    const directLogs=launch(relayHome,["--listen","0.0.0.0:"+allowedPort,"--discover-public-ip=false"])
     await eventually(()=>/listening on/.test(directLogs()))
-    const direct=createRelayInferenceFetch(base,normalizeRelayKey(base,directKey))
-    const discovered=await eventually(async()=>{const res=await direct(base+"/models");if(res.ok)return res;await res.text();return false})
+    // A full HTTPS URL ending in "/" is exactly what the profile UI accepts.
+    const directBase="https://rimeforge-relay.invalid/"+encodeURIComponent("https://"+(lanIP||"127.0.0.1")+":"+allowedPort+"/")+"/v1"
+    const direct=createRelayInferenceFetch(directBase,normalizeRelayKey(directBase,directKey))
+    const discovered=await eventually(async()=>{const res=await direct(directBase+"/models");if(res.ok)return res;await res.text();return false})
     assert.equal(discovered.status,200)
     assert.deepEqual(await discovered.json(),{data:[{id:"private-model"}]})
     await Promise.all([1,2].map(async()=>{
-        const response=await direct(base+"/chat/completions",{method:"POST",body:payload,signal:AbortSignal.timeout(5000)})
+        const response=await direct(directBase+"/chat/completions",{method:"POST",body:payload,signal:AbortSignal.timeout(5000)})
         assert.equal(response.status,200)
         const text=await response.text()
         assert.match(text,/reasoning_content/)
@@ -148,19 +171,23 @@ try {
         assert.match(text,/\[DONE\]/)
     }))
     const badKey=directKey.slice(0,-64)+secret()
-    const denied=await createRelayInferenceFetch(base,badKey)(base+"/models")
+    const denied=await createRelayInferenceFetch(directBase,badKey)(directBase+"/models")
     assert.equal(denied.status,403)
     await denied.text()
-    await assert.rejects(createRelayInferenceFetch(base,directKey.replace(relayPin,"0".repeat(64)))(base+"/models"),/fingerprint/)
+    await assert.rejects(createRelayInferenceFetch(directBase,directKey.replace(relayPin,"0".repeat(64)))(directBase+"/models"),/fingerprint/)
     const controller=new AbortController()
-    const pending=await direct(base+"/chat/completions",{method:"POST",body:payload,signal:controller.signal})
+    const pending=await direct(directBase+"/chat/completions",{method:"POST",body:payload,signal:controller.signal})
     controller.abort()
     await assert.rejects(pending.text())
-    assert.equal((await direct(base+"/models")).status,200)
-    console.log("PASS: direct forwarding without connector, isolated client, gzip, concurrent SSE, discovery, auth, pinning and cancellation")
+    assert.equal((await direct(directBase+"/models")).status,200)
+    console.log("PASS: direct forwarding with VS Code proxy interceptors blocked, without connector, isolated client, gzip, concurrent SSE, discovery, auth, pinning and cancellation")
 
 } finally {
 	Socket.prototype.connect = originalConnect
+    http.request=originalHttpRequest
+    https.request=originalHttpsRequest
+    tls.connect=originalTlsConnect
+    syncBuiltinESMExports()
 	for (const child of children) child.kill()
 	model.closeAllConnections()
 	model.close()

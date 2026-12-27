@@ -1,6 +1,6 @@
 // Private inference transport: no local proxy, no direct model endpoint.
 import { createHash, timingSafeEqual } from "node:crypto"
-import { Agent, request as httpRequest } from "node:http"
+import { ClientRequest } from "node:http"
 import { isIP } from "node:net"
 import { Readable } from "node:stream"
 import { connect, type TLSSocket } from "node:tls"
@@ -155,6 +155,7 @@ async function openTunnel(relay: URL, p: Pairing, signal: AbortSignal): Promise<
 		host,
 		port: Number(relay.port || 443),
 		servername: isIP(host) ? undefined : host,
+		ca: [],
 		rejectUnauthorized: false,
 		minVersion: "TLSv1.2",
 		ALPNProtocols: ["http/1.1"],
@@ -209,7 +210,7 @@ async function openTunnel(relay: URL, p: Pairing, signal: AbortSignal): Promise<
 				`CONNECT /tunnel/client/${p.Account} HTTP/1.1\r\nHost: ${relay.host}\r\nAuthorization: Bearer ${p.Token}\r\n\r\n`,
 			)
 		})
-		const inner = connect({ socket: outer, rejectUnauthorized: false, minVersion: "TLSv1.2" })
+		const inner = connect({ socket: outer, ca: [], rejectUnauthorized: false, minVersion: "TLSv1.2" })
 		outer.resume()
 		return await handshake(inner, p.HostFingerprint, signal)
 	} catch (error) {
@@ -241,22 +242,32 @@ export function createRelayInferenceFetch(baseUrl: string, key: string): typeof 
         if (forward) {
             const host = relay.hostname.replace(/^\[|\]$/g, "")
             const outer = connect({host, port: Number(relay.port || 443), servername: isIP(host) ? undefined : host,
-                rejectUnauthorized: false, minVersion: "TLSv1.2", ALPNProtocols: ["http/1.1"]})
+                ca: [], rejectUnauthorized: false, minVersion: "TLSv1.2", ALPNProtocols: ["http/1.1"]})
             try { socket = await handshake(outer, forward[1], signal) } catch (e) { outer.destroy(); throw e }
         } else {
             socket = await openTunnel(relay, pairing!, signal)
         }
-		const agent = Object.assign(new Agent({ keepAlive: false }), { createConnection: () => socket })
+		if (signal.aborted) {
+            socket.destroy()
+            throw new Error("Inference request cancelled.")
+        }
+        // VS Code patches http(s).request and can replace custom agents, sending
+        // the request to DNS/proxy instead of the authenticated TLS socket.
+        // Use the core HTTP parser directly, as the workstation relay does.
+        // Pass host and port separately; only the Host header includes the port.
 		return new Promise<Response>((resolve, reject) => {
-			const req = httpRequest(
+			const req = new ClientRequest(
 				{
-					host: forward ? relay.host : "private-model",
+					host: forward ? relay.hostname.replace(/^\[|\]$/g, "") : "private-model",
+                    port: forward ? Number(relay.port || 443) : 80,
 					path: "/v1" + route,
 					method: request.method,
-					agent,
+					createConnection: () => socket,
 					signal,
 					headers: {
-						Authorization: "Bearer " + (forward ? normalized : pairing!.EndToEndKey),
+						Host: forward ? relay.host : "private-model",
+                        Connection: "close",
+                        Authorization: "Bearer " + (forward ? normalized : pairing!.EndToEndKey),
 						Accept: request.headers.get("accept") || "*/*",
 						...(request.method === "POST" ? { "Content-Type": "application/json", "Content-Encoding": "gzip" } : {}),
 					},
@@ -269,12 +280,11 @@ export function createRelayInferenceFetch(baseUrl: string, key: string): typeof 
 						? null
 						: (Readable.toWeb(res) as unknown as ReadableStream<Uint8Array>)
 					if (!body) res.resume()
-					res.once("close", () => agent.destroy())
+					res.once("close", () => socket.destroy())
 					resolve(new Response(body, { status: res.statusCode || 502, headers }))
 				},
 			)
 			req.once("error", (e) => {
-				agent.destroy()
 				socket.destroy()
 				reject(e)
 			})
