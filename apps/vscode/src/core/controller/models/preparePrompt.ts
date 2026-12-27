@@ -6,6 +6,7 @@ import {
 	type Ask,
 	type ClarifyContext,
 	acceptanceCriteria,
+	acceptanceOutputTokens,
 	clarify,
 	planResearch,
 	type ReadPublic,
@@ -52,8 +53,10 @@ export async function preparePrompt(
 	const store = controller.getProviderConfigStore()
 	const provider = parseProviderId("openai")
 	const mode = controller.stateManager.getGlobalSettingsKey("mode") === "plan" ? "plan" : "act"
-	const { apiKey, baseUrl } = store.read(provider)
-	const model = store.readSelection(provider, mode)?.modelId
+	const { apiKey, baseUrl, contextWindow: providerContextWindow } = store.read(provider)
+	const selection = store.readSelection(provider, mode)
+	const model = selection?.modelId
+	const contextWindow = selection?.overrides?.contextWindow ?? providerContextWindow ?? selection?.modelInfo?.contextWindow ?? 8192
 	if (!baseUrl || !model) throw new Error("Select an OpenAI-compatible API profile and model first.")
 	const endpoint = validateDiscoveryEndpoint(baseUrl) + "/chat/completions"
 	const job = new AbortController()
@@ -71,7 +74,7 @@ export async function preparePrompt(
 						model,
 						stream: false,
 						response_format,
-						max_tokens: action === "plan" ? 1200 : 4096,
+						max_tokens: action === "acceptance" ? acceptanceOutputTokens(request.acceptanceLevel) : action === "plan" ? 1200 : 4096,
 						messages: [
 							{ role: "system", content: system },
 							{ role: "user", content: JSON.stringify(data) },
@@ -120,7 +123,7 @@ export async function preparePrompt(
 		if (action === "acceptance") {
 			const project = collectAcceptanceProjectContext(await controller.getAcceptanceWorkspaceRoot(), draft)
 			if (job.signal.aborted) throw Error("Prompt preparation cancelled.")
-			return PromptPreparationResponse.create(await acceptanceCriteria(draft, request.acceptanceLevel, ask, project))
+			return PromptPreparationResponse.create(await acceptanceCriteria(draft, request.acceptanceLevel, ask, project, contextWindow))
 		}
 		if (action === "clarify") {
 			const context: ClarifyContext = { conversation: controller.getClarifyConversationContext() }

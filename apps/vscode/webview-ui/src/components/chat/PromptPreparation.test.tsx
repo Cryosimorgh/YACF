@@ -99,7 +99,7 @@ describe("prompt controls", () => {
 describe("acceptance criteria control", () => {
 	beforeEach(() => rpc.mockReset())
 	it("selects verification depth and appends criteria only after review", async () => {
-		rpc.mockResolvedValue({text: "AC-01: normal input\n  Expected: valid result\n  Verify: run test"})
+		rpc.mockResolvedValue({text: "AC-01: normal input → valid result"})
 		render(<Editor />)
 		fireEvent.click(screen.getByRole("button", {name: "Acceptance criteria"}))
 		fireEvent.click(screen.getByRole("radio", {name: /Adversarial/}))

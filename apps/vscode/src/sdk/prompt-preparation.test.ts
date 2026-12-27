@@ -222,17 +222,37 @@ describe("prompt preparation", () => {
 describe("acceptance criteria generation", () => {
 	it("assigns stable criterion IDs and uses requested level", async () => {
 		const criteria = Array.from({ length: 5 }, (_, i) => ({
-			scenario: "Scenario " + i,
-			expected: "Expected result " + i,
-			verification: "Execute check " + i,
+			criterion: "Scenario " + i + " → expected result",
 		}))
 		const ask = vi.fn().mockResolvedValue(JSON.stringify({ criteria }))
 		const result = await acceptanceCriteria("Implement input validation", "thorough", ask)
 		expect(result.text).toContain("AC-01: Scenario 0")
 		expect(result.text).toContain("AC-05: Scenario 4")
-		expect(ask.mock.calls[0][1]).toMatchObject({ level: "thorough", minimum: 5, maximum: 8 })
+		expect(ask.mock.calls[0][1]).toMatchObject({ level: "thorough", maximum: 8 })
+		expect(result.text.split("\n")).toHaveLength(5)
 		expect(result.notice).toContain("not test results")
 	})
+	it("uses one criterion for a simple request even at the adversarial level", async () => {
+		const ask = vi.fn().mockResolvedValue(JSON.stringify({ criteria: [{ criterion: "Empty input → validation error" }] }))
+		const result = await acceptanceCriteria("Reject empty input", "adversarial", ask)
+		expect(result.text).toBe("AC-01: Empty input → validation error")
+		expect(ask).toHaveBeenCalledTimes(1)
+	})
+	it("rejects essays and multiline criteria and requests a shorter response", async () => {
+		const ask = vi.fn()
+			.mockResolvedValueOnce(JSON.stringify({ criteria: [{ criterion: "word ".repeat(40) }] }))
+			.mockResolvedValueOnce(JSON.stringify({ criteria: [{ criterion: "Empty input → validation error" }] }))
+		expect((await acceptanceCriteria("Reject empty input", "basic", ask)).text).toBe("AC-01: Empty input → validation error")
+		expect(ask.mock.calls[1][0]).toContain("shorter JSON")
+		const multiline = vi.fn().mockResolvedValue(JSON.stringify({ criteria: [{ criterion: "First line\nSecond line" }] }))
+		await expect(acceptanceCriteria("Reject empty input", "basic", multiline)).rejects.toThrow("Acceptance criteria")
+	})
+	it("does not silently truncate requirements that cannot fit", async () => {
+		const ask = vi.fn()
+		await expect(acceptanceCriteria("requirement ".repeat(1000), "basic", ask, undefined, 2048)).rejects.toThrow("available context")
+		expect(ask).not.toHaveBeenCalled()
+	})
+
 	it("rejects malformed or insufficient criteria rather than inventing output", async () => {
 		const ask = vi.fn().mockResolvedValue('{"criteria":[]}')
 		await expect(acceptanceCriteria("Implement", "adversarial", ask)).rejects.toThrow("Acceptance criteria")
@@ -289,9 +309,7 @@ describe("project-aware acceptance criteria", () => {
 		testCommands: [{ source: "P01", command: "bun run test", cwd: "." }],
 	}
 	const items = Array.from({ length: 3 }, (_, i) => ({
-		scenario: "Scenario " + i,
-		expected: "Expected " + i,
-		verification: "Verify using actual frontend state",
+		criterion: "Scenario " + i + " → expected frontend state",
 		sources: ["P01", "P02"],
 		check: "C01",
 	}))
@@ -302,9 +320,25 @@ describe("project-aware acceptance criteria", () => {
 			project: { files: project.files, testCommands: [{ id: "C01", command: "bun run test", source: "P01" }] },
 		})
 		expect(result.text).toContain("tests/login.test.ts (1-10)")
-		expect(result.text).toContain("Existing project check (working directory: .): bun run test")
+		expect(result.text).toContain("C01=bun run test (cwd: .)")
 		expect(result.notice).toContain("Grounded in 2 local project files")
 	})
+	it("shrinks project evidence on a context error without truncating the draft", async () => {
+		const large = { ...project, files: [...project.files, ...Array.from({ length: 10 }, (_, i) => ({
+			id: "P" + String(i + 3).padStart(2, "0"), path: "src/file" + i + ".ts", kind: "source" as const,
+			lines: "1-24", excerpt: "implementation details ".repeat(100),
+		}))] }
+		const ask = vi.fn().mockRejectedValueOnce(new Error("context length exceeded"))
+			.mockResolvedValueOnce(JSON.stringify({ criteria: items }))
+		const draft = "Fix login and keep existing sessions"
+		const result = await acceptanceCriteria(draft, "basic", ask, large, 4096)
+		expect(ask.mock.calls[0][1].draft).toBe(draft)
+		expect(ask.mock.calls[1][1].draft).toBe(draft)
+		expect(JSON.stringify(ask.mock.calls[1][1]).length).toBeLessThan(JSON.stringify(ask.mock.calls[0][1]).length)
+		expect(result.text.split("\n").filter(line => line.startsWith("AC-"))).toHaveLength(3)
+		expect(result.text.match(/bun run test/g)).toHaveLength(1)
+	})
+
 	it("rejects invented evidence or commands instead of silently generating ungrounded AC", async () => {
 		const ask = vi
 			.fn()
@@ -325,6 +359,7 @@ describe("project-aware acceptance criteria", () => {
 				async (_input, init) => {
 					const body = JSON.parse(String(init?.body))
 					const data = JSON.parse(body.messages[1].content)
+					expect(body.max_tokens).toBe(900)
 					expect(data.project.files).toContainEqual(expect.objectContaining({ path: "package.json" }))
 					expect(data.project.testCommands).toContainEqual(expect.objectContaining({ command: "npm run test" }))
 					return Response.json({
