@@ -1,0 +1,76 @@
+name: RimeForge Go Standalone
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/remote-gateway/go.mod'
+      - 'apps/remote-gateway/go.sum'
+      - 'apps/remote-gateway/cmd/rimeforge/**'
+      - 'apps/remote-gateway/internal/**'
+      - 'apps/remote-gateway/tunnel.go'
+      - 'apps/remote-gateway/native_agent_test.go'
+      - '.github/workflows/rimeforge-go-standalone.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rimeforge-go-standalone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: RimeForge-Go.exe
+          - os: ubuntu-latest
+            artifact: RimeForge-Go-linux-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/remote-gateway
+        shell: bash
+    env:
+      CGO_ENABLED: 0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.6'
+          cache-dependency-path: apps/remote-gateway/go.sum
+      - name: Run native agent and existing relay regression tests
+        run: go test ./...
+      - name: Build native standalone
+        run: |
+          mkdir -p dist-go
+          go build -trimpath -ldflags="-s -w -X main.version=0.1.${GITHUB_RUN_NUMBER}" -o "dist-go/${{ matrix.artifact }}" ./cmd/rimeforge
+          "./dist-go/${{ matrix.artifact }}" --version
+      - name: Test the actual standalone executable
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            export RIMEFORGE_SMOKE_BINARY="$(pwd -W)/dist-go/${{ matrix.artifact }}"
+          else
+            export RIMEFORGE_SMOKE_BINARY="$(pwd)/dist-go/${{ matrix.artifact }}"
+          fi
+          go test ./cmd/rimeforge -run TestPackagedExecutable -count=1 -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: apps/remote-gateway/dist-go/${{ matrix.artifact }}
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish tested executables
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "rimeforge-go-0.1.${GITHUB_RUN_NUMBER}" dist/RimeForge-Go.exe dist/RimeForge-Go-linux-x64 --target "$GITHUB_SHA" --title "RimeForge Go 0.1.${GITHUB_RUN_NUMBER}" --notes-file apps/remote-gateway/cmd/rimeforge/README.md --prerelease --latest=false

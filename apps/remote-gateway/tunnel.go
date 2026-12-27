@@ -1,18 +1,12 @@
 package main
 
 import (
-	"bufio"
 	"context"
-	"crypto/sha256"
-	"crypto/subtle"
 	"crypto/tls"
-	"encoding/hex"
-	"errors"
-	"fmt"
 	"io"
 	"net"
 	"net/http"
-	"net/url"
+	"rimeforge-remote/internal/relaytransport"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -20,15 +14,15 @@ import (
 )
 
 type tunnelSlot struct {
-	conn net.Conn
-	ip   string
-	done chan struct{}
- revision uint64
+	conn     net.Conn
+	ip       string
+	done     chan struct{}
+	revision uint64
 }
 type tunnelSession struct {
 	id, hostIP, clientIP string
 	started              time.Time
- revision uint64
+	revision             uint64
 	host, client         net.Conn
 	up, down             atomic.Int64
 }
@@ -65,7 +59,7 @@ func (h *tunnelHub) enforce() {
 	for id, slots := range h.waiting {
 		remaining := slots[:0]
 		for _, s := range slots {
-			if !h.registry.current(id,s.revision) || h.registry.blocked(s.ip) {
+			if !h.registry.current(id, s.revision) || h.registry.blocked(s.ip) {
 				s.conn.Close()
 				close(s.done)
 			} else {
@@ -79,7 +73,7 @@ func (h *tunnelHub) enforce() {
 		}
 	}
 	for s := range h.active {
-		if !h.registry.current(s.id,s.revision) || h.registry.blocked(s.hostIP) || h.registry.blocked(s.clientIP) {
+		if !h.registry.current(s.id, s.revision) || h.registry.blocked(s.hostIP) || h.registry.blocked(s.clientIP) {
 			s.host.Close()
 			s.client.Close()
 		}
@@ -118,8 +112,12 @@ func (h *tunnelHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.mu.Lock()
- revision, valid := h.registry.tunnelRevision(id,secret,role)
- if !valid {h.mu.Unlock();problem(w,403,"Tunnel permission denied");return}
+	revision, valid := h.registry.tunnelRevision(id, secret, role)
+	if !valid {
+		h.mu.Unlock()
+		problem(w, 403, "Tunnel permission denied")
+		return
+	}
 	if h.closed {
 		h.mu.Unlock()
 		problem(w, 503, "Relay stopped")
@@ -152,7 +150,7 @@ func (h *tunnelHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		_ = c.SetDeadline(time.Time{})
-		s := &tunnelSlot{conn: c, ip: peerIP(r.RemoteAddr), done: make(chan struct{}), revision:revision}
+		s := &tunnelSlot{conn: c, ip: peerIP(r.RemoteAddr), done: make(chan struct{}), revision: revision}
 		h.waiting[id] = append(h.waiting[id], s)
 		h.mu.Unlock()
 		timer := time.NewTimer(25 * time.Second)
@@ -168,14 +166,23 @@ func (h *tunnelHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	slots := h.waiting[id]
- // A rotated/disabled host can never be attached to a newly authorized client.
- fresh:=slots[:0]
- for _,slot:=range slots {
-  if slot.revision!=revision {slot.conn.Close();close(slot.done)} else {fresh=append(fresh,slot)}
- }
- slots=fresh
- if len(slots)==0{delete(h.waiting,id)}else{h.waiting[id]=slots}
- if count >= 4 || len(h.active) >= 128 {
+	// A rotated/disabled host can never be attached to a newly authorized client.
+	fresh := slots[:0]
+	for _, slot := range slots {
+		if slot.revision != revision {
+			slot.conn.Close()
+			close(slot.done)
+		} else {
+			fresh = append(fresh, slot)
+		}
+	}
+	slots = fresh
+	if len(slots) == 0 {
+		delete(h.waiting, id)
+	} else {
+		h.waiting[id] = slots
+	}
+	if count >= 4 || len(h.active) >= 128 {
 		h.mu.Unlock()
 		problem(w, 429, "Active tunnel limit")
 		return
@@ -204,7 +211,7 @@ func (h *tunnelHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.mu.Unlock()
 		return
 	}
-	session := &tunnelSession{id: id, hostIP: s.ip, clientIP: peerIP(r.RemoteAddr), started: time.Now(), revision:revision, host: s.conn, client: c}
+	session := &tunnelSession{id: id, hostIP: s.ip, clientIP: peerIP(r.RemoteAddr), started: time.Now(), revision: revision, host: s.conn, client: c}
 	h.active[session] = true
 	close(s.done)
 	h.mu.Unlock()
@@ -238,67 +245,11 @@ func (w tunnelCountWriter) Write(p []byte) (int, error) {
 	return n, e
 }
 
-func pinnedTLS(pin string) *tls.Config {
-	return &tls.Config{MinVersion: tls.VersionTLS12, InsecureSkipVerify: true, VerifyConnection: func(cs tls.ConnectionState) error {
-		if len(cs.PeerCertificates) == 0 {
-			return errors.New("missing peer certificate")
-		}
-		cert := cs.PeerCertificates[0]
-		now := time.Now()
-		if now.Before(cert.NotBefore) || now.After(cert.NotAfter) {
-			return errors.New("peer certificate expired or not yet valid")
-		}
-		hash := sha256.Sum256(cert.Raw)
-		expected, e := hex.DecodeString(pin)
-		if e != nil || subtle.ConstantTimeCompare(expected, hash[:]) != 1 {
-			return errors.New("certificate fingerprint mismatch")
-		}
-		return nil
-	}}
-}
-
-type bufferedTunnelConn struct {
-	net.Conn
-	r *bufio.Reader
-}
-
-func (c bufferedTunnelConn) Read(p []byte) (int, error) { return c.r.Read(p) }
+// Compatibility wrappers keep the gateway's existing callers and tests unchanged.
+func pinnedTLS(pin string) *tls.Config { return relaytransport.PinnedTLS(pin) }
 func dialRelayTunnel(address, pin, id, secret, role string) (net.Conn, error) {
-	return dialRelayTunnelContext(context.Background(), address, pin, id, secret, role)
+	return relaytransport.Dial(address, pin, id, secret, role)
 }
 func dialRelayTunnelContext(ctx context.Context, address, pin, id, secret, role string) (net.Conn, error) {
-	u, e := url.Parse(address)
-	if e != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
-		return nil, errors.New("relay must be an HTTPS origin")
-	}
-	if len(pin) != 64 || !localSecretPattern.MatchString(secret) || len(id) != 16 || !localSecretPattern.MatchString(id+strings.Repeat("0", 48)) {
-		return nil, errors.New("invalid tunnel credential or fingerprint")
-	}
-	host := u.Host
-	if u.Port() == "" {
-		host = net.JoinHostPort(u.Hostname(), "443")
-	}
-	c, e := (&tls.Dialer{NetDialer: &net.Dialer{Timeout: 8 * time.Second}, Config: pinnedTLS(pin)}).DialContext(ctx, "tcp", host)
-	if e != nil {
-		return nil, e
-	}
-	stop := context.AfterFunc(ctx, func() { c.Close() })
-	defer stop()
-	_ = c.SetDeadline(time.Now().Add(35 * time.Second))
-	if _, e = fmt.Fprintf(c, "CONNECT /tunnel/%s/%s HTTP/1.1\r\nHost: %s\r\nAuthorization: Bearer %s\r\n\r\n", role, id, u.Host, secret); e != nil {
-		c.Close()
-		return nil, e
-	}
-	r := bufio.NewReader(c)
-	res, e := http.ReadResponse(r, &http.Request{Method: "CONNECT"})
-	if e != nil {
-		c.Close()
-		return nil, e
-	}
-	if res.StatusCode != 200 {
-		c.Close()
-		return nil, fmt.Errorf("relay tunnel HTTP %d", res.StatusCode)
-	}
-	_ = c.SetDeadline(time.Time{})
-	return bufferedTunnelConn{c, r}, nil
+	return relaytransport.DialContext(ctx, address, pin, id, secret, role)
 }
