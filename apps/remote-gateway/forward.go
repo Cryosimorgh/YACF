@@ -1,7 +1,6 @@
 package main
 
 import (
- "compress/gzip"
  "context"
  "crypto/subtle"
  "errors"
@@ -102,16 +101,9 @@ func (h *forwardHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
  _=rc.SetReadDeadline(time.Now().Add(2*time.Minute))
  _=rc.SetWriteDeadline(time.Now().Add(30*time.Minute))
  r=r.WithContext(ctx)
- r.Body=http.MaxBytesReader(w,r.Body,maxInferenceBody)
- if r.Header.Get("Content-Encoding")=="gzip" {
-  gz,e:=gzip.NewReader(r.Body)
-  if e!=nil {problem(w,400,"Invalid gzip payload");return}
-  defer gz.Close()
-  r.Body=http.MaxBytesReader(w,gz,maxInferenceBody)
-  r.ContentLength=-1
-  r.Header.Del("Content-Encoding")
-  r.Header.Del("Content-Length")
- } else if r.Header.Get("Content-Encoding")!="" {problem(w,415,"Unsupported content encoding");return}
+ cleanup,ok:=prepareInferenceBody(w,r,maxInferenceBody)
+ if !ok{return}
+ defer cleanup()
  proxy:= &httputil.ReverseProxy{
   Transport:h.transport,FlushInterval:-1,
   Rewrite:func(p *httputil.ProxyRequest){

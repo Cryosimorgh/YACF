@@ -58,8 +58,15 @@ const model = createServer(async (req, res) => {
 			return
 		}
 		assert.equal(req.url, "/v1/chat/completions")
+        // Match model servers that reject HTTP/1.1 chunked request uploads.
+        if (req.headers["transfer-encoding"] || !/^\d+$/.test(req.headers["content-length"] ?? "")) {
+            res.writeHead(411, { "Content-Type": "application/json" })
+            res.end(JSON.stringify({ error: { message: "Chunked request bodies are unsupported; use Content-Length" } }))
+            return
+        }
 		let body = ""
 		for await (const chunk of req) body += chunk
+		assert.equal(Number(req.headers["content-length"]), Buffer.byteLength(body))
 		const data = JSON.parse(body)
 		assert.equal(data.messages[0].content, "remote code ".repeat(10000))
 		requests++
@@ -180,7 +187,7 @@ try {
     controller.abort()
     await assert.rejects(pending.text())
     assert.equal((await direct(directBase+"/models")).status,200)
-    console.log("PASS: direct forwarding with VS Code proxy interceptors blocked, without connector, isolated client, gzip, concurrent SSE, discovery, auth, pinning and cancellation")
+    console.log("PASS: direct forwarding with exact uncompressed Content-Length, VS Code proxy interceptors blocked, without connector, isolated client, gzip, concurrent SSE, discovery, auth, pinning and cancellation")
 
 } finally {
 	Socket.prototype.connect = originalConnect

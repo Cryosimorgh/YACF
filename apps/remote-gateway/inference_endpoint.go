@@ -95,22 +95,9 @@ func inferenceHost(target *url.URL, e2e, apiKey string) http.Handler {
 			problem(w, 403, "Inference route not permitted")
 			return
 		}
-		r.Body = http.MaxBytesReader(w, r.Body, maxInferenceBody)
-		if r.Header.Get("Content-Encoding") == "gzip" {
-			gz, e := gzip.NewReader(r.Body)
-			if e != nil {
-				problem(w, 400, "Invalid gzip body")
-				return
-			}
-			defer gz.Close()
-			r.Body = http.MaxBytesReader(w, gz, maxInferenceBody)
-			r.ContentLength = -1
-			r.Header.Del("Content-Encoding")
-			r.Header.Del("Content-Length")
-		} else if r.Header.Get("Content-Encoding") != "" {
-			problem(w, 415, "Unsupported content encoding")
-			return
-		}
+        cleanup,ok:=prepareInferenceBody(w,r,maxInferenceBody)
+        if !ok{return}
+        defer cleanup()
 		p.ServeHTTP(w, r)
 	})
 }
