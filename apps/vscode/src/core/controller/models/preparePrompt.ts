@@ -5,6 +5,7 @@ import { parseProviderId } from "@/sdk/model-catalog/provider-id"
 import {
 	type Ask,
 	type ClarifyContext,
+	PromptModelRequestError,
 	acceptanceCriteria,
 	acceptanceOutputTokens,
 	clarify,
@@ -12,6 +13,7 @@ import {
 	type ReadPublic,
 	research,
 } from "@/sdk/prompt-preparation"
+import { createProfileInferenceFetch, isRelayInferenceUrl, relayDiscoveryDiagnostic } from "@/sdk/relay-inference"
 import { validateDiscoveryEndpoint } from "@/sdk/yacf-profile-policy"
 import { fetch } from "@/shared/net"
 import type { Controller } from ".."
@@ -58,14 +60,17 @@ export async function preparePrompt(
 	const model = selection?.modelId
 	const contextWindow = selection?.overrides?.contextWindow ?? providerContextWindow ?? selection?.modelInfo?.contextWindow ?? 8192
 	if (!baseUrl || !model) throw new Error("Select an OpenAI-compatible API profile and model first.")
-	const endpoint = validateDiscoveryEndpoint(baseUrl) + "/chat/completions"
+	const normalizedBase = validateDiscoveryEndpoint(baseUrl)
+	const endpoint = normalizedBase + "/chat/completions"
+	const viaRelay = isRelayInferenceUrl(normalizedBase)
 	const job = new AbortController()
 	jobs.set(requestId, job)
 	const ask: Ask = async (system, data, format) => {
 		const signal = AbortSignal.any([job.signal, AbortSignal.timeout(180000)])
 		try {
+			const modelFetch = createProfileInferenceFetch(normalizedBase, apiKey ?? "", fetch)
 			const send = (response_format?: unknown) =>
-				fetch(endpoint, {
+				modelFetch(endpoint, {
 					method: "POST",
 					signal,
 					redirect: "error",
@@ -86,16 +91,46 @@ export async function preparePrompt(
 				await response.body?.cancel()
 				response = await send()
 			}
-			if (!response.ok)
-				throw new Error("Model request failed (HTTP " + response.status + "). Check API settings and context size.")
-			const choice = JSON.parse(await bounded(response, 2_000_000)).choices?.[0]
+			if (!response.ok) {
+				await response.body?.cancel().catch(() => {})
+				throw new PromptModelRequestError(viaRelay
+					? relayDiscoveryDiagnostic(undefined, response.status).replaceAll("model discovery", "model request")
+					: "Model request failed (HTTP " + response.status + "). Check API settings and context size.",
+					action === "acceptance" && [400, 413, 422].includes(response.status))
+			}
+			let payload: { choices?: Array<{ finish_reason?: string; message?: { content?: unknown } }> }
+			try {
+				payload = JSON.parse(await bounded(response, 2_000_000))
+			} catch (error) {
+				if (signal.aborted) throw error
+				throw new PromptModelRequestError(error instanceof SyntaxError
+					? "Model returned invalid JSON instead of an OpenAI-compatible completion."
+					: error instanceof Error && error.message === "Response too large"
+						? "Model response exceeded the 2 MB preparation limit."
+						: "Model response stream was interrupted before completion.")
+			}
+			const choice = payload?.choices?.[0]
 			if (choice?.finish_reason === "length" || typeof choice?.message?.content !== "string")
-				throw new Error("Model response incomplete. Shorten the prompt or choose another model.")
+				throw new PromptModelRequestError("Model response incomplete. Shorten the prompt or choose another model.", action === "acceptance" && choice?.finish_reason === "length")
 			return choice.message.content
 		} catch (e) {
-			if (signal.aborted) throw new Error("Prompt preparation cancelled or timed out.")
-			if (e instanceof Error && /^Model (request failed|response incomplete)/.test(e.message)) throw e
-			throw new Error("Could not read the model response. Check your API profile.")
+			if (signal.aborted) throw new PromptModelRequestError("Prompt preparation cancelled or timed out.")
+			if (e instanceof PromptModelRequestError) throw e
+			const cause = e instanceof Error && e.cause ? e.cause : e
+			if (viaRelay) throw new PromptModelRequestError(relayDiscoveryDiagnostic(e).replaceAll("model discovery", "model request").replaceAll("Relay discovery", "Relay request"))
+			if (e instanceof Error && e.message === "Relay credentials cannot be used with a direct API.")
+				throw new PromptModelRequestError(e.message)
+			const code = cause && typeof cause === "object" && "code" in cause ? cause.code : undefined
+			const diagnostic = code === "ENOTFOUND" || code === "EAI_AGAIN"
+				? "Model hostname could not be resolved."
+				: code === "ECONNREFUSED"
+					? "Model connection refused."
+					: code === "ECONNRESET" || code === "UND_ERR_SOCKET"
+						? "Model connection closed unexpectedly."
+						: code === "ETIMEDOUT" || code === "UND_ERR_CONNECT_TIMEOUT"
+							? "Model connection timed out."
+							: "Could not connect to the model or read its response."
+			throw new PromptModelRequestError(diagnostic + " Check your API profile.")
 		}
 	}
 	// Search hosts never receive the model credentials or the full draft.

@@ -128,6 +128,8 @@ export function createWebFetchExecutor(
 			);
 		}
 
+		context.signal?.throwIfAborted();
+
 		// Create abort controller for timeout
 		const controller = new AbortController();
 		const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -136,7 +138,8 @@ export function createWebFetchExecutor(
 		// Combine with context abort signal
 		if (context.signal) {
 			contextAbortHandler = () => controller.abort();
-			context.signal.addEventListener("abort", contextAbortHandler);
+			if (context.signal.aborted) controller.abort();
+			else context.signal.addEventListener("abort", contextAbortHandler, { once: true });
 		}
 
 		try {
@@ -153,16 +156,18 @@ export function createWebFetchExecutor(
 				signal: controller.signal,
 			});
 
-			clearTimeout(timeout);
+			// The timeout covers the entire response, not just headers.
 
 			// Check for redirect limit (if we're checking manually)
 			if (!followRedirects && response.status >= 300 && response.status < 400) {
 				const location = response.headers.get("location");
+				await response.body?.cancel().catch(() => {});
 				return `Redirect to: ${location}`;
 			}
 
 			// Check response status
 			if (!response.ok) {
+				await response.body?.cancel().catch(() => {});
 				throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 			}
 
@@ -178,21 +183,19 @@ export function createWebFetchExecutor(
 			const chunks: Uint8Array[] = [];
 			let totalSize = 0;
 
-			while (true) {
-				const { done, value } = await reader.read();
-				if (done) break;
-
-				totalSize += value.length;
-				if (totalSize > maxResponseBytes) {
-					// Bun 1.4 rejects cancel() on an already-errored stream; that
-					// rejection must not surface as an unhandled rejection.
-					reader.cancel().catch(() => {});
-					throw new Error(
+			try {
+				while (true) {
+					const { done, value } = await reader.read();
+					if (done) break;
+					totalSize += value.length;
+					if (totalSize > maxResponseBytes) throw new Error(
 						`Response too large: exceeded ${maxResponseBytes} bytes`,
 					);
+					chunks.push(value);
 				}
-
-				chunks.push(value);
+			} finally {
+				await reader.cancel().catch(() => {});
+				reader.releaseLock();
 			}
 
 			// Combine chunks
@@ -244,16 +247,20 @@ export function createWebFetchExecutor(
 
 			return outputLines.join("\n");
 		} catch (error) {
-			clearTimeout(timeout);
-
+			if (context.signal?.aborted) context.signal.throwIfAborted();
+			if (controller.signal.aborted) throw new Error(`Web request timed out after ${timeoutMs}ms`);
 			if (error instanceof Error) {
-				if (error.name === "AbortError") {
-					throw new Error(`Request timed out after ${timeoutMs}ms`);
-				}
+				const cause = error.cause;
+				const code = cause && typeof cause === "object" && "code" in cause ? cause.code : undefined;
+				if (code === "ENOTFOUND" || code === "EAI_AGAIN") throw new Error("Web hostname could not be resolved");
+				if (code === "ECONNREFUSED" || code === "ECONNRESET") throw new Error("Web server refused or closed the connection");
+				if (code === "ETIMEDOUT" || code === "UND_ERR_CONNECT_TIMEOUT") throw new Error("Web connection timed out");
+				if (error instanceof TypeError) throw new Error("Web network request failed; check workstation internet access or use another source");
 				throw error;
 			}
-			throw new Error(`Fetch failed: ${String(error)}`);
+			throw new Error("Web fetch failed");
 		} finally {
+			clearTimeout(timeout);
 			if (context.signal && contextAbortHandler) {
 				context.signal.removeEventListener("abort", contextAbortHandler);
 			}

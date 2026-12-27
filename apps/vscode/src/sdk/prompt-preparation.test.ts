@@ -10,6 +10,7 @@ import type { Controller } from "@/core/controller"
 import { preparePrompt } from "@/core/controller/models/preparePrompt"
 import { type AcceptanceProjectContext, collectAcceptanceProjectContext } from "@/sdk/acceptance-project-context"
 import { acceptanceCriteria, clarify, planResearch, research } from "@/sdk/prompt-preparation"
+import * as relayTransport from "@/sdk/relay-inference"
 import { mockFetchForTesting } from "@/shared/net"
 
 const controller = {
@@ -42,6 +43,52 @@ const read = async (url: string) => {
 	return { items: [{ answer_id: 123, body: "<p>Enable the busy timeout and use a bounded retry for transient failures.</p>" }] }
 }
 describe("prompt preparation", () => {
+	it("routes search planning and other auxiliary actions through the selected relay transport", async () => {
+		const baseUrl = "https://rimeforge-relay.invalid/" + encodeURIComponent("https://relay.example:8791") + "/v1"
+		const apiKey = "rf-forward1." + "a".repeat(64) + "." + "b".repeat(16) + "." + "c".repeat(64)
+		const relayedController = {
+			...controller,
+			getProviderConfigStore: () => ({
+				read: () => ({ baseUrl, apiKey }),
+				readSelection: () => ({ modelId: "relay-model" }),
+			}),
+		} as unknown as Controller
+		const modelFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+			const body = JSON.parse(String(init?.body))
+			expect(body.stream).toBe(false)
+			expect(body.model).toBe("relay-model")
+			return Response.json({ choices: [{ message: { content: JSON.stringify(terms) } }] })
+		})
+		const select = vi.spyOn(relayTransport, "createProfileInferenceFetch").mockReturnValue(modelFetch)
+		try {
+			await mockFetchForTesting(async () => { throw Error("Unexpected direct/public fetch") }, async () => {
+				expect(await preparePrompt(relayedController, request("plan"))).toMatchObject(terms)
+				expect(select).toHaveBeenCalledWith(baseUrl, apiKey, expect.any(Function))
+				expect(modelFetch).toHaveBeenCalledWith(baseUrl + "/chat/completions", expect.anything())
+				modelFetch.mockResolvedValueOnce(Response.json({ choices: [{ message: { content: "Saved digest" } }] }))
+				expect((await preparePrompt(relayedController, request("digestChunk"))).text).toBe("Saved digest")
+			})
+			modelFetch.mockResolvedValueOnce(new Response("private upstream details", { status: 403 }))
+			await expect(preparePrompt(relayedController, request("plan"))).rejects.toThrow(/Relay model request HTTP 403/)
+			expect(modelFetch).toHaveBeenCalledTimes(3)
+		} finally {
+			select.mockRestore()
+		}
+	})
+	it("does not retry transport failures or expose raw connection details", async () => {
+		const bad = vi.fn(async () => { throw new TypeError("secret endpoint", { cause: { code: "ECONNREFUSED" } }) })
+		await mockFetchForTesting(bad, async () => {
+			await expect(preparePrompt(controller, request("plan"))).rejects.toThrow("Model connection refused")
+		})
+		expect(bad).toHaveBeenCalledTimes(1)
+	})
+	it("describes incomplete and malformed model responses without repeating requests", async () => {
+		const bad = vi.fn(async () => new Response("not JSON", { status: 200 }))
+		await mockFetchForTesting(bad, async () => {
+			await expect(preparePrompt(controller, request("plan"))).rejects.toThrow("invalid JSON")
+		})
+		expect(bad).toHaveBeenCalledTimes(1)
+	})
 	it("keeps the original and key off public endpoints and challenges actual source material", async () => {
 		let calls = 0
 		const seen: string[] = []

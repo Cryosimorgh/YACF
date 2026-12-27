@@ -16,6 +16,7 @@ import {
 	createSearchTool,
 	createShellTool,
 	createSkillsTool,
+	createWebFetchTool,
 } from "./definitions";
 import { CommandExitError } from "./executors/bash";
 import { RUN_COMMAND_QUERY_PREVIEW_LIMIT, TimeoutError } from "./helpers";
@@ -465,6 +466,30 @@ describe("default search_codebase tool", () => {
 				success: false,
 			},
 		]);
+	});
+});
+
+describe("web fetch failure recovery", () => {
+	it("skips a failed URL for the current run and keeps alternate sources and future runs working", async () => {
+		const execute = vi.fn(async (url: string) => {
+			if (url.includes("failed")) throw new Error("HTTP 403")
+			return "source data"
+		});
+		const tool = createWebFetchTool(execute);
+		const context = { agentId: "agent", conversationId: "conversation", runId: "run-1", iteration: 1 };
+		const failed = { url: "https://failed.example/docs", prompt: "read" };
+		const first = await tool.execute({ requests: [failed] }, context);
+		expect(first[0].success).toBe(false);
+		expect(first[0].error).toContain("Do not repeat this URL");
+		const second = await tool.execute({ requests: [
+			{ ...failed, url: failed.url + "#section", prompt: "different prompt" },
+			{ url: "https://other.example", prompt: "alternative" },
+		] }, context);
+		expect(second[0].error).toContain("Skipped repeated failed URL");
+		expect(second[1].success).toBe(true);
+		expect(execute).toHaveBeenCalledTimes(2);
+		await tool.execute({ requests: [failed] }, { ...context, runId: "run-2" });
+		expect(execute).toHaveBeenCalledTimes(3);
 	});
 });
 

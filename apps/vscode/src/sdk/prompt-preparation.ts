@@ -232,6 +232,13 @@ export async function acceptanceCriteria(draft: string, level: string, ask: Ask,
 	})
 }
 
+// Transport failures must not trigger a second possibly executed model request.
+export class PromptModelRequestError extends Error {
+	constructor(message: string, readonly retryable = false) {
+		super(message)
+	}
+}
+
 async function retry<T>(stage: string, run: (feedback: string) => Promise<T>): Promise<T> {
 	let feedback = ""
 	for (let i = 0; i < 2; i++) {
@@ -239,7 +246,7 @@ async function retry<T>(stage: string, run: (feedback: string) => Promise<T>): P
 			return await run(feedback)
 		} catch (e) {
 			feedback = e instanceof Error ? e.message : String(e)
-			if (/cancel|abort/i.test(feedback) || i === 1) throw Error(stage + ": " + feedback)
+			if ((e instanceof PromptModelRequestError && !e.retryable) || /cancel|abort/i.test(feedback) || i === 1) throw Error(stage + ": " + feedback)
 		}
 	}
 	throw Error(stage + " failed")

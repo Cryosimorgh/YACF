@@ -1,4 +1,4 @@
-import { createRelayInferenceFetch, isRelayInferenceUrl, normalizeRelayKey } from "./relay-inference"
+import { createProfileInferenceFetch, isRelayInferenceUrl } from "./relay-inference"
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { applyYacfReasoningStyle, normalizeYacfReasoningStyle } from "./yacf-reasoning-style"
 // Replaces classic task creation from src/core/task/index.ts (see origin/main)
@@ -767,9 +767,8 @@ export function resolveProviderFetch(
 	baseUrl: string | undefined,
 	apiKey?: string,
 ): typeof globalThis.fetch {
-	if (baseUrl && isRelayInferenceUrl(baseUrl)) return createRelayInferenceFetch(baseUrl, apiKey ?? "")
-	if (apiKey) normalizeRelayKey(baseUrl ?? "", apiKey)
-	return LOCAL_SERVER_PROVIDERS.has(sdkProviderId) && isLocalNetworkUrl(baseUrl) ? fetchWithoutIdleTimeouts : fetch
+	const directFetch = LOCAL_SERVER_PROVIDERS.has(sdkProviderId) && isLocalNetworkUrl(baseUrl) ? fetchWithoutIdleTimeouts : fetch
+	return createProfileInferenceFetch(baseUrl ?? "", apiKey ?? "", directFetch)
 }
 
 export function resolveBaseUrl(providerId: string, config: ApiConfiguration): string | undefined {

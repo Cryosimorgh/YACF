@@ -572,17 +572,31 @@ export function createWebFetchTool(
 	config: Pick<DefaultToolsConfig, "webFetchTimeoutMs"> = {},
 ): AgentTool<FetchWebContentInput, ToolOperationResult[]> {
 	const timeoutMs = config.webFetchTimeoutMs ?? 30000;
+	// Failed fetches are memoized within a run, not across user tasks. The URL
+	// (not the analysis prompt) is the failing resource. Keep the cache bounded.
+	const failures = new Map<string, string>();
+	const failedKey = (url: string, context: AgentToolContext): string | undefined => {
+		if (!context.runId) return undefined;
+		let resource = url;
+		try {
+			const parsed = new URL(url);
+			parsed.hash = "";
+			resource = parsed.href;
+		} catch { /* keep invalid input stable */ }
+		return JSON.stringify([context.sessionId, context.agentId, context.conversationId, context.runId, resource]);
+	};
+	const recovery = "Do not repeat this URL in this run. Try another public source, repository README, or search query; continue with available evidence and report any gaps.";
 
 	return createTool<FetchWebContentInput, ToolOperationResult[]>({
 		name: "fetch_web_content",
 		description:
 			"Fetch content from URLs and analyze them using the provided prompts. " +
 			"Use for retrieving documentation, API references, or any web content. " +
-			"Each request includes a URL and a prompt describing what information to extract. Fetch independent URLs together in one call, and call this tool in the same response as other independent tool calls.",
+			"Each request includes a URL and a prompt describing what information to extract. Fetch independent URLs together in one call, and call this tool in the same response as other independent tool calls. " +
+			"If a URL fails, do not call it again during this run; use a different source or proceed with available evidence.",
 		inputSchema: zodToJsonSchema(FetchWebContentInputSchema),
 		timeoutMs: timeoutMs * 2,
-		retryable: true,
-		maxRetries: 2,
+		retryable: false,
 		execute: async (input, context) => {
 			// Validate input with Zod schema
 			const validatedInput = validateWithZod(FetchWebContentInputSchema, input);
@@ -590,6 +604,15 @@ export function createWebFetchTool(
 			return Promise.all(
 				validatedInput.requests.map(
 					async (request): Promise<ToolOperationResult> => {
+						context.signal?.throwIfAborted();
+						const key = failedKey(request.url, context);
+						const previousFailure = key && failures.get(key);
+						if (previousFailure) return {
+							query: request.url,
+							result: "",
+							error: "Skipped repeated failed URL: " + previousFailure + ". " + recovery,
+							success: false,
+						};
 						try {
 							const content = await withTimeout(
 								executor(request.url, request.prompt, context),
@@ -602,11 +625,19 @@ export function createWebFetchTool(
 								success: true,
 							};
 						} catch (error) {
-							const msg = formatError(error);
+							context.signal?.throwIfAborted();
+							const msg = formatError(error).slice(0, 500);
+							if (key) {
+								failures.set(key, msg);
+								if (failures.size > 128) {
+									const oldest = failures.keys().next().value;
+									if (oldest !== undefined) failures.delete(oldest);
+								}
+							}
 							return {
 								query: request.url,
 								result: "",
-								error: `Error fetching web content: ${msg}`,
+								error: `Error fetching web content: ${msg}. ${recovery}`,
 								success: false,
 							};
 						}

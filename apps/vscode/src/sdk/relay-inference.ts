@@ -219,6 +219,13 @@ async function openTunnel(relay: URL, p: Pairing, signal: AbortSignal): Promise<
 	}
 }
 
+/** Resolve the selected profile's transport, including pinned relay TLS. */
+export function createProfileInferenceFetch(baseUrl: string, apiKey: string, directFetch: typeof fetch): typeof fetch {
+	if (isRelayInferenceUrl(baseUrl)) return createRelayInferenceFetch(baseUrl, apiKey)
+	normalizeRelayKey(baseUrl, apiKey)
+	return directFetch
+}
+
 /** A fresh slot for each request; never retry a possibly executed generation. */
 export function createRelayInferenceFetch(baseUrl: string, key: string): typeof fetch {
 	const relay = relayOrigin(baseUrl)

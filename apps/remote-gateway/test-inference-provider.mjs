@@ -68,6 +68,14 @@ const model = createServer(async (req, res) => {
 		for await (const chunk of req) body += chunk
 		assert.equal(Number(req.headers["content-length"]), Buffer.byteLength(body))
 		const data = JSON.parse(body)
+		if (data.stream === false) {
+			assert.equal(data.model, "private-model")
+			assert.equal(data.messages[0].role, "system")
+			assert.equal(data.messages[1].content, "prepare research")
+			res.writeHead(200, { "Content-Type": "application/json" })
+			res.end(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: '{"projectQuery":"movement engine","solutionQuery":"jump buffering"}' } }] }))
+			return
+		}
 		assert.equal(data.messages[0].content, "remote code ".repeat(10000))
 		requests++
 		res.writeHead(200, { "Content-Type": "text/event-stream" })
@@ -102,7 +110,7 @@ try {
         return originalTlsConnect(options, ...args)
     }
     syncBuiltinESMExports()
-    const { createRelayInferenceFetch, normalizeRelayKey } = await import("../vscode/src/sdk/relay-inference.ts")
+    const { createProfileInferenceFetch, createRelayInferenceFetch, normalizeRelayKey } = await import("../vscode/src/sdk/relay-inference.ts")
 	const hostConfig = join(dir, "host.json")
 	await writeFile(hostConfig, JSON.stringify({ Relay: relay, RelayFingerprint: relayPin, Account: id, Token: hostToken,
 		EndToEndKey: e2e, Target: "http://127.0.0.1:" + model.address().port, ModelAPIKey: "model-only", ClientToken: clientToken, Slots: 3 }))
@@ -132,6 +140,19 @@ try {
 	}
 	await Promise.all([infer(), infer()])
 	assert.equal(requests, 2)
+	const auxiliary = async (profileBase, profileKey) => {
+		const selected = createProfileInferenceFetch(profileBase, profileKey, async () => { throw Error("Auxiliary request bypassed relay") })
+		const reply = await selected(profileBase + "/chat/completions", {
+			method: "POST", signal: AbortSignal.timeout(5000),
+			body: JSON.stringify({ model: "private-model", stream: false, messages: [
+				{ role: "system", content: "Generate search planning keywords" }, { role: "user", content: "prepare research" },
+			] }),
+		})
+		assert.equal(reply.status, 200)
+		assert.deepEqual(JSON.parse((await reply.json()).choices[0].message.content), { projectQuery: "movement engine", solutionQuery: "jump buffering" })
+	}
+	await sleep(1200)
+	await auxiliary(base, key)
 	await sleep(1200)
 	await assert.rejects(createRelayInferenceFetch(base, JSON.stringify({ ...pairing, HostFingerprint: "0".repeat(64) }))(base + "/models"), /fingerprint/)
 	await assert.rejects(client(base + "/admin"), /not permitted/)
@@ -177,6 +198,8 @@ try {
         assert.match(text,/tool_calls/)
         assert.match(text,/\[DONE\]/)
     }))
+    await auxiliary(directBase, directKey)
+    console.log("PASS: non-streaming auxiliary prompt requests use both relay modes under isolated client egress")
     const badKey=directKey.slice(0,-64)+secret()
     const denied=await createRelayInferenceFetch(directBase,badKey)(directBase+"/models")
     assert.equal(denied.status,403)
