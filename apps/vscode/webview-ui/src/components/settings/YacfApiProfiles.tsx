@@ -296,14 +296,14 @@ export function YacfApiProfiles() {
 								draft.hasApiKey
 									? "Saved credentials (unchanged server only)"
 									: isRelay(draft.baseUrl)
-										? "Paste access key from Model host"
+										? "Paste relay API access key"
 										: "Key or local dummy key"
 							}
 							type="password"
 							value={key}
 						/>
 					</label>
-					{isRelay(draft.baseUrl) && <p className={muted}>Copy the access key from Model host on your LLM PC.</p>}
+					{isRelay(draft.baseUrl) && <p className={muted}>Copy the API access key from relay administration, or from Model host for a reverse tunnel.</p>}
 					<div className="flex flex-col gap-1">
 						<div className="flex items-center justify-between gap-2">
 							<label htmlFor="yacf-discovered-model">Model ID</label>

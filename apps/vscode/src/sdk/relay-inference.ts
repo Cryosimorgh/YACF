@@ -9,6 +9,8 @@ import { createGzip } from "node:zlib"
 const marker = "https://rimeforge-relay.invalid/"
 const prefix = "rf-tunnel:"
 const accessPrefix = "rf-access1."
+const forwardPrefix = "rf-forward1."
+const forwardPattern = /^rf-forward1\.([a-f0-9]{64})\.[a-f0-9]{16}\.[a-f0-9]{64}$/
 const hostPrefix = "rf-host1."
 const hex64 = /^[a-f0-9]{64}$/i
 const limit = 64 * 1024 * 1024
@@ -78,8 +80,15 @@ function normalizePairingOrigin(raw: string): string {
 }
 
 export function normalizeRelayKey(baseUrl: string, key: string): string {
-	if (isRelayInferenceUrl(baseUrl)) return prefix + JSON.stringify(parseRelayPairing(baseUrl, key))
-	if ([prefix, accessPrefix, hostPrefix].some((p) => key.trim().startsWith(p)))
+	if (isRelayInferenceUrl(baseUrl)) {
+        if (key.trim().startsWith(forwardPrefix)) {
+            relayOrigin(baseUrl)
+            if (!forwardPattern.test(key.trim())) throw new Error("Invalid relay API access key.")
+            return key.trim()
+        }
+        return prefix + JSON.stringify(parseRelayPairing(baseUrl, key))
+    }
+	if ([prefix, accessPrefix, hostPrefix, forwardPrefix].some((p) => key.trim().startsWith(p)))
 		throw new Error("Relay credentials cannot be used with a direct API.")
 	if (key.startsWith("{")) {
 		let candidate: unknown
@@ -212,8 +221,10 @@ async function openTunnel(relay: URL, p: Pairing, signal: AbortSignal): Promise<
 /** A fresh slot for each request; never retry a possibly executed generation. */
 export function createRelayInferenceFetch(baseUrl: string, key: string): typeof fetch {
 	const relay = relayOrigin(baseUrl)
-	const pairing = parseRelayPairing(baseUrl, key)
-	return (async (input, init) => {
+	const normalized = normalizeRelayKey(baseUrl, key)
+    const forward = forwardPattern.exec(normalized)
+    const pairing = forward ? undefined : parseRelayPairing(baseUrl, normalized)
+    return (async (input, init) => {
 		const request = new Request(input, init)
 		const route = request.url.slice(baseUrl.length)
 		if (
@@ -226,18 +237,26 @@ export function createRelayInferenceFetch(baseUrl: string, key: string): typeof 
 			throw new Error("Inference tunnel route not permitted.")
 		}
 		const signal = request.signal
-		const socket = await openTunnel(relay, pairing, signal)
+		let socket: TLSSocket
+        if (forward) {
+            const host = relay.hostname.replace(/^\[|\]$/g, "")
+            const outer = connect({host, port: Number(relay.port || 443), servername: isIP(host) ? undefined : host,
+                rejectUnauthorized: false, minVersion: "TLSv1.2", ALPNProtocols: ["http/1.1"]})
+            try { socket = await handshake(outer, forward[1], signal) } catch (e) { outer.destroy(); throw e }
+        } else {
+            socket = await openTunnel(relay, pairing!, signal)
+        }
 		const agent = Object.assign(new Agent({ keepAlive: false }), { createConnection: () => socket })
 		return new Promise<Response>((resolve, reject) => {
 			const req = httpRequest(
 				{
-					host: "private-model",
+					host: forward ? relay.host : "private-model",
 					path: "/v1" + route,
 					method: request.method,
 					agent,
 					signal,
 					headers: {
-						Authorization: "Bearer " + pairing.EndToEndKey,
+						Authorization: "Bearer " + (forward ? normalized : pairing!.EndToEndKey),
 						Accept: request.headers.get("accept") || "*/*",
 						...(request.method === "POST" ? { "Content-Type": "application/json", "Content-Encoding": "gzip" } : {}),
 					},

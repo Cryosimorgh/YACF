@@ -75,7 +75,7 @@ func clientAccessKey(relay, relayPin, account, token, hostPin, e2e string) (stri
 	}{origin, relayPin, account, token, hostPin, e2e})
 }
 
-// Accept the usual OpenAI-compatible localhost address, with or without /v1.
+// The connector can run on any machine that can reach the model API.
 func normalizeHostTarget(raw string) (string, error) {
 	raw = strings.TrimSpace(raw)
 	if !strings.Contains(raw, "://") { raw = "http://" + raw }
@@ -83,7 +83,7 @@ func normalizeHostTarget(raw string) (string, error) {
 	if err != nil { return "", errors.New("invalid local model address") }
 	if u.Path == "/v1" || u.Path == "/v1/" { u.Path = "" }
 	if strings.EqualFold(u.Hostname(), "localhost") { u.Host = net.JoinHostPort("127.0.0.1", u.Port()) }
-	target, err := loopbackOrigin(u.String())
+	target, err := hostModelOrigin(u.String())
 	if err != nil { return "", err }
 	return strings.TrimRight(target.String(), "/"), nil
 }
@@ -143,7 +143,7 @@ func (h *managedInferenceHost) stop() { h.cancel(); <-h.done }
 func startInferenceHost(setup hostSetup, dir, connectAddress string) (*managedInferenceHost, string, error) {
 	i := setup.Invitation
 	if err := i.validate(); err != nil { return nil,"",err }
-	target, err := loopbackOrigin(setup.Target)
+	target, err := hostModelOrigin(setup.Target)
 	if err != nil { return nil,"",err }
 	if !localSecretPattern.MatchString(setup.EndToEndKey) || setup.Slots < 1 || setup.Slots > 4 { return nil,"",errors.New("invalid host settings") }
 	hostDir := filepath.Join(dir,"inference-host")
@@ -187,7 +187,7 @@ func startInferenceHost(setup hostSetup, dir, connectAddress string) (*managedIn
 
 // Probe only the local model server; never send credentials to a redirect.
 func checkHostModel(setup hostSetup) error {
-	target,err:=loopbackOrigin(setup.Target)
+	target,err:=hostModelOrigin(setup.Target)
 	if err!=nil{return err}
 	req,err:=http.NewRequest("GET",strings.TrimRight(target.String(),"/")+"/v1/models",nil)
 	if err!=nil{return err}

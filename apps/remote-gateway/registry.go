@@ -20,7 +20,9 @@ import (
 type registryAccount struct {
 	ID         string
 	Name       string
-	Kind       string // workstation or tunnel
+	Kind       string // workstation, tunnel or forward
+	Target string `json:",omitempty"`
+	ModelAPIKey string `json:",omitempty"`
 	HostHash   string
 	ClientHash string
 	Enabled    bool

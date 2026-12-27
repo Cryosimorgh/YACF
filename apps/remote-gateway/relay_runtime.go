@@ -50,6 +50,7 @@ func managedRelay(dir string, c gatewayConfig, registry *registry) (*relayRuntim
 	relay := newWorkstationRelay(c.MaxWorkstations, int64(c.Stall)*1000, int64(c.Grace)*1000)
 	relay.registry = registry
 	relay.tunnel = newTunnelHub(registry)
+	relay.forward = newForwardHub(registry)
 	rt := &relayRuntime{relay: relay, done: make(chan struct{}), address: listener.Addr().String(), fingerprint: fp}
 	server := func(handler http.Handler) *http.Server {
 		return &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192}
@@ -85,6 +86,7 @@ func managedRelay(dir string, c gatewayConfig, registry *registry) (*relayRuntim
 				return
 			case <-timer.C:
 				relay.tunnel.enforce()
+				relay.forward.enforce()
 			}
 		}
 	}()
@@ -93,6 +95,7 @@ func managedRelay(dir string, c gatewayConfig, registry *registry) (*relayRuntim
 func (rt *relayRuntime) stop() {
 	close(rt.done)
 	rt.relay.tunnel.close()
+	rt.relay.forward.close()
 	for _, s := range rt.servers {
 		s.Close()
 	}
@@ -114,6 +117,7 @@ func registryReport(reg *registry, rt *relayRuntime) string {
 			status = "enabled"
 		}
 		fmt.Fprintf(&b, "%s  |  %s  |  %s  |  %s\r\n", id, a.Kind, safeLabel(a.Name), status)
+        if a.Kind=="forward" {fmt.Fprintf(&b,"  Model: %s\r\n",safeLabel(a.Target))}
 	}
 	if len(d.Blacklist) > 0 {
 		fmt.Fprintf(&b, "\r\nBlocked networks: %s\r\n", strings.Join(d.Blacklist, ", "))
@@ -164,6 +168,7 @@ func registryReport(reg *registry, rt *relayRuntime) string {
 		fmt.Fprintf(&b, "  %s | %s → %s | %s | sent %d B | received %d B\r\n", s.id, s.clientIP, s.hostIP, time.Since(s.started).Round(time.Second), s.up.Load(), s.down.Load())
 	}
 	t.mu.Unlock()
+	if r.forward!=nil {b.WriteString(r.forward.report())}
 	return b.String()
 }
 func safeLabel(s string) string {

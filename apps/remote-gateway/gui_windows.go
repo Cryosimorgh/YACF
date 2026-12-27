@@ -74,6 +74,7 @@ type relayGUI struct {
 	rt                                                                                      *relayRuntime
 	config                                                                                  gatewayConfig
 	listen, advertise, mode, port, report, account, ip, creds, status, approval, autoUpdate uintptr
+	target, upstreamKey uintptr
 	last                                                                                    string
 	invite string
 }
@@ -93,6 +94,7 @@ const (
 	updateID   = 109
 	hostGUIID = 110
 	copyInviteID = 111
+ createForwardID = 112
 )
 
 func (g *relayGUI) child(class, label string, style uintptr, x, y, w, h int, id int) uintptr {
@@ -126,7 +128,7 @@ func (g *relayGUI) build() {
 	g.button("Save", 224, 294, 100, saveID)
 	g.status = g.child("STATIC", "Stopped", 0, 18, 333, 306, 42, 0)
 	g.label("ACCOUNT MANAGEMENT", 18, 380, 306)
-	g.label("Account ID (enable/disable) or new tunnel name", 18, 406, 306)
+	g.label("Account ID (enable/disable) or new account name", 18, 406, 306)
 	g.account = g.input("", 18, 427, 306)
 	g.button("Enable", 18, 460, 95, approveID)
 	g.button("Disable", 121, 460, 95, disableID)
@@ -142,9 +144,15 @@ func (g *relayGUI) build() {
 	g.button("Check updates", 18, 633, 148, updateID)
 	g.button("Model host…", 176, 633, 148, hostGUIID)
 	g.label("LIVE MONITOR  •  Accounts / workstations / inference sessions", 347, 15, 695)
-	g.report = g.child("EDIT", "", 0x00800000|0x00200000|0x1000|4|0x40, 347, 40, 690, 466, 0)
-	g.label("Model host invitation (keep private)", 347, 520, 462)
-	g.button("Copy invitation", 875, 512, 162, copyInviteID)
+	g.report = g.child("EDIT", "", 0x00800000|0x00200000|0x1000|4|0x40, 347, 40, 690, 315, 0)
+	g.label("DIRECT API FORWARDING  •  No model host app required", 347, 367, 690)
+ g.label("Model API base URL (reachable from this relay)", 347, 394, 690)
+ g.target = g.input("", 347, 416, 690)
+ g.label("Model API key (optional)", 347, 451, 400)
+ g.upstreamKey = g.child("EDIT", "", 0x00800000|0x00010000|0x80|0x20, 347, 473, 465, 25, 0)
+ g.button("Create API account", 824, 470, 213, createForwardID)
+ g.label("New API access key / tunnel invitation (keep private)", 347, 520, 520)
+	g.button("Copy credentials", 875, 512, 162, copyInviteID)
 	g.creds = g.child("EDIT", "", 0x00800000|0x00200000|0x1000|4|0x40, 347, 544, 690, 119, 0)
 }
 func (g *relayGUI) settings() error {
@@ -212,8 +220,13 @@ func (g *relayGUI) command(id int) {
 			g.invite,e=encodeSetupKey(hostInvitePrefix,hostInvitation{endpoint,g.rt.fingerprint,id,host,client})
 			if e==nil {set(g.creds,g.invite);set(g.account,id)}
 		}
-	case copyInviteID:
-		if g.invite=="" {e=fmt.Errorf("create a tunnel invitation first")} else {copyEdit(g.creds)}
+	case createForwardID:
+        if g.rt == nil {e=fmt.Errorf("start the relay first");break}
+        var id,key string
+        id,key,e=g.reg.createForward(textOf(g.account),textOf(g.target),textOf(g.upstreamKey),g.rt.fingerprint)
+        if e==nil {set(g.creds,key);set(g.account,id);set(g.upstreamKey,"")}
+ case copyInviteID:
+        if textOf(g.creds)=="" {e=fmt.Errorf("create an API account or tunnel first")} else {copyEdit(g.creds)}
 	case hostGUIID:
 		openModelHostGUI(g)
 	case approvalID:
@@ -234,6 +247,7 @@ func (g *relayGUI) command(id int) {
 	}
 	if g.rt != nil {
 		g.rt.relay.tunnel.enforce()
+        g.rt.relay.forward.enforce()
 	}
 	g.refresh()
 }
@@ -242,7 +256,7 @@ func guiProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 	if g != nil {
 		switch msg {
 		case 0x111:
-			if id := int(wp & 0xffff); id >= startID && id <= copyInviteID {
+			if id := int(wp & 0xffff); id >= startID && id <= createForwardID {
 				g.command(id)
 			}
 			return 0

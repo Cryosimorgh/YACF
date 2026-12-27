@@ -121,6 +121,44 @@ try {
 	assert.equal(again.status, 200)
 	await again.text()
 	console.log("PASS: real Go relay / outbound host / VS Code transport: model discovery, gzip, concurrent SSE, reasoning, tools, auth, pinning, cancellation, reconnect")
+    // Direct forwarding: the relay itself reaches the same model. No host connector
+    // is running, and the client socket guard still permits only the relay port.
+    for (const child of children) {
+        const exited = new Promise((resolve) => child.once("exit", resolve))
+        if (child.exitCode === null && child.signalCode === null) { child.kill(); await exited }
+    }
+    const directId = randomBytes(8).toString("hex")
+    const directKey = "rf-forward1." + relayPin + "." + directId + "." + secret()
+    await writeFile(join(gatewayDir, "gateway-registry.json"), JSON.stringify({Accounts:{
+        [directId]:{ID:directId,Name:"direct",Kind:"forward",Enabled:true,ClientHash:digest(directKey),
+            Target:"http://127.0.0.1:"+model.address().port+"/v1",ModelAPIKey:"model-only"}
+    }}))
+    const directLogs=launch(relayHome,["--listen",ready[1],"--discover-public-ip=false"])
+    await eventually(()=>/listening on/.test(directLogs()))
+    const direct=createRelayInferenceFetch(base,normalizeRelayKey(base,directKey))
+    const discovered=await eventually(async()=>{const res=await direct(base+"/models");if(res.ok)return res;await res.text();return false})
+    assert.equal(discovered.status,200)
+    assert.deepEqual(await discovered.json(),{data:[{id:"private-model"}]})
+    await Promise.all([1,2].map(async()=>{
+        const response=await direct(base+"/chat/completions",{method:"POST",body:payload,signal:AbortSignal.timeout(5000)})
+        assert.equal(response.status,200)
+        const text=await response.text()
+        assert.match(text,/reasoning_content/)
+        assert.match(text,/tool_calls/)
+        assert.match(text,/\[DONE\]/)
+    }))
+    const badKey=directKey.slice(0,-64)+secret()
+    const denied=await createRelayInferenceFetch(base,badKey)(base+"/models")
+    assert.equal(denied.status,403)
+    await denied.text()
+    await assert.rejects(createRelayInferenceFetch(base,directKey.replace(relayPin,"0".repeat(64)))(base+"/models"),/fingerprint/)
+    const controller=new AbortController()
+    const pending=await direct(base+"/chat/completions",{method:"POST",body:payload,signal:controller.signal})
+    controller.abort()
+    await assert.rejects(pending.text())
+    assert.equal((await direct(base+"/models")).status,200)
+    console.log("PASS: direct forwarding without connector, isolated client, gzip, concurrent SSE, discovery, auth, pinning and cancellation")
+
 } finally {
 	Socket.prototype.connect = originalConnect
 	for (const child of children) child.kill()

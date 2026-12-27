@@ -49,6 +49,15 @@ func loopbackOrigin(value string) (*url.URL, error) {
 	}
 	return u, nil
 }
+// Unlike legacy loopback clients, the administrator-configured connector may
+// reach another machine on the model network. Only a fixed origin is allowed.
+func hostModelOrigin(value string) (*url.URL, error) {
+ u, err := url.Parse(value)
+ if err != nil || (u.Scheme!="http" && u.Scheme!="https") || u.Hostname()=="" || u.User!=nil || u.RawQuery!="" || u.ForceQuery || u.Fragment!="" || (u.Path!="" && u.Path!="/") || u.RawPath!="" {
+  return nil, errors.New("model target must be an HTTP(S) origin, optionally with /v1 in GUI")
+ }
+ return u,nil
+}
 func inferenceRoute(r *http.Request) bool {
 	if r.URL.RawQuery != "" || r.URL.RawPath != "" {
 		return false
@@ -141,7 +150,7 @@ func serveHostSlot(c net.Conn, cert tls.Certificate, handler http.Handler) {
 	l.Close()
 }
 func runTunnelHost(c endpointConfig, dir string) error {
-	target, e := loopbackOrigin(c.Target)
+	target, e := hostModelOrigin(c.Target)
 	if e != nil {
 		return e
 	}

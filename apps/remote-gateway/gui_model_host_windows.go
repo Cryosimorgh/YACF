@@ -58,13 +58,13 @@ func openModelHostGUI(g *relayGUI) {
 }
 func(h *modelHostGUI) build(){
 	g:=&relayGUI{hwnd:h.hwnd,instance:h.relay.instance,font:h.relay.font}
-	g.label("MODEL HOST   •   Run this on the PC with the LLM",18,15,620)
+	g.label("MODEL HOST   •   Run on any PC that can reach the LLM",18,15,620)
 	g.label("Host invitation — copy from the relay administration window",18,48,620)
 	invite:=""
 	if h.setup.Invitation.Account!="" {invite,_=encodeSetupKey(hostInvitePrefix,h.setup.Invitation)}
 	if h.relay.invite!="" {invite=h.relay.invite}
 	h.invitation=g.input(invite,18,70,625)
-	g.label("Local model address (OpenAI compatible)",18,106,620)
+	g.label("Model address (OpenAI compatible)",18,106,620)
 	target:=h.setup.Target
 	if target=="" {target="http://127.0.0.1:8080/v1"}
 	h.endpoint=g.input(target,18,128,625)

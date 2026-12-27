@@ -138,3 +138,18 @@ describe("single relay access key", () => {
 		expect(() => discoveryCredentials(fields.baseUrl, "rf-host1.fixture")).toThrow()
 	})
 })
+
+describe("direct relay forwarding", () => {
+ const baseUrl = "https://rimeforge-relay.invalid/relay.example%3A8791/v1"
+ const key = "rf-forward1." + "a".repeat(64) + "." + "b".repeat(16) + "." + "c".repeat(64)
+ it("stores one API key, supports discovery, and redacts credentials", () => {
+  const saved = validateYacfProfile({...fields, baseUrl}, key)
+  expect(saved.apiKey).toBe(key)
+  expect(discoveryCredentials(baseUrl, undefined, saved).apiKey).toBe(key)
+  expect(redactYacfProfile(saved)).not.toHaveProperty("apiKey")
+ })
+ it("rejects invalid forward keys and avoids leaking them to direct profiles", () => {
+  expect(() => validateYacfProfile({...fields, baseUrl}, "rf-forward1.invalid")).toThrow()
+  expect(() => validateYacfProfile(fields, key)).toThrow()
+ })
+})

@@ -535,8 +535,8 @@ func main(){
   fmt.Println("In RimeForge use Remote: Connect to Relay, then copy the PC's pairing code to Android.")
   relay:=newWorkstationRelay(*maxWorkstations,int64(*stall)*1000,int64(*grace)*1000)
   registry,e:=newRegistry(registryPath(dir));if e!=nil{log.Fatal(e)}
-  relay.registry=registry;relay.tunnel=newTunnelHub(registry)
-  go func(){for range time.NewTicker(time.Second).C{relay.tunnel.enforce()}}()
+  relay.registry=registry;relay.tunnel=newTunnelHub(registry);relay.forward=newForwardHub(registry)
+  go func(){for range time.NewTicker(time.Second).C{relay.tunnel.enforce();relay.forward.enforce()}}()
   if extensionListener!=nil{
    mobileEndpoint:=relayMobileEndpoint(ml.Addr(),*advertised,*overlay||lanOnly)
    fmt.Printf("Fixed local extension endpoint: https://%s (same relay certificate)\n",extensionListener.Addr())

@@ -33,7 +33,7 @@ func TestHostInvitationAndPersistentAccessKey(t *testing.T) {
 	if err=json.Unmarshal(raw,&client);err!=nil{t.Fatal(err)}
 	if client.Token!=i.ClientToken||client.EndToEndKey!=setup.EndToEndKey||client.HostFingerprint!=strings.Repeat("e",64)||strings.Contains(string(raw),i.HostToken){t.Fatal("invalid client credential or leaked host token")}
 	if _,err=parseHostInvitation(key);err==nil{t.Fatal("client key accepted as host invitation")}
-	if _,err=makeHostSetup(invite,"http://192.0.2.1:8080","",3,saved);err==nil{t.Fatal("non-loopback model target accepted")}
+	if _,err=makeHostSetup(invite,"http://192.0.2.1:8080","",3,saved);err!=nil{t.Fatal("LAN model target rejected",err)}
 	i.HostToken=strings.Repeat("f",64)
 	next,_:=encodeSetupKey(hostInvitePrefix,i)
 	rotated,err:=makeHostSetup(next,setup.Target,"",3,saved)

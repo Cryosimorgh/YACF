@@ -36,6 +36,7 @@ type workstationRelay struct{
  stall,grace int64
  registry *registry
  tunnel *tunnelHub
+ forward *forwardHub
 }
 func newWorkstationRelay(limit int,stall,grace int64)*workstationRelay{
  return &workstationRelay{desktop:map[string]*workstationEntry{},mobile:map[string]*workstationEntry{},limit:limit,stall:stall,grace:grace}
@@ -65,6 +66,9 @@ func (r *workstationRelay) register(credential,secret,machine string)(*workstati
 }
 func (r *workstationRelay) ServeHTTP(w http.ResponseWriter,req *http.Request){
  if r.registry!=nil&&r.registry.blocked(req.RemoteAddr){problem(w,403,"Address blocked");return}
+ if strings.HasPrefix(req.URL.Path,"/v1/"){
+  if r.forward==nil{problem(w,404,"Direct inference forwarding disabled");return};r.forward.ServeHTTP(w,req);return
+ }
  if strings.HasPrefix(req.URL.Path,"/tunnel/"){
   if r.tunnel==nil{problem(w,404,"Inference tunneling disabled");return};r.tunnel.ServeHTTP(w,req);return
  }
