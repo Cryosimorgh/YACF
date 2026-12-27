@@ -415,6 +415,7 @@
 		"vscode:prepublish": "bun run build:production",
 		"compile": "bun run check-types && bun run lint && bun esbuild.mjs",
 		"compile-standalone": "bun run check-types && bun run lint && bun esbuild.mjs --standalone",
+		"cli": "bun run protos && cd ../.. && bun run build:sdk && cd apps/vscode && bun esbuild.mjs --standalone && node dist-standalone/cli.js",
 		"postcompile-standalone": "node scripts/package-standalone.mjs",
 		"dev": "bun run protos && bun run watch",
 		"watch": "bun run --parallel watch:esbuild watch:tsc",

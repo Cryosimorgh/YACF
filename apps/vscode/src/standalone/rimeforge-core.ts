@@ -44,7 +44,7 @@ async function main() {
 	const coreInstanceId = process.env.RIMEFORGE_CORE_INSTANCE_ID
 
 	log("\n\n\nStarting rimeforge-core service...\n\n\n")
-	log(`Environment variables: ${JSON.stringify(process.env)}`)
+	// Do not log environment variables: they may contain provider credentials.
 
 	// Parse command line arguments
 	const args = parseArgs()

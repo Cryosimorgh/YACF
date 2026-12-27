@@ -117,13 +117,16 @@ async function manage(controller: Controller, request: YacfProfileRequest): Prom
 		const old = data.profiles.find((p) => p.id === request.profile?.id)
 		const { baseUrl, apiKey } = discoveryCredentials(request.profile.baseUrl, request.apiKey, old)
 		let modelIds: string[]
-        let relayStatus: number | undefined
+		let relayStatus: number | undefined
 		try {
 			if (isRelayInferenceUrl(baseUrl)) {
 				const response = await createRelayInferenceFetch(baseUrl, apiKey)(`${baseUrl}/models`, {
 					signal: AbortSignal.timeout(15000),
 				})
-				if (!response.ok) {relayStatus=response.status; throw new Error("Relay discovery rejected")}
+				if (!response.ok) {
+					relayStatus = response.status
+					throw new Error("Relay discovery rejected")
+				}
 				modelIds = parseDiscoveredModels(await response.json())
 			} else {
 				const response = await axios.get(`${baseUrl}/models`, {
@@ -136,8 +139,7 @@ async function manage(controller: Controller, request: YacfProfileRequest): Prom
 				modelIds = parseDiscoveredModels(response.data)
 			}
 		} catch (error) {
-			if (isRelayInferenceUrl(baseUrl))
-				throw new Error(relayDiscoveryDiagnostic(error,relayStatus))
+			if (isRelayInferenceUrl(baseUrl)) throw new Error(relayDiscoveryDiagnostic(error, relayStatus))
 			// Do not leak request headers or credentials in Axios error messages.
 			const status = axios.isAxiosError(error) ? error.response?.status : undefined
 			throw new Error(

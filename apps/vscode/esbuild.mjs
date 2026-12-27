@@ -194,7 +194,8 @@ const recordStandaloneInputsPlugin = {
 			if (result.errors.length > 0 || !result.metafile) return
 			const outFile = path.join(__dirname, destDir, ".third-party/rimeforge-core-inputs.json")
 			fs.mkdirSync(path.dirname(outFile), { recursive: true })
-			fs.writeFileSync(outFile, JSON.stringify(Object.keys(result.metafile.inputs)))
+			const previous = fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, "utf8")) : []
+			fs.writeFileSync(outFile, JSON.stringify([...new Set([...previous, ...Object.keys(result.metafile.inputs)])]))
 		})
 	},
 }
@@ -221,6 +222,17 @@ const standaloneConfig = {
 	external: ["vscode", "@grpc/reflection", "grpc-health-check", "better-sqlite3"],
 }
 
+// CLI-specific configuration: bundles the headless front-end (cli.ts) together
+// with its in-process host bridge; run as `node dist-standalone/cli.js`.
+const cliConfig = {
+	...baseConfig,
+	plugins: [aliasResolverPlugin, recordStandaloneInputsPlugin, esbuildProblemMatcherPlugin],
+	metafile: true,
+	entryPoints: ["src/standalone/cli.ts"],
+	outfile: `${destDir}/cli.js`,
+	external: ["vscode", "@grpc/reflection", "grpc-health-check", "better-sqlite3"],
+}
+
 // E2E build script configuration
 const e2eBuildConfig = {
 	...baseConfig,
@@ -244,6 +256,7 @@ function copyPluginRuntime() {
 
 async function main() {
 	const config = standalone ? standaloneConfig : e2eBuild ? e2eBuildConfig : extensionConfig
+	if (standalone) fs.rmSync(path.join(destDir, ".third-party/rimeforge-core-inputs.json"), { force: true })
 	if (!e2eBuild) copyPluginRuntime()
 	const extensionCtx = await esbuild.context(config)
 	if (watch) {
@@ -251,6 +264,12 @@ async function main() {
 	} else {
 		await extensionCtx.rebuild()
 		await extensionCtx.dispose()
+	}
+	if (standalone) {
+		// Also emit the headless CLI next to rimeforge-core.js.
+		const cliCtx = await esbuild.context(cliConfig)
+		await cliCtx.rebuild()
+		await cliCtx.dispose()
 	}
 }
 

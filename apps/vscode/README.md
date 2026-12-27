@@ -116,3 +116,20 @@ RimeForge is a fork of [Rimeforge](https://github.com/rimeforge/rimeforge), dist
 ### Development and compliance
 
 RimeForge's development and release preparation are substantially AI-assisted using ChatGPT; the VSIX is built by GitHub Actions. Original license and attribution obligations remain applicable. If you identify a potential licensing or attribution oversight, please [report the affected file or release](https://github.com/Cryosimorgh/YACF/issues) so the maintainer can review the notice and make appropriate corrections. See [NOTICE](https://github.com/Cryosimorgh/YACF/blob/main/NOTICE) and [modification records](https://github.com/Cryosimorgh/YACF/blob/main/MODIFIED_FILES.md). This disclosure does not waive licensing obligations.
+
+## Headless CLI
+
+The standalone core can also run without VS Code or a webview, as a single
+Node process: `src/standalone/cli.ts` starts a local host bridge
+(`src/standalone/local-hostbridge.ts`) in-process, boots the core, and drives
+tasks over ProtoBus (26040), rendering the partial-message stream to stdout.
+
+```bash
+cd apps/vscode
+bun run cli -- --workspace .          # or, after a build:
+node dist-standalone/cli.js --workspace .
+```
+
+Then type a prompt and press Enter; `/help`, `/history`, `/clear`, `/cancel`
+and `exit` are available. Model/provider settings are the same as in the
+extension (stored under `--config`, default `~/.rimeforge`).

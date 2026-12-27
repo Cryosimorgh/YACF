@@ -2,9 +2,10 @@ import * as grpc from "@grpc/grpc-js"
 import * as protoLoader from "@grpc/proto-loader"
 import * as health from "grpc-health-check"
 import { hostBridgeGrpcMetadata } from "@/hosts/external/host-bridge-auth"
+import { HOSTBRIDGE_PORT } from "./ports"
 import { log } from "./utils"
 
-export const HOSTBRIDGE_PORT = 26041
+export { HOSTBRIDGE_PORT }
 
 export async function waitForHostBridgeReady(timeoutMs = 60000, intervalMs = 500): Promise<string> {
 	const address = process.env.HOST_BRIDGE_ADDRESS || `127.0.0.1:${HOSTBRIDGE_PORT}`

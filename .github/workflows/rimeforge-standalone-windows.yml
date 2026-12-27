@@ -1,0 +1,61 @@
+name: RimeForge Standalone Windows
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/vscode/**'
+      - 'sdk/**'
+      - 'bun.lock'
+      - '.github/workflows/rimeforge-standalone-windows.yml'
+  workflow_dispatch:
+concurrency:
+  group: rimeforge-standalone-windows-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      RIMEFORGE_ENVIRONMENT: production
+      OTEL_TELEMETRY_ENABLED: 'false'
+      OTEL_LOGS_EXPORTER: none
+      OTEL_METRICS_EXPORTER: none
+      OTEL_TRACES_EXPORTER: none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.15.0'
+          architecture: x64
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.2'
+      - run: bun install --frozen-lockfile
+      - run: bun run build:sdk
+      - name: Build standalone core and CLI
+        working-directory: apps/vscode
+        run: |
+          bun run build:webview
+          bun esbuild.mjs --standalone --production
+          node scripts/package-standalone.mjs --windows-x64
+      - name: Verify extracted Windows distribution
+        working-directory: apps/vscode
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'RimeForge CLI'
+          Expand-Archive -LiteralPath dist-standalone/RimeForge-Standalone-Windows-x64.zip -DestinationPath $target -Force
+          node scripts/smoke-standalone-windows.mjs "$target"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RimeForge-Standalone-Windows-x64
+          path: apps/vscode/dist-standalone/RimeForge-Standalone-Windows-x64.zip
+          if-no-files-found: error
+      - name: Publish standalone download
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="rimeforge-standalone-windows-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" apps/vscode/dist-standalone/RimeForge-Standalone-Windows-x64.zip --target "$GITHUB_SHA" --title "RimeForge standalone Windows x64 #${GITHUB_RUN_NUMBER}" --notes "Portable headless CLI, bundled Node and Windows x64 SQLite. Tested extracted package." --prerelease --latest=false

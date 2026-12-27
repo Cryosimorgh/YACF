@@ -58,7 +58,8 @@ export async function preparePrompt(
 	const { apiKey, baseUrl, contextWindow: providerContextWindow } = store.read(provider)
 	const selection = store.readSelection(provider, mode)
 	const model = selection?.modelId
-	const contextWindow = selection?.overrides?.contextWindow ?? providerContextWindow ?? selection?.modelInfo?.contextWindow ?? 8192
+	const contextWindow =
+		selection?.overrides?.contextWindow ?? providerContextWindow ?? selection?.modelInfo?.contextWindow ?? 8192
 	if (!baseUrl || !model) throw new Error("Select an OpenAI-compatible API profile and model first.")
 	const normalizedBase = validateDiscoveryEndpoint(baseUrl)
 	const endpoint = normalizedBase + "/chat/completions"
@@ -79,7 +80,12 @@ export async function preparePrompt(
 						model,
 						stream: false,
 						response_format,
-						max_tokens: action === "acceptance" ? acceptanceOutputTokens(request.acceptanceLevel) : action === "plan" ? 1200 : 4096,
+						max_tokens:
+							action === "acceptance"
+								? acceptanceOutputTokens(request.acceptanceLevel)
+								: action === "plan"
+									? 1200
+									: 4096,
 						messages: [
 							{ role: "system", content: system },
 							{ role: "user", content: JSON.stringify(data) },
@@ -93,43 +99,56 @@ export async function preparePrompt(
 			}
 			if (!response.ok) {
 				await response.body?.cancel().catch(() => {})
-				throw new PromptModelRequestError(viaRelay
-					? relayDiscoveryDiagnostic(undefined, response.status).replaceAll("model discovery", "model request")
-					: "Model request failed (HTTP " + response.status + "). Check API settings and context size.",
-					action === "acceptance" && [400, 413, 422].includes(response.status))
+				throw new PromptModelRequestError(
+					viaRelay
+						? relayDiscoveryDiagnostic(undefined, response.status).replaceAll("model discovery", "model request")
+						: "Model request failed (HTTP " + response.status + "). Check API settings and context size.",
+					action === "acceptance" && [400, 413, 422].includes(response.status),
+				)
 			}
 			let payload: { choices?: Array<{ finish_reason?: string; message?: { content?: unknown } }> }
 			try {
 				payload = JSON.parse(await bounded(response, 2_000_000))
 			} catch (error) {
 				if (signal.aborted) throw error
-				throw new PromptModelRequestError(error instanceof SyntaxError
-					? "Model returned invalid JSON instead of an OpenAI-compatible completion."
-					: error instanceof Error && error.message === "Response too large"
-						? "Model response exceeded the 2 MB preparation limit."
-						: "Model response stream was interrupted before completion.")
+				throw new PromptModelRequestError(
+					error instanceof SyntaxError
+						? "Model returned invalid JSON instead of an OpenAI-compatible completion."
+						: error instanceof Error && error.message === "Response too large"
+							? "Model response exceeded the 2 MB preparation limit."
+							: "Model response stream was interrupted before completion.",
+				)
 			}
 			const choice = payload?.choices?.[0]
 			if (choice?.finish_reason === "length" || typeof choice?.message?.content !== "string")
-				throw new PromptModelRequestError("Model response incomplete. Shorten the prompt or choose another model.", action === "acceptance" && choice?.finish_reason === "length")
+				throw new PromptModelRequestError(
+					"Model response incomplete. Shorten the prompt or choose another model.",
+					action === "acceptance" && choice?.finish_reason === "length",
+				)
 			return choice.message.content
 		} catch (e) {
 			if (signal.aborted) throw new PromptModelRequestError("Prompt preparation cancelled or timed out.")
 			if (e instanceof PromptModelRequestError) throw e
 			const cause = e instanceof Error && e.cause ? e.cause : e
-			if (viaRelay) throw new PromptModelRequestError(relayDiscoveryDiagnostic(e).replaceAll("model discovery", "model request").replaceAll("Relay discovery", "Relay request"))
+			if (viaRelay)
+				throw new PromptModelRequestError(
+					relayDiscoveryDiagnostic(e)
+						.replaceAll("model discovery", "model request")
+						.replaceAll("Relay discovery", "Relay request"),
+				)
 			if (e instanceof Error && e.message === "Relay credentials cannot be used with a direct API.")
 				throw new PromptModelRequestError(e.message)
 			const code = cause && typeof cause === "object" && "code" in cause ? cause.code : undefined
-			const diagnostic = code === "ENOTFOUND" || code === "EAI_AGAIN"
-				? "Model hostname could not be resolved."
-				: code === "ECONNREFUSED"
-					? "Model connection refused."
-					: code === "ECONNRESET" || code === "UND_ERR_SOCKET"
-						? "Model connection closed unexpectedly."
-						: code === "ETIMEDOUT" || code === "UND_ERR_CONNECT_TIMEOUT"
-							? "Model connection timed out."
-							: "Could not connect to the model or read its response."
+			const diagnostic =
+				code === "ENOTFOUND" || code === "EAI_AGAIN"
+					? "Model hostname could not be resolved."
+					: code === "ECONNREFUSED"
+						? "Model connection refused."
+						: code === "ECONNRESET" || code === "UND_ERR_SOCKET"
+							? "Model connection closed unexpectedly."
+							: code === "ETIMEDOUT" || code === "UND_ERR_CONNECT_TIMEOUT"
+								? "Model connection timed out."
+								: "Could not connect to the model or read its response."
 			throw new PromptModelRequestError(diagnostic + " Check your API profile.")
 		}
 	}
@@ -158,7 +177,9 @@ export async function preparePrompt(
 		if (action === "acceptance") {
 			const project = collectAcceptanceProjectContext(await controller.getAcceptanceWorkspaceRoot(), draft)
 			if (job.signal.aborted) throw Error("Prompt preparation cancelled.")
-			return PromptPreparationResponse.create(await acceptanceCriteria(draft, request.acceptanceLevel, ask, project, contextWindow))
+			return PromptPreparationResponse.create(
+				await acceptanceCriteria(draft, request.acceptanceLevel, ask, project, contextWindow),
+			)
 		}
 		if (action === "clarify") {
 			const context: ClarifyContext = { conversation: controller.getClarifyConversationContext() }

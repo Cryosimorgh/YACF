@@ -1,5 +1,6 @@
 import * as protoLoader from "@grpc/proto-loader"
 import * as fs from "fs"
+import * as path from "path"
 import * as health from "grpc-health-check"
 import { StreamingCallbacks } from "@/hosts/host-provider-types"
 
@@ -19,8 +20,16 @@ const log = (...args: unknown[]) => {
 }
 
 function getPackageDefinition() {
-	// Load service definitions.
-	const descriptorSet = fs.readFileSync("proto/descriptor_set.pb")
+	// Load service definitions. Packaged build: <install>/proto/ next to the
+	// compiled JS; dev: apps/vscode/proto/ two levels up from src/standalone/.
+	const candidates = [
+		path.join(__dirname, "proto", "descriptor_set.pb"),
+		path.join(__dirname, "..", "..", "proto", "descriptor_set.pb"),
+		path.join(process.cwd(), "proto", "descriptor_set.pb"),
+	]
+	const descriptorPath = candidates.find((p) => fs.existsSync(p))
+	if (!descriptorPath) throw new Error(`descriptor_set.pb not found (tried: ${candidates.join(", ")})`)
+	const descriptorSet = fs.readFileSync(descriptorPath)
 	const options = { longs: Number } // Encode int64 fields as numbers
 	const descriptorDefs = protoLoader.loadFileDescriptorSetFromBuffer(descriptorSet, options)
 	const healthDef = protoLoader.loadSync(health.protoPath)

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 import archiver from "archiver"
-import { execSync } from "child_process"
+import { execFileSync, execSync } from "child_process"
+import { createRequire } from "node:module"
 import fs from "fs"
 import { cp } from "fs/promises"
 import { glob } from "glob"
@@ -26,12 +27,15 @@ const TARGET_PLATFORMS = [
 ]
 const SUPPORTED_BINARY_MODULES = ["better-sqlite3"]
 
-const UNIVERSAL_BUILD = !process.argv.includes("-s")
+const WINDOWS_BUILD = process.argv.includes("--windows-x64")
+const UNIVERSAL_BUILD = !WINDOWS_BUILD && !process.argv.includes("-s")
 const IS_VERBOSE = process.argv.includes("-v") || process.argv.includes("--verbose")
 
 async function main() {
 	await installNodeDependencies()
-	if (UNIVERSAL_BUILD) {
+	if (WINDOWS_BUILD) {
+		await stageWindowsRuntime()
+	} else if (UNIVERSAL_BUILD) {
 		console.log("Building universal package for all platforms...")
 		await packageAllBinaryDeps()
 	} else {
@@ -54,11 +58,38 @@ async function installNodeDependencies() {
 	// and the prebuild-install calls below target the Node ABI of the bundled
 	// runtime (matching the JetBrains-packaged Node), not the build tooling.
 	console.log("Running bun install in distribution directory...")
-	execSync("bun install", { stdio: "inherit", cwd: BUILD_DIR })
+	execSync(WINDOWS_BUILD ? "bun install --ignore-scripts --linker hoisted" : "bun install", { stdio: "inherit", cwd: BUILD_DIR })
 
 	// Move the vscode directory into node_modules.
 	// It can't be installed using npm because it will create a symlink which cannot be unzipped correctly on windows.
 	fs.renameSync(`${BUILD_DIR}/vscode`, `${BUILD_DIR}/node_modules/vscode`)
+}
+
+// Install the Windows PE native addon against the Node ABI actually shipped.
+async function stageWindowsRuntime() {
+	if (process.platform !== "win32" || process.arch !== "x64" || process.versions.node !== TARGET_NODE_VERSION) {
+		throw new Error(`Windows x64 packaging requires Windows x64 Node ${TARGET_NODE_VERSION}`)
+	}
+	const moduleDir = path.resolve(BUILD_DIR, "node_modules", "better-sqlite3")
+	const require = createRequire(path.join(moduleDir, "package.json"))
+	const prebuild = require.resolve("prebuild-install/bin.js")
+	execFileSync(process.execPath, [prebuild, "--platform=win32", "--arch=x64", `--target=${TARGET_NODE_VERSION}`], {
+		cwd: moduleDir, stdio: "inherit",
+	})
+	const native = path.join(moduleDir, "build", "Release", "better_sqlite3.node")
+	const header = fs.readFileSync(native)
+	const peOffset = header.readUInt32LE(0x3c)
+	if (header.toString("ascii", 0, 2) !== "MZ" || header.toString("ascii", peOffset, peOffset + 4) !== "PE\0\0" || header.readUInt16LE(peOffset + 4) !== 0x8664) {
+		throw new Error("better-sqlite3 is not a Windows x64 PE binary")
+	}
+	execFileSync(process.execPath, ["-e", "const db=new (require('better-sqlite3'))(':memory:'); if(db.prepare('SELECT 42 AS n').get().n!==42) process.exit(1); db.close()"], {
+		cwd: path.resolve(BUILD_DIR), stdio: "inherit",
+	})
+	fs.copyFileSync(process.execPath, path.join(BUILD_DIR, "node.exe"))
+	const nodeLicense = path.join(path.dirname(process.execPath), "LICENSE")
+	if (fs.existsSync(nodeLicense)) fs.copyFileSync(nodeLicense, path.join(BUILD_DIR, "NODE-LICENSE.txt"))
+	fs.writeFileSync(path.join(BUILD_DIR, "RimeForge.cmd"), '@echo off\r\n"%~dp0node.exe" "%~dp0cli.js" %*\r\nexit /b %errorlevel%\r\n')
+	fs.writeFileSync(path.join(BUILD_DIR, "README-Windows.txt"), "RimeForge headless CLI (Windows x64)\r\nExtract the entire ZIP before running RimeForge.cmd.\r\nRun RimeForge.cmd --workspace C:\\path\\to\\project from a terminal, or RimeForge.cmd --help.\r\nNode and the matching Windows better-sqlite3 binary are included. VS Code is not required.\r\n")
 }
 
 /**
@@ -122,7 +153,8 @@ function writeThirdPartyNotices() {
 
 async function zipDistribution() {
 	// Zip the build directory (excluding any pre-existing output zip).
-	const zipPath = path.join(BUILD_DIR, "standalone.zip")
+	const zipName = WINDOWS_BUILD ? "RimeForge-Standalone-Windows-x64.zip" : "standalone.zip"
+	const zipPath = path.join(BUILD_DIR, zipName)
 	const output = fs.createWriteStream(zipPath)
 	const startTime = Date.now()
 	const archive = archiver("zip", { zlib: { level: 6 } })
@@ -144,7 +176,7 @@ async function zipDistribution() {
 	archive.glob("**/*", {
 		cwd: BUILD_DIR,
 		// .third-party holds the bundler input lists the notices were generated from.
-		ignore: ["standalone.zip", ".third-party/**"],
+		ignore: ["standalone.zip", "RimeForge-Standalone-Windows-x64.zip", ".third-party/**"],
 	})
 
 	// Exclude the same files as the VCE vscode extension packager.

@@ -6,9 +6,10 @@ import * as grpc from "@grpc/grpc-js"
 import { ReflectionService } from "@grpc/reflection"
 import { GrpcHandler, GrpcStreamingResponseHandler } from "@hosts/external/grpc-types"
 import * as health from "grpc-health-check"
+import { PROTOBUS_PORT } from "./ports"
 import { getPackageDefinition, log } from "./utils"
 
-export const PROTOBUS_PORT = 26040
+export { PROTOBUS_PORT }
 
 export function startProtobusService(controller: Controller): Promise<string> {
 	return new Promise((resolve, reject) => {
