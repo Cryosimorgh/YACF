@@ -22,7 +22,13 @@ func TestPackagedExecutable(t *testing.T) {
 	dir := t.TempDir()
 	data := filepath.Join(dir, "data")
 	project := filepath.Join(dir, "project")
-	os.Mkdir(project, 0700)
+	if e := os.Mkdir(project, 0700); e != nil {
+		t.Fatal(e)
+	}
+	ws, e := agent.NewWorkspace(project)
+	if e != nil {
+		t.Fatal(e)
+	}
 	model := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1/chat/completions" {
 			t.Errorf("unexpected route %s", r.URL.Path)
@@ -45,7 +51,7 @@ func TestPackagedExecutable(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer store.Close()
-	sessions, e := store.Sessions(project)
+	sessions, e := store.Sessions(ws.Root)
 	if e != nil || len(sessions) != 1 {
 		t.Fatal(sessions, e)
 	}
