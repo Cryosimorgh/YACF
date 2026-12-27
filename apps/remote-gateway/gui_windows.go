@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+ "sort"
 	"strconv"
 	"strings"
 	"syscall"
@@ -74,7 +75,9 @@ type relayGUI struct {
 	rt                                                                                      *relayRuntime
 	config                                                                                  gatewayConfig
 	listen, advertise, mode, port, report, account, ip, creds, status, approval, autoUpdate uintptr
-	target, upstreamKey uintptr
+	target, upstreamKey, name, clearKey, selectedInfo uintptr
+ accountIDs []string
+ accountSignature, selected string
 	last                                                                                    string
 	invite string
 }
@@ -95,6 +98,13 @@ const (
 	hostGUIID = 110
 	copyInviteID = 111
  createForwardID = 112
+ accountSelectID = 113
+ newAccountID = 114
+ saveAccountID = 115
+ deleteAccountID = 116
+ rotateAccountID = 117
+ testModelID = 118
+ hideCredentialsID = 119
 )
 
 func (g *relayGUI) child(class, label string, style uintptr, x, y, w, h int, id int) uintptr {
@@ -127,33 +137,99 @@ func (g *relayGUI) build() {
 	g.button("Stop", 121, 294, 95, stopID)
 	g.button("Save", 224, 294, 100, saveID)
 	g.status = g.child("STATIC", "Stopped", 0, 18, 333, 306, 42, 0)
-	g.label("ACCOUNT MANAGEMENT", 18, 380, 306)
-	g.label("Account ID (enable/disable) or new account name", 18, 406, 306)
-	g.account = g.input("", 18, 427, 306)
-	g.button("Enable", 18, 460, 95, approveID)
-	g.button("Disable", 121, 460, 95, disableID)
-	g.button("New tunnel", 224, 460, 100, createID)
-	g.approval = g.child("BUTTON", "Require approval for new workstations", 3|0x00010000, 18, 498, 310, 25, approvalID)
-	if g.reg.snapshot().RequireApproval {
-		sendMessage.Call(g.approval, 0xF1, 1, 0)
-	}
-	g.label("IP address or CIDR", 18, 534, 306)
-	g.ip = g.input("", 18, 555, 306)
-	g.button("Blacklist", 18, 589, 148, blockID)
-	g.button("Remove block", 176, 589, 148, unblockID)
-	g.button("Check updates", 18, 633, 148, updateID)
-	g.button("Model host…", 176, 633, 148, hostGUIID)
-	g.label("LIVE MONITOR  •  Accounts / workstations / inference sessions", 347, 15, 695)
-	g.report = g.child("EDIT", "", 0x00800000|0x00200000|0x1000|4|0x40, 347, 40, 690, 315, 0)
-	g.label("DIRECT API FORWARDING  •  No model host app required", 347, 367, 690)
- g.label("Model API base URL (reachable from this relay)", 347, 394, 690)
- g.target = g.input("", 347, 416, 690)
- g.label("Model API key (optional)", 347, 451, 400)
- g.upstreamKey = g.child("EDIT", "", 0x00800000|0x00010000|0x80|0x20, 347, 473, 465, 25, 0)
- g.button("Create API account", 824, 470, 213, createForwardID)
- g.label("New API access key / tunnel invitation (keep private)", 347, 520, 520)
-	g.button("Copy credentials", 875, 512, 162, copyInviteID)
-	g.creds = g.child("EDIT", "", 0x00800000|0x00200000|0x1000|4|0x40, 347, 544, 690, 119, 0)
+ g.label("ACCOUNT MANAGEMENT",18,380,306)
+ g.label("Select account",18,406,306)
+ g.account=g.child("COMBOBOX","",0x00010000|0x00200000|3,18,427,306,250,accountSelectID)
+ g.button("New",18,460,95,newAccountID)
+ g.button("Enable",121,460,95,approveID)
+ g.button("Disable",224,460,100,disableID)
+ g.button("Delete selected account",18,495,306,deleteAccountID)
+ g.approval=g.child("BUTTON","Require approval for new workstations",3|0x00010000,18,530,310,25,approvalID)
+ if g.reg.snapshot().RequireApproval {sendMessage.Call(g.approval,0xF1,1,0)}
+ g.label("IP address or CIDR",18,558,306)
+ g.ip=g.input("",18,580,306)
+ g.button("Blacklist",18,610,148,blockID)
+ g.button("Remove block",176,610,148,unblockID)
+ g.button("Check updates",18,648,148,updateID)
+ g.button("Model host…",176,648,148,hostGUIID)
+ g.label("LIVE MONITOR  •  Accounts / workstations / inference sessions",347,15,695)
+ g.report=g.child("EDIT","",0x00800000|0x00200000|0x1000|4|0x40,347,40,690,246,0)
+ g.label("ACCOUNT EDITOR",347,297,690)
+ g.selectedInfo=g.child("STATIC","New account",0,347,319,690,20,0)
+ g.label("Account name",347,344,690)
+ g.name=g.input("",347,365,690)
+ g.label("Model API base URL (reachable from relay; forwarding accounts only)",347,397,690)
+ g.target=g.input("",347,419,690)
+ g.label("Model API key (blank keeps existing key when editing)",347,450,690)
+ g.upstreamKey=g.child("EDIT","",0x00800000|0x00010000|0x80|0x20,347,472,480,25,0)
+ g.clearKey=g.child("BUTTON","Remove saved model key",3|0x00010000,836,472,201,25,0)
+ g.button("Create API",347,505,128,createForwardID)
+ g.button("New tunnel",482,505,128,createID)
+ g.button("Save edits",617,505,128,saveAccountID)
+ g.button("Rotate key",752,505,128,rotateAccountID)
+ g.button("Test model",887,505,150,testModelID)
+ g.label("One-time credentials (keep private)",347,552,365)
+ g.button("Copy credentials",720,544,155,copyInviteID)
+ g.button("Hide",882,544,155,hideCredentialsID)
+ g.creds=g.child("EDIT","",0x00800000|0x00200000|0x1000|4|0x40,347,579,690,95,0)
+ g.refreshAccounts()
+ g.loadAccount("")
+
+}
+func confirm(hwnd uintptr,msg string) bool {
+ v,_,_:=messageBox.Call(hwnd,ptr(msg),ptr("RimeForge Relay"),0x4|0x30|0x100)
+ return v==6
+}
+func (g *relayGUI) refreshAccounts(){
+ accounts:=g.reg.snapshot().Accounts
+ ids:=make([]string,0,len(accounts))
+ for id:=range accounts{ids=append(ids,id)}
+ sort.Slice(ids,func(i,j int)bool{a,b:=accounts[ids[i]],accounts[ids[j]];if a.Name==b.Name{return ids[i]<ids[j]};return a.Name<b.Name})
+ labels:=[]string{"(New account)"}
+ for _,id:=range ids{
+  a:=accounts[id];status:="disabled";if a.Enabled{status="enabled"}
+  labels=append(labels,fmt.Sprintf("%s | %s | %s | %s",safeLabel(a.Name),a.Kind,status,id))
+ }
+ sig:=strings.Join(labels,"\n")
+ if sig==g.accountSignature{return}
+ g.accountSignature=sig
+ g.accountIDs=append([]string{""},ids...)
+ sendMessage.Call(g.account,0x14B,0,0)
+ for _,label:=range labels{sendMessage.Call(g.account,0x143,0,ptr(label))}
+ g.selectCombo()
+}
+func (g *relayGUI) selectCombo(){
+ for i,id:=range g.accountIDs{if id==g.selected{sendMessage.Call(g.account,0x14E,uintptr(i),0);return}}
+ sendMessage.Call(g.account,0x14E,0,0)
+}
+func (g *relayGUI) loadAccount(id string){
+ g.selected=id
+ g.refreshAccounts()
+ g.selectCombo()
+ a,ok:=g.reg.account(id)
+ if !ok{g.selected=""}
+ set(g.name,a.Name);set(g.target,a.Target);set(g.upstreamKey,"");set(g.creds,"");g.invite=""
+ sendMessage.Call(g.clearKey,0xF1,0,0)
+ enabled:=uintptr(0);if !ok||a.Kind=="forward"{enabled=1}
+ for _,h:=range []uintptr{g.target,g.upstreamKey}{user32.NewProc("EnableWindow").Call(h,enabled)}
+ if !ok || a.Kind!="forward"{enabled=0}
+ user32.NewProc("EnableWindow").Call(g.clearKey,enabled)
+ g.updateSelectedInfo()
+}
+func (g *relayGUI) updateSelectedInfo(){
+ a,ok:=g.reg.account(g.selected)
+ if !ok{set(g.selectedInfo,"New account — enter a name, model URL and optional key");return}
+ status:="disabled";if a.Enabled{status="enabled"}
+ keyStatus:="";if a.Kind=="forward"{keyStatus=" | no model key saved";if a.ModelAPIKey!=""{keyStatus=" | model key saved"}}
+ set(g.selectedInfo,fmt.Sprintf("%s | %s | %s%s",a.Kind,status,a.ID,keyStatus))
+}
+func (g *relayGUI) removeModelKey()bool{v,_,_:=sendMessage.Call(g.clearKey,0xF0,0,0);return v==1}
+func (g *relayGUI) tunnelEndpoint()(string,error){
+ if g.rt==nil{return "",fmt.Errorf("start the relay first")}
+ addr,err:=net.ResolveTCPAddr("tcp",g.rt.address);if err!=nil{return "",err}
+ endpoint:=relayMobileEndpoint(addr,g.config.Advertised,g.config.Mode=="lan"||g.config.Mode=="overlay")
+ if endpoint==""{return "",fmt.Errorf("set the advertised public endpoint and restart the relay")}
+ return endpoint,nil
 }
 func (g *relayGUI) settings() error {
 	c := g.config
@@ -174,6 +250,7 @@ func (g *relayGUI) settings() error {
 	return nil
 }
 func (g *relayGUI) refresh() {
+ g.refreshAccounts()
 	r := registryReport(g.reg, g.rt)
 	if r != g.last {
 		g.last = r
@@ -204,29 +281,63 @@ func (g *relayGUI) command(id int) {
 		set(g.status, "Stopped")
 	case saveID:
 		e = g.settings()
-	case approveID:
-		e = g.reg.setEnabled(strings.TrimSpace(textOf(g.account)), true)
-	case disableID:
-		e = g.reg.setEnabled(strings.TrimSpace(textOf(g.account)), false)
-	case createID:
-		if g.rt == nil { e = fmt.Errorf("start the relay first"); break }
-		addr, err := net.ResolveTCPAddr("tcp", g.rt.address)
-		if err != nil { e = err; break }
-		endpoint := relayMobileEndpoint(addr,g.config.Advertised,g.config.Mode=="lan"||g.config.Mode=="overlay")
-		if endpoint=="" { e=fmt.Errorf("set the advertised public endpoint and restart the relay"); break }
-		var id, host, client string
-		id,host,client,e = g.reg.createTunnel(textOf(g.account))
-		if e == nil {
-			g.invite,e=encodeSetupKey(hostInvitePrefix,hostInvitation{endpoint,g.rt.fingerprint,id,host,client})
-			if e==nil {set(g.creds,g.invite);set(g.account,id)}
-		}
-	case createForwardID:
-        if g.rt == nil {e=fmt.Errorf("start the relay first");break}
-        var id,key string
-        id,key,e=g.reg.createForward(textOf(g.account),textOf(g.target),textOf(g.upstreamKey),g.rt.fingerprint)
-        if e==nil {set(g.creds,key);set(g.account,id);set(g.upstreamKey,"")}
+ case accountSelectID:
+  index,_,_:=sendMessage.Call(g.account,0x147,0,0)
+  if index<uintptr(len(g.accountIDs)){g.loadAccount(g.accountIDs[index])}
+ case newAccountID:
+  g.loadAccount("")
+ case approveID,disableID:
+  e=g.reg.setEnabled(g.selected,id==approveID)
+  if e==nil{g.updateSelectedInfo()}
+ case saveAccountID:
+  if g.selected==""{e=fmt.Errorf("select an existing account");break}
+  e=g.reg.editAccount(g.selected,textOf(g.name),textOf(g.target),textOf(g.upstreamKey),g.removeModelKey())
+  if e==nil{g.loadAccount(g.selected);info(g.hwnd,"Account saved. Existing access key is unchanged.")}
+ case deleteAccountID:
+  a,ok:=g.reg.account(g.selected)
+  if !ok{e=fmt.Errorf("select an existing account");break}
+  msg:="Delete "+safeLabel(a.Name)+"? Its credentials will stop working."
+  if a.Kind=="workstation"{msg+=" Re-pair the workstation with a new identity to connect again."}
+  if !confirm(g.hwnd,msg){break}
+  e=g.reg.deleteAccount(a.ID)
+  if e==nil{if g.rt!=nil{g.rt.relay.forgetWorkstation(a.ID)};g.loadAccount("")}
+ case createID:
+  if g.selected!=""{e=fmt.Errorf("click New first to create a separate account");break}
+  endpoint,err:=g.tunnelEndpoint();if err!=nil{e=err;break}
+  var id,host,client string
+  id,host,client,e=g.reg.createTunnel(textOf(g.name))
+  if e==nil{g.loadAccount(id);g.invite,e=encodeSetupKey(hostInvitePrefix,hostInvitation{endpoint,g.rt.fingerprint,id,host,client});if e==nil{set(g.creds,g.invite)}}
+ case createForwardID:
+  if g.selected!=""{e=fmt.Errorf("click New first, or Save edits to update the selected account");break}
+  if g.rt==nil{e=fmt.Errorf("start the relay first");break}
+  var id,key string
+  id,key,e=g.reg.createForward(textOf(g.name),textOf(g.target),textOf(g.upstreamKey),g.rt.fingerprint)
+  if e==nil{g.loadAccount(id);set(g.creds,key)}
+ case rotateAccountID:
+  a,ok:=g.reg.account(g.selected)
+  if !ok||a.Kind=="workstation"{e=fmt.Errorf("select a forwarding or tunnel account; workstation keys are managed by VS Code");break}
+  if g.rt==nil{e=fmt.Errorf("start the relay first");break}
+  endpoint:=""
+  if a.Kind=="tunnel"{endpoint,e=g.tunnelEndpoint();if e!=nil{break}}
+  if !confirm(g.hwnd,"Rotate credentials? Existing clients will disconnect and need the new credentials."){break}
+  var key,host,client string
+  key,host,client,e=g.reg.rotateAccount(a.ID,g.rt.fingerprint)
+  if e==nil{
+   g.loadAccount(a.ID)
+   if a.Kind=="tunnel"{g.invite,e=encodeSetupKey(hostInvitePrefix,hostInvitation{endpoint,g.rt.fingerprint,a.ID,host,client});key=g.invite}
+   if e==nil{set(g.creds,key)}
+  }
+ case testModelID:
+  target,key:=textOf(g.target),textOf(g.upstreamKey)
+  a,ok:=g.reg.account(g.selected)
+  if ok&&a.Kind!="forward"{e=fmt.Errorf("select a forwarding account or create a new one");break}
+  if key==""&&ok&&!g.removeModelKey(){key=a.ModelAPIKey}
+  if g.removeModelKey(){key=""}
+  go func(){result,err:=probeForwardModel(target,key);if err!=nil{failure(g.hwnd,err)}else{info(g.hwnd,result)}}()
+ case hideCredentialsID:
+  set(g.creds,"");g.invite=""
  case copyInviteID:
-        if textOf(g.creds)=="" {e=fmt.Errorf("create an API account or tunnel first")} else {copyEdit(g.creds)}
+  if textOf(g.creds)==""{e=fmt.Errorf("create or rotate an access key first")}else{copyEdit(g.creds)}
 	case hostGUIID:
 		openModelHostGUI(g)
 	case approvalID:
@@ -256,7 +367,7 @@ func guiProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 	if g != nil {
 		switch msg {
 		case 0x111:
-			if id := int(wp & 0xffff); id >= startID && id <= createForwardID {
+			if id := int(wp & 0xffff); id >= startID && id <= hideCredentialsID && (id!=accountSelectID || (wp>>16)&0xffff==1) {
 				g.command(id)
 			}
 			return 0
@@ -308,7 +419,7 @@ func launchPlatformGUI(dir string, updater *gatewayUpdater) bool {
 	}
 	g := &relayGUI{dir: dir, updater: updater, reg: reg, config: c, instance: instance, font: font}
 	activeGUI = g
-	hwnd, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(cls.className)), ptr("RimeForge Relay — Administration"), 0x00CA0000, 90, 70, 1075, 725, 0, 0, instance, 0)
+	hwnd, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(cls.className)), ptr("RimeForge Relay — Administration"), 0x00CA0000, 90, 70, 1075, 745, 0, 0, instance, 0)
 	if hwnd == 0 {
 		failure(0, fmt.Errorf("Cannot open relay window"))
 		return true

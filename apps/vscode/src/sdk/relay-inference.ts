@@ -297,3 +297,28 @@ export function createRelayInferenceFetch(baseUrl: string, key: string): typeof 
 		})
 	}) as typeof fetch
 }
+
+
+// Translate only known failure categories. Never include raw request errors,
+// credentials, arbitrary response bodies or upstream URLs in UI notifications.
+export function relayDiscoveryDiagnostic(error: unknown, status?: number): string {
+ if (status !== undefined) {
+  if (status === 401 || status === 403) return `Relay model discovery HTTP ${status}: check account access, blacklist and upstream API key.`
+  if (status === 404) return "Relay model discovery HTTP 404: check relay version and the configured model API base URL."
+  if (status === 429) return "Relay model discovery HTTP 429: account or upstream is busy. Try again."
+  if (status === 502) return "Relay model discovery HTTP 502: relay could not reach the model API. Use Test model on the relay."
+  if (status === 503) return "Relay model discovery HTTP 503: model target or tunnel host is unavailable."
+  return `Relay model discovery failed (HTTP ${status}). Check Test model on the relay.`
+ }
+ const message = error instanceof Error ? error.message : ""
+ const code = error && typeof error === "object" && "code" in error ? error.code : undefined
+ if (message === "Relay or model host certificate fingerprint mismatch.") return "Relay certificate fingerprint mismatch or expired certificate. Rotate the API key on the correct relay."
+ if (/^Relay tunnel HTTP [0-9]{3} /.test(message)) return relayDiscoveryDiagnostic(undefined, Number(/^Relay tunnel HTTP ([0-9]{3}) /.exec(message)?.[1]))
+ if (code === "ECONNREFUSED") return "Relay connection refused. Check the public address, port and relay listener."
+ if (code === "ENOTFOUND" || code === "EAI_AGAIN") return "Relay hostname could not be resolved. Check the relay address."
+ if (code === "ETIMEDOUT" || message.includes("timed out") || message === "Inference request cancelled." || (error instanceof Error && ["AbortError","TimeoutError"].includes(error.name))) return "Relay discovery timed out. Check firewall, public port and model reachability."
+ if (code === "ECONNRESET" || message === "Tunnel TLS connection closed." || message === "Relay closed the connection.") return "Relay closed the connection. Check HTTPS port and relay availability."
+ if (code === "EHOSTUNREACH" || code === "ENETUNREACH") return "Relay network unreachable. Check routing and public network access."
+ if (error instanceof SyntaxError || message === "Server did not return an OpenAI-compatible model list.") return "Model discovery returned an invalid OpenAI-compatible model list. Check the upstream base URL with Test model."
+ return "Relay model discovery failed. Check the relay URL, key and Test model in relay administration."
+}

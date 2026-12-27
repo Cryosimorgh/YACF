@@ -116,3 +116,11 @@ func (r *workstationRelay) ServeHTTP(w http.ResponseWriter,req *http.Request){
  r.mu.Lock();entry.mobileSeen=now();entry.mobileIP=peerIP(req.RemoteAddr);r.mu.Unlock()
  entry.g.mobile().ServeHTTP(w,req)
 }
+
+
+func (r *workstationRelay) forgetWorkstation(id string) {
+ r.mu.Lock(); defer r.mu.Unlock()
+ for credential,entry:=range r.desktop {
+  if entry.machine==id {delete(r.mobile,entry.g.mobileToken);delete(r.desktop,credential)}
+ }
+}

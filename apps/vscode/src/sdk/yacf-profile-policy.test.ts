@@ -1,5 +1,6 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { describe, expect, it } from "vitest"
+import { relayDiscoveryDiagnostic } from "./relay-inference"
 import {
 	discoveryCredentials,
 	normalizeYacfReasoningEffort,
@@ -151,5 +152,19 @@ describe("direct relay forwarding", () => {
  it("rejects invalid forward keys and avoids leaking them to direct profiles", () => {
   expect(() => validateYacfProfile({...fields, baseUrl}, "rf-forward1.invalid")).toThrow()
   expect(() => validateYacfProfile(fields, key)).toThrow()
+ })
+})
+
+
+describe("relay discovery diagnostics", () => {
+ it("distinguishes authorization, routing, upstream and TLS failures without leaking raw errors", () => {
+  expect(relayDiscoveryDiagnostic(undefined,403)).toContain("HTTP 403")
+  expect(relayDiscoveryDiagnostic(undefined,502)).toContain("Test model")
+  expect(relayDiscoveryDiagnostic(undefined,404)).toContain("base URL")
+  expect(relayDiscoveryDiagnostic(new Error("Relay tunnel HTTP 503 (check account or model host availability)."))).toContain("HTTP 503")
+  expect(relayDiscoveryDiagnostic(new Error("Relay or model host certificate fingerprint mismatch."))).toContain("fingerprint mismatch")
+  expect(relayDiscoveryDiagnostic(Object.assign(new Error("secret-key"),{code:"ECONNREFUSED"}))).toContain("connection refused")
+  expect(relayDiscoveryDiagnostic(new Error("Bearer secret-key"))).not.toContain("secret-key")
+  expect(relayDiscoveryDiagnostic(new SyntaxError("private upstream response"))).not.toContain("private upstream response")
  })
 })

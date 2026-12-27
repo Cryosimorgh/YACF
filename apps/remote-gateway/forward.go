@@ -60,7 +60,7 @@ func (r *registry) forwardAuth(key string) (registryAccount, bool) {
  return a, ok && a.Kind=="forward" && a.Enabled && subtle.ConstantTimeCompare([]byte(a.ClientHash),[]byte(digestSecret(key)))==1
 }
 
-type forwardSession struct { id, ip, route string; started time.Time }
+type forwardSession struct { id, ip, route string; started time.Time; revision uint64 }
 type forwardHub struct {
  mu sync.Mutex
  active map[*forwardSession]context.CancelFunc
@@ -72,7 +72,7 @@ func newForwardHub(r *registry) *forwardHub {
 }
 func (h *forwardHub) enforce() {
  h.mu.Lock(); defer h.mu.Unlock()
- for s,cancel := range h.active { if !h.registry.allowed(s.id) || h.registry.blocked(s.ip) { cancel() } }
+ for s,cancel := range h.active { if !h.registry.current(s.id,s.revision) || h.registry.blocked(s.ip) { cancel() } }
 }
 func (h *forwardHub) close() {
  h.mu.Lock(); defer h.mu.Unlock()
@@ -88,8 +88,9 @@ func (h *forwardHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
  if err!=nil { problem(w,503,"Model target is not configured");return }
  ctx,cancel := context.WithTimeout(r.Context(),30*time.Minute)
  defer cancel()
- s:= &forwardSession{a.ID,peerIP(r.RemoteAddr),r.URL.Path,time.Now()}
+ s:= &forwardSession{a.ID,peerIP(r.RemoteAddr),r.URL.Path,time.Now(),a.Revision}
  h.mu.Lock()
+ if !h.registry.current(a.ID,a.Revision) {h.mu.Unlock();problem(w,403,"Forwarding account changed");return}
  count:=0
  for other := range h.active { if other.id==a.ID { count++ } }
  if count>=4 || len(h.active)>=128 { h.mu.Unlock();problem(w,429,"Inference concurrency limit");return }

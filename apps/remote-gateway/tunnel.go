@@ -23,10 +23,12 @@ type tunnelSlot struct {
 	conn net.Conn
 	ip   string
 	done chan struct{}
+ revision uint64
 }
 type tunnelSession struct {
 	id, hostIP, clientIP string
 	started              time.Time
+ revision uint64
 	host, client         net.Conn
 	up, down             atomic.Int64
 }
@@ -63,7 +65,7 @@ func (h *tunnelHub) enforce() {
 	for id, slots := range h.waiting {
 		remaining := slots[:0]
 		for _, s := range slots {
-			if !h.registry.allowed(id) || h.registry.blocked(s.ip) {
+			if !h.registry.current(id,s.revision) || h.registry.blocked(s.ip) {
 				s.conn.Close()
 				close(s.done)
 			} else {
@@ -77,7 +79,7 @@ func (h *tunnelHub) enforce() {
 		}
 	}
 	for s := range h.active {
-		if !h.registry.allowed(s.id) || h.registry.blocked(s.hostIP) || h.registry.blocked(s.clientIP) {
+		if !h.registry.current(s.id,s.revision) || h.registry.blocked(s.hostIP) || h.registry.blocked(s.clientIP) {
 			s.host.Close()
 			s.client.Close()
 		}
@@ -116,6 +118,8 @@ func (h *tunnelHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.mu.Lock()
+ revision, valid := h.registry.tunnelRevision(id,secret,role)
+ if !valid {h.mu.Unlock();problem(w,403,"Tunnel permission denied");return}
 	if h.closed {
 		h.mu.Unlock()
 		problem(w, 503, "Relay stopped")
@@ -148,7 +152,7 @@ func (h *tunnelHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		_ = c.SetDeadline(time.Time{})
-		s := &tunnelSlot{conn: c, ip: peerIP(r.RemoteAddr), done: make(chan struct{})}
+		s := &tunnelSlot{conn: c, ip: peerIP(r.RemoteAddr), done: make(chan struct{}), revision:revision}
 		h.waiting[id] = append(h.waiting[id], s)
 		h.mu.Unlock()
 		timer := time.NewTimer(25 * time.Second)
@@ -164,7 +168,14 @@ func (h *tunnelHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	slots := h.waiting[id]
-	if count >= 4 || len(h.active) >= 128 {
+ // A rotated/disabled host can never be attached to a newly authorized client.
+ fresh:=slots[:0]
+ for _,slot:=range slots {
+  if slot.revision!=revision {slot.conn.Close();close(slot.done)} else {fresh=append(fresh,slot)}
+ }
+ slots=fresh
+ if len(slots)==0{delete(h.waiting,id)}else{h.waiting[id]=slots}
+ if count >= 4 || len(h.active) >= 128 {
 		h.mu.Unlock()
 		problem(w, 429, "Active tunnel limit")
 		return
@@ -193,7 +204,7 @@ func (h *tunnelHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.mu.Unlock()
 		return
 	}
-	session := &tunnelSession{id: id, hostIP: s.ip, clientIP: peerIP(r.RemoteAddr), started: time.Now(), host: s.conn, client: c}
+	session := &tunnelSession{id: id, hostIP: s.ip, clientIP: peerIP(r.RemoteAddr), started: time.Now(), revision:revision, host: s.conn, client: c}
 	h.active[session] = true
 	close(s.done)
 	h.mu.Unlock()

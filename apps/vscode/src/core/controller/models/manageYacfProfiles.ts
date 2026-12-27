@@ -1,4 +1,4 @@
-import { createRelayInferenceFetch, isRelayInferenceUrl } from "@/sdk/relay-inference"
+import { createRelayInferenceFetch, isRelayInferenceUrl, relayDiscoveryDiagnostic } from "@/sdk/relay-inference"
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { randomUUID } from "node:crypto"
 import type { YacfProfileRequest } from "@shared/proto/rimeforge/models"
@@ -117,12 +117,13 @@ async function manage(controller: Controller, request: YacfProfileRequest): Prom
 		const old = data.profiles.find((p) => p.id === request.profile?.id)
 		const { baseUrl, apiKey } = discoveryCredentials(request.profile.baseUrl, request.apiKey, old)
 		let modelIds: string[]
+        let relayStatus: number | undefined
 		try {
 			if (isRelayInferenceUrl(baseUrl)) {
 				const response = await createRelayInferenceFetch(baseUrl, apiKey)(`${baseUrl}/models`, {
 					signal: AbortSignal.timeout(15000),
 				})
-				if (!response.ok) throw new Error(`Model host HTTP ${response.status}`)
+				if (!response.ok) {relayStatus=response.status; throw new Error("Relay discovery rejected")}
 				modelIds = parseDiscoveredModels(await response.json())
 			} else {
 				const response = await axios.get(`${baseUrl}/models`, {
@@ -136,7 +137,7 @@ async function manage(controller: Controller, request: YacfProfileRequest): Prom
 			}
 		} catch (error) {
 			if (isRelayInferenceUrl(baseUrl))
-				throw new Error("Relay model discovery failed. Check pairing, relay and model host connectivity.")
+				throw new Error(relayDiscoveryDiagnostic(error,relayStatus))
 			// Do not leak request headers or credentials in Axios error messages.
 			const status = axios.isAxiosError(error) ? error.response?.status : undefined
 			throw new Error(

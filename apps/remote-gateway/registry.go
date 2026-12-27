@@ -27,11 +27,13 @@ type registryAccount struct {
 	ClientHash string
 	Enabled    bool
 	Created    int64
+ Revision uint64 `json:",omitempty"`
 }
 type registryData struct {
 	RequireApproval bool
 	Accounts        map[string]registryAccount
 	Blacklist       []string
+ DeletedWorkstations map[string]bool `json:",omitempty"`
 }
 type registry struct {
 	mu   sync.Mutex
@@ -102,7 +104,8 @@ func (r *registry) snapshot() registryData {
 func (r *registry) desktop(machine, credential string) (bool, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	key := digestSecret(credential)
+	if r.data.DeletedWorkstations[machine] { return false,nil }
+ key := digestSecret(credential)
 	if a, ok := r.data.Accounts[machine]; ok {
 		return a.Kind == "workstation" && a.Enabled && a.HostHash == key, nil
 	}
@@ -136,7 +139,8 @@ func (r *registry) setEnabled(id string, on bool) error {
 		return errors.New("unknown account")
 	}
 	old := a
-	a.Enabled = on
+	if a.Enabled != on {a.Revision++}
+ a.Enabled = on
 	r.data.Accounts[id] = a
 	if e := r.saveLocked(); e != nil {
 		r.data.Accounts[id] = old
