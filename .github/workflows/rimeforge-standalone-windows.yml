@@ -34,6 +34,20 @@ jobs:
           bun-version: '1.4.2'
       - run: bun install --frozen-lockfile
       - run: bun run build:sdk
+      - name: Stage Windows ripgrep and license
+        working-directory: apps/vscode
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'rimeforge-ripgrep.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'rimeforge-ripgrep'
+          Invoke-WebRequest 'https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-x86_64-pc-windows-msvc.zip' -OutFile $zip
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir -Force
+          $src = Join-Path $dir 'ripgrep-14.1.1-x86_64-pc-windows-msvc'
+          New-Item -ItemType Directory -Force dist-standalone | Out-Null
+          Copy-Item "$src/rg.exe" dist-standalone/rg.exe
+          Get-Content "$src/COPYING", "$src/LICENSE-MIT", "$src/UNLICENSE" | Set-Content dist-standalone/RIPGREP-LICENSE.txt
+          & dist-standalone/rg.exe --version
+          if ($LASTEXITCODE -ne 0) { throw 'Windows ripgrep failed to start' }
       - name: Build standalone core and CLI
         working-directory: apps/vscode
         run: |
