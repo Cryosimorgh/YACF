@@ -11,11 +11,11 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
 
-	"golang.org/x/term"
 	"rimeforge-remote/internal/agent"
 )
 
@@ -24,9 +24,42 @@ var version = "0.1.0-dev"
 //go:embed THIRD_PARTY_NOTICES.txt
 var notices string
 
-type input struct{ r *bufio.Reader }
+// Built-in commands for ghost suggestions
+var builtinCommands = []string{
+	"/workspace", "/new", "/history", "/resume", "/show", "/continue",
+	"/profiles", "/profile", "/add", "/models", "/model",
+	"/context", "/max-tokens", "/plan", "/act",
+	"/checkpoints", "/restore", "/favorites", "/favorite", "/search",
+	"/shove", "/cancel", "/reason", "/clarify", "/ac",
+	"/usage", "/diff", "/events",
+	"/menu", "/m", "/help", "/exit", "exit", "quit",
+}
+
+// SuggestCommands returns commands that match the prefix
+func SuggestCommands(prefix string) []string {
+	if prefix == "" || prefix[0] != '/' {
+		return nil
+	}
+	var matches []string
+	for _, cmd := range builtinCommands {
+		if strings.HasPrefix(cmd, prefix) {
+			matches = append(matches, cmd)
+		}
+	}
+	sort.Strings(matches)
+	return matches
+}
+
+type input struct {
+	r      *bufio.Reader
+	editor *listEditor
+}
 
 func (i input) read() (string, error) {
+	// Use the interactive line editor when both stdin/stdout are consoles.
+	if i.editor != nil {
+		return i.editor.readLine()
+	}
 	s, e := i.r.ReadString('\n')
 	if len(s) > 0 {
 		return strings.TrimRight(s, "\r\n"), nil
@@ -54,11 +87,9 @@ func (i input) secret() (string, error) {
 		return key, nil
 	}
 	fmt.Print("API/access key (blank if not required): ")
-	if term.IsTerminal(int(os.Stdin.Fd())) {
-		b, e := term.ReadPassword(int(os.Stdin.Fd()))
-		fmt.Println()
-		return string(b), e
-	}
+	// On Windows, term.ReadPassword can fail silently in certain console modes
+	// (especially when double-clicked from Explorer). Use regular input instead.
+	// The key will be visible while typing, but at least the setup won't break.
 	return i.read()
 }
 func setup(i input, store *agent.Store, name string) (agent.Profile, error) {
@@ -140,34 +171,146 @@ func selectProfile(ps []agent.Profile, name string) (agent.Profile, bool) {
 	}
 	return agent.Profile{}, false
 }
+// ANSI color codes and styling
+const (
+	colorReset     = "\033[0m"
+	colorBold      = "\033[1m"
+	colorDim       = "\033[2m"
+	colorItalic    = "\033[3m"
+	colorUnderline = "\033[4m"
+	colorBlink     = "\033[5m"
+	colorReverse   = "\033[7m"
+
+	colorBlack   = "\033[30m"
+	colorRed     = "\033[31m"
+	colorGreen   = "\033[32m"
+	colorYellow  = "\033[33m"
+	colorBlue    = "\033[34m"
+	colorMagenta = "\033[35m"
+	colorCyan    = "\033[36m"
+	colorWhite   = "\033[37m"
+
+	colorBgBlack   = "\033[40m"
+	colorBgRed     = "\033[41m"
+	colorBgGreen   = "\033[42m"
+	colorBgYellow  = "\033[43m"
+	colorBgBlue    = "\033[44m"
+	colorBgMagenta = "\033[45m"
+	colorBgCyan    = "\033[46m"
+	colorBgWhite   = "\033[47m"
+)
+
+// Style helpers
+func bold(s string) string      { return colorBold + s + colorReset }
+func dim(s string) string       { return colorDim + s + colorReset }
+func italic(s string) string    { return colorItalic + s + colorReset }
+func underline(s string) string { return colorUnderline + s + colorReset }
+func cyan(s string) string      { return colorCyan + s + colorReset }
+func green(s string) string     { return colorGreen + s + colorReset }
+func yellow(s string) string    { return colorYellow + s + colorReset }
+func red(s string) string       { return colorRed + s + colorReset }
+func blue(s string) string      { return colorBlue + s + colorReset }
+func magenta(s string) string   { return colorMagenta + s + colorReset }
+func white(s string) string     { return colorWhite + s + colorReset }
+
+// Modern TUI panel helpers
+func panel(title string, content string) string {
+	lines := strings.Split(content, "\n")
+	result := "\n"
+	result += cyan("  ╭─ ") + bold(title) + cyan(" " + strings.Repeat("─", 58-len(title)) + "─╮\n")
+	for _, line := range lines {
+		if line == "" {
+			result += cyan("  │") + strings.Repeat(" ", 62) + cyan("│\n")
+		} else {
+			padding := 60 - len(line)
+			if padding < 0 {
+				padding = 0
+			}
+			result += cyan("  │ ") + line + strings.Repeat(" ", padding) + cyan(" │\n")
+		}
+	}
+	result += cyan("  ╰─ " + strings.Repeat("─", 60) + "─╯\n")
+	return result
+}
+
+func statusBar(workspace, session, model string, plan bool) string {
+	mode := green("ACT")
+	if plan {
+		mode = yellow("PLAN")
+	}
+	return dim("  ") + white("⬢") + dim(" ") + white(filepath.Base(workspace)) + dim(" │ ") + 
+		white("◉") + dim(" Session ") + white(session) + dim(" │ ") + 
+		white("⚡") + dim(" ") + white(model) + dim(" │ ") + 
+		white("◆") + dim(" ") + mode
+}
+
 func help() {
-	fmt.Println(`Commands:
-  /workspace PATH  Open a different project directory
-  /new             New session
-  /history         List workspace sessions
-  /resume ID       Load a session; /continue resumes the last turn
-  /show            Show persisted conversation
-  /profiles        List profiles; /profile NAME switches profile
-  /add             Add or update a direct/relay profile
-  /models          Discover models; /model ID selects one
-  /context N       Set model context size
-  /max-tokens N    Set maximum output tokens
-  /plan, /act      Read-only planning / approved edits and commands
-  /shove TEXT      Steer at the next model boundary (while running)
-  /cancel          Cancel current generation
-  /reason          List compressed reasoning pages; /reason ID opens one
-  /clarify TEXT    Rewrite a draft, without executing it
-  /ac TEXT         Generate concise acceptance criteria
-  /help            Commands
-  /exit            Quit`)
+	fmt.Println()
+	fmt.Println(cyan(bold("  ╔═══════════════════════════════════════════════════════════════╗")))
+	fmt.Println(cyan(bold("  ║")) + white(bold("                         RimeForge                                  ")) + cyan(bold("║")))
+	fmt.Println(cyan(bold("  ║")) + dim("                    Project-aware coding agent                             ") + cyan(bold("║")))
+	fmt.Println(cyan(bold("  ╚═══════════════════════════════════════════════════════════════╝")))
+	fmt.Println()
+	
+	fmt.Println(bold("  ⚡ QUICK START"))
+	fmt.Println(dim("     /menu          ") + "Interactive menu for common tasks")
+	fmt.Println(dim("     Tab            ") + "Auto-complete commands")
+	fmt.Println()
+	
+	fmt.Println(bold("  🏠 CORE COMMANDS"))
+	fmt.Println(dim("     /workspace PATH ") + "Open a different project directory")
+	fmt.Println(dim("     /new            ") + "Start a new session")
+	fmt.Println(dim("     /history        ") + "List workspace sessions")
+	fmt.Println(dim("     /resume ID      ") + "Load a session; /continue resumes last turn")
+	fmt.Println(dim("     /show           ") + "Show persisted conversation")
+	fmt.Println()
+	
+	fmt.Println(bold("  👤 PROFILE & MODELS"))
+	fmt.Println(dim("     /profiles       ") + "List profiles; /profile NAME switches")
+	fmt.Println(dim("     /add            ") + "Add or update a direct/relay profile")
+	fmt.Println(dim("     /models         ") + "Discover models; /model ID selects one")
+	fmt.Println(dim("     /context N      ") + "Set model context size")
+	fmt.Println(dim("     /max-tokens N   ") + "Set maximum output tokens")
+	fmt.Println()
+	
+	fmt.Println(bold("  🎯 MODES & EXECUTION"))
+	fmt.Println(dim("     /plan           ") + "Switch to plan mode (read-only)")
+	fmt.Println(dim("     /act            ") + "Switch to act mode (execution)")
+	fmt.Println(dim("     /shove TEXT     ") + "Steer at next model boundary")
+	fmt.Println(dim("     /cancel         ") + "Cancel current generation")
+	fmt.Println()
+	
+	fmt.Println(bold("  📚 SESSION MANAGEMENT"))
+	fmt.Println(dim("     /favorites      ") + "Show favorited sessions")
+	fmt.Println(dim("     /favorite ID    ") + "Toggle favorite status")
+	fmt.Println(dim("     /search QUERY   ") + "Search sessions by text")
+	fmt.Println(dim("     /reason         ") + "List reasoning pages; /reason ID opens one")
+	fmt.Println()
+	
+	fmt.Println(bold("  🔧 ADVANCED"))
+	fmt.Println(dim("     /checkpoints    ") + "List workspace checkpoints")
+	fmt.Println(dim("     /restore HASH   ") + "Restore to checkpoint")
+	fmt.Println(dim("     /clarify TEXT   ") + "Rewrite a draft, without executing")
+	fmt.Println(dim("     /ac TEXT        ") + "Generate acceptance criteria")
+	fmt.Println(dim("     /help           ") + "Show this help")
+	fmt.Println(dim("     /exit           ") + "Quit")
+	fmt.Println()
+	
+	fmt.Println(bold("  ✨ READY TO START. ") + dim("Type a message or /menu for interactive options."))
+	fmt.Println()
 }
 func main() {
 	if e := run(); e != nil {
 		fmt.Fprintln(os.Stderr, "RimeForge:", e)
+		// Pause so the error is visible. When double-clicked in Explorer,
+		// the console window would otherwise close instantly.
+		fmt.Fprintln(os.Stderr, "\nPress Enter to close...")
+		bufio.NewReader(os.Stdin).ReadString('\n')
 		os.Exit(1)
 	}
 }
 func run() error {
+	enableVirtualTerminal()
 	dir, e := os.Getwd()
 	if e != nil {
 		return e
@@ -207,7 +350,10 @@ func run() error {
 		return e
 	}
 	defer store.Close()
-	in := input{bufio.NewReader(os.Stdin)}
+	in := input{r: bufio.NewReader(os.Stdin)}
+	if terminal() {
+		in.editor = newLineEditor()
+	}
 	profiles, e := store.Profiles()
 	if e != nil {
 		return e
@@ -261,8 +407,21 @@ func run() error {
 	if e != nil {
 		return e
 	}
-	fmt.Printf("RimeForge Go %s | %s | %s\nWorkspace: %s\n", version, p.Name, p.Model, ws.Root)
-	fmt.Println("Session:", session)
+	// Print enhanced startup banner
+	fmt.Println()
+	fmt.Println(cyan(bold("  RimeForge ")) + dim("v"+version))
+	fmt.Println(dim("  ──────────────────────────────────────────────────────────"))
+	fmt.Printf("  %s %s\n", green("●"), bold(p.Name))
+	fmt.Printf("  %s %s\n", dim("Model:"), p.Model)
+	fmt.Printf("  %s %s\n", dim("Workspace:"), ws.Root)
+	fmt.Printf("  %s %d\n", dim("Session:"), session)
+	modeStr := yellow("[PLAN]")
+	if !ws.Plan {
+		modeStr = green("[ACT]")
+	}
+	fmt.Printf("  %s %s\n", dim("Mode:"), modeStr)
+	fmt.Println(dim("  ──────────────────────────────────────────────────────────"))
+	fmt.Println()
 	runner := func(shoves <-chan string) *agent.Runner {
 		return &agent.Runner{Store: store, Workspace: ws, Client: client, ContextWindow: p.Context, Shoves: shoves, Text: func(s string) error { fmt.Print(s); return nil }, Status: func(s string) { fmt.Println("\n" + s) }}
 	}
@@ -305,7 +464,35 @@ func run() error {
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt)
 	defer signal.Stop(sig)
-	request := func() { fmt.Print("rimeforge> "); want <- struct{}{} }
+	request := func() {
+		// The line editor draws its own prompt when active; only print it
+		// for the non-interactive fallback.
+		if in.editor == nil {
+			fmt.Print(cyan("rimeforge") + dim("> ") + bold(""))
+		}
+		want <- struct{}{}
+	}
+
+	// Tab completion helper (non-interactive fallback; the editor handles
+	// suggestions and completion live when a console is present).
+	showSuggestions := func(partial string) {
+		if in.editor != nil {
+			return
+		}
+		if !strings.HasPrefix(partial, "/") {
+			return
+		}
+		matches := SuggestCommands(partial)
+		if len(matches) == 0 {
+			return
+		}
+		fmt.Println()
+		fmt.Println(dim("  Suggestions:"))
+		for _, m := range matches {
+			fmt.Printf("    %s\n", cyan(m))
+		}
+		fmt.Println()
+	}
 	start := func(text, action string) {
 		ctx, stop := context.WithCancel(context.Background())
 		cancel = stop
@@ -343,13 +530,13 @@ func run() error {
 			_ = sigEvent
 			if cancel != nil {
 				cancel()
-				fmt.Println("\nCancelling…")
+				fmt.Println("\n" + yellow("⚠ Cancelling…"))
 			} else {
 				return nil
 			}
 		case a := <-approvals:
 			pending = &a
-			fmt.Printf("\nApprove %s? [y/N]: ", a.description)
+			fmt.Printf("\n%s Approve %s? %s [y/N]: %s", yellow("⚠"), bold(a.description), dim(""), bold(""))
 		case err := <-done:
 			if cancel != nil {
 				cancel()
@@ -358,14 +545,16 @@ func run() error {
 			pending = nil
 			fmt.Println()
 			if err != nil {
-				fmt.Println("Task stopped:", err)
+				fmt.Println(red("✗ Task stopped:") + " " + err.Error())
 			} else {
-				fmt.Println("Ready.")
+				fmt.Println(green("✓ Ready."))
 			}
 			for len(shoves) > 0 {
-				fmt.Println("Unapplied shove (resubmit):", <-shoves)
+				fmt.Println(yellow("⚠ Unapplied shove (resubmit):") + " " + <-shoves)
 			}
-			fmt.Print("rimeforge> ")
+			if in.editor == nil {
+				fmt.Print(cyan("rimeforge") + dim("> "))
+			}
 		case item := <-lines:
 			if item.err != nil {
 				if cancel != nil {
@@ -378,6 +567,10 @@ func run() error {
 				return item.err
 			}
 			line := strings.TrimSpace(item.line)
+			// Show suggestions for partial commands
+			if strings.HasPrefix(line, "/") && len(line) > 1 && !strings.Contains(line, " ") {
+				showSuggestions(line)
+			}
 			if pending != nil {
 				a := pending
 				pending = nil
@@ -411,6 +604,193 @@ func run() error {
 			case "", "/help":
 				if line != "" {
 					help()
+				}
+			case "/menu", "/m":
+				mr := bufio.NewReader(os.Stdin)
+				items := []MenuItem{
+					{Label: "Switch mode", Desc: "Toggle between Plan and Act"},
+					{Label: "Switch profile", Desc: "Change API profile / model"},
+					{Label: "Session history", Desc: "Browse, favorite, and resume sessions"},
+					{Label: "Checkpoints", Desc: "View and restore workspace snapshots"},
+					{Label: "New session", Desc: "Start fresh"},
+					{Label: "Token budget", Desc: "Adjust context and output limits"},
+				}
+				choice := ChooseMenu(mr, "Quick Actions", items)
+				switch choice {
+				case 0: // Switch mode
+					mitems := []MenuItem{
+						{Label: "Plan mode (read-only)", Desc: "Explore and analyze without changes", Active: ws.Plan},
+						{Label: "Act mode (execute)", Desc: "Edits and commands require approval", Active: !ws.Plan},
+					}
+					sel := ChooseMenu(mr, "Select Mode", mitems)
+					if sel == 0 {
+						ws.Plan = true
+						fmt.Println(green("✓ Switched to ") + yellow("[PLAN]") + dim(" read-only"))
+					} else if sel == 1 {
+						ws.Plan = false
+						fmt.Println(green("✓ Switched to ") + green("[ACT]") + dim(" execution"))
+					}
+				case 1: // Switch profile
+					ps, pe := store.Profiles()
+					if pe != nil {
+						fmt.Println(red("✗ ") + pe.Error())
+						break
+					}
+					if len(ps) == 0 {
+						fmt.Println(yellow("  No profiles configured."))
+						break
+					}
+					pitems := make([]MenuItem, len(ps))
+					for i, x := range ps {
+						desc := x.BaseURL
+						if x.Model != "" {
+							desc += " · " + x.Model
+						}
+						pitems[i] = MenuItem{Label: x.Name, Desc: desc, Active: x.Name == p.Name}
+					}
+					pitems = append(pitems, MenuItem{Label: "+ Add new profile", Desc: "Configure a new API endpoint"})
+					sel := ChooseMenu(mr, "Select Profile", pitems)
+					if sel == len(ps) {
+						next, ae := setup(in, store, "")
+						if ae != nil {
+							fmt.Println(red("✗ ") + ae.Error())
+						} else if nc, ce := agent.NewClient(next); ce == nil {
+							p, client = next, nc
+							fmt.Println(green("✓ Profile ") + bold(next.Name) + dim(" active"))
+						}
+					} else if sel >= 0 && sel < len(ps) {
+						nc, ce := agent.NewClient(ps[sel])
+						if ce != nil {
+							fmt.Println(red("✗ ") + ce.Error())
+						} else {
+							p, client = ps[sel], nc
+							fmt.Println(green("✓ Switched to ") + bold(p.Name) + dim(" · " + p.Model))
+						}
+					}
+				case 2: // Session history
+					ss, se := store.Sessions(ws.Root)
+					if se != nil {
+						fmt.Println(red("✗ ") + se.Error())
+						break
+					}
+					if len(ss) == 0 {
+						fmt.Println(yellow("  No sessions in this workspace."))
+						break
+					}
+					sitems := make([]MenuItem, len(ss))
+					for i, s := range ss {
+						task := s.TaskText
+						if task == "" {
+							task = s.Title
+						}
+						if len(task) > 50 {
+							task = task[:47] + "..."
+						}
+						desc := s.Updated
+						if s.TokensIn > 0 || s.TokensOut > 0 {
+							desc += fmt.Sprintf(" · %d→%d tok", s.TokensIn, s.TokensOut)
+						}
+						sitems[i] = MenuItem{Label: task, Desc: desc, Active: s.IsFavorited}
+					}
+					sel := ChooseMenu(mr, "Sessions (● = favorited)", sitems)
+					if sel >= 0 {
+						session = ss[sel].ID
+						fmt.Println(green("✓ Loaded session ") + bold(fmt.Sprintf("%d", session)) + dim(" · " + ss[sel].TaskText))
+						fmt.Print(dim("  Toggle favorite? [y/N]: "))
+						fline, _ := in.read()
+						if strings.EqualFold(strings.TrimSpace(fline), "y") {
+							store.ToggleFavorite(ss[sel].ID, !ss[sel].IsFavorited)
+							if ss[sel].IsFavorited {
+								fmt.Println(green("  ★ Added to favorites"))
+							} else {
+								fmt.Println(yellow("  Removed from favorites"))
+							}
+						}
+					}
+				case 3: // Checkpoints
+					cm, ce := agent.NewCheckpointManager(ws, session)
+					if ce != nil {
+						fmt.Println(red("✗ ") + ce.Error())
+						break
+					}
+					if !cm.IsEnabled() {
+						fmt.Println(yellow("  Checkpoints not available."))
+						break
+					}
+					cctx, cstop := context.WithTimeout(context.Background(), 10*time.Second)
+					checkpoints, cpErr := cm.ListCheckpoints(cctx, 10)
+					cstop()
+					if cpErr != nil {
+						fmt.Println(red("✗ ") + cpErr.Error())
+						break
+					}
+					if len(checkpoints) == 0 {
+						fmt.Println(yellow("  No checkpoints yet."))
+						break
+					}
+					citems := make([]MenuItem, len(checkpoints))
+					for i, cp := range checkpoints {
+						citems[i] = MenuItem{Label: cp.Hash[:8], Desc: cp.Description}
+					}
+					csel := ChooseMenu(mr, "Restore Checkpoint", citems)
+					if csel >= 0 {
+						fmt.Print(bold("  Confirm restore? [y/N]: "))
+						rline, _ := in.read()
+						if strings.EqualFold(strings.TrimSpace(rline), "y") {
+							rctx, rstop := context.WithTimeout(context.Background(), 30*time.Second)
+							err := cm.Restore(rctx, checkpoints[csel].Hash)
+							rstop()
+							if err != nil {
+								fmt.Println(red("✗ ") + err.Error())
+							} else {
+								fmt.Println(green("✓ Restored to ") + bold(checkpoints[csel].Hash[:8]))
+							}
+						}
+					}
+				case 4: // New session
+					session, e = store.NewSession(ws.Root, "New task")
+					if e != nil {
+						fmt.Println(red("✗ ") + e.Error())
+					} else {
+						fmt.Println(green("✓ New session ") + bold(fmt.Sprintf("%d", session)))
+					}
+				case 5: // Token budget
+					fmt.Println(dim("  Current context: ") + bold(fmt.Sprintf("%d", p.Context)))
+					fmt.Println(dim("  Current output:  ") + bold(fmt.Sprintf("%d", p.MaxTokens)))
+					fmt.Print("  New context size (enter to keep): ")
+					cctxLine, _ := in.read()
+					cctxLine = strings.TrimSpace(cctxLine)
+					fmt.Print("  New max output tokens (enter to keep): ")
+					mtokLine, _ := in.read()
+					mtokLine = strings.TrimSpace(mtokLine)
+					next := p
+					if cctxLine != "" {
+						n, ae := strconv.Atoi(cctxLine)
+						if ae != nil || n < 2048 {
+							fmt.Println(red("✗ Context must be >= 2048"))
+						} else {
+							next.Context = n
+						}
+					}
+					if mtokLine != "" {
+						n, ae := strconv.Atoi(mtokLine)
+						if ae != nil || n < 1 {
+							fmt.Println(red("✗ Max tokens must be >= 1"))
+						} else {
+							next.MaxTokens = n
+						}
+					}
+					if next.Context < 2048 || next.MaxTokens >= next.Context-1000 {
+						fmt.Println(yellow("  Leave at least 1000 tokens for input."))
+					} else {
+						p = next
+						client.MaxTokens = p.MaxTokens
+						if e = store.SaveProfile(p); e != nil {
+							fmt.Println(red("✗ ") + e.Error())
+						} else {
+							fmt.Println(green("✓ Context ") + bold(fmt.Sprintf("%d", p.Context)) + dim(" · output ") + bold(fmt.Sprintf("%d", p.MaxTokens)))
+						}
+					}
 				}
 			case "/exit", "exit", "quit":
 				return nil
@@ -451,7 +831,95 @@ func run() error {
 					return e
 				}
 				for _, s := range ss {
-					fmt.Printf("%d  %s  %s\n", s.ID, s.Updated, s.Title)
+					fav := ""
+					if s.IsFavorited {
+						fav = "★ "
+					}
+					tokens := ""
+					if s.TokensIn > 0 || s.TokensOut > 0 {
+						tokens = fmt.Sprintf(" [%d→%d tok]", s.TokensIn, s.TokensOut)
+					}
+					task := s.TaskText
+					if len(task) > 60 {
+						task = task[:57] + "..."
+					}
+					if task == "" {
+						task = s.Title
+					}
+					fmt.Printf("%s%d  %s  %s%s\n", fav, s.ID, s.Updated, task, tokens)
+				}
+			case "/favorites":
+				favs, e := store.GetFavorites(ws.Root)
+				if e != nil {
+					return e
+				}
+				if len(favs) == 0 {
+					fmt.Println("No favorited sessions")
+					break
+				}
+				for _, s := range favs {
+					task := s.TaskText
+					if len(task) > 60 {
+						task = task[:57] + "..."
+					}
+					if task == "" {
+						task = s.Title
+					}
+					fmt.Printf("%d  %s  %s\n", s.ID, s.Updated, task)
+				}
+			case "/favorite":
+				id, err := strconv.ParseInt(arg, 10, 64)
+				if err != nil {
+					fmt.Println("Usage: /favorite <session-id>")
+					break
+				}
+				// Toggle favorite
+				ss, e := store.Sessions(ws.Root)
+				if e != nil {
+					return e
+				}
+				found := false
+				for _, s := range ss {
+					if s.ID == id {
+						store.ToggleFavorite(id, !s.IsFavorited)
+						status := "added to"
+						if s.IsFavorited {
+							status = "removed from"
+						}
+						fmt.Printf("Session %d %s favorites\n", id, status)
+						found = true
+						break
+					}
+				}
+				if !found {
+					fmt.Println("Session not found")
+				}
+			case "/search":
+				if arg == "" {
+					fmt.Println("Usage: /search <query>")
+					break
+				}
+				results, e := store.SearchSessions(ws.Root, arg, 20)
+				if e != nil {
+					return e
+				}
+				if len(results) == 0 {
+					fmt.Println("No matching sessions")
+					break
+				}
+				for _, s := range results {
+					task := s.TaskText
+					if len(task) > 60 {
+						task = task[:57] + "..."
+					}
+					if task == "" {
+						task = s.Title
+					}
+					fav := ""
+					if s.IsFavorited {
+						fav = "★ "
+					}
+					fmt.Printf("%s%d  %s  %s\n", fav, s.ID, s.Updated, task)
 				}
 			case "/resume":
 				id, err := strconv.ParseInt(arg, 10, 64)
@@ -593,6 +1061,116 @@ func run() error {
 					fmt.Println("Supply a draft after the command")
 				} else {
 					start(arg, strings.TrimPrefix(command, "/"))
+				}
+			case "/checkpoints":
+				cm, err := agent.NewCheckpointManager(ws, session)
+				if err != nil {
+					fmt.Println(err)
+					break
+				}
+				if !cm.IsEnabled() {
+					fmt.Println("Checkpoint system not available (not a git repo or git not installed)")
+					break
+				}
+				ctx, stop := context.WithTimeout(context.Background(), 10*time.Second)
+				checkpoints, err := cm.ListCheckpoints(ctx, 10)
+				stop()
+				if err != nil {
+					fmt.Println(err)
+					break
+				}
+				if len(checkpoints) == 0 {
+					fmt.Println("No checkpoints yet")
+					break
+				}
+				fmt.Println("Recent checkpoints:")
+				for _, cp := range checkpoints {
+					fmt.Printf("  %s  %s\n", cp.Hash[:8], cp.Description)
+				}
+			case "/restore":
+				if arg == "" {
+					fmt.Println("Usage: /restore <commit-hash>")
+					break
+				}
+				cm, err := agent.NewCheckpointManager(ws, session)
+				if err != nil {
+					fmt.Println(err)
+					break
+				}
+				if !cm.IsEnabled() {
+					fmt.Println("Checkpoint system not available")
+					break
+				}
+				ctx, stop := context.WithTimeout(context.Background(), 30*time.Second)
+				err = cm.Restore(ctx, arg)
+				stop()
+				if err != nil {
+					fmt.Println(err)
+				} else {
+					fmt.Println("Workspace restored to", arg[:8])
+				}
+			case "/usage":
+				u, e := store.AggregateUsage(session)
+				if e != nil {
+					fmt.Println(e)
+					break
+				}
+				if u.Requests == 0 {
+					fmt.Println("No usage recorded yet")
+					break
+				}
+				fmt.Printf("Requests: %d\n", u.Requests)
+				fmt.Printf("Input tokens:  %d\n", u.PromptTokens)
+				fmt.Printf("Output tokens: %d\n", u.CompletionTokens)
+				fmt.Printf("Total tokens:  %d\n", u.TotalTokens)
+				if u.CacheReadTokens > 0 || u.CacheWriteTokens > 0 {
+					fmt.Printf("Cache reads:   %d\n", u.CacheReadTokens)
+					fmt.Printf("Cache writes:  %d\n", u.CacheWriteTokens)
+				}
+			case "/events":
+				limit := 20
+				if arg != "" {
+					if n, e := strconv.Atoi(arg); e == nil && n > 0 {
+						limit = min(n, 100)
+					}
+				}
+				events, e := store.Events(session, limit)
+				if e != nil {
+					fmt.Println(e)
+					break
+				}
+				if len(events) == 0 {
+					fmt.Println("No events recorded")
+					break
+				}
+				for _, ev := range events {
+					fmt.Printf("[%s] %s\n", ev.Created, ev.Kind)
+				}
+			case "/diff":
+				if arg == "" {
+					fmt.Println("Usage: /diff <commit-hash>")
+					break
+				}
+				cm, err := agent.NewCheckpointManager(ws, session)
+				if err != nil {
+					fmt.Println(err)
+					break
+				}
+				if !cm.IsEnabled() {
+					fmt.Println("Checkpoint system not available")
+					break
+				}
+				ctx, stop := context.WithTimeout(context.Background(), 15*time.Second)
+				diff, err := cm.Diff(ctx, arg)
+				stop()
+				if err != nil {
+					fmt.Println(err)
+					break
+				}
+				if diff == "" {
+					fmt.Println("No changes since checkpoint", arg[:8])
+				} else {
+					fmt.Println(diff)
 				}
 			case "/cancel", "/shove":
 				fmt.Println("No active task")

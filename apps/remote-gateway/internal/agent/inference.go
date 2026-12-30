@@ -32,6 +32,15 @@ type Profile struct {
 }
 type pairing struct{ Relay, Account, Token, RelayFingerprint, HostFingerprint, EndToEndKey string }
 
+// Usage carries token counts from a single API call.
+type Usage struct {
+	PromptTokens     int `json:"prompt_tokens"`
+	CompletionTokens int `json:"completion_tokens"`
+	TotalTokens      int `json:"total_tokens"`
+	CacheReadTokens  int `json:"cache_read_input_tokens"`
+	CacheWriteTokens int `json:"cache_creation_input_tokens"`
+}
+
 var hex64 = regexp.MustCompile("(?i)^[a-f0-9]{64}$")
 var hex16 = regexp.MustCompile("(?i)^[a-f0-9]{16}$")
 
@@ -224,6 +233,7 @@ func (c *Client) Models(ctx context.Context) ([]string, error) {
 
 type streamChunk struct {
 	Error   json.RawMessage `json:"error"`
+	Usage   *Usage          `json:"usage"`
 	Choices []struct {
 		Delta struct {
 			Content        string `json:"content"`
@@ -239,7 +249,7 @@ type streamChunk struct {
 	} `json:"choices"`
 }
 
-func (c *Client) Complete(ctx context.Context, messages []Message, tools []Tool, onText, onReason func(string) error) (Message, error) {
+func (c *Client) Complete(ctx context.Context, messages []Message, tools []Tool, onText, onReason func(string) error, onUsage func(Usage) error) (Message, error) {
 	payload := map[string]any{"model": c.Model, "messages": messages, "stream": true, "max_tokens": c.MaxTokens}
 	if len(tools) > 0 {
 		payload["tools"] = tools
@@ -250,14 +260,15 @@ func (c *Client) Complete(ctx context.Context, messages []Message, tools []Tool,
 		return Message{}, e
 	}
 	defer res.Body.Close()
-	return decodeStream(res.Body, onText, onReason)
+	return decodeStream(res.Body, onText, onReason, onUsage)
 }
-func decodeStream(r io.Reader, onText, onReason func(string) error) (Message, error) {
+func decodeStream(r io.Reader, onText, onReason func(string) error, onUsage func(Usage) error) (Message, error) {
 	var text strings.Builder
 	calls := map[int]*ToolCall{}
 	done := false
 	finished := false
 	finish := ""
+	var lastUsage *Usage
 	scan := bufio.NewScanner(r)
 	scan.Buffer(make([]byte, 4096), 2<<20)
 	var event strings.Builder
@@ -277,6 +288,10 @@ func decodeStream(r io.Reader, onText, onReason func(string) error) (Message, er
 		}
 		if len(chunk.Error) > 0 && string(chunk.Error) != "null" {
 			return errors.New("model returned a streaming error")
+		}
+		// Capture usage if present (some providers send it in final chunk).
+		if chunk.Usage != nil {
+			lastUsage = chunk.Usage
 		}
 		if len(chunk.Choices) == 0 {
 			return nil
@@ -374,6 +389,12 @@ func decodeStream(r io.Reader, onText, onReason func(string) error) (Message, er
 	}
 	if finish == "tool_calls" && len(m.ToolCalls) == 0 {
 		return Message{}, errors.New("model omitted tool calls")
+	}
+	// Report usage after successful parse so callbacks see a valid response.
+	if lastUsage != nil && onUsage != nil {
+		if e := onUsage(*lastUsage); e != nil {
+			return Message{}, e
+		}
 	}
 	return m, nil
 }

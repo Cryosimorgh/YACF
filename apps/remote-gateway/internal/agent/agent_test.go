@@ -155,7 +155,7 @@ func TestWorkspaceSafetyAndApproval(t *testing.T) {
 	}
 }
 func TestInterruptedStreamAndToolRecovery(t *testing.T) {
-	if _, e := decodeStream(strings.NewReader("data: {\"choices\":[{\"delta\":{\"content\":\"partial\"}}]}\n\n"), nil, nil); e == nil {
+	if _, e := decodeStream(strings.NewReader("data: {\"choices\":[{\"delta\":{\"content\":\"partial\"}}]}\n\n"), nil, nil, nil); e == nil {
 		t.Fatal("partial accepted")
 	}
 	store, e := OpenStore(t.TempDir())
@@ -194,7 +194,7 @@ func TestCancellation(t *testing.T) {
 	c, _ := NewClient(Profile{BaseURL: server.URL, Model: "mock"})
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
-	go func() { _, e := c.Complete(ctx, []Message{{Role: "user", Content: "wait"}}, nil, nil, nil); done <- e }()
+	go func() { _, e := c.Complete(ctx, []Message{{Role: "user", Content: "wait"}}, nil, nil, nil, nil); done <- e }()
 	select {
 	case <-started:
 	case <-time.After(5 * time.Second):

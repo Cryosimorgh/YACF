@@ -90,7 +90,7 @@ func TestNativeAgentThroughRealRelay(t *testing.T) {
 		t.Fatal(ms, e)
 	}
 	var reason strings.Builder
-	reply, e := c.Complete(ctx, []agent.Message{{Role: "user", Content: "hello"}}, nil, nil, func(s string) error { reason.WriteString(s); return nil })
+	reply, e := c.Complete(ctx, []agent.Message{{Role: "user", Content: "hello"}}, nil, nil, func(s string) error { reason.WriteString(s); return nil }, nil)
 	if e != nil || reply.Content != "through relay" || reason.String() != "private" {
 		t.Fatal(reply, reason.String(), e)
 	}
