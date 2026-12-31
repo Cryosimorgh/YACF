@@ -123,6 +123,12 @@ describe("SdkSessionConfigChangeCoordinator", () => {
 			disposeReason: "yacfReasoningChange",
 		},
 		{
+			name: "final build verification",
+			change: (coordinator: SdkSessionConfigChangeCoordinator) => coordinator.handleFinalVerificationChanged(),
+			reason: "finalVerification",
+			disposeReason: "finalVerificationChange",
+		},
+		{
 			name: "checkpoint setting",
 			change: (coordinator: SdkSessionConfigChangeCoordinator) => coordinator.handleCheckpointsSettingChanged(true, false),
 			reason: "checkpoints",

@@ -61,6 +61,15 @@ export class SdkSessionConfigChangeCoordinator {
 		})
 	}
 
+	handleFinalVerificationChanged(): void {
+		this.requestRebuild({
+			reason: "finalVerification",
+			description: "final build verification",
+			disposeReason: "finalVerificationChange",
+			failureMessage: "Failed to reload final build verification. The change may not apply until the next task.",
+		})
+	}
+
 	handleYacfReasoningChanged(): void {
 		this.requestRebuild({
 			reason: "yacfReasoning",

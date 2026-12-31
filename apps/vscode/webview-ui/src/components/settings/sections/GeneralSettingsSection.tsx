@@ -1,4 +1,5 @@
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
+import FinalBuildToggle from "@/components/chat/FinalBuildToggle"
 import { GRAPHIZE_EVENT } from "@shared/slashCommands"
 import { useEffect, useState } from "react"
 import { UiServiceClient } from "@/services/grpc-client"
@@ -62,6 +63,8 @@ const GeneralSettingsSection = ({ renderSectionHeader }: GeneralSettingsSectionP
 				<p className="text-xs text-description">Windows notification settings and Do Not Disturb still apply.</p>
 				{notificationStatus && <p role="status" className="text-xs text-description">{notificationStatus}</p>}
 				{error && errorSection === "notifications" && <p role="alert" className="text-[var(--vscode-errorForeground)]">{error}</p>}
+				<h3 className="text-sm font-semibold">Task verification</h3>
+				<FinalBuildToggle />
 				<h3 className="text-sm font-semibold">Repository memory</h3>
 				<p className="text-sm text-description">
 					Build or refresh the project graph using the active model. Graph changes are staged until the ingestion task completes.

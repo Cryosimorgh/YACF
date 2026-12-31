@@ -74,6 +74,7 @@ const GLOBAL_STATE_FIELDS = {
 	mcpMarketplaceEnabled: { default: true as boolean },
 	mcpResponsesCollapsed: { default: false as boolean },
 	terminalReuseEnabled: { default: true as boolean },
+	requireFinalBuild: { default: true as boolean },
 	vscodeTerminalExecutionMode: {
 		// Defaults only apply when no value is stored, so users who previously
 		// chose either mode keep their saved preference.

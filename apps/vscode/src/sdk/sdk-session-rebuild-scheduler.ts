@@ -2,7 +2,7 @@
 import { Logger } from "@/shared/services/Logger"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
 
-export type SessionRebuildReason = "provider" | "mcpTools" | "terminalExecutionMode" | "checkpoints" | "yacfReasoning"
+export type SessionRebuildReason = "provider" | "mcpTools" | "terminalExecutionMode" | "checkpoints" | "yacfReasoning" | "finalVerification"
 
 export interface SdkSessionRebuildSchedulerOptions {
 	sessions: Pick<SdkSessionLifecycle, "getActiveSession">

@@ -4,6 +4,12 @@ import type { Controller } from ".."
 
 export async function manageYacfUpdates(_controller: Controller, request: StringRequest): Promise<StringResponse> {
 	const action = request.value
+	if (action.startsWith("final-verification:")) {
+		const { manageFinalVerification } = await import("@/sdk/final-verification-setting")
+		return StringResponse.create({
+			value: JSON.stringify(await manageFinalVerification(_controller, action.slice("final-verification:".length))),
+		})
+	}
 	if (action.startsWith("chat-memory:")) {
 		const { manageChatMemory } = await import("./manageChatMemory")
 		return StringResponse.create({

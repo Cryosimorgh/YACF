@@ -1,3 +1,4 @@
+import { getRequireFinalBuild } from "./final-verification-setting"
 import { createProfileInferenceFetch, isRelayInferenceUrl } from "./relay-inference"
 // Modified by RimeForge contributors. See repository MODIFIED_FILES.md.
 import { applyYacfReasoningStyle, normalizeYacfReasoningStyle } from "./yacf-reasoning-style"
@@ -1170,11 +1171,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		fetch: resolveProviderFetch(sdkProviderId, baseUrl, apiKey),
 	}
 
-	let requireFinalVerification = true
-	try {
-		const vscode = await import("vscode")
-		requireFinalVerification = vscode.workspace.getConfiguration("rimeforge").get<boolean>("verification.requireFinalBuild", true)
-	} catch { /* Standalone hosts without VS Code configuration keep verification enabled. */ }
+	const requireFinalVerification = await getRequireFinalBuild(stateManager)
 	const config: CoreSessionConfig = {
 		execution: { requireFinalVerification },
 		providerId: sdkProviderId,

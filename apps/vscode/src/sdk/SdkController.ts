@@ -991,6 +991,10 @@ export class Controller {
 		)
 	}
 
+	handleFinalVerificationChanged(): void {
+		this.sessionConfigChanges.handleFinalVerificationChanged()
+	}
+
 	handleYacfReasoningChanged(): void {
 		this.sessionConfigChanges.handleYacfReasoningChanged()
 	}

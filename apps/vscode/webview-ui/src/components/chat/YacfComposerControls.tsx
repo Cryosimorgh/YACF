@@ -5,6 +5,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import RimeforgeRulesToggleModal from "@/components/rimeforge-rules/RimeforgeRulesToggleModal"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { ModelsServiceClient } from "@/services/grpc-client"
+import FinalBuildToggle from "./FinalBuildToggle"
 import ComposerIconMenu, { menuItemClass } from "./ComposerIconMenu"
 
 const effortOptions = [
@@ -197,6 +198,7 @@ export default function YacfComposerControls({
 				</button>
 			)}
 			{gitCompletionControls}
+			<FinalBuildToggle composer />
 		</div>
 	)
 }
