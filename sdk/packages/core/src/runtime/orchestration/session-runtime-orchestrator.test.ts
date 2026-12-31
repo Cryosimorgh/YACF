@@ -35,7 +35,7 @@ import {
 } from "@rimeforge/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createContextCompactionPrepareTurn } from "../../extensions/context/compaction";
-import { createDefaultTools } from "../../extensions/tools/definitions";
+import { createDefaultTools, createShellTool } from "../../extensions/tools/definitions";
 import { MESSAGE_BUILDER_LIMIT_ENV } from "../../session/services/message-builder";
 import type { CoreCompactionContext } from "../../types/config";
 import {
@@ -3413,10 +3413,10 @@ describe("RimeForge autonomous failure recovery", () => {
 		const home = fs.mkdtempSync(path.join(os.tmpdir(), "rf-recovery-integration-"));
 		const homeSpy = vi.spyOn(os, "homedir").mockReturnValue(home);
 		const requests: AgentMessage[][] = [];
-		const execute = vi.fn(async (input: unknown) => {
-			if (!Array.isArray((input as { commands?: unknown }).commands)) throw Error("✖ Invalid input");
-			return "verified";
-		});
+		const shellExecutor = vi.fn(async () => "verified");
+		const tool = createShellTool(shellExecutor);
+		const execute = vi.fn(tool.execute);
+		tool.execute = execute;
 		const terminal = vi.fn(() => ({ action: "stop" as const }));
 		const model: AgentModel = {
 			async stream(request) {
@@ -3425,7 +3425,7 @@ describe("RimeForge autonomous failure recovery", () => {
 				return (async function* () {
 					if (turn <= 4 || (stubborn && turn < 20)) {
 						yield { type: "tool-call-delta" as const, toolCallId: "cmd-" + turn, toolName: "run_commands",
-							inputText: JSON.stringify(stubborn || turn < 4 ? {command: "pwd"} : {commands: ["pwd"]}) };
+							inputText: JSON.stringify(stubborn || turn < 4 ? {commands: [{}]} : {commands: ["pwd"]}) };
 						yield { type: "finish" as const, reason: "tool-calls" as const };
 					} else {
 						yield { type: "text-delta" as const, text: "Verified and completed." };
@@ -3439,7 +3439,7 @@ describe("RimeForge autonomous failure recovery", () => {
 			sessionId: crypto.randomUUID(),
 			execution: { maxConsecutiveMistakes: 6, loopDetection: false },
 			onConsecutiveMistakeLimitReached: terminal,
-			tools: [{ name: "run_commands", description: "Run commands", inputSchema: { type: "object" }, execute }],
+			tools: [tool],
 		}), { createAgentRuntimeImpl: config => createAgentRuntime({ ...config, model }) });
 		try {
 			const result = await session.run("Verify project");
@@ -3448,6 +3448,7 @@ describe("RimeForge autonomous failure recovery", () => {
 			if (stubborn) {
 				expect(result.finishReason).toBe("aborted");
 				expect(execute).toHaveBeenCalledTimes(2);
+				expect(shellExecutor).not.toHaveBeenCalled();
 				expect(terminal).toHaveBeenCalledTimes(1);
 				expect(requests.length).toBeLessThanOrEqual(10);
 				expect(JSON.stringify(requests[4])).toContain("automatic recovery 2/2");
@@ -3455,6 +3456,7 @@ describe("RimeForge autonomous failure recovery", () => {
 				expect(result.finishReason).toBe("completed");
 				expect(result.text).toContain("Verified and completed.");
 				expect(execute).toHaveBeenCalledTimes(3);
+				expect(shellExecutor).toHaveBeenCalledTimes(1);
 				expect(terminal).not.toHaveBeenCalled();
 			}
 			expect(new PermanentMemory(path.join(home, ".yacf")).list()).toEqual(expect.arrayContaining([
