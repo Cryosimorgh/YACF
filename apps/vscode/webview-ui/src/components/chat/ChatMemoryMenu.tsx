@@ -21,9 +21,9 @@ export default function ChatMemoryMenu({ id }: { id: string }) {
   finally{if(alive.current)setBusy(false)}
  }
  useEffect(()=>{alive.current=true;void run("status");return()=>{alive.current=false}},[id])
- return <ComposerIconMenu icon="codicon-book" label="Cross-chat memory" active={state?.enabled}>
-  <div className="font-medium">Cross-chat memory</div>
-  <label className="flex gap-2 items-start cursor-pointer"><input type="checkbox" checked={!!state?.enabled} disabled={busy||!state} onChange={e=>void run("toggle",e.target.checked)}/><span>Allow memory in this chat<span className="block text-description">Retrieve relevant saved chat digests, facts and lessons on subsequent requests. Off by default.</span></span></label>
+ return <ComposerIconMenu icon="codicon-book" label="Chat digest access" active={state?.enabled}>
+  <div className="font-medium">Chat digest access</div>
+  <label className="flex gap-2 items-start cursor-pointer"><input type="checkbox" checked={!!state?.enabled} disabled={busy||!state} onChange={e=>void run("toggle",e.target.checked)}/><span>Allow saved chat digests in this chat<span className="block text-description">Retrieve relevant saved chat digests on subsequent requests. Off by default. Permanent facts, instructions and lessons are available independently.</span></span></label>
   {id&&<><div className="border-t border-[var(--vscode-widget-border,transparent)] pt-2">
    <p className="m-0 mb-2 text-description">Digest the entire text history using the selected model. Saved locally for future opted-in chats. Review chat content for secrets first.</p>
    <button type="button" className="w-full rounded border-0 py-1.5 cursor-pointer bg-[var(--vscode-button-background)] text-[var(--vscode-button-foreground)] disabled:opacity-50" disabled={busy} onClick={()=>void run("digest")}>{busy?"Working…":state?.saved?"Refresh chat digest":"Digest current chat"}</button>
