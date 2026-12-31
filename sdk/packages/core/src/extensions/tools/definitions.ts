@@ -16,6 +16,7 @@ import {
 	validateWithZod,
 	zodToJsonSchema,
 } from "@rimeforge/shared";
+import { isUnityVerificationCommand, UNITY_VERIFY_TIMEOUT_MS, verifyUnityProject } from "../../runtime/safety/unity-verification";
 import { captureRunCommandsTimeout } from "../../services/telemetry/core-events";
 import { CommandExitError, CommandTerminationError } from "./executors/bash";
 import {
@@ -214,11 +215,16 @@ async function executeShellCommands(
 						}
 					: context;
 				try {
+					const unityVerification = isUnityVerificationCommand(command);
+					const effectiveTimeout = unityVerification ? UNITY_VERIFY_TIMEOUT_MS : timeoutMs;
 					const output = await withTimeout(
-						executor(command, cwd, commandContext),
-						timeoutMs,
-						`Command timed out after ${timeoutMs}ms`,
+						unityVerification ? verifyUnityProject(cwd, commandContext.signal) : executor(command, cwd, commandContext),
+						effectiveTimeout,
+						`Command timed out after ${effectiveTimeout}ms`,
 					);
+					if (unityVerification && !output.startsWith("[RimeForge Unity verification PASSED]")) {
+						return { query, result: output, error: output, success: false };
+					}
 					return {
 						query,
 						result: output,
@@ -525,13 +531,13 @@ export function createShellTool(
 		typeof configShell === "function"
 			? configShell
 			: () => configShell ?? getDefaultShell(process.platform);
-	const describe = () => buildRunCommandsDescription(resolveShell(), isWindows);
+	const describe = () => buildRunCommandsDescription(resolveShell(), isWindows) + " For Unity project compilation use the exact command rimeforge verify-unity (alone): it locates the project editor, waits for the process, checks a fresh full log, and returns observed results. Close an already-open editor first; do not delete its lock.";
 
 	const tool = createTool<unknown, ToolOperationResult[]>({
 		name: "run_commands",
 		description: describe(),
 		inputSchema: zodToJsonSchema(RunCommandsInputSchema),
-		timeoutMs: timeoutMs * 2,
+		timeoutMs: Math.max(timeoutMs * 2, UNITY_VERIFY_TIMEOUT_MS + 5000),
 		retryable: false,
 		maxRetries: 0,
 		execute: async (input, context) => {
@@ -539,6 +545,9 @@ export function createShellTool(
 				normalizeRunCommandsInput(input),
 			);
 
+			if (commands.length !== 1 && commands.some(isUnityVerificationCommand)) {
+				throw new Error("Run rimeforge verify-unity alone, after all project edits and other commands have finished.");
+			}
 			return executeShellCommands(commands, {
 				executor,
 				cwd,

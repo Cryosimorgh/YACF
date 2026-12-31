@@ -1,6 +1,7 @@
 // Evidence from actual runtime tool results, not assistant assertions.
 import fs from "node:fs";
 import path from "node:path";
+import { UNITY_VERIFY_COMMAND } from "./unity-verification";
 import {
 	formatRunCommandQuery,
 	normalizeRunCommandsInput,
@@ -11,7 +12,7 @@ const edits =
 const shell = /^(run_commands|execute_command|bash|shell)$/;
 const simple = (s: string) => !/[;&|<>\r\n`]|\$\(|\$\{|%[^%]+%/.test(s);
 const readOnly =
-	/^(?:git\s+(?:status|diff|log|show|rev-parse|ls-files|branch\s+--show-current|add|commit|push)\b|(?:rg|grep|cat|head|tail|ls|dir|pwd|find|wc|sed\s+-n|Get-ChildItem|Get-Content|Get-Location|echo)\b)/i;
+	/^(?:git\s+(?:status|diff|log|show|rev-parse|ls-files|branch\s+--show-current|add|commit|push)\b|(?:rg|grep|cat|head|tail|ls|dir|pwd|find|wc|sed\s+-n|Get-ChildItem|Get-Content|Get-Location|Get-Process|Test-Path|Select-String|Resolve-Path|Where-Object|echo)\b)/i;
 const go = /^go\s+(?:-C\s+(?:"[^"]+"|\S+)\s+)?(?:build|test)\b/i;
 const unity =
 	/^(?:"[^"]*[\\/]Unity(?:\.exe)?"|(?:(?:[A-Za-z]:[\\/][^\r\n]*?|\S*)[\\/])?Unity(?:\.exe)?)\s/i;
@@ -21,7 +22,7 @@ const failure =
 	/(?:partial output|still (?:starting|running)|no exit code|exit code unavailable|completion (?:was )?not observed|completion could not be observed|command truncated|no tests (?:found|collected|to run)|\b0 tests? (?:run|passed|collected)\b|\ball tests (?:were )?skipped\b|\b(?:build|compilation|compile) failed\b|\berror (?:CS|TS)\d+\b|^\s*FAIL(?:\s|$)|^\s*npm ERR!|scripts have compiler errors|another Unity instance|failed to resolve project|\bfailed:\s*[1-9]\d*\b|result=["']Failed["'])/im;
 type Kind = "go" | "unity" | "general";
 const instruction =
-	"Final verification required after workspace changes: run the project's actual build/compile and relevant tests after the final edit. Use Go build/test for Go; for Unity use the actual Editor in batchmode with -projectPath and -logFile - (run appropriate tests); inspect compiler/test output. Use separate simple verification commands (no chained shell commands or output redirection). Do not use detached commands, fake checks, or merely claim success. Report the exact observed command and outcome; if blocked, explain the real blocker. A failed or unavailable check is NOT a successful completion.";
+	"Final verification required after workspace changes: run the project's actual build/compile and relevant tests after the final edit. Use Go build/test for Go; for Unity first use the exact run_commands command rimeforge verify-unity alone, which waits for the actual Editor and examines its fresh full compiler log. If the editor is locked/open or unavailable, report the concrete blocker rather than repeating the command. Run applicable tests separately. Use separate simple verification commands (no chained shell commands or output redirection). Do not use detached commands, fake checks, or merely claim success. Report the exact observed command and outcome; if blocked, explain the real blocker. A failed or unavailable check is NOT a successful completion.";
 export const finalVerificationInstruction = instruction;
 
 function commands(input: unknown): string[] {
@@ -32,6 +33,8 @@ function commands(input: unknown): string[] {
 	}
 }
 function unityCheck(command: string) {
+	if (command.trim() === UNITY_VERIFY_COMMAND) return true;
+	command = command.trim().replace(/^&\s+/, "").replace(/^'([^']+)'/, '"$1"');
 	return (
 		unity.test(command) &&
 		/\s-batchmode\b/i.test(command) &&
@@ -42,7 +45,7 @@ function unityCheck(command: string) {
 }
 function checkCommand(command: string) {
 	return (
-		simple(command) &&
+		simple(command.trim().replace(/^&\s+/, "")) &&
 		!/(?:^|\s)(?:-n|--dry-run|--list|--listTests|-list|--help|-h|--version|--passWithNoTests|--no-run)(?:\s|=|$)/i.test(
 			command,
 		) &&
@@ -60,8 +63,9 @@ function successfulOutput(command: string, output: unknown) {
 	if (typeof output !== "string" || failure.test(output)) return false;
 	// Unity can return exit 0 despite script compiler errors or reuse an existing editor.
 	// Require actual editor completion/compilation evidence, not an empty log.
+	if (command.trim() === UNITY_VERIFY_COMMAND) return output.startsWith("[RimeForge Unity verification PASSED]");
 	if (unityCheck(command))
-		return /(?:Exiting batchmode successfully|script compilation (?:succeeded|finished)|compilation finished|test run (?:finished|completed)|test results:|tests? passed)/i.test(
+		return !/(?:output truncated|earlier lines dropped)/i.test(output) && /(?:Exiting batchmode successfully|script compilation (?:succeeded|finished)|compilation finished|test run (?:finished|completed)|test results:|tests? passed)/i.test(
 			output,
 		);
 	return true;
@@ -79,8 +83,10 @@ export class FinalVerification {
 		{ generation: number; commands: string[]; mutation: boolean }
 	>();
 	private denials = 0;
+	private unityBlocker?: string;
 	beginContinuation() {
 		this.denials = 0;
+		this.unityBlocker = undefined;
 		this.pending.clear();
 		if (this.dirty) {
 			this.generation++;
@@ -99,6 +105,7 @@ export class FinalVerification {
 					: "general";
 	}
 	private invalidate(kind?: Kind) {
+		this.unityBlocker = undefined;
 		this.dirty = true;
 		if (kind) this.kinds.add(kind);
 		this.generation++;
@@ -157,7 +164,7 @@ export class FinalVerification {
 				: go.test(command)
 					? "go"
 					: "general";
-			const isTest =
+			const isTest = command.trim() !== UNITY_VERIFY_COMMAND &&
 				/(?:\btest\b|\btests\b|\bpytest\b|\bunittest\b|\bvitest\b|\bjest\b|\bctest\b|\bplaywright\b|\be2e\b|\s-runTests\b|\b--test\b|\bverify\b)/i.test(
 					command,
 				);
@@ -172,11 +179,15 @@ export class FinalVerification {
 				!row.error &&
 				successfulOutput(command, row.result)
 			) {
+				if (kind === "unity") this.unityBlocker = undefined;
 				this.successful.set(key, { kind, command });
 				this.failures.delete(key);
 			} else {
 				this.successful.delete(key);
 				this.failures.set(key, kind);
+				if (command.trim() === UNITY_VERIFY_COMMAND && typeof row?.result === "string" && row.result.startsWith("[RimeForge Unity verification FAILED]")) {
+					this.unityBlocker = row.result.split("\n")[0]?.slice(0, 500);
+				}
 			}
 		}
 	}
@@ -205,6 +216,7 @@ export class FinalVerification {
 			)
 		)
 			return;
+		if (this.unityBlocker && /locked by an open editor|not found|cannot determine/i.test(this.unityBlocker) && missing.includes("unity") && this.denials >= 1) throw new Error("Final verification UNVERIFIED: " + this.unityBlocker + " Work is preserved. Resolve the blocker and continue.");
 		if (++this.denials > 4)
 			throw new Error(
 				"Final verification could not be established after repeated attempts. Work is preserved, but the task is UNVERIFIED. " +
@@ -227,7 +239,7 @@ export class FinalVerification {
 			].join(", ") || "cite the actual observed command(s)") +
 			". Observed successful checks since last edit: " +
 			(observed.join("; ") || "(none)") +
-			". Do not report a successful completion until verified."
+			(this.unityBlocker ? ". Actual Unity blocker: " + this.unityBlocker + ". Correct compiler errors before retrying; do not repeat an unchanged environmental blocker" : "") + ". Do not report a successful completion until verified."
 		);
 	}
 }
