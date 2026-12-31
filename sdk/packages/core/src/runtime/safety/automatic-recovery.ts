@@ -30,7 +30,6 @@ function classify(context: ConsecutiveMistakeLimitContext): Lesson {
 
 export class AutomaticRecovery {
 	private attempts = 0;
-	private productiveTurns = 0;
 	private invalidCalls = new Map<string, number>();
 	private key(name: string, input: unknown) {
 		return createHash("sha256")
@@ -39,13 +38,7 @@ export class AutomaticRecovery {
 	}
 	reset() {
 		this.attempts = 0;
-		this.productiveTurns = 0;
 		this.invalidCalls.clear();
-	}
-	// A new failure episode can recover again after sustained verified tool progress.
-	progress(productive: boolean) {
-		this.productiveTurns = productive ? this.productiveTurns + 1 : 0;
-		if (this.productiveTurns >= 3) this.attempts = 0;
 	}
 	noteInvalid(name: string, input: unknown, error: string) {
 		if (

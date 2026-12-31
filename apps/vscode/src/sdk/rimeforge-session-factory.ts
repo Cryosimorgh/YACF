@@ -1170,7 +1170,13 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		fetch: resolveProviderFetch(sdkProviderId, baseUrl, apiKey),
 	}
 
+	let requireFinalVerification = true
+	try {
+		const vscode = await import("vscode")
+		requireFinalVerification = vscode.workspace.getConfiguration("rimeforge").get<boolean>("verification.requireFinalBuild", true)
+	} catch { /* Standalone hosts without VS Code configuration keep verification enabled. */ }
 	const config: CoreSessionConfig = {
+		execution: { requireFinalVerification },
 		providerId: sdkProviderId,
 		modelId,
 		apiKey: isRelayInferenceUrl(baseUrl) ? "rimeforge-relay" : apiKey,

@@ -250,6 +250,8 @@ export interface LoopDetectionConfig {
 }
 
 export interface AgentExecutionConfig {
+	/** Require observed build/test evidence after changes (RimeForge default: true). */
+	requireFinalVerification?: boolean;
 	/**
 	 * Maximum consecutive internal mistakes before escalation.
 	 * Mistakes include API turn failures, invalid/missing tool-call arguments,
@@ -957,6 +959,7 @@ export const AgentConfigSchema = z.object({
 	execution: z
 		.object({
 			maxConsecutiveMistakes: z.number().int().positive().optional(),
+			requireFinalVerification: z.boolean().optional(),
 			reminderAfterIterations: z.number().nonnegative().optional(),
 			reminderText: z.string().optional(),
 			loopDetection: z

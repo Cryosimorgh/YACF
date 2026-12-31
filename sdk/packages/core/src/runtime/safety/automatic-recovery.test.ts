@@ -27,13 +27,6 @@ describe("automatic tool recovery", () => {
 			);
 			expect(recovery.recover(failure, memory)).toContain("2/2");
 			expect(recovery.recover(failure, memory)).toBeUndefined();
-			recovery.progress(true);
-			recovery.progress(false);
-			recovery.progress(true);
-			expect(recovery.recover(failure, memory)).toBeUndefined();
-			recovery.progress(true);
-			recovery.progress(true);
-			expect(recovery.recover(failure, memory)).toContain("1/2");
 			const reopened = new PermanentMemory(home);
 			expect(reopened.list()).toHaveLength(1);
 			expect(reopened.list()[0]).toMatchObject({

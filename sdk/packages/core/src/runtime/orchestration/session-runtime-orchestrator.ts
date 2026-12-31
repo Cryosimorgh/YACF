@@ -93,6 +93,7 @@ import { LoopDetectionTracker } from "../safety/loop-detection";
 import { AcceptanceEvidence } from "../safety/acceptance-evidence";
 import { MistakeTracker } from "../safety/mistake-tracker";
 import { AutomaticRecovery, automaticRecoveryMemory } from "../safety/automatic-recovery";
+import { FinalVerification, finalVerificationInstruction } from "../safety/final-verification";
 import { RuntimeEventAdapter } from "./runtime-event-adapter";
 
 export const SESSION_RUN_IN_PROGRESS_ERROR_CODE = "session_run_in_progress";
@@ -351,6 +352,7 @@ export class SessionRuntime {
 	private readonly mistakeTracker: MistakeTracker;
 	private readonly automaticRecovery = new AutomaticRecovery();
 	private recoveryGuidance?: string;
+	private finalVerification?: FinalVerification;
 	private readonly loopTracker: LoopDetectionTracker;
 	/**
 	 * True when `execution.loopDetection === false` at construction
@@ -632,6 +634,7 @@ export class SessionRuntime {
 		this.messageBuilder.resetConversationState();
 		this.mistakeTracker.reset();
 		this.loopTracker.reset();
+		this.finalVerification = undefined;
 	}
 
 	// -------------------------------------------------------------------
@@ -1094,6 +1097,12 @@ export class SessionRuntime {
 			this.conversation.getMessages(),
 		);
 		const priorUser = initialMessages.filter(message => message.role === "user").at(-1);
+		const verification = !toolCallingDisabled && this.config.systemPrompt?.includes(YACF_MEMORY_MARKER) &&
+			this.config.extensionContext?.workspace?.mode !== "plan" && this.config.execution?.requireFinalVerification !== false
+			? (input.isContinue && this.finalVerification ? this.finalVerification : new FinalVerification(this.config.extensionContext?.workspace?.rootPath)) : undefined;
+		if (verification && input.isContinue && effectiveUserMessage) verification.beginContinuation();
+		if (verification) this.finalVerification = verification;
+		if (verification) systemPrompt += "\n\n# Mandatory final verification\n" + finalVerificationInstruction;
 		const acceptance = AcceptanceEvidence.fromDraft(effectiveUserMessage ?? (input.isContinue ? priorUser?.content.flatMap(part => part.type === "text" ? [part.text] : []).join("\n") : undefined));
 		this.cacheableToolNames = new Set(
 			tools
@@ -1126,10 +1135,13 @@ export class SessionRuntime {
 				...this.config.toolContextMetadata,
 				toolResultCache: this.toolResultCache,
 			},
-			hooks: this.createRuntimeHooks(acceptance),
+			hooks: this.createRuntimeHooks(acceptance, verification),
 			prepareTurn: this.createRuntimePrepareTurn(modelInfo, tools),
 			initialMessages,
-			completionPolicy: acceptance ? { ...(toolCallingDisabled ? {} : this.config.completionPolicy), verificationGuard: report => acceptance.guard(report) } : toolCallingDisabled ? null : undefined,
+			completionPolicy: acceptance || verification ? {
+				...(toolCallingDisabled ? {} : this.config.completionPolicy),
+				verificationGuard: report => verification?.guard(report) ?? acceptance?.guard(report) ?? this.config.completionPolicy?.verificationGuard?.(report),
+			} : toolCallingDisabled ? null : undefined,
 			systemPrompt,
 		});
 		const runtime = this.createAgentRuntimeImpl(runtimeConfig);
@@ -1208,6 +1220,7 @@ export class SessionRuntime {
 			this.conversation.replaceMessages(replacement);
 		}
 
+		if (runResult?.status === "completed" && !thrownError) this.finalVerification = undefined;
 		if (this.yacfMemory && runResult?.status === "completed" && !thrownError) {
 			try { this.yacfMemory.consolidate(); } catch (error) {
 				this.logger?.log("YACF memory consolidation failed; retaining task dump", { severity: "warn", error: String(error) });
@@ -1275,7 +1288,7 @@ export class SessionRuntime {
 		this.extensionsInitialized = true;
 	}
 
-	private createRuntimeHooks(acceptance?: AcceptanceEvidence): Partial<AgentRuntimeHooks> {
+	private createRuntimeHooks(acceptance?: AcceptanceEvidence, verification?: FinalVerification): Partial<AgentRuntimeHooks> {
 		const hooks = mergeRuntimeHooks([
 			this.config.hooks,
 			...this.contributionRegistry
@@ -1305,7 +1318,10 @@ export class SessionRuntime {
 					return { skip: true, reason: "Identical invalid tool input already failed twice. Correct the arguments using the current schema or use a materially different permitted approach." };
 				}
 				const control = await hooks.beforeTool?.(ctx);
-				if (!control?.stop && !control?.skip) acceptance?.beforeTool(ctx.toolCall.toolName, ctx.toolCall.toolCallId);
+				if (!control?.stop && !control?.skip) {
+					acceptance?.beforeTool(ctx.toolCall.toolName, ctx.toolCall.toolCallId);
+					verification?.beforeTool(ctx.toolCall.toolName, ctx.toolCall.toolCallId, control?.input ?? ctx.input);
+				}
 				if (control?.stop || control?.skip || !this.yacfMemory) return control;
 				const name = ctx.toolCall.toolName.toLowerCase().replace(/-/g, "_");
 				const input = ctx.input as { op?: unknown } | undefined;
@@ -1326,6 +1342,7 @@ export class SessionRuntime {
 				const control = await hooks.afterTool?.(ctx);
 				const result = control?.result ?? ctx.result;
 				acceptance?.afterTool(ctx.toolCall.toolName, ctx.toolCall.toolCallId, ctx.result);
+				verification?.afterTool(ctx.toolCall.toolName, ctx.toolCall.toolCallId, ctx.result);
 				if (this.yacfMemory && ctx.toolCall.toolName !== "context_memory") {
 					try {
 						const { text } = prepareToolResultRecovery(result.output);
@@ -1520,8 +1537,10 @@ export class SessionRuntime {
 				const resultPart = event.message.content.find(
 					(part) => part.type === "tool-result",
 				);
-				const isError =
-					resultPart?.type === "tool-result" && resultPart.isError === true;
+				const output = resultPart?.type === "tool-result" ? resultPart.output : undefined;
+				const rows = Array.isArray(output) ? output : [output];
+				const operationFailed = rows.some(row => row && typeof row === "object" && "success" in row && row.success === false);
+				const isError = resultPart?.type === "tool-result" && (resultPart.isError === true || operationFailed);
 				const errorText = isError
 					? formatToolResultError(
 							resultPart?.type === "tool-result"
@@ -1571,8 +1590,7 @@ export class SessionRuntime {
 				// reset on productive turns.
 				const failed = this.currentTurnFailedTools;
 				const succeeded = this.currentTurnSuccessfulTools;
-				this.automaticRecovery.progress(succeeded > 0 && failed === 0);
-				if (failed > 0 && succeeded === 0) {
+				if (failed > 0 && (succeeded === 0 || this.config.systemPrompt?.includes(YACF_MEMORY_MARKER))) {
 					const details = this.currentTurnFailureDetails.join("; ");
 					this.enqueueMistakeRecord({
 						iteration: event.iteration,

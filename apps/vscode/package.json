@@ -396,6 +396,12 @@
 					"scope": "application",
 					"description": "Check GitHub for new numbered RimeForge releases at startup and every 30 minutes."
 				},
+				"rimeforge.verification.requireFinalBuild": {
+					"type": "boolean",
+					"default": true,
+					"scope": "application",
+					"description": "Require RimeForge to observe a successful project build, compile or test after changes before completing a task."
+				},
 				"rimeforge.notifications.taskCompletion": {
 					"type": "boolean",
 					"default": true,

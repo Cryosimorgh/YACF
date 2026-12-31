@@ -470,8 +470,7 @@ export async function executeForeground(
 			// CommandExitError so the SDK's shell tool wrapper marks the result as
 			// `success: false` and includes the exit code in the error message —
 			// matching the background (child_process) executor's behavior.
-			// If no exit code was captured after an observed completion, return the
-			// output as-is. Unobserved completion is handled explicitly above.
+			// An observed end without exit status is not evidence of success.
 			const exitCode = completionDetails?.exitCode
 			if (exitCode !== undefined && exitCode !== null && exitCode !== 0) {
 				const result =
@@ -481,7 +480,7 @@ export async function executeForeground(
 				throw new CommandExitError(exitCode, result)
 			}
 
-			return output
+			return exitCode == null ? `[Command completed; exit code unavailable — success unverified]\n${output}` : output
 		} finally {
 			process.removeListener("line", bufferLine)
 		}

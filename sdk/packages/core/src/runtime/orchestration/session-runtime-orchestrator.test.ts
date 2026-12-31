@@ -3469,3 +3469,112 @@ describe("RimeForge autonomous failure recovery", () => {
 		}
 	});
 });
+
+describe("RimeForge final verification", () => {
+	it.each([true, false])("requires a real syntax check after the final edit (enabled=%s)", async (enabled) => {
+		const fs = await import("node:fs");
+		const os = (await import("node:os")).default;
+		const path = await import("node:path");
+		const { execFileSync } = await import("node:child_process");
+		const { YACF_MEMORY_MARKER } = await import("../../extensions/context/yacf-memory");
+		const home = fs.mkdtempSync(path.join(os.tmpdir(), "rf-real-check-"));
+		const filename = path.join(home, "index.js");
+		const homeSpy = vi.spyOn(os, "homedir").mockReturnValue(home);
+		const requests: AgentMessage[][] = [];
+		const checks: boolean[] = [];
+		const model: AgentModel = {
+			async stream(request) {
+				requests.push(structuredClone([...request.messages]));
+				const turn = requests.length;
+				return (async function* () {
+					const call = (name: string, input: unknown) => ({ type: "tool-call-delta" as const, toolCallId: "verification-" + turn, toolName: name, inputText: JSON.stringify(input) });
+					if (turn === 1 || turn === 4) {
+						yield call("editor", {path: filename, text: turn === 1 ? "const broken = ;" : "const fixed = 1;"});
+						yield {type:"finish" as const, reason:"tool-calls" as const};
+					} else if (turn === 3 || turn === 5) {
+						yield call("run_commands", {commands: ["node --check index.js"]});
+						yield {type:"finish" as const, reason:"tool-calls" as const};
+					} else {
+						yield {type:"text-delta" as const, text: "node --check index.js passed. Complete."};
+						yield {type:"finish" as const, reason:"stop" as const};
+					}
+				})();
+			},
+		};
+		const session = new SessionRuntime(makeAgentConfig({
+			systemPrompt: YACF_MEMORY_MARKER, sessionId: crypto.randomUUID(),
+			execution: { requireFinalVerification: enabled, loopDetection: false },
+			tools: [
+				{name:"editor", description:"Edit", inputSchema:{type:"object"}, execute:async input => {
+					fs.writeFileSync(filename, (input as {text:string}).text);
+					return {success:true};
+				}},
+				createShellTool(async () => {
+					try { execFileSync(process.execPath, ["--check", filename], {stdio:"pipe"}); checks.push(true); return ""; }
+					catch (e) { checks.push(false); throw e; }
+				}),
+			],
+		}), {createAgentRuntimeImpl: config => createAgentRuntime({...config, model})});
+		try {
+			const result = await session.run("Fix the JavaScript syntax.");
+			expect(result.finishReason).toBe("completed");
+			if (enabled) {
+				expect(requests).toHaveLength(6);
+				expect(JSON.stringify(requests[2])).toContain("Final verification required");
+				expect(checks).toEqual([false,true]);
+				expect(fs.readFileSync(filename,"utf8")).toBe("const fixed = 1;");
+			} else {
+				expect(requests).toHaveLength(2);
+				expect(checks).toEqual([]);
+			}
+		} finally {
+			await session.shutdown("test");
+			homeSpy.mockRestore();
+			fs.rmSync(home,{recursive:true,force:true});
+		}
+	});
+
+	it("never replenishes recovery from interleaved successful reads or disguised failed tool results", async () => {
+		const fs = await import("node:fs");
+		const os = (await import("node:os")).default;
+		const path = await import("node:path");
+		const { YACF_MEMORY_MARKER } = await import("../../extensions/context/yacf-memory");
+		const home = fs.mkdtempSync(path.join(os.tmpdir(), "rf-recovery-loop-"));
+		const homeSpy = vi.spyOn(os, "homedir").mockReturnValue(home);
+		const notices: string[] = [];
+		let turn = 0;
+		const terminal = vi.fn(() => ({action:"stop" as const}));
+		const model: AgentModel = {
+			async stream() {
+				const n = turn++;
+				return (async function* () {
+					if (n > 30) { yield {type:"text-delta" as const,text:"gave up"}; yield {type:"finish" as const,reason:"stop" as const}; return; }
+					const fail = n % 5 < 2;
+					yield {type:"tool-call-delta" as const, toolCallId:"loop-"+n, toolName:fail ? "run_commands" : "read_files", inputText:JSON.stringify(fail ? {commands:["go build ./..."]} : {files:["main.go"]})};
+					yield {type:"finish" as const,reason:"tool-calls" as const};
+				})();
+			},
+		};
+		const session = new SessionRuntime(makeAgentConfig({
+			systemPrompt:YACF_MEMORY_MARKER, sessionId:crypto.randomUUID(),
+			execution:{maxConsecutiveMistakes:2,loopDetection:false},
+			onConsecutiveMistakeLimitReached:terminal,
+			tools:[
+				{name:"run_commands",description:"Build",inputSchema:{type:"object"},execute:async()=>[{query:"go build ./...",success:false,error:"syntax error",result:""}]},
+				{name:"read_files",description:"Read",inputSchema:{type:"object"},execute:async()=>[{query:"main.go",success:true,result:"source"}]},
+			],
+		}), {createAgentRuntimeImpl:config=>createAgentRuntime({...config,model})});
+		session.subscribeEvents(event => {if (event.type==="notice" && event.noticeType==="recovery") notices.push(event.message);});
+		try {
+			const result = await session.run("Fix compile errors");
+			expect(result.finishReason).toBe("aborted");
+			expect(notices).toHaveLength(2);
+			expect(notices[0]).toContain("1/2");
+			expect(notices[1]).toContain("2/2");
+			expect(terminal).toHaveBeenCalledTimes(1);
+			expect(turn).toBeLessThanOrEqual(12);
+		} finally {
+			await session.shutdown("test"); homeSpy.mockRestore(); fs.rmSync(home,{recursive:true,force:true});
+		}
+	});
+});

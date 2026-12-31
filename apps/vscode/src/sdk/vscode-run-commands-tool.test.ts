@@ -188,7 +188,7 @@ function createFakeTerminalProcess(options: { lines?: string[]; completionDetail
 		then: promise.then.bind(promise),
 		catch: promise.catch.bind(promise),
 		finally: promise.finally.bind(promise),
-		getCompletionDetails: () => options.completionDetails ?? {},
+		getCompletionDetails: () => options.completionDetails ?? { exitCode: 0 },
 		detach: () => {
 			emitter.emit("continue")
 			resolvePromise()
@@ -344,13 +344,14 @@ describe("formatCommandForTerminal", () => {
 })
 
 describe("executeForeground", () => {
-	it("returns output as-is on success (no exit code captured)", async () => {
-		const process = createFakeTerminalProcess({ lines: ["hello"] })
+	it("labels missing exit code as unverified", async () => {
+		const process = createFakeTerminalProcess({ lines: ["hello"], completionDetails: {} })
 		const terminalManager = createFakeTerminalManager(process)
 
 		const result = await executeForeground("echo hello", "/workspace", terminalManager, 1000)
 
-		expect(result).toBe("hello")
+		expect(result).toContain("exit code unavailable")
+		expect(result).toContain("hello")
 	})
 
 	it("returns output as-is when the exit code is 0", async () => {
