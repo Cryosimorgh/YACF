@@ -92,6 +92,7 @@ import {
 import { LoopDetectionTracker } from "../safety/loop-detection";
 import { AcceptanceEvidence } from "../safety/acceptance-evidence";
 import { MistakeTracker } from "../safety/mistake-tracker";
+import { AutomaticRecovery, automaticRecoveryMemory } from "../safety/automatic-recovery";
 import { RuntimeEventAdapter } from "./runtime-event-adapter";
 
 export const SESSION_RUN_IN_PROGRESS_ERROR_CODE = "session_run_in_progress";
@@ -348,6 +349,8 @@ export class SessionRuntime {
 		| Extract<AgentEvent, { type: "error" }>
 		| undefined;
 	private readonly mistakeTracker: MistakeTracker;
+	private readonly automaticRecovery = new AutomaticRecovery();
+	private recoveryGuidance?: string;
 	private readonly loopTracker: LoopDetectionTracker;
 	/**
 	 * True when `execution.loopDetection === false` at construction
@@ -481,6 +484,19 @@ export class SessionRuntime {
 		this.mistakeTracker = new MistakeTracker({
 			maxConsecutiveMistakes: maxMistakes,
 			onLimitReached: config.onConsecutiveMistakeLimitReached,
+			onAutomaticRecovery: (context) => {
+				if (!this.config.systemPrompt?.includes(YACF_MEMORY_MARKER) || this.abortRequested) return;
+				const guidance = this.automaticRecovery.recover(context, this.yacfMemory?.permanent);
+				if (guidance) {
+					this.loopTracker.reset();
+					this.emitLegacyEvent({
+						type: "notice", noticeType: "recovery",
+						reason: context.reason,
+						message: guidance.split("\n")[0] + " " + guidance.split("\n").at(-1),
+					});
+				}
+				return guidance;
+			},
 			onLimitTelemetry: (context) => {
 				// Read connection fields from `this.config` at fire time so a
 				// mid-session `updateConnection` is reflected in the event.
@@ -504,6 +520,7 @@ export class SessionRuntime {
 			getConversationId: () => this.conversation.getConversationId(),
 			getActiveRunId: () => this.activeRunId ?? "",
 			appendRecoveryNotice: (message, _reason) => {
+				this.recoveryGuidance = message;
 				this.conversation.appendMessage({
 					role: "user",
 					content: [{ type: "text", text: message }],
@@ -935,6 +952,8 @@ export class SessionRuntime {
 		this.activeTrackerWork = Promise.resolve();
 		this.trackerAbortInFlight = false;
 		this.trackerStopReason = undefined;
+		this.automaticRecovery.reset();
+		this.recoveryGuidance = undefined;
 
 		const startedAt = new Date();
 		const effectiveUserMessage = input.userMessage;
@@ -1043,6 +1062,8 @@ export class SessionRuntime {
 				if (standing) systemPrompt += "\n\n" + standing;
 				const global = this.yacfMemory.globalContext(effectiveUserMessage ?? "", Math.max(800, Math.min(3000, Math.floor((modelInfo?.contextWindow ?? 16000) * 0.12))));
 				if (global) systemPrompt += "\n\n" + global;
+				const recovery = automaticRecoveryMemory(this.yacfMemory.permanent);
+				if (recovery) systemPrompt += "\n\n# Runtime learned failure patterns\n" + recovery;
 			} catch (error) {
 				this.logger?.log("RimeForge standing instruction retrieval failed", { severity: "warn", error: String(error) });
 			}
@@ -1279,6 +1300,10 @@ export class SessionRuntime {
 			beforeTool: async (ctx) => {
 				const stopped = await trackerSettled();
 				if (stopped) return stopped;
+				if (this.config.systemPrompt?.includes(YACF_MEMORY_MARKER) &&
+					this.automaticRecovery.blocked(ctx.toolCall.toolName, ctx.input)) {
+					return { skip: true, reason: "Identical invalid tool input already failed twice. Correct the arguments using the current schema or use a materially different permitted approach." };
+				}
 				const control = await hooks.beforeTool?.(ctx);
 				if (!control?.stop && !control?.skip) acceptance?.beforeTool(ctx.toolCall.toolName, ctx.toolCall.toolCallId);
 				if (control?.stop || control?.skip || !this.yacfMemory) return control;
@@ -1336,7 +1361,10 @@ export class SessionRuntime {
 					await this.prepareMessagesForModelRequest(messages);
 				return {
 					...control,
-					messages: preparedMessages,
+					messages: this.recoveryGuidance ? [...preparedMessages, {
+						id: randomUUID(), role: "user", createdAt: Date.now(),
+						content: [{ type: "text", text: this.recoveryGuidance }],
+					}] : preparedMessages,
 				};
 			},
 		};
@@ -1522,6 +1550,9 @@ export class SessionRuntime {
 				}
 				// Per-turn success/failure bookkeeping for MistakeTracker.
 				if (isError) {
+					if (errorText && this.config.systemPrompt?.includes(YACF_MEMORY_MARKER)) {
+						this.automaticRecovery.noteInvalid(event.toolCall.toolName, input, errorText);
+					}
 					this.currentTurnFailedTools += 1;
 					if (errorText) {
 						this.currentTurnFailureDetails.push(
@@ -1540,6 +1571,7 @@ export class SessionRuntime {
 				// reset on productive turns.
 				const failed = this.currentTurnFailedTools;
 				const succeeded = this.currentTurnSuccessfulTools;
+				this.automaticRecovery.progress(succeeded > 0 && failed === 0);
 				if (failed > 0 && succeeded === 0) {
 					const details = this.currentTurnFailureDetails.join("; ");
 					this.enqueueMistakeRecord({
@@ -1553,6 +1585,7 @@ export class SessionRuntime {
 					// Productive turn — reset the tracker so transient
 					// failures don't accumulate across unrelated turns.
 					this.mistakeTracker.reset();
+					this.recoveryGuidance = undefined;
 				}
 				break;
 			}
@@ -1656,6 +1689,7 @@ export class SessionRuntime {
 		}
 		if (verdict.kind === "soft") {
 			if (verdict.message) {
+				this.recoveryGuidance ??= verdict.message;
 				this.conversation.appendMessage({
 					role: "user",
 					content: [{ type: "text", text: verdict.message }],

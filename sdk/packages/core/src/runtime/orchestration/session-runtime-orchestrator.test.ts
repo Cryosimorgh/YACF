@@ -3402,3 +3402,68 @@ describe("question continuation context", () => {
 		}
 	});
 });
+
+describe("RimeForge autonomous failure recovery", () => {
+	it.each([false, true])("recovers or safely stops an unresponsive model (stubborn=%s)", async (stubborn) => {
+		const fs = await import("node:fs");
+		const os = (await import("node:os")).default;
+		const path = await import("node:path");
+		const { YACF_MEMORY_MARKER } = await import("../../extensions/context/yacf-memory");
+		const { PermanentMemory } = await import("../../extensions/context/yacf-permanent-memory");
+		const home = fs.mkdtempSync(path.join(os.tmpdir(), "rf-recovery-integration-"));
+		const homeSpy = vi.spyOn(os, "homedir").mockReturnValue(home);
+		const requests: AgentMessage[][] = [];
+		const execute = vi.fn(async (input: unknown) => {
+			if (!Array.isArray((input as { commands?: unknown }).commands)) throw Error("✖ Invalid input");
+			return "verified";
+		});
+		const terminal = vi.fn(() => ({ action: "stop" as const }));
+		const model: AgentModel = {
+			async stream(request) {
+				requests.push(structuredClone([...request.messages]));
+				const turn = requests.length;
+				return (async function* () {
+					if (turn <= 4 || (stubborn && turn < 20)) {
+						yield { type: "tool-call-delta" as const, toolCallId: "cmd-" + turn, toolName: "run_commands",
+							inputText: JSON.stringify(stubborn || turn < 4 ? {command: "pwd"} : {commands: ["pwd"]}) };
+						yield { type: "finish" as const, reason: "tool-calls" as const };
+					} else {
+						yield { type: "text-delta" as const, text: "Verified and completed." };
+						yield { type: "finish" as const, reason: "stop" as const };
+					}
+				})();
+			},
+		};
+		const session = new SessionRuntime(makeAgentConfig({
+			systemPrompt: YACF_MEMORY_MARKER,
+			sessionId: crypto.randomUUID(),
+			execution: { maxConsecutiveMistakes: 6, loopDetection: false },
+			onConsecutiveMistakeLimitReached: terminal,
+			tools: [{ name: "run_commands", description: "Run commands", inputSchema: { type: "object" }, execute }],
+		}), { createAgentRuntimeImpl: config => createAgentRuntime({ ...config, model }) });
+		try {
+			const result = await session.run("Verify project");
+			expect(JSON.stringify(requests[2])).toContain("automatic recovery 1/2");
+			expect(JSON.stringify(requests[3])).toContain("Identical invalid tool input already failed twice");
+			if (stubborn) {
+				expect(result.finishReason).toBe("aborted");
+				expect(execute).toHaveBeenCalledTimes(2);
+				expect(terminal).toHaveBeenCalledTimes(1);
+				expect(requests.length).toBeLessThanOrEqual(10);
+				expect(JSON.stringify(requests[4])).toContain("automatic recovery 2/2");
+			} else {
+				expect(result.finishReason).toBe("completed");
+				expect(result.text).toContain("Verified and completed.");
+				expect(execute).toHaveBeenCalledTimes(3);
+				expect(terminal).not.toHaveBeenCalled();
+			}
+			expect(new PermanentMemory(path.join(home, ".yacf")).list()).toEqual(expect.arrayContaining([
+				expect.objectContaining({ category: "lesson", outcome: "failure", text: expect.stringContaining("run_commands") }),
+			]));
+		} finally {
+			await session.shutdown("test");
+			homeSpy.mockRestore();
+			fs.rmSync(home, { recursive: true, force: true });
+		}
+	});
+});

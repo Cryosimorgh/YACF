@@ -99,11 +99,9 @@ export class SdkInteractionCoordinator {
 	}
 
 	/**
-	 * CLI-parity mistake-limit handling: show an error row and stop the run
-	 * immediately. The session stays resumable, so the user continues
-	 * whenever they want by sending a new message (which also resets the
-	 * SDK's mistake tracking). A blocking ask here would leave the agent
-	 * loop running against the provider while the prompt sits unanswered.
+	 * Last-resort guard: the runtime has exhausted its automatic recovery
+	 * budget, or recovery is unavailable for this error. Preserve the session
+	 * and report the blocker without leaving an unanswered blocking ask.
 	 */
 	async handleConsecutiveMistakeLimitReached(
 		context: ConsecutiveMistakeLimitContext,
@@ -114,7 +112,7 @@ export class SdkInteractionCoordinator {
 			ts: this.nextMessageTs(),
 			type: "say",
 			say: "error",
-			text: `RimeForge ran into ${context.consecutiveMistakes} errors in a row and stopped the task.\n\nLatest: ${latest}\n\nSend a message to give RimeForge guidance and continue the task.`,
+			text: `RimeForge ran into ${context.consecutiveMistakes} errors in a row and could not recover automatically. The task state is preserved.\n\nLatest: ${latest}\n\nSend a message to give RimeForge guidance and continue the task.`,
 			partial: false,
 		}
 

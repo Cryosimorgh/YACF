@@ -56,6 +56,7 @@ export type MistakeOutcome =
 
 export interface MistakeTrackerOptions {
 	readonly maxConsecutiveMistakes: number;
+	readonly onAutomaticRecovery?: (ctx: ConsecutiveMistakeLimitContext) => string | undefined;
 	readonly onLimitReached?: (
 		ctx: ConsecutiveMistakeLimitContext,
 	) =>
@@ -110,10 +111,6 @@ export class MistakeTracker {
 			maxConsecutiveMistakes: this.options.maxConsecutiveMistakes,
 		});
 
-		if (!max || next < max) {
-			return { action: "continue" };
-		}
-
 		const limitContext: ConsecutiveMistakeLimitContext = {
 			iteration: input.iteration,
 			consecutiveMistakes: next,
@@ -121,7 +118,18 @@ export class MistakeTracker {
 			reason: input.reason,
 			details: input.details,
 		};
-		this.options.onLimitTelemetry?.(limitContext);
+		if (max > 0 && next >= max) this.options.onLimitTelemetry?.(limitContext);
+		// Intervene before exhausting the hard limit; hard loop escalation also
+		// gets a chance to recover. The caller owns a bounded recovery budget.
+		if (max > 0 && next >= Math.min(2, max)) {
+			const guidance = this.options.onAutomaticRecovery?.(limitContext);
+			if (guidance) {
+				this.options.appendRecoveryNotice(guidance, input.reason);
+				this.consecutiveMistakes = 0;
+				return { action: "continue", guidance };
+			}
+		}
+		if (!max || next < max) return { action: "continue" };
 		const decision = await resolveConsecutiveMistakeDecision(
 			limitContext,
 			this.options.onLimitReached,
