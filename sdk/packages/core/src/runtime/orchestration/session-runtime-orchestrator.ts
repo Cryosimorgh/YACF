@@ -416,6 +416,7 @@ export class SessionRuntime {
 	 * mistake-feed path (§3.4.6 + pre-Step-9 oracle lines 972-997).
 	 */
 	private currentTurnSuccessfulTools = 0;
+	private currentTurnMadeProgress = false;
 	private currentTurnFailedTools = 0;
 	private currentTurnFailureDetails: string[] = [];
 	/**
@@ -950,6 +951,7 @@ export class SessionRuntime {
 		this.toolStartedAt.clear();
 		this.toolInputs.clear();
 		this.currentTurnSuccessfulTools = 0;
+		this.currentTurnMadeProgress = false;
 		this.currentTurnFailedTools = 0;
 		this.currentTurnFailureDetails = [];
 		this.activeTrackerWork = Promise.resolve();
@@ -1505,6 +1507,7 @@ export class SessionRuntime {
 				// counts and feeds them into recordMistake at the
 				// turn boundary.
 				this.currentTurnSuccessfulTools = 0;
+				this.currentTurnMadeProgress = false;
 				this.currentTurnFailedTools = 0;
 				this.currentTurnFailureDetails = [];
 				break;
@@ -1539,13 +1542,12 @@ export class SessionRuntime {
 				);
 				const output = resultPart?.type === "tool-result" ? resultPart.output : undefined;
 				const rows = Array.isArray(output) ? output : [output];
-				const operationFailed = rows.some(row => row && typeof row === "object" && "success" in row && row.success === false);
+				const failedRows = rows.filter(row => row && typeof row === "object" && "success" in row && row.success === false);
+				const operationFailed = failedRows.length > 0;
 				const isError = resultPart?.type === "tool-result" && (resultPart.isError === true || operationFailed);
 				const errorText = isError
 					? formatToolResultError(
-							resultPart?.type === "tool-result"
-								? resultPart.output
-								: undefined,
+							operationFailed ? failedRows : output,
 						)
 					: undefined;
 				const record: ToolCallRecord = {
@@ -1566,6 +1568,21 @@ export class SessionRuntime {
 				this.currentRunToolCalls.push(record);
 				if (event.toolCall.execution) {
 					break;
+				}
+				// Count successful operations even if another entry in the batch failed.
+				// Only new operation signatures are progress; repeating a successful
+				// read alongside the same failed command must not mask a loop.
+				if (this.config.systemPrompt?.includes(YACF_MEMORY_MARKER)) {
+					if (operationFailed) {
+						for (const row of rows) {
+							if (row && typeof row === "object" && "success" in row && row.success === true) {
+								this.currentTurnSuccessfulTools++;
+								if (this.automaticRecovery.noteProgress(event.toolCall.toolName, "query" in row ? row.query : input)) this.currentTurnMadeProgress = true;
+							}
+						}
+					} else if (!isError && this.automaticRecovery.noteProgress(event.toolCall.toolName, input)) {
+						this.currentTurnMadeProgress = true;
+					}
 				}
 				// Per-turn success/failure bookkeeping for MistakeTracker.
 				if (isError) {
@@ -1590,7 +1607,7 @@ export class SessionRuntime {
 				// reset on productive turns.
 				const failed = this.currentTurnFailedTools;
 				const succeeded = this.currentTurnSuccessfulTools;
-				if (failed > 0 && (succeeded === 0 || this.config.systemPrompt?.includes(YACF_MEMORY_MARKER))) {
+				if (failed > 0 && (succeeded === 0 || (this.config.systemPrompt?.includes(YACF_MEMORY_MARKER) && !this.currentTurnMadeProgress))) {
 					const details = this.currentTurnFailureDetails.join("; ");
 					this.enqueueMistakeRecord({
 						iteration: event.iteration,

@@ -737,6 +737,20 @@ describe("default run_commands tool", () => {
 			.filter((event) => event.event === "sdk.tool_timeout");
 	}
 
+	it("rejects an orphan Unity CLI flag before running any part of the batch", async () => {
+		const execute = vi.fn(async () => "0.5");
+		const tool = createShellTool(execute);
+		const context = { agentId: "agent-1", conversationId: "conv-1", iteration: 1 };
+		const command = "unity command script eval --project-path 'd:/Unity/Risk of Doom' --code 'return 0.5f;'";
+		await expect(tool.execute({ commands: [command, "--timeout 15"] }, context))
+			.rejects.toThrow("No commands in this batch ran");
+		expect(execute).not.toHaveBeenCalled();
+		const corrected = command + " --timeout 15";
+		expect(await tool.execute({ commands: [corrected] }, context))
+			.toEqual([expect.objectContaining({ query: corrected, success: true, result: "0.5" })]);
+		expect(execute).toHaveBeenCalledTimes(1);
+	});
+
 	it("accepts object input with commands as a single string", async () => {
 		const execute = vi.fn(async (command: string | { command: string }) =>
 			typeof command === "string" ? `ran:${command}` : `ran:${command.command}`,

@@ -427,7 +427,7 @@ export function createSearchTool(
 
 const RUN_COMMANDS_SHARED_INSTRUCTIONS =
 	"Use for listing files, checking git status, running builds, executing tests, etc. " +
-	"Commands must be non-interactive. Commands that require follow-up input like pagers should be skipped or used with supported flags/env (e.g. git --no-pager, --non-interactive) to bypass the interaction steps. ";
+	"Every commands array entry must be a complete standalone command; leave all arguments (including --timeout) in the same entry as their executable. Never submit an option as a separate command. Commands must be non-interactive. Commands that require follow-up input like pagers should be skipped or used with supported flags/env (e.g. git --no-pager, --non-interactive) to bypass the interaction steps. ";
 
 /**
  * PowerShell quoting guidance. Models default to bash/C escaping, but in
@@ -544,6 +544,19 @@ export function createShellTool(
 			const commands = coalesceAdjacentStringHeredocs(
 				normalizeRunCommandsInput(input),
 			);
+
+			// Validate the entire batch before dispatch (including concurrent commands).
+			// Never silently attach a flag: that could change an approved command's semantics.
+			const orphanIndex = commands.findIndex(command =>
+				/^--?[A-Za-z0-9][\w-]*(?=\s|=|$)/.test(
+					(typeof command === "string" ? command : command.command).trimStart(),
+				),
+			);
+			if (orphanIndex !== -1) {
+				throw new Error(
+					`Invalid input: run_commands entry ${orphanIndex + 1} begins with an orphan command-line option, not an executable. No commands in this batch ran. Put the option in the same string as its executable (e.g. {"commands":["my-command --timeout 15"]}), or use a separate complete command.`,
+				);
+			}
 
 			if (commands.length !== 1 && commands.some(isUnityVerificationCommand)) {
 				throw new Error("Run rimeforge verify-unity alone, after all project edits and other commands have finished.");

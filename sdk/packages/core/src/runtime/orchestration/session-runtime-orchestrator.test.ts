@@ -3404,6 +3404,80 @@ describe("question continuation context", () => {
 });
 
 describe("RimeForge autonomous failure recovery", () => {
+	it.each([false, true])("distinguishes mixed-batch progress from repeated successes (repeated=%s)", async (repeated) => {
+		const { YACF_MEMORY_MARKER } = await import("../../extensions/context/yacf-memory");
+		const requests: AgentMessage[][] = [];
+		const terminal = vi.fn(() => ({ action: "stop" as const }));
+		const model: AgentModel = {
+			async stream(request) {
+				requests.push(structuredClone([...request.messages]));
+				const turn = requests.length;
+				return (async function* () {
+					if (turn <= 12) {
+						yield { type: "tool-call-delta" as const, toolCallId: "mixed-" + turn, toolName: "run_commands",
+							inputText: JSON.stringify({commands: ["check " + (repeated ? 1 : turn), "bad"]}) };
+						yield { type: "finish" as const, reason: "tool-calls" as const };
+					} else {
+						yield { type: "text-delta" as const, text: "Completed distinct checks" };
+						yield { type: "finish" as const, reason: "stop" as const };
+					}
+				})();
+			},
+		};
+		const session = new SessionRuntime(makeAgentConfig({
+			systemPrompt: YACF_MEMORY_MARKER, sessionId: crypto.randomUUID(),
+			execution: { maxConsecutiveMistakes: 6, loopDetection: false, requireFinalVerification: false },
+			onConsecutiveMistakeLimitReached: terminal,
+			tools: [createShellTool(async command => {
+				if (command === "bad") throw new Error("Command failed");
+				return "0.5";
+			})],
+		}), { createAgentRuntimeImpl: config => createAgentRuntime({ ...config, model }) });
+		try {
+			const result = await session.run("Run distinct checks");
+			expect(result.finishReason).toBe(repeated ? "aborted" : "completed");
+			expect(terminal).toHaveBeenCalledTimes(repeated ? 1 : 0);
+			expect(JSON.stringify(requests).includes("automatic recovery 1/2")).toBe(repeated);
+		} finally { await session.shutdown("test"); }
+	});
+	it("corrects the orphan Unity flag without replaying the command or stopping the task", async () => {
+		const { YACF_MEMORY_MARKER } = await import("../../extensions/context/yacf-memory");
+		const requests: AgentMessage[][] = [];
+		const executor = vi.fn(async (_command: unknown) => "0.5");
+		const command = "unity command script eval --project-path 'd:/Unity/Risk of Doom' --code 'return 0.5f;'";
+		const terminal = vi.fn(() => ({ action: "stop" as const }));
+		const model: AgentModel = {
+			async stream(request) {
+				requests.push(structuredClone([...request.messages]));
+				const turn = requests.length;
+				return (async function* () {
+					if (turn <= 2) {
+						yield { type: "tool-call-delta" as const, toolCallId: "unity-" + turn, toolName: "run_commands",
+							inputText: JSON.stringify({commands: turn === 1 ? [command, "--timeout 15"] : [command + " --timeout 15"]}) };
+						yield { type: "finish" as const, reason: "tool-calls" as const };
+					} else {
+						yield { type: "text-delta" as const, text: "Observed 0.5" };
+						yield { type: "finish" as const, reason: "stop" as const };
+					}
+				})();
+			},
+		};
+		const session = new SessionRuntime(makeAgentConfig({
+			systemPrompt: YACF_MEMORY_MARKER, sessionId: crypto.randomUUID(),
+			execution: { maxConsecutiveMistakes: 6, loopDetection: false, requireFinalVerification: false },
+			onConsecutiveMistakeLimitReached: terminal, tools: [createShellTool(executor)],
+		}), { createAgentRuntimeImpl: config => createAgentRuntime({ ...config, model }) });
+		try {
+			const result = await session.run("Read the Unity motor setting");
+			expect(result.finishReason).toBe("completed");
+			expect(requests).toHaveLength(3);
+			expect(JSON.stringify(requests[1])).toContain("No commands in this batch ran");
+			expect(executor).toHaveBeenCalledTimes(1);
+			expect(executor.mock.calls[0]?.[0]).toBe(command + " --timeout 15");
+			expect(terminal).not.toHaveBeenCalled();
+		} finally { await session.shutdown("test"); }
+	});
+
 	it.each([false, true])("recovers or safely stops an unresponsive model (stubborn=%s)", async (stubborn) => {
 		const fs = await import("node:fs");
 		const os = (await import("node:os")).default;

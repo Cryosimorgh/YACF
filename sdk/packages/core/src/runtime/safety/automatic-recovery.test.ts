@@ -57,6 +57,24 @@ describe("automatic tool recovery", () => {
 		recovery.reset();
 		expect(recovery.blocked("run_commands", input)).toBe(false);
 	});
+	it("does not exhaust unrelated recovery categories or replenish repeated ones", () => {
+		const recovery = new AutomaticRecovery();
+		recovery.recover(failure);
+		recovery.recover(failure);
+		expect(recovery.recover(failure)).toBeUndefined();
+		const orphan = { ...failure, details: "[run_commands] Invalid input: orphan command-line option" };
+		expect(recovery.recover(orphan)).toContain("never run an orphan option");
+		expect(recovery.recover(orphan)).toContain("2/2");
+		expect(recovery.recover(orphan)).toBeUndefined();
+		expect(recovery.recover(failure)).toBeUndefined();
+	});
+	it("only treats distinct operation signatures as new progress", () => {
+		const recovery = new AutomaticRecovery();
+		expect(recovery.noteProgress("run_commands", "unity command script eval")).toBe(true);
+		expect(recovery.noteProgress("run_commands", "unity command script eval")).toBe(false);
+		expect(recovery.noteProgress("run_commands", "unity command script compile")).toBe(true);
+		expect(recovery.noteProgress("run_commands", "unity command script eval")).toBe(false);
+	});
 	it("does not retry API failures or stop on unavailable memory", () => {
 		const recovery = new AutomaticRecovery();
 		expect(

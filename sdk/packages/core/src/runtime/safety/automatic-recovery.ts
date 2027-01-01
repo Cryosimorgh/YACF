@@ -5,6 +5,7 @@ import { toolCallSignature } from "./loop-detection";
 
 const label = "runtime automatic recovery";
 const lessons = {
+	orphanOption: "Each run_commands array entry is a complete executable command. Keep flags such as --timeout 15 attached to the executable; never run an orphan option. If a batch already partially succeeded, use its successful results rather than repeating completed operations.",
 	invalidCommands:
 		'When run_commands rejects invalid input, inspect its current schema and submit one complete shell command in {"commands":["..."]}. Do not repeat malformed arguments; use an appropriate file/search tool if shell execution is unnecessary.',
 	invalid:
@@ -14,8 +15,16 @@ const lessons = {
 		"After repeated tool failures, diagnose the observed error, verify prerequisites and partial side effects, then use a materially different permitted approach rather than retrying blindly.",
 } as const;
 type Lesson = keyof typeof lessons;
+const recoveryLabels: Record<Lesson, string> = {
+	orphanOption: "orphan command option",
+	invalidCommands: "command arguments",
+	invalid: "tool arguments",
+	loop: "repeated calls",
+	failed: "execution failures",
+};
 function classify(context: ConsecutiveMistakeLimitContext): Lesson {
 	const details = context.details ?? "";
+	if (/orphan command-line option/i.test(details)) return "orphanOption";
 	if (
 		/invalid (?:tool )?input|invalid argument|bad arguments|validation error|schema mismatch/i.test(
 			details,
@@ -29,7 +38,8 @@ function classify(context: ConsecutiveMistakeLimitContext): Lesson {
 }
 
 export class AutomaticRecovery {
-	private attempts = 0;
+	private attempts = new Map<Lesson, number>();
+	private successfulOperations = new Set<string>();
 	private invalidCalls = new Map<string, number>();
 	private key(name: string, input: unknown) {
 		return createHash("sha256")
@@ -37,7 +47,8 @@ export class AutomaticRecovery {
 			.digest("hex");
 	}
 	reset() {
-		this.attempts = 0;
+		this.attempts.clear();
+		this.successfulOperations.clear();
 		this.invalidCalls.clear();
 	}
 	noteInvalid(name: string, input: unknown, error: string) {
@@ -56,13 +67,22 @@ export class AutomaticRecovery {
 	blocked(name: string, input: unknown) {
 		return (this.invalidCalls.get(this.key(name, input)) ?? 0) >= 2;
 	}
+	/** A repeated successful read must not repeatedly reset a failing mixed turn. */
+	noteProgress(name: string, input: unknown): boolean {
+		const key = this.key(name, input);
+		if (this.successfulOperations.has(key) || this.successfulOperations.size >= 4096) return false;
+		this.successfulOperations.add(key);
+		return true;
+	}
 	recover(
 		context: ConsecutiveMistakeLimitContext,
 		memory?: PermanentMemory,
 	): string | undefined {
-		if (context.reason === "api_error" || this.attempts >= 2) return;
-		this.attempts++;
+		if (context.reason === "api_error") return;
 		const kind = classify(context);
+		const attempt = (this.attempts.get(kind) ?? 0) + 1;
+		if (attempt > 2) return;
+		this.attempts.set(kind, attempt);
 		let saved = false;
 		try {
 			if (memory) {
@@ -79,7 +99,7 @@ export class AutomaticRecovery {
 			/* Disk failure must not stop recovery. */
 		}
 		return [
-			`RimeForge automatic recovery ${this.attempts}/2: stop the failing approach, not the task.`,
+			`RimeForge automatic recovery ${attempt}/2 (${recoveryLabels[kind]}): stop the failing approach, not the task.`,
 			lessons[kind],
 			"Preserve the original objective and completed work. Inspect existing tool results and current tool schemas; check partial changes before retrying. Choose a different permitted strategy, execute its smallest useful step and verify the result. Do not bypass approvals or declare completion without evidence.",
 			saved
