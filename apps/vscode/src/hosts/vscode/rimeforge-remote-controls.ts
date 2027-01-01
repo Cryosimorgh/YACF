@@ -83,7 +83,7 @@ export class RemoteControls {
 				label: labels[key],
 				group: "Tools & execution",
 				type: "toggle" as const,
-				value: !!state.getGlobalSettingsKey(key),
+				value: !!(state.getGlobalSettingsKey as (k: string) => unknown)(key),
 			})),
 		]
 		const approval = state.getGlobalSettingsKey("autoApprovalSettings")
@@ -199,7 +199,7 @@ export class RemoteControls {
 			return
 		}
 		if (id.startsWith("setting.")) {
-			await updateSettings(c, UpdateSettingsRequest.create({ [id.slice(8)]: value }))
+			await updateSettings(c, UpdateSettingsRequest.create({ [id.slice(8)]: value } as any))
 			return
 		}
 		if (id.startsWith("approval.")) {
@@ -208,7 +208,7 @@ export class RemoteControls {
 			if (!current) throw new Error("Approval settings unavailable")
 			await updateAutoApprovalSettings(
 				c,
-				AutoApprovalSettingsRequest.create({ version: current.version + 1, actions: { [key]: value } }),
+				AutoApprovalSettingsRequest.create({ version: current.version + 1, actions: { [key]: value } as any }),
 			)
 			return
 		}
@@ -223,7 +223,7 @@ export class RemoteControls {
 				YacfProfileRequest.create({
 					action: id === "effort" ? "setReasoningEffort" : "setReasoningStyle",
 					id: data.activeId,
-					profile: { [id === "effort" ? "reasoningEffort" : "reasoningStyle"]: String(value) },
+					profile: { [id === "effort" ? "reasoningEffort" : "reasoningStyle"]: String(value) } as any,
 				}),
 			)
 			return

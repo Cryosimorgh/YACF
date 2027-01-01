@@ -177,7 +177,7 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 					throw new Error("Desktop task changed.")
 				await controller.showTaskWithId(target)
 				if (controller.getRemoteTaskSnapshot().taskId !== target) throw new Error("Chat changed during selection.")
-				await controller.task.handleWebviewAskResponse(
+				await controller.task!.handleWebviewAskResponse(
 					"messageResponse",
 					withGitCompletion(prompt, controls.pushBranch),
 					[],
@@ -193,7 +193,7 @@ export function startRemoteBridge(view: VscodeWebviewProvider): vscode.Disposabl
 			} else if (command.action === "queue" || command.action === "shove") {
 				if (!state.taskId) throw new Error("No active chat. Start a new chat.")
 				if (command.action === "queue" && controller.canApplyExtensionUpdate()) {
-					await controller.task.handleWebviewAskResponse(
+					await controller.task!.handleWebviewAskResponse(
 						"messageResponse",
 						withGitCompletion(prompt, controls.pushBranch),
 						[],

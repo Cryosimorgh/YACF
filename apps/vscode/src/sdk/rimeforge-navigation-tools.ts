@@ -41,7 +41,7 @@ function cancelled(signal?: AbortSignal) {
 }
 async function locationRow(root: string, location: VSCode.Location | VSCode.LocationLink): Promise<LocationRow | undefined> {
 	const uri = "targetUri" in location ? location.targetUri : location.uri
-	const range = "targetSelectionRange" in location ? location.targetSelectionRange : location.range
+	const range = ("targetSelectionRange" in location ? location.targetSelectionRange : (location as VSCode.Location).range)!
 	if (uri.scheme !== "file") return undefined
 	try {
 		const file = await safeFile(root, uri.fsPath)
@@ -94,7 +94,7 @@ export function createNavigationTools(cwd: string): AgentTool[] {
 				cancelled(context.signal)
 				return results
 			},
-		}),
+		}) as unknown as AgentTool,
 		createTool<{ pattern: string }, unknown>({
 			name: "glob",
 			description: "Find workspace files matching a relative glob pattern (for example **/*.ts). Excludes Git internals and node_modules. Returns up to 60 paths; narrow the pattern if truncated.",
@@ -126,7 +126,7 @@ export function createNavigationTools(cwd: string): AgentTool[] {
 					source.dispose()
 				}
 			},
-		}),
+		}) as unknown as AgentTool,
 		createTool<{ file?: string }, unknown>({
 			name: "code_diagnostics",
 			description: "Read current VS Code language diagnostics (errors and warnings) for a workspace file or the current session workspace. A clean result is not proof of a successful build or tests.",
@@ -153,6 +153,6 @@ export function createNavigationTools(cwd: string): AgentTool[] {
 				}
 				return { diagnostics: rows, truncated: false, note: "Only diagnostics reported by active language providers; run relevant validation separately." }
 			},
-		}),
+		}) as unknown as AgentTool,
 	]
 }

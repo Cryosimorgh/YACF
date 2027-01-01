@@ -107,14 +107,14 @@ export function createGoalTools(cwd: string): AgentTool[] {
 				if (ctx.signal?.aborted) throw new Error("Operation aborted")
 				return { ...(await state.create(ctx.sessionId, input.objective)), note }
 			},
-		}),
+		}) as unknown as AgentTool,
 		createTool<Record<string, never>, unknown>({
 			name: "get_goal",
 			description: "Read the persistent goal and most recent deliverables for the current session. No access to other sessions.",
 			inputSchema: { type: "object", additionalProperties: false, properties: {} },
 			retryable: false,
 			execute: async (_, ctx) => ({ ...(await state.read(ctx.sessionId)), note }),
-		}),
+		}) as unknown as AgentTool,
 		createTool<{ id: string; revision: number; phase: Phase; evidence?: string }, unknown>({
 			name: "update_goal",
 			description: "Update this session's goal with a revision check and explicit user approval. Report actual evidence for completion or a concrete blocker.",
@@ -127,7 +127,7 @@ export function createGoalTools(cwd: string): AgentTool[] {
 				if (ctx.signal?.aborted) throw new Error("Operation aborted")
 				return { ...(await state.update(ctx.sessionId, input)), note }
 			},
-		}),
+		}) as unknown as AgentTool,
 		createTool<{ files: { file: string; description: string }[] }, unknown>({
 			name: "present",
 			description: "Record the final deliverable file paths and descriptions for the current session. Files must already exist inside this workspace. Does not publish, upload, open or modify the files.",
@@ -140,6 +140,6 @@ export function createGoalTools(cwd: string): AgentTool[] {
 				if (ctx.signal?.aborted) throw new Error("Operation aborted")
 				return { deliverables: (await state.present(ctx.sessionId, input.files)).deliverables, note: "Paths are recorded, not uploaded. Existence was checked, quality was not." }
 			},
-		}),
+		}) as unknown as AgentTool,
 	]
 }

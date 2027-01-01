@@ -3,7 +3,7 @@ import fs from "node:fs/promises"
 import sizeOf from "image-size"
 import path from "node:path"
 import { HostProvider } from "@/hosts/host-provider"
-import { ShowMessageType } from "@/shared/proto/host/window"
+import { ShowMessageType, ShowOpenDialogueFilterOption } from "@/shared/proto/host/window"
 import { Logger } from "@/shared/services/Logger"
 import { attachmentKind, DOCUMENT_EXTENSIONS, IMAGE_EXTENSIONS, MAX_ATTACHMENT_BYTES } from "@shared/attachment-types"
 
@@ -33,7 +33,7 @@ export async function selectFiles(imagesAllowed: boolean): Promise<{ images: str
 	const response = await HostProvider.window.showOpenDialogue({
 		canSelectMany: true,
 		openLabel: "Select",
-		filters: { files: imagesAllowed ? [...IMAGE_EXTENSIONS, ...DOCUMENT_EXTENSIONS] : [...DOCUMENT_EXTENSIONS], "All files": ["*"] },
+		filters: { files: imagesAllowed ? [...IMAGE_EXTENSIONS, ...DOCUMENT_EXTENSIONS] : [...DOCUMENT_EXTENSIONS] } as ShowOpenDialogueFilterOption,
 	})
 	const images: string[] = []
 	const files: string[] = []

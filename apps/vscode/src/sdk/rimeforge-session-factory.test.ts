@@ -691,7 +691,7 @@ describe("buildSessionConfig", () => {
 		// specifier is aliased to an in-memory stub in vitest.config.ts (which
 		// validates nothing), and importing SDK *source* would pull it into
 		// this project's tsc program (TS6059: outside rootDir).
-		const { ProviderSettingsManager } = await import("../../node_modules/@rimeforge/core/dist/index.js")
+		const { ProviderSettingsManager } = await import("../../../../node_modules/@rimeforge/core/dist/index.js")
 		const realManager = new ProviderSettingsManager({
 			filePath: path.join(tempDir, "settings", "providers.json"),
 		})
@@ -732,7 +732,7 @@ describe("buildSessionConfig", () => {
 		// what is shown for every pick, including after clearing back to the
 		// provider default. Uses the real manager so the schema round-trip of
 		// each saved shape is exercised (see the Azure round-trip test above).
-		const { ProviderSettingsManager } = await import("../../node_modules/@rimeforge/core/dist/index.js")
+		const { ProviderSettingsManager } = await import("../../../../node_modules/@rimeforge/core/dist/index.js")
 		const realManager = new ProviderSettingsManager({
 			filePath: path.join(tempDir, "settings", "providers.json"),
 		})
@@ -788,7 +788,7 @@ describe("buildSessionConfig", () => {
 		// reasoning disable for a model whose capability list lacks it. Goes
 		// through the real ProviderSettingsManager and registry, like
 		// production.
-		const { ProviderSettingsManager } = await import("../../node_modules/@rimeforge/core/dist/index.js")
+		const { ProviderSettingsManager } = await import("../../../../node_modules/@rimeforge/core/dist/index.js")
 		const realManager = new ProviderSettingsManager({
 			filePath: path.join(tempDir, "settings", "providers.json"),
 		})

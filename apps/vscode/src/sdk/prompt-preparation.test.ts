@@ -59,7 +59,7 @@ describe("prompt preparation", () => {
 			expect(body.model).toBe("relay-model")
 			return Response.json({ choices: [{ message: { content: JSON.stringify(terms) } }] })
 		})
-		const select = vi.spyOn(relayTransport, "createProfileInferenceFetch").mockReturnValue(modelFetch)
+		const select = vi.spyOn(relayTransport, "createProfileInferenceFetch").mockReturnValue(modelFetch as unknown as typeof fetch)
 		try {
 			await mockFetchForTesting(async () => { throw Error("Unexpected direct/public fetch") }, async () => {
 				expect(await preparePrompt(relayedController, request("plan"))).toMatchObject(terms)
