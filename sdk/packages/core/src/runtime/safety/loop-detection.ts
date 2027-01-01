@@ -26,6 +26,15 @@ export interface LoopDetectionState {
 	// tool-call signatures so we can spot A→B→A→B→A→B cycles that reset the
 	// consecutive-identical counter above and would otherwise loop forever.
 	recentSignatures: string[];
+	// Progress tracking (P0 enhancement): distinguish productive repetition from stagnation.
+	// Tracks observable state changes (file edits, test results, etc.) between repeated calls.
+	progressMarkers: ProgressMarker[];
+}
+
+export interface ProgressMarker {
+	timestamp: number;
+	kind: "file_edit" | "test_result" | "command_output" | "state_change";
+	hash: string;
 }
 
 export function createLoopDetectionState(): LoopDetectionState {
@@ -34,6 +43,7 @@ export function createLoopDetectionState(): LoopDetectionState {
 		lastToolSignature: "",
 		consecutiveIdenticalCount: 0,
 		recentSignatures: [],
+		progressMarkers: [],
 	};
 }
 
@@ -42,6 +52,7 @@ export function resetLoopDetectionState(state: LoopDetectionState): void {
 	state.lastToolSignature = "";
 	state.consecutiveIdenticalCount = 0;
 	state.recentSignatures = [];
+	state.progressMarkers = [];
 }
 
 function sortKeys(value: unknown): unknown {
@@ -73,6 +84,7 @@ function serializeInput(input: unknown): string {
 export interface LoopCheckResult {
 	softWarning: boolean;
 	hardEscalation: boolean;
+	progressDetected: boolean;
 }
 
 // Window size for alternating-pattern detection. Must be large enough to
@@ -83,6 +95,10 @@ const ALTERNATION_WINDOW = 16;
 // How many times a repeating short cycle must be observed before we treat it
 // as a genuine alternation loop rather than incidental repetition.
 const ALTERNATION_MIN_REPEATS = 3;
+// Progress marker window: how many recent markers to track.
+const PROGRESS_MARKER_WINDOW = 32;
+// Minimum distinct progress markers required to consider a loop "productive".
+const PROGRESS_THRESHOLD = 2;
 
 /**
  * Detect a repeating short cycle (e.g. A→B→A→B→A→B) in the trailing window.
@@ -122,20 +138,30 @@ export function detectAlternatingCycle(
 	return { cycleLength: 0, repetitions: 0 };
 }
 
+/**
+ * Check if recent progress markers indicate productive work vs stagnation.
+ * Returns the number of distinct progress markers in the recent window.
+ */
+export function countDistinctProgressMarkers(state: LoopDetectionState): number {
+	const recent = state.progressMarkers.slice(-PROGRESS_MARKER_WINDOW);
+	const unique = new Set(recent.map(m => m.hash));
+	return unique.size;
+}
+
 export function checkRepeatedToolCall(
 	state: LoopDetectionState,
 	toolName: string,
 	signature: string,
 	config: LoopDetectionConfig,
 ): LoopCheckResult {
-	if (
-		toolName === state.lastToolName &&
-		signature === state.lastToolSignature
-	) {
+	const wasIdentical = toolName === state.lastToolName && signature === state.lastToolSignature;
+	
+	if (wasIdentical) {
 		state.consecutiveIdenticalCount++;
 	} else {
 		state.consecutiveIdenticalCount = 1;
 	}
+	
 	state.lastToolName = toolName;
 	state.lastToolSignature = signature;
 
@@ -145,16 +171,24 @@ export function checkRepeatedToolCall(
 		state.recentSignatures = state.recentSignatures.slice(-ALTERNATION_WINDOW);
 	}
 
+	// Count distinct progress markers to detect productive repetition.
+	const distinctProgress = countDistinctProgressMarkers(state);
+	const progressDetected = distinctProgress >= PROGRESS_THRESHOLD;
+
 	const alternating = detectAlternatingCycle(state.recentSignatures);
 	const alternatingLoop = alternating.cycleLength >= 2;
+
+	// If we're seeing productive progress, soften the loop detection.
+	const productiveLoop = progressDetected && (wasIdentical || alternatingLoop);
 
 	return {
 		softWarning:
 			state.consecutiveIdenticalCount === config.softThreshold ||
-			(alternatingLoop && alternating.repetitions === ALTERNATION_MIN_REPEATS),
+			(alternatingLoop && alternating.repetitions === ALTERNATION_MIN_REPEATS && !productiveLoop),
 		hardEscalation:
 			state.consecutiveIdenticalCount >= config.hardThreshold ||
-			(alternatingLoop && alternating.repetitions > ALTERNATION_MIN_REPEATS),
+			(alternatingLoop && alternating.repetitions > ALTERNATION_MIN_REPEATS && !productiveLoop),
+		progressDetected,
 	};
 }
 
@@ -174,6 +208,7 @@ export function checkRepeatedToolCall(
 export interface LoopDetectionVerdict {
 	kind: "ok" | "soft" | "hard";
 	message?: string;
+	progressDetected?: boolean;
 }
 
 /** Minimal call shape the tracker needs; matches `AgentToolCallPart` subset. */
@@ -205,6 +240,39 @@ export class LoopDetectionTracker {
 		};
 	}
 
+	/**
+	 * Record a progress marker when observable state changes occur (file edits, test results, etc.).
+	 * This helps distinguish productive repetition from stagnation.
+	 */
+	noteProgress(kind: ProgressMarker["kind"], data: unknown): void {
+		const hash = this.hashProgressMarker(data);
+		this.state.progressMarkers.push({
+			timestamp: Date.now(),
+			kind,
+			hash,
+		});
+		// Maintain bounded window.
+		if (this.state.progressMarkers.length > PROGRESS_MARKER_WINDOW) {
+			this.state.progressMarkers = this.state.progressMarkers.slice(-PROGRESS_MARKER_WINDOW);
+		}
+	}
+
+	private hashProgressMarker(data: unknown): string {
+		try {
+			const serialized = typeof data === "string" ? data : JSON.stringify(sortKeys(data));
+			// Simple hash; we only need equality checks, not cryptographic security.
+			let hash = 0;
+			for (let i = 0; i < serialized.length; i++) {
+				const char = serialized.charCodeAt(i);
+				hash = ((hash << 5) - hash) + char;
+				hash &= hash; // Convert to 32bit integer
+			}
+			return hash.toString(36);
+		} catch {
+			return "error";
+		}
+	}
+
 	inspect(call: LoopDetectionCall): LoopDetectionVerdict {
 		const signature = toolCallSignature(call.name, call.input);
 		const result = checkRepeatedToolCall(
@@ -214,6 +282,7 @@ export class LoopDetectionTracker {
 			this.config,
 		);
 		const alternating = detectAlternatingCycle(this.state.recentSignatures);
+		
 		if (result.hardEscalation) {
 			return {
 				kind: "hard",
@@ -221,6 +290,7 @@ export class LoopDetectionTracker {
 					alternating.cycleLength >= 2
 						? `Detected a repeating ${alternating.cycleLength}-call pattern (${alternating.repetitions} times) ending in \`${call.name}\`; stopping to avoid an endless recovery loop.`
 						: `Detected ${this.state.consecutiveIdenticalCount} consecutive identical calls to \`${call.name}\`; stopping to avoid a loop.`,
+				progressDetected: result.progressDetected,
 			};
 		}
 		if (result.softWarning) {
@@ -230,9 +300,13 @@ export class LoopDetectionTracker {
 					alternating.cycleLength >= 2
 						? `Detected a repeating ${alternating.cycleLength}-call pattern around \`${call.name}\`; try a materially different approach instead of repeating it.`
 						: `Detected ${this.state.consecutiveIdenticalCount} consecutive identical calls to \`${call.name}\`; consider trying a different approach.`,
+				progressDetected: result.progressDetected,
 			};
 		}
-		return { kind: "ok" };
+		return { 
+			kind: "ok",
+			progressDetected: result.progressDetected,
+		};
 	}
 
 	reset(): void {
