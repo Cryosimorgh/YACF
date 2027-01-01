@@ -1,4 +1,4 @@
-// Evidence from actual runtime tool results, not assistant assertions.
+﻿// Evidence from actual runtime tool results, not assistant assertions.
 import fs from "node:fs";
 import path from "node:path";
 import { UNITY_VERIFY_COMMAND } from "./unity-verification";
@@ -84,15 +84,40 @@ export class FinalVerification {
 	>();
 	private denials = 0;
 	private unityBlocker?: string;
+	// Evidence gate (P0 fix): requirements that must each be proven by a fresh,
+	// relevant test run â€” not an unrelated passing check. A requirement counts as
+	// evidenced only when a test-kind verification succeeds *after* it was
+	// registered, so stale evidence from before the requirement existed is
+	// rejected. This closes the gap where an unrelated successful test was
+	// accepted as proof for every requirement.
+	private requiredEvidences: Array<{ requirement: string; testPattern?: string }> = [];
+	private evidencedEvidences: Set<string> = new Set();
+	// Generation counter stamped onto each requirement so we only accept evidence
+	// produced after the requirement was registered.
+	private evidenceGeneration: number[] = [];
 	beginContinuation() {
 		this.denials = 0;
 		this.unityBlocker = undefined;
 		this.pending.clear();
+		this.evidencedEvidences.clear();
 		if (this.dirty) {
 			this.generation++;
 			this.successful.clear();
 			this.failures.clear();
 		}
+	}
+	/**
+	 * Register a requirement that must be proven by a relevant test run before
+	 * the task can be declared complete. If `testPattern` is provided, only a
+	 * test command matching that pattern (e.g. a specific test file or keyword)
+	 * will satisfy the evidence requirement.
+	 *
+	 * P0 fix: prevents the evidence gate from accepting unrelated successful
+	 * tests as proof for requirements they don't actually exercise.
+	 */
+	requireEvidence(requirement: string, testPattern?: string): void {
+		this.requiredEvidences.push({ requirement, testPattern });
+		this.evidenceGeneration.push(this.generation);
 	}
 	private rootKind: Kind;
 	constructor(root?: string) {
@@ -182,6 +207,23 @@ export class FinalVerification {
 				if (kind === "unity") this.unityBlocker = undefined;
 				this.successful.set(key, { kind, command });
 				this.failures.delete(key);
+				// Evidence gate (P0 fix): when a test-kind check succeeds, try to
+				// satisfy any pending evidence requirements registered *before* the
+				// current generation. Only test-kind successes count as evidence,
+				// and only if the command matches the requirement's testPattern
+				// (when provided) â€” an unrelated passing test won't satisfy it.
+				if (isTest) {
+					for (let i = 0; i < this.requiredEvidences.length; i++) {
+						const req = this.requiredEvidences[i];
+						const reqGen = this.evidenceGeneration[i];
+						if (this.evidencedEvidences.has(req.requirement)) continue;
+						// Only accept evidence produced after the requirement was registered.
+						if (this.generation < reqGen) continue;
+						// If a testPattern is specified, the command must match it.
+						if (req.testPattern && !new RegExp(req.testPattern, "i").test(command)) continue;
+						this.evidencedEvidences.add(req.requirement);
+					}
+				}
 			} else {
 				this.successful.delete(key);
 				this.failures.set(key, kind);
@@ -201,6 +243,10 @@ export class FinalVerification {
 			(kind) => !this.successful.has(kind + ":test"),
 		);
 		const failedChecks = [...this.failures.keys()];
+		// Evidence gate (P0 fix): requirements that still lack a relevant test.
+		const missingEvidence = this.requiredEvidences
+			.map((req) => req.requirement)
+			.filter((req) => !this.evidencedEvidences.has(req));
 		// A generic project can use Go or Unity validation as well; known Go
 		// and Unity projects cannot pass from an unrelated language's check.
 		if (missing.length === 1 && missing[0] === "general" && observed.length)
@@ -209,6 +255,7 @@ export class FinalVerification {
 		if (
 			!missing.length &&
 			!missingTests.length &&
+			!missingEvidence.length &&
 			!failedChecks.length &&
 			observed.length &&
 			observed.every((command) =>
@@ -224,6 +271,7 @@ export class FinalVerification {
 					[
 						...missing,
 						...missingTests.map((kind) => kind + ":test"),
+					...missingEvidence.map((req) => "evidence:" + req),
 						...failedChecks,
 					].join(", ") +
 					". Report actual observed checks.",
@@ -235,6 +283,7 @@ export class FinalVerification {
 			([
 				...missing,
 				...missingTests.map((kind) => kind + ":test"),
+				...missingEvidence.map((req) => "evidence for requirement: " + req),
 				...failedChecks,
 			].join(", ") || "cite the actual observed command(s)") +
 			". Observed successful checks since last edit: " +
