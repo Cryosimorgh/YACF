@@ -367,20 +367,22 @@ func (r *Runner) BuildVerificationReport(session int64) string {
 				continue
 			}
 
-			// Check if the result indicates success (no error prefix, contains success indicators)
+			// Check if the result indicates success via exit code
+			// P0 fix: Use actual exit code from command output, not heuristic parsing
 			content := strings.TrimSpace(msg.Content)
 			if content == "" {
 				continue
 			}
 
-			// Simple heuristic: successful commands don't start with error indicators
-			// and contain positive output or are empty (silent success)
-			if !strings.HasPrefix(content, "Error:") &&
-				!strings.HasPrefix(content, "error:") &&
-				!strings.HasPrefix(content, "FAIL") &&
-				!strings.HasPrefix(content, "failed") {
-				verifiedCommands = append(verifiedCommands, formatCommandForReport(funcName, call.Function.Arguments))
+			// Check for explicit success indicator: successful commands return "Exit 0\n..."
+			if !strings.HasPrefix(content, "Exit 0\n") &&
+				!strings.HasPrefix(content, "Exit 0\r\n") &&
+				content != "Exit 0" {
+				// Command failed or exit code not zero
+				continue
 			}
+
+			verifiedCommands = append(verifiedCommands, formatCommandForReport(funcName, call.Function.Arguments))
 		}
 	}
 
@@ -459,8 +461,9 @@ func formatCommandForReport(funcName, arguments string) string {
 // Returns empty string if verification passes, otherwise returns the guard message
 // explaining what's missing.
 func (r *Runner) FinalVerificationGuard(report string) string {
-	// Simple check: if verification is required but not passed, require evidence
-	if !r.VerificationPassed {
+	// P0 fix: Check actual verification report content, not just boolean flag
+	// If verification is required but no successful commands found in report, require evidence
+	if r.VerificationRequired && report == "" {
 		return "completion verification required: must run and cite successful build/test commands"
 	}
 	return ""
