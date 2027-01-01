@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	createLoopDetectionState,
 	detectAlternatingCycle,
+	LoopDetectionTracker,
 	resetLoopDetectionState,
 	toolCallSignature,
 } from "./loop-detection";
@@ -116,5 +117,115 @@ describe("integration with loop detection state", () => {
 		expect(state.recentSignatures).toEqual([]);
 		expect(state.consecutiveIdenticalCount).toBe(0);
 		expect(state.lastToolName).toBe("");
+	});
+});
+
+describe("LoopDetectionTracker runtime integration", () => {
+	it("detects 3-call cycle through inspect() at runtime", () => {
+		const tracker = new LoopDetectionTracker({ softThreshold: 3, hardThreshold: 5 });
+		const calls = [
+			{ name: "read_file", input: { path: "input.txt" } },
+			{ name: "analyze", input: { data: "content" } },
+			{ name: "write_file", input: { path: "output.txt" } },
+		];
+
+		// Simulate 3 repetitions of the 3-call cycle (9 total calls)
+		for (let i = 0; i < 3; i++) {
+			for (const call of calls) {
+				const verdict = tracker.inspect(call);
+				// Should not trigger on first 6 calls (below threshold)
+				if (i < 2) {
+					expect(verdict.kind).toBe("ok");
+				}
+			}
+		}
+
+		// After 9 calls (3 complete repetitions), should trigger soft warning
+		const finalVerdict = tracker.inspect(calls[0]);
+		expect(finalVerdict.kind).toBe("soft");
+		expect(finalVerdict.message).toContain("3-call pattern");
+	});
+
+	it("detects 4-call cycle through inspect() at runtime", () => {
+		const tracker = new LoopDetectionTracker({ softThreshold: 3, hardThreshold: 5 });
+		const calls = [
+			{ name: "read", input: { file: "a" } },
+			{ name: "process", input: { file: "a" } },
+			{ name: "validate", input: { file: "a" } },
+			{ name: "commit", input: { file: "a" } },
+		];
+
+		// Simulate 3 repetitions (12 total calls)
+		let lastVerdict = { kind: "ok" as const };
+		for (let i = 0; i < 3; i++) {
+			for (const call of calls) {
+				lastVerdict = tracker.inspect(call);
+			}
+		}
+
+		// After 12 calls (3 complete repetitions), should trigger
+		expect(lastVerdict.kind).toBe("soft");
+		expect(lastVerdict.message).toContain("4-call pattern");
+	});
+
+	it("does not false-positive on different tools with identical arguments", () => {
+		const tracker = new LoopDetectionTracker({ softThreshold: 3, hardThreshold: 5 });
+
+		// Different tools reading the same file - should NOT trigger loop detection
+		const calls = [
+			{ name: "read_file", input: { path: "config.json" } },
+			{ name: "grep", input: { pattern: ".*", path: "config.json" } },
+			{ name: "read_file", input: { path: "config.json" } },
+			{ name: "analyze", input: { path: "config.json" } },
+			{ name: "read_file", input: { path: "config.json" } },
+			{ name: "validate", input: { path: "config.json" } },
+		];
+
+		let verdict = { kind: "ok" as const };
+		for (const call of calls) {
+			verdict = tracker.inspect(call);
+			expect(verdict.kind).toBe("ok");
+		}
+	});
+
+	it("escalates to hard when alternating pattern exceeds minimum repetitions", () => {
+		const tracker = new LoopDetectionTracker({ softThreshold: 3, hardThreshold: 5 });
+		const calls = [
+			{ name: "tool_a", input: { x: 1 } },
+			{ name: "tool_b", input: { y: 2 } },
+		];
+
+		// 2-call cycle, need > 3 repetitions for hard escalation
+		// 4 repetitions = 8 calls
+		let verdict = { kind: "ok" as const };
+		for (let i = 0; i < 4; i++) {
+			for (const call of calls) {
+				verdict = tracker.inspect(call);
+			}
+		}
+
+		// After 8 calls (4 repetitions), should be hard escalation
+		expect(verdict.kind).toBe("hard");
+		expect(verdict.message).toContain("2-call pattern");
+		expect(verdict.message).toContain("4 times");
+	});
+
+	it("allows progress when signatures differ", () => {
+		const tracker = new LoopDetectionTracker({ softThreshold: 3, hardThreshold: 5 });
+
+		// Legitimate work: reading different files
+		const calls = [
+			{ name: "read_file", input: { path: "file1.txt" } },
+			{ name: "read_file", input: { path: "file2.txt" } },
+			{ name: "read_file", input: { path: "file3.txt" } },
+			{ name: "read_file", input: { path: "file4.txt" } },
+			{ name: "read_file", input: { path: "file5.txt" } },
+			{ name: "read_file", input: { path: "file6.txt" } },
+		];
+
+		for (const call of calls) {
+			const verdict = tracker.inspect(call);
+			expect(verdict.kind).toBe("ok");
+		}
 	});
 });
