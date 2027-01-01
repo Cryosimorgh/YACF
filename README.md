@@ -400,3 +400,6 @@ Native Android companion and standalone workstation gateway are under developmen
 ### Native Go standalone (preview)
 
 See [RimeForge Go](apps/remote-gateway/cmd/rimeforge/README.md) for the Node-free Windows/Linux terminal agent and tested release builds.
+
+### Unity final verification
+When final verification is enabled, RimeForge uses `rimeforge verify-unity` through its existing command tool. For a running Unity project, it installs a small Editor-only assembly under `Assets/Editor/RimeForgeVerification` and uses unique requests/results in `Library/RimeForgeVerification`. It requests script compilation through Unity and checks assembly compiler messages. The first import may require Assets → Refresh if Auto Refresh is disabled; existing compiler errors can prevent a new Editor assembly from loading. It never kills or relaunches an open editor, stops Play Mode, or deletes Unity lock files. Closed projects use batch compilation. A successful script compile is not a Unity Test Runner result.

@@ -531,7 +531,7 @@ export function createShellTool(
 		typeof configShell === "function"
 			? configShell
 			: () => configShell ?? getDefaultShell(process.platform);
-	const describe = () => buildRunCommandsDescription(resolveShell(), isWindows) + " For Unity project compilation use the exact command rimeforge verify-unity (alone): it locates the project editor, waits for the process, checks a fresh full log, and returns observed results. Close an already-open editor first; do not delete its lock.";
+	const describe = () => buildRunCommandsDescription(resolveShell(), isWindows) + " For Unity project compilation use the exact command rimeforge verify-unity (alone): it compiles inside a running Unity Editor via a local editor-only bridge, or uses batch compilation when closed, and returns observed results. Do not close/reopen Unity or delete its lock to verify.";
 
 	const tool = createTool<unknown, ToolOperationResult[]>({
 		name: "run_commands",

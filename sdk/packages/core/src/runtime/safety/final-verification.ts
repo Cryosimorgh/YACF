@@ -22,7 +22,7 @@ const failure =
 	/(?:partial output|still (?:starting|running)|no exit code|exit code unavailable|completion (?:was )?not observed|completion could not be observed|command truncated|no tests (?:found|collected|to run)|\b0 tests? (?:run|passed|collected)\b|\ball tests (?:were )?skipped\b|\b(?:build|compilation|compile) failed\b|\berror (?:CS|TS)\d+\b|^\s*FAIL(?:\s|$)|^\s*npm ERR!|scripts have compiler errors|another Unity instance|failed to resolve project|\bfailed:\s*[1-9]\d*\b|result=["']Failed["'])/im;
 type Kind = "go" | "unity" | "general";
 const instruction =
-	"Final verification required after workspace changes: run the project's actual build/compile and relevant tests after the final edit. Use Go build/test for Go; for Unity first use the exact run_commands command rimeforge verify-unity alone, which waits for the actual Editor and examines its fresh full compiler log. If the editor is locked/open or unavailable, report the concrete blocker rather than repeating the command. Run applicable tests separately. Use separate simple verification commands (no chained shell commands or output redirection). Do not use detached commands, fake checks, or merely claim success. Report the exact observed command and outcome; if blocked, explain the real blocker. A failed or unavailable check is NOT a successful completion.";
+	"Final verification required after workspace changes: run the project's actual build/compile and relevant tests after the final edit. Use Go build/test for Go; for Unity first use the exact run_commands command rimeforge verify-unity alone, which compiles inside a running Unity Editor via an editor-only bridge, or launches a batch compiler only when the project is closed. Never close/reopen Unity just for verification. If the live bridge needs first-time import or an environmental blocker is reported, show that specific issue rather than repeating the command. Run applicable tests separately. Use separate simple verification commands (no chained shell commands or output redirection). Do not use detached commands, fake checks, or merely claim success. Report the exact observed command and outcome; if blocked, explain the real blocker. A failed or unavailable check is NOT a successful completion.";
 export const finalVerificationInstruction = instruction;
 
 function commands(input: unknown): string[] {
@@ -216,7 +216,7 @@ export class FinalVerification {
 			)
 		)
 			return;
-		if (this.unityBlocker && /locked by an open editor|not found|cannot determine/i.test(this.unityBlocker) && missing.includes("unity") && this.denials >= 1) throw new Error("Final verification UNVERIFIED: " + this.unityBlocker + " Work is preserved. Resolve the blocker and continue.");
+		if (this.unityBlocker && /bridge (?:installed but )?did not respond|not found|cannot determine|refusing to overwrite|Unity is in Play Mode|Live Unity compilation timed out/i.test(this.unityBlocker) && missing.includes("unity") && this.denials >= 1) throw new Error("Final verification UNVERIFIED: " + this.unityBlocker + " Work is preserved. Resolve the blocker and continue.");
 		if (++this.denials > 4)
 			throw new Error(
 				"Final verification could not be established after repeated attempts. Work is preserved, but the task is UNVERIFIED. " +

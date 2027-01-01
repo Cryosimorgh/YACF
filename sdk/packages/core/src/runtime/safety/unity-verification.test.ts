@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createShellTool } from "../../extensions/tools/definitions";
 import { FinalVerification } from "./final-verification";
 import { inspectUnityLog, UNITY_VERIFY_COMMAND, verifyUnityProject } from "./unity-verification";
+import { BRIDGE_RELATIVE_DIR, classifyEditorProcesses, verifyLiveUnity } from "./unity-live-verification";
 
 const roots: string[] = [];
 function project() {
@@ -25,12 +26,14 @@ describe("Unity final verification", () => {
 		expect(inspectUnityLog("Exiting batchmode successfully", 1)).toContain("code 1");
 		expect(inspectUnityLog("*** Tundra build success", 0)).toBeUndefined();
 	});
-	it("reports an open editor without touching its lock", async () => {
+	it("uses the running editor without touching its lock", async () => {
 		const root = project();
 		fs.mkdirSync(path.join(root, "Temp"));
 		const lock = path.join(root, "Temp", "UnityLockfile");
 		fs.writeFileSync(lock, "editor");
-		expect(await verifyUnityProject(root)).toContain("locked by an open editor");
+		const live = vi.fn(async () => ({ status: "passed" as const, detail: "Running editor compiled 3 assemblies." }));
+		expect(await verifyUnityProject(root, undefined, {}, { probe: async () => "open", live })).toContain("PASSED");
+		expect(live).toHaveBeenCalledTimes(1);
 		expect(fs.readFileSync(lock, "utf8")).toBe("editor");
 	});
 	it.skipIf(process.platform === "win32")("runs through the actual shell tool, waits for process, rejects an error hidden in the middle of a long log, then verifies a fresh clean compile", async () => {
@@ -77,9 +80,101 @@ describe("Unity final verification", () => {
 		gate.afterTool("editor", "edit", { output: {} });
 		const input = { commands: [UNITY_VERIFY_COMMAND] };
 		gate.beforeTool("run_commands", "locked", input);
-		gate.afterTool("run_commands", "locked", { output: await tool.execute(input, context) });
-		expect(gate.guard("done")).toContain("locked by an open editor");
-		expect(() => gate.guard("done")).toThrow("locked by an open editor");
+		const failed = await verifyUnityProject(root, undefined, {}, { probe: async () => "open", live: async () => ({ status: "failed", detail: "Editor bridge installed but did not respond. Refresh once." }) });
+		gate.afterTool("run_commands", "locked", { output: [{ query: UNITY_VERIFY_COMMAND, success: false, result: failed }] });
+		expect(gate.guard("done")).toContain("bridge installed but did not respond");
+		expect(() => gate.guard("done")).toThrow("bridge installed but did not respond");
+	});
+	it("distinguishes a stale lock from the correct running editor", () => {
+		const root = project();
+		expect(classifyEditorProcesses(root, [], true)).toBe("closed");
+		expect(classifyEditorProcesses(root, [{name: "Unity Hub", command: "Unity Hub"}], true)).toBe("closed");
+		expect(classifyEditorProcesses(root, [{ name: "Unity.exe", command: 'Unity.exe -projectPath "' + root + '"' }], true)).toBe("open");
+		expect(classifyEditorProcesses(root, [{ name: "Unity.exe", command: "Unity.exe -projectPath /another/project" }], true)).toBe("closed");
+		expect(classifyEditorProcesses(root, [{ name: "Unity.exe" }], true)).toBe("unknown");
+	});
+	it.skipIf(process.platform === "win32")("ignores a stale lock, starts a batch editor, and falls back once if the live editor closes", async () => {
+		const root = project();
+		fs.mkdirSync(path.join(root, "Temp"));
+		fs.writeFileSync(path.join(root, "Temp", "UnityLockfile"), "stale");
+		const exe = path.join(root, "Unity");
+		fs.writeFileSync(exe, "#!/usr/bin/env node\nconst fs = require('node:fs'); const args=process.argv.slice(2); fs.writeFileSync(args[args.indexOf('-logFile')+1], '*** Tundra build success\\nExiting batchmode successfully');", { mode: 0o700 });
+		const env = { ...process.env, UNITY_EDITOR_PATH: exe };
+		expect(await verifyUnityProject(root, undefined, env, { probe: async () => "closed" })).toContain("PASSED");
+		const live = vi.fn(async () => ({ status: "closed" as const, detail: "editor exited" }));
+		expect(await verifyUnityProject(root, undefined, env, { probe: async () => "open", live })).toContain("PASSED");
+		expect(live).toHaveBeenCalledTimes(1);
+		expect(fs.readFileSync(path.join(root, "Temp", "UnityLockfile"), "utf8")).toBe("stale");
+	});
+	it.each([
+		{ status: "passed", assemblies: 4, errors: 0, diagnostics: [], expected: "passed" },
+		{ status: "passed", assemblies: 0, errors: 0, diagnostics: [], expected: "failed" },
+		{ status: "failed", assemblies: 2, errors: 1, diagnostics: ["Assets/Test.cs: error CS1002"], expected: "failed" },
+	])("consumes only the fresh live request: $status/$assemblies/$errors", async ({expected, ...reply}) => {
+		const root = project();
+		const dir = path.join(root, "Library", "RimeForgeVerification");
+		fs.mkdirSync(dir, {recursive:true});
+		fs.writeFileSync(path.join(dir, "old.result"), JSON.stringify({ status: "passed", errors: 0, assemblies: 88 }));
+		let received = "";
+		const editor = setInterval(() => {
+			const req = fs.readdirSync(dir).find(file => file.endsWith(".request"));
+			if (!req || received) return;
+			received = req.slice(0, -8);
+			fs.writeFileSync(path.join(dir, received + ".ack"), "");
+			const result = path.join(dir, received + ".result");
+			fs.writeFileSync(result + ".tmp", JSON.stringify({ ...reply, nonce: received, protocol: 1 }));
+			fs.renameSync(result + ".tmp", result);
+		}, 5);
+		try {
+			const result = await verifyLiveUnity(root, { probe: async () => "open", timeoutMs: 500, pollMs: 5 });
+			expect(result.status).toBe(expected);
+			expect(received).toMatch(/^[a-f0-9]{32}$/);
+			expect(fs.existsSync(path.join(root, BRIDGE_RELATIVE_DIR, "CompileBridge.cs"))).toBe(true);
+			expect(fs.existsSync(path.join(dir, received + ".request"))).toBe(false);
+			expect(fs.existsSync(path.join(dir, "old.result"))).toBe(true);
+			if (reply.errors) expect(result.detail).toContain("CS1002");
+		} finally { clearInterval(editor); }
+	});
+	it("rejects a mismatched nonce and exits Play Mode only on user action", async () => {
+		const root = project();
+		const dir = path.join(root, "Library", "RimeForgeVerification");
+		fs.mkdirSync(dir, {recursive:true});
+		let seen = "";
+		const timer = setInterval(() => {
+			const request = fs.readdirSync(dir).find(file => file.endsWith(".request"));
+			if (!request || seen === request) return;
+			seen = request;
+			const nonce = request.slice(0,-8);
+			fs.writeFileSync(path.join(dir, nonce + ".result"), JSON.stringify({nonce:"wrong", protocol:1, status:"passed", errors:0, assemblies:9}));
+		}, 5);
+		try {
+			expect((await verifyLiveUnity(root, {probe: async () => "open", timeoutMs: 500, pollMs: 5})).detail).toContain("mismatched");
+		} finally { clearInterval(timer); }
+		const playing = setInterval(() => fs.writeFileSync(path.join(dir,"heartbeat"), "playing"), 5);
+		try {
+			const result = await verifyLiveUnity(root, {probe: async () => "open", timeoutMs: 500, pollMs: 5});
+			expect(result.status).toBe("failed");
+			expect(result.detail).toContain("will not stop your running game");
+		} finally { clearInterval(playing); }
+	});
+	it("cancels a live request without removing the editor lock or leaving a live request", async () => {
+		const root = project();
+		const controller = new AbortController();
+		const timer = setTimeout(() => controller.abort(), 25);
+		try {
+			await expect(verifyLiveUnity(root, {probe: async () => "open", signal: controller.signal, timeoutMs: 500, pollMs: 5})).rejects.toThrow();
+			expect(fs.readdirSync(path.join(root,"Library","RimeForgeVerification")).some(file => file.endsWith(".request"))).toBe(false);
+		} finally { clearTimeout(timer); }
+	});
+	it("times out without inventing a result and does not overwrite existing bridge code", async () => {
+		const root = project();
+		const reply = await verifyLiveUnity(root, { probe: async () => "open", timeoutMs: 30, pollMs: 5 });
+		expect(reply.status).toBe("failed");
+		expect(reply.detail).toContain("did not respond");
+		const source = path.join(root, BRIDGE_RELATIVE_DIR, "CompileBridge.cs");
+		fs.writeFileSync(source, "user source");
+		expect((await verifyLiveUnity(root, {probe: async () => "open", timeoutMs: 30})).detail).toContain("refusing to overwrite");
+		expect(fs.readFileSync(source, "utf8")).toBe("user source");
 	});
 	it("recognizes a Windows PowerShell Unity call and retains evidence after a read-only command", () => {
 		const gate = new FinalVerification(project());

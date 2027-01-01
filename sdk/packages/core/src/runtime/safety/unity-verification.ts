@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { probeUnityEditor, verifyLiveUnity, type EditorState, type LiveResult } from "./unity-live-verification";
 
 export const UNITY_VERIFY_COMMAND = "rimeforge verify-unity";
 export const UNITY_VERIFY_TIMEOUT_MS = 15 * 60_000;
@@ -13,7 +14,7 @@ export function isUnityVerificationCommand(command: string | { command: string; 
 	return typeof command === "string" && command.trim() === UNITY_VERIFY_COMMAND;
 }
 
-const compilerFailure = /\berror\s+CS\d+\b|scripts have compiler errors|compilation failed|compiler errors were found|failed to resolve project|another Unity instance|project is already open|batchmode quit with failure|(?:fatal error|license activation failed)/i;
+const compilerFailure = /\berror\s+CS\d+\b|scripts have compiler errors|compilation failed|compiler errors were found|failed to resolve project|another Unity instance|project is already open|multiple Unity instances|batchmode quit with failure|(?:fatal error|license activation failed)/i;
 const completed = /Exiting batchmode successfully|Batchmode quit successfully|\*\*\* Tundra build success|script compilation (?:succeeded|finished)|compilation finished/i;
 
 export function inspectUnityLog(log: string, exitCode: number | null): string | undefined {
@@ -38,7 +39,12 @@ function editorPath(version: string, env: NodeJS.ProcessEnv): string | undefined
 	});
 }
 
-export async function verifyUnityProject(root: string, signal?: AbortSignal, env = process.env): Promise<string> {
+export interface UnityVerificationOptions {
+	probe?: (root: string) => Promise<EditorState>;
+	live?: (root: string, options: { signal?: AbortSignal; probe: (root: string) => Promise<EditorState>; timeoutMs: number }) => Promise<LiveResult>;
+}
+
+export async function verifyUnityProject(root: string, signal?: AbortSignal, env = process.env, options: UnityVerificationOptions = {}): Promise<string> {
 	const failure = (reason: string, excerpt = "") => "[RimeForge Unity verification FAILED] " + reason + (excerpt ? "\n" + excerpt : "");
 	signal?.throwIfAborted();
 	let version: string;
@@ -48,10 +54,18 @@ export async function verifyUnityProject(root: string, signal?: AbortSignal, env
 		if (!match) return failure("Cannot determine the Unity project editor version.");
 		version = match[1]!;
 	} catch { return failure("ProjectSettings/ProjectVersion.txt not found at the workspace root."); }
-	// Never close the user's editor or delete its lock file. Unity cannot
-	// safely open the same project twice; a clean batch compile needs ownership.
-	if (fs.existsSync(path.join(root, "Temp", "UnityLockfile"))) {
-		return failure("Unity project is locked by an open editor (or an existing lock). Close the editor safely and rerun; RimeForge will not remove the lock or claim a compile.");
+	const probe = options.probe ?? probeUnityEditor;
+	const live = options.live ?? verifyLiveUnity;
+	const deadline = Date.now() + UNITY_VERIFY_TIMEOUT_MS - 10_000;
+	const runLive = async () => live(root, { signal, probe, timeoutMs: Math.max(1000, deadline - Date.now()) });
+	// Use the in-editor compilation bridge for open projects. A stale lock alone
+	// cannot block batch verification, and we never delete Unity's own lock.
+	const state = await probe(root);
+	if (state !== "closed") {
+		const result = await runLive();
+		if (result.status === "passed") return "[RimeForge Unity verification PASSED] " + result.detail;
+		if (result.status !== "closed") return failure(result.detail);
+		// The user closed Unity while we were waiting. Switch once to batch.
 	}
 	const executable = editorPath(version, env);
 	if (!executable) return failure("Unity " + version + " not found. Install the project's editor version or set UNITY_EDITOR_PATH to its executable.");
@@ -61,7 +75,7 @@ export async function verifyUnityProject(root: string, signal?: AbortSignal, env
 		const exit = await new Promise<number | null>((resolve, reject) => {
 			const child = spawn(executable, ["-batchmode", "-nographics", "-projectPath", path.resolve(root), "-logFile", logPath, "-quit"], {
 				cwd: root, env, signal, windowsHide: true, stdio: "ignore",
-				timeout: UNITY_VERIFY_TIMEOUT_MS - 5000,
+				timeout: Math.max(1000, deadline - Date.now()),
 			});
 			child.once("error", reject);
 			child.once("close", resolve);
@@ -72,6 +86,12 @@ export async function verifyUnityProject(root: string, signal?: AbortSignal, env
 		const log = fs.readFileSync(logPath, "utf8");
 		const reason = inspectUnityLog(log, exit);
 		if (reason) {
+			// The editor might have opened between process discovery and spawn.
+			// Switch to the live protocol once; never start another batch process.
+			if (/another Unity instance|project is already open|multiple Unity instances|already open in Unity/i.test(log) && Date.now() < deadline && await probe(root) !== "closed") {
+				const result = await runLive();
+				return result.status === "passed" ? "[RimeForge Unity verification PASSED] " + result.detail : failure(result.detail);
+			}
 			const errors = log.split(/\r?\n/).filter(line => compilerFailure.test(line)).slice(0, 30).join("\n");
 			return failure(reason, (errors || log.slice(-3000)).slice(0, 6000));
 		}
