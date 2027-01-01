@@ -43,7 +43,7 @@ export class AutomaticRecovery {
 	private invalidCalls = new Map<string, number>();
 	private key(name: string, input: unknown) {
 		return createHash("sha256")
-			.update(JSON.stringify([name, toolCallSignature(input)]))
+			.update(JSON.stringify([name, toolCallSignature(name, input)]))
 			.digest("hex");
 	}
 	reset() {

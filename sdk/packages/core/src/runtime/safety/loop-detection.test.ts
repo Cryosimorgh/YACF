@@ -96,8 +96,8 @@ describe("integration with loop detection state", () => {
 		for (const call of calls) {
 			const signature = toolCallSignature(call.tool, call.args);
 			state.recentSignatures.push(signature);
-			// Keep window bounded to ALTERNATION_WINDOW (8)
-			if (state.recentSignatures.length > 8) {
+			// Keep window bounded to ALTERNATION_WINDOW (16)
+			if (state.recentSignatures.length > 16) {
 				state.recentSignatures.shift();
 			}
 		}

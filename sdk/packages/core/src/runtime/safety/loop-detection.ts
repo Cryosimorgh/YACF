@@ -54,7 +54,12 @@ function sortKeys(value: unknown): unknown {
 	return sorted;
 }
 
-export function toolCallSignature(input: unknown): string {
+export function toolCallSignature(toolName: string, input: unknown): string {
+	const inputSig = serializeInput(input);
+	return `${toolName}(${inputSig})`;
+}
+
+function serializeInput(input: unknown): string {
 	if (input == null) return "null";
 	if (typeof input === "string") return input;
 	if (typeof input !== "object") return String(input);
@@ -70,9 +75,11 @@ export interface LoopCheckResult {
 	hardEscalation: boolean;
 }
 
-// Window size for alternating-pattern detection. Eight recent calls is enough
-// to observe a 2-call (or 3-call) cycle repeating at least twice.
-const ALTERNATION_WINDOW = 8;
+// Window size for alternating-pattern detection. Must be large enough to
+// observe at least ALTERNATION_MIN_REPEATS copies of the longest supported
+// cycle. For a 4-call cycle with 3 repetitions we need 12 entries; with a
+// buffer for noise we use 16.
+const ALTERNATION_WINDOW = 16;
 // How many times a repeating short cycle must be observed before we treat it
 // as a genuine alternation loop rather than incidental repetition.
 const ALTERNATION_MIN_REPEATS = 3;
@@ -199,7 +206,7 @@ export class LoopDetectionTracker {
 	}
 
 	inspect(call: LoopDetectionCall): LoopDetectionVerdict {
-		const signature = toolCallSignature(call.input);
+		const signature = toolCallSignature(call.name, call.input);
 		const result = checkRepeatedToolCall(
 			this.state,
 			call.name,

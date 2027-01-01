@@ -20,6 +20,11 @@ export class AcceptanceEvidence {
 
 	private constructor(ids: string[]) { this.ids = ids }
 
+	/** Public accessor for the acceptance criterion IDs (e.g. ["AC-01", "AC-02"]). */
+	getCriterionIds(): readonly string[] {
+		return this.ids;
+	}
+
 	static fromDraft(draft: string | undefined): AcceptanceEvidence | undefined {
 		const body = draft && marker.exec(draft)?.[2]
 		if (!body) return undefined

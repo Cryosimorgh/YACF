@@ -1106,6 +1106,16 @@ export class SessionRuntime {
 		if (verification) this.finalVerification = verification;
 		if (verification) systemPrompt += "\n\n# Mandatory final verification\n" + finalVerificationInstruction;
 		const acceptance = AcceptanceEvidence.fromDraft(effectiveUserMessage ?? (input.isContinue ? priorUser?.content.flatMap(part => part.type === "text" ? [part.text] : []).join("\n") : undefined));
+
+		// Wire acceptance criteria into the verification evidence gate: each AC-xx
+		// becomes a requirement that must be proven by a fresh, relevant test run
+		// before the task can be declared complete.
+		if (acceptance && verification) {
+			for (const id of acceptance.getCriterionIds()) {
+				verification.requireEvidence(id);
+			}
+		}
+
 		this.cacheableToolNames = new Set(
 			tools
 				.filter((tool) => tool.resultPolicy === "cache-oversized")

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-	createLoopDetectionState,
 	detectAlternatingCycle,
 	toolCallSignature,
 } from "./loop-detection";
@@ -17,7 +16,6 @@ import {
  */
 describe("deliberate error: alternating pattern loop detection", () => {
 	it("SHOULD FAIL: detects A→B→A→B→A→B cycle that resets consecutive counter", () => {
-		const state = createLoopDetectionState();
 		const signatures: string[] = [];
 
 		// Simulate an agent stuck in an alternating loop:
@@ -34,7 +32,7 @@ describe("deliberate error: alternating pattern loop detection", () => {
 		];
 
 		for (const call of loopCalls) {
-			const signature = toolCallSignature(call);
+			const signature = toolCallSignature(call.tool, call.args);
 			signatures.push(signature);
 
 			// WITHOUT the sliding window detection, this would loop forever:
@@ -79,7 +77,7 @@ describe("deliberate error: alternating pattern loop detection", () => {
 		];
 
 		for (const call of threeCallLoop) {
-			const signature = toolCallSignature(call);
+			const signature = toolCallSignature(call.tool, call.args);
 			signatures.push(signature);
 		}
 
@@ -105,7 +103,7 @@ describe("deliberate error: alternating pattern loop detection", () => {
 		];
 
 		for (const call of legitWork) {
-			const signature = toolCallSignature(call);
+			const signature = toolCallSignature(call.tool, call.args);
 			signatures.push(signature);
 		}
 

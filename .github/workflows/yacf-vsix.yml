@@ -60,7 +60,7 @@ jobs:
         run: bun run test src/agent-runtime.test.ts
       - name: Verify YACF graph, memory and queue
         working-directory: sdk/packages/core
-        run: bun run test:unit src/extensions/context/yacf-memory.test.ts src/extensions/context/yacf-compaction-policy.test.ts src/runtime/turn-queue/pending-prompt-service.test.ts src/extensions/tools/presets.test.ts src/extensions/tools/definitions.test.ts src/extensions/tools/executors/web-fetch.test.ts src/runtime/orchestration/session-runtime-orchestrator.test.ts src/runtime/safety/acceptance-evidence.test.ts src/runtime/safety/automatic-recovery.test.ts src/runtime/safety/final-verification.test.ts src/runtime/safety/unity-verification.test.ts src/extensions/mcp/manager.test.ts
+        run: bun run test:unit src/extensions/context/yacf-memory.test.ts src/extensions/context/yacf-compaction-policy.test.ts src/runtime/turn-queue/pending-prompt-service.test.ts src/extensions/tools/presets.test.ts src/extensions/tools/definitions.test.ts src/extensions/tools/executors/web-fetch.test.ts src/runtime/orchestration/session-runtime-orchestrator.test.ts src/runtime/safety/acceptance-evidence.test.ts src/runtime/safety/automatic-recovery.test.ts src/runtime/safety/final-verification.test.ts src/runtime/safety/unity-verification.test.ts src/runtime/safety/loop-detection.test.ts src/runtime/safety/loop-detection-deliberate-error.test.ts src/extensions/mcp/manager.test.ts
       - name: Verify VS Code task completion notifications
         working-directory: apps/vscode
         run: |

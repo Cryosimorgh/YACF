@@ -336,10 +336,123 @@ func (r *Runner) Prepare(ctx context.Context, action, draft string) (string, err
 // BuildVerificationReport constructs a verification report from successful commands in the session.
 // This is used by the evidence gate to determine if completion can be declared.
 func (r *Runner) BuildVerificationReport(session int64) string {
-	// Query successful build/test commands from store
-	// For now, return a placeholder - actual implementation would query the database
-	// and collect all successful test/build commands from the session history
-	return "go build ./... && go test ./..."
+	// Query all messages from the session
+	messages, e := r.Store.Messages(session, 0)
+	if e != nil {
+		return ""
+	}
+
+	// Track successful tool executions and their commands
+	var verifiedCommands []string
+	toolCallsByID := make(map[string]ToolCall)
+
+	for _, msg := range messages {
+		// Collect assistant tool calls by ID
+		if msg.Role == "assistant" {
+			for _, call := range msg.ToolCalls {
+				toolCallsByID[call.ID] = call
+			}
+		}
+
+		// Check tool results for successful execution
+		if msg.Role == "tool" && msg.ToolCallID != "" {
+			call, exists := toolCallsByID[msg.ToolCallID]
+			if !exists {
+				continue
+			}
+
+			// Only consider build/test commands
+			funcName := call.Function.Name
+			if !isBuildOrTestCommand(funcName, call.Function.Arguments) {
+				continue
+			}
+
+			// Check if the result indicates success (no error prefix, contains success indicators)
+			content := strings.TrimSpace(msg.Content)
+			if content == "" {
+				continue
+			}
+
+			// Simple heuristic: successful commands don't start with error indicators
+			// and contain positive output or are empty (silent success)
+			if !strings.HasPrefix(content, "Error:") &&
+				!strings.HasPrefix(content, "error:") &&
+				!strings.HasPrefix(content, "FAIL") &&
+				!strings.HasPrefix(content, "failed") {
+				verifiedCommands = append(verifiedCommands, formatCommandForReport(funcName, call.Function.Arguments))
+			}
+		}
+	}
+
+	if len(verifiedCommands) == 0 {
+		return ""
+	}
+
+	// Return formatted report with observed successful commands
+	return strings.Join(verifiedCommands, "; ")
+}
+
+// isBuildOrTestCommand checks if a tool call is a build or test command.
+func isBuildOrTestCommand(funcName, arguments string) bool {
+	// Only consider run_commands / execute_command tools
+	if funcName != "run_commands" && funcName != "execute_command" && funcName != "bash" && funcName != "shell" {
+		return false
+	}
+
+	// Parse arguments to extract the command
+	var args struct {
+		Commands []string `json:"commands"`
+		Command  string   `json:"command"`
+	}
+	if e := json.Unmarshal([]byte(arguments), &args); e != nil {
+		return false
+	}
+
+	// Check if any command looks like a build or test
+	allCommands := args.Commands
+	if args.Command != "" {
+		allCommands = append(allCommands, args.Command)
+	}
+
+	for _, cmd := range allCommands {
+		cmdLower := strings.ToLower(strings.TrimSpace(cmd))
+		if strings.Contains(cmdLower, "go build") ||
+			strings.Contains(cmdLower, "go test") ||
+			strings.Contains(cmdLower, "npm test") ||
+			strings.Contains(cmdLower, "bun test") ||
+			strings.Contains(cmdLower, "vitest") ||
+			strings.Contains(cmdLower, "jest") ||
+			strings.Contains(cmdLower, "pytest") ||
+			strings.Contains(cmdLower, "cargo test") ||
+			strings.Contains(cmdLower, "dotnet test") {
+			return true
+		}
+	}
+	return false
+}
+
+// formatCommandForReport creates a human-readable command string for the verification report.
+func formatCommandForReport(funcName, arguments string) string {
+	var args struct {
+		Commands []string `json:"commands"`
+		Command  string   `json:"command"`
+	}
+	if e := json.Unmarshal([]byte(arguments), &args); e != nil {
+		return funcName
+	}
+
+	allCommands := args.Commands
+	if args.Command != "" {
+		allCommands = append(allCommands, args.Command)
+	}
+
+	if len(allCommands) == 0 {
+		return funcName
+	}
+	if len(allCommands) == 1 {
+		return allCommands[0]
+	}
+	return strings.Join(allCommands, " && ")
 }
 
 // FinalVerificationGuard checks if the verification report is sufficient.
